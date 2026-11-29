@@ -1,0 +1,3138 @@
+{
+  "countryCode": "CA",
+  "countryName": "Canada",
+  "tracks": [
+    {
+      "id": "ca_ontario",
+      "countryCode": "CA",
+      "name": "Ontario Ministry of Education (OSSD)",
+      "shortName": "Ontario Curriculum",
+      "slug": "ontario-curriculum",
+      "authorityType": "state_provincial_curriculum",
+      "description": "Ontario Secondary School Diploma (OSSD) Grades 9–12 provincial courses and curriculum strands.",
+      "officialUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-CA",
+        "fr-CA"
+      ],
+      "regionalConventions": {
+        "locale": "en-CA",
+        "spellingVariant": "en-CA",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "CAD$",
+        "currencyCode": "CAD",
+        "mathTerminology": {
+          "divisionOfOperations": "BEDMAS",
+          "slope": "slope",
+          "trapezoid": "trapezoid",
+          "radicals": "radicals",
+          "reviewTerm": "review",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Knowledge, Thinking, Communication, Application (KTCA) achievement chart framework."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Secondary Education",
+        "gradeLabel": "Grade",
+        "subjectLabel": "Course Code",
+        "chapterLabel": "Strand / Unit",
+        "lessonLabel": "Overall / Specific Expectation"
+      },
+      "subjects": [
+        {
+          "id": "ca_ont_sph4u",
+          "name": "Physics (SPH4U)",
+          "code": "SPH4U",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca",
+          "description": "Ontario Ministry of Education Grade 12 University Physics.",
+          "chapters": [
+            {
+              "conceptId": "ca_ont_sph4u_ch1",
+              "name": "Dynamics and Newton's Laws in Two Dimensions",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Dynamics and Newton's Laws in Two Dimensions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Dynamics and Newton's Laws in Two Dimensions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Dynamics and Newton's Laws in Two Dimensions."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sph4u_ch1_fnd",
+                  "title": "Foundations & Principles of Dynamics and Newton's Laws in Two Dimensions",
+                  "description": "Core terminology, definitions, and foundational concepts of Dynamics and Newton's Laws in Two Dimensions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Dynamics and Newton's Laws in Two Dimensions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Dynamics and Newton's Laws in Two Dimensions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Dynamics and Newton's Laws in Two Dimensions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sph4u_ch2",
+              "name": "Energy and Momentum Conservation",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ca_ont_sph4u_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Energy and Momentum Conservation.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Energy and Momentum Conservation.",
+                "Solve standard curriculum problems and analyze worked exam questions for Energy and Momentum Conservation."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sph4u_ch2_fnd",
+                  "title": "Foundations & Principles of Energy and Momentum Conservation",
+                  "description": "Core terminology, definitions, and foundational concepts of Energy and Momentum Conservation.",
+                  "learningObjectives": "Define terminology and fundamental laws of Energy and Momentum Conservation.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Energy and Momentum Conservation.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Energy and Momentum Conservation.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sph4u_ch3",
+              "name": "Gravitational, Electric, and Magnetic Fields",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_sph4u_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Gravitational, Electric, and Magnetic Fields.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Gravitational, Electric, and Magnetic Fields.",
+                "Solve standard curriculum problems and analyze worked exam questions for Gravitational, Electric, and Magnetic Fields."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sph4u_ch3_fnd",
+                  "title": "Foundations & Principles of Gravitational, Electric, and Magnetic Fields",
+                  "description": "Core terminology, definitions, and foundational concepts of Gravitational, Electric, and Magnetic Fields.",
+                  "learningObjectives": "Define terminology and fundamental laws of Gravitational, Electric, and Magnetic Fields.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Gravitational, Electric, and Magnetic Fields.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Gravitational, Electric, and Magnetic Fields.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sph4u_ch4",
+              "name": "The Wave Nature of Light and Diffraction",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of The Wave Nature of Light and Diffraction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of The Wave Nature of Light and Diffraction.",
+                "Solve standard curriculum problems and analyze worked exam questions for The Wave Nature of Light and Diffraction."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sph4u_ch4_fnd",
+                  "title": "Foundations & Principles of The Wave Nature of Light and Diffraction",
+                  "description": "Core terminology, definitions, and foundational concepts of The Wave Nature of Light and Diffraction.",
+                  "learningObjectives": "Define terminology and fundamental laws of The Wave Nature of Light and Diffraction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for The Wave Nature of Light and Diffraction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for The Wave Nature of Light and Diffraction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sph4u_ch5",
+              "name": "Revolutions in Modern Physics: Quantum Mechanics & Special Relativity",
+              "topic": "Physics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_sph4u_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Revolutions in Modern Physics: Quantum Mechanics & Special Relativity.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Revolutions in Modern Physics: Quantum Mechanics & Special Relativity.",
+                "Solve standard curriculum problems and analyze worked exam questions for Revolutions in Modern Physics: Quantum Mechanics & Special Relativity."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sph4u_ch5_fnd",
+                  "title": "Foundations & Principles of Revolutions in Modern Physics: Quantum Mechanics & Special Relativity",
+                  "description": "Core terminology, definitions, and foundational concepts of Revolutions in Modern Physics: Quantum Mechanics & Special Relativity.",
+                  "learningObjectives": "Define terminology and fundamental laws of Revolutions in Modern Physics: Quantum Mechanics & Special Relativity.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Revolutions in Modern Physics: Quantum Mechanics & Special Relativity.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Revolutions in Modern Physics: Quantum Mechanics & Special Relativity.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sph4u_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "12"
+          ]
+        },
+        {
+          "id": "ca_ont_mhf4u",
+          "name": "Advanced Functions (MHF4U)",
+          "code": "MHF4U",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca",
+          "description": "Ontario Ministry of Education Grade 12 Advanced Functions.",
+          "chapters": [
+            {
+              "conceptId": "ca_ont_mhf4u_ch1",
+              "name": "Exponential and Logarithmic Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Exponential and Logarithmic Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Exponential and Logarithmic Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Exponential and Logarithmic Functions."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_mhf4u_ch1_fnd",
+                  "title": "Foundations & Principles of Exponential and Logarithmic Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Exponential and Logarithmic Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Exponential and Logarithmic Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Exponential and Logarithmic Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Exponential and Logarithmic Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_mhf4u_ch2",
+              "name": "Trigonometric Functions and Trigonometric Identities",
+              "topic": "Mathematics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometric Functions and Trigonometric Identities.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometric Functions and Trigonometric Identities.",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometric Functions and Trigonometric Identities."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_mhf4u_ch2_fnd",
+                  "title": "Foundations & Principles of Trigonometric Functions and Trigonometric Identities",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometric Functions and Trigonometric Identities.",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometric Functions and Trigonometric Identities.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometric Functions and Trigonometric Identities.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometric Functions and Trigonometric Identities.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_mhf4u_ch3",
+              "name": "Polynomial and Rational Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Polynomial and Rational Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Polynomial and Rational Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Polynomial and Rational Functions."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_mhf4u_ch3_fnd",
+                  "title": "Foundations & Principles of Polynomial and Rational Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Polynomial and Rational Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Polynomial and Rational Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Polynomial and Rational Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Polynomial and Rational Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_mhf4u_ch4",
+              "name": "Characteristics and Combinations of Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_mhf4u_ch1",
+                "ca_ont_mhf4u_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Characteristics and Combinations of Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Characteristics and Combinations of Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Characteristics and Combinations of Functions."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_mhf4u_ch4_fnd",
+                  "title": "Foundations & Principles of Characteristics and Combinations of Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Characteristics and Combinations of Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Characteristics and Combinations of Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Characteristics and Combinations of Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Characteristics and Combinations of Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_mhf4u_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "12"
+          ]
+        },
+        {
+          "id": "ca_ont_mcv4u",
+          "name": "Calculus and Vectors (MCV4U)",
+          "code": "MCV4U",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca",
+          "description": "Ontario Ministry of Education Grade 12 Calculus and Vectors.",
+          "chapters": [
+            {
+              "conceptId": "ca_ont_mcv4u_ch1",
+              "name": "Rate of Change and Derivative Concept",
+              "topic": "Calculus",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Rate of Change and Derivative Concept.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Rate of Change and Derivative Concept.",
+                "Solve standard curriculum problems and analyze worked exam questions for Rate of Change and Derivative Concept."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_mcv4u_ch1_fnd",
+                  "title": "Foundations & Principles of Rate of Change and Derivative Concept",
+                  "description": "Core terminology, definitions, and foundational concepts of Rate of Change and Derivative Concept.",
+                  "learningObjectives": "Define terminology and fundamental laws of Rate of Change and Derivative Concept.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Rate of Change and Derivative Concept.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Rate of Change and Derivative Concept.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_mcv4u_ch2",
+              "name": "Derivatives and Applications to Curve Sketching and Optimization",
+              "topic": "Calculus",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_mcv4u_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Derivatives and Applications to Curve Sketching and Optimization.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Derivatives and Applications to Curve Sketching and Optimization.",
+                "Solve standard curriculum problems and analyze worked exam questions for Derivatives and Applications to Curve Sketching and Optimization."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_mcv4u_ch2_fnd",
+                  "title": "Foundations & Principles of Derivatives and Applications to Curve Sketching and Optimization",
+                  "description": "Core terminology, definitions, and foundational concepts of Derivatives and Applications to Curve Sketching and Optimization.",
+                  "learningObjectives": "Define terminology and fundamental laws of Derivatives and Applications to Curve Sketching and Optimization.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Derivatives and Applications to Curve Sketching and Optimization.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Derivatives and Applications to Curve Sketching and Optimization.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_mcv4u_ch3",
+              "name": "Geometry and Algebra of Vectors in 2D and 3D",
+              "topic": "Vectors",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Geometry and Algebra of Vectors in 2D and 3D.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Geometry and Algebra of Vectors in 2D and 3D.",
+                "Solve standard curriculum problems and analyze worked exam questions for Geometry and Algebra of Vectors in 2D and 3D."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_mcv4u_ch3_fnd",
+                  "title": "Foundations & Principles of Geometry and Algebra of Vectors in 2D and 3D",
+                  "description": "Core terminology, definitions, and foundational concepts of Geometry and Algebra of Vectors in 2D and 3D.",
+                  "learningObjectives": "Define terminology and fundamental laws of Geometry and Algebra of Vectors in 2D and 3D.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Geometry and Algebra of Vectors in 2D and 3D.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Geometry and Algebra of Vectors in 2D and 3D.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_mcv4u_ch4",
+              "name": "Applications of Vectors to Lines and Planes in 3-Space",
+              "topic": "Vectors",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_mcv4u_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Applications of Vectors to Lines and Planes in 3-Space.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Applications of Vectors to Lines and Planes in 3-Space.",
+                "Solve standard curriculum problems and analyze worked exam questions for Applications of Vectors to Lines and Planes in 3-Space."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_mcv4u_ch4_fnd",
+                  "title": "Foundations & Principles of Applications of Vectors to Lines and Planes in 3-Space",
+                  "description": "Core terminology, definitions, and foundational concepts of Applications of Vectors to Lines and Planes in 3-Space.",
+                  "learningObjectives": "Define terminology and fundamental laws of Applications of Vectors to Lines and Planes in 3-Space.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Applications of Vectors to Lines and Planes in 3-Space.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Applications of Vectors to Lines and Planes in 3-Space.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_mcv4u_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "12"
+          ]
+        },
+        {
+          "id": "ca_ont_sch4u",
+          "name": "Chemistry (SCH4U)",
+          "code": "SCH4U",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca",
+          "description": "Ontario Ministry of Education Grade 12 Chemistry.",
+          "chapters": [
+            {
+              "conceptId": "ca_ont_sch4u_ch1",
+              "name": "Organic Chemistry and Functional Groups",
+              "topic": "Chemistry",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Organic Chemistry and Functional Groups.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Organic Chemistry and Functional Groups.",
+                "Solve standard curriculum problems and analyze worked exam questions for Organic Chemistry and Functional Groups."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sch4u_ch1_fnd",
+                  "title": "Foundations & Principles of Organic Chemistry and Functional Groups",
+                  "description": "Core terminology, definitions, and foundational concepts of Organic Chemistry and Functional Groups.",
+                  "learningObjectives": "Define terminology and fundamental laws of Organic Chemistry and Functional Groups.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Organic Chemistry and Functional Groups.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Organic Chemistry and Functional Groups.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sch4u_ch2",
+              "name": "Structure and Properties of Matter",
+              "topic": "Chemistry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Structure and Properties of Matter.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Structure and Properties of Matter.",
+                "Solve standard curriculum problems and analyze worked exam questions for Structure and Properties of Matter."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sch4u_ch2_fnd",
+                  "title": "Foundations & Principles of Structure and Properties of Matter",
+                  "description": "Core terminology, definitions, and foundational concepts of Structure and Properties of Matter.",
+                  "learningObjectives": "Define terminology and fundamental laws of Structure and Properties of Matter.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Structure and Properties of Matter.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Structure and Properties of Matter.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sch4u_ch3",
+              "name": "Energy Changes and Rates of Reaction",
+              "topic": "Chemistry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Energy Changes and Rates of Reaction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Energy Changes and Rates of Reaction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Energy Changes and Rates of Reaction."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sch4u_ch3_fnd",
+                  "title": "Foundations & Principles of Energy Changes and Rates of Reaction",
+                  "description": "Core terminology, definitions, and foundational concepts of Energy Changes and Rates of Reaction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Energy Changes and Rates of Reaction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Energy Changes and Rates of Reaction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Energy Changes and Rates of Reaction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sch4u_ch4",
+              "name": "Chemical Systems and Equilibrium",
+              "topic": "Chemistry",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_sch4u_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Systems and Equilibrium.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Systems and Equilibrium.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Systems and Equilibrium."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sch4u_ch4_fnd",
+                  "title": "Foundations & Principles of Chemical Systems and Equilibrium",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Systems and Equilibrium.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Systems and Equilibrium.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Systems and Equilibrium.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Systems and Equilibrium.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sch4u_ch5",
+              "name": "Electrochemistry and Oxidation-Reduction Reactions",
+              "topic": "Chemistry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_sch4u_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electrochemistry and Oxidation-Reduction Reactions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electrochemistry and Oxidation-Reduction Reactions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Electrochemistry and Oxidation-Reduction Reactions."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sch4u_ch5_fnd",
+                  "title": "Foundations & Principles of Electrochemistry and Oxidation-Reduction Reactions",
+                  "description": "Core terminology, definitions, and foundational concepts of Electrochemistry and Oxidation-Reduction Reactions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Electrochemistry and Oxidation-Reduction Reactions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electrochemistry and Oxidation-Reduction Reactions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electrochemistry and Oxidation-Reduction Reactions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sch4u_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "12"
+          ]
+        },
+        {
+          "id": "ca_ont_sbi4u",
+          "name": "Biology (SBI4U)",
+          "code": "SBI4U",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca",
+          "description": "Ontario Ministry of Education Grade 12 Biology.",
+          "chapters": [
+            {
+              "conceptId": "ca_ont_sbi4u_ch1",
+              "name": "Biochemistry and Biological Molecules",
+              "topic": "Biology",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Biochemistry and Biological Molecules.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Biochemistry and Biological Molecules.",
+                "Solve standard curriculum problems and analyze worked exam questions for Biochemistry and Biological Molecules."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sbi4u_ch1_fnd",
+                  "title": "Foundations & Principles of Biochemistry and Biological Molecules",
+                  "description": "Core terminology, definitions, and foundational concepts of Biochemistry and Biological Molecules.",
+                  "learningObjectives": "Define terminology and fundamental laws of Biochemistry and Biological Molecules.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Biochemistry and Biological Molecules.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Biochemistry and Biological Molecules.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sbi4u_ch2",
+              "name": "Metabolic Processes (Respiration & Photosynthesis)",
+              "topic": "Biology",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_sbi4u_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Metabolic Processes (Respiration & Photosynthesis).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Metabolic Processes (Respiration & Photosynthesis).",
+                "Solve standard curriculum problems and analyze worked exam questions for Metabolic Processes (Respiration & Photosynthesis)."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sbi4u_ch2_fnd",
+                  "title": "Foundations & Principles of Metabolic Processes (Respiration & Photosynthesis)",
+                  "description": "Core terminology, definitions, and foundational concepts of Metabolic Processes (Respiration & Photosynthesis).",
+                  "learningObjectives": "Define terminology and fundamental laws of Metabolic Processes (Respiration & Photosynthesis).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Metabolic Processes (Respiration & Photosynthesis).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Metabolic Processes (Respiration & Photosynthesis).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sbi4u_ch3",
+              "name": "Molecular Genetics: DNA, Protein Synthesis & Biotechnology",
+              "topic": "Biology",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_sbi4u_ch1"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Molecular Genetics: DNA, Protein Synthesis & Biotechnology.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Molecular Genetics: DNA, Protein Synthesis & Biotechnology.",
+                "Solve standard curriculum problems and analyze worked exam questions for Molecular Genetics: DNA, Protein Synthesis & Biotechnology."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sbi4u_ch3_fnd",
+                  "title": "Foundations & Principles of Molecular Genetics: DNA, Protein Synthesis & Biotechnology",
+                  "description": "Core terminology, definitions, and foundational concepts of Molecular Genetics: DNA, Protein Synthesis & Biotechnology.",
+                  "learningObjectives": "Define terminology and fundamental laws of Molecular Genetics: DNA, Protein Synthesis & Biotechnology.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Molecular Genetics: DNA, Protein Synthesis & Biotechnology.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Molecular Genetics: DNA, Protein Synthesis & Biotechnology.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sbi4u_ch4",
+              "name": "Homeostasis: Nervous System, Endocrine & Excretory",
+              "topic": "Biology",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_ont_sbi4u_ch2"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Homeostasis: Nervous System, Endocrine & Excretory.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Homeostasis: Nervous System, Endocrine & Excretory.",
+                "Solve standard curriculum problems and analyze worked exam questions for Homeostasis: Nervous System, Endocrine & Excretory."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sbi4u_ch4_fnd",
+                  "title": "Foundations & Principles of Homeostasis: Nervous System, Endocrine & Excretory",
+                  "description": "Core terminology, definitions, and foundational concepts of Homeostasis: Nervous System, Endocrine & Excretory.",
+                  "learningObjectives": "Define terminology and fundamental laws of Homeostasis: Nervous System, Endocrine & Excretory.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Homeostasis: Nervous System, Endocrine & Excretory.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Homeostasis: Nervous System, Endocrine & Excretory.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_ont_sbi4u_ch5",
+              "name": "Population Dynamics and Ecosystem Modeling",
+              "topic": "Biology",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.dcp.edu.gov.on.ca",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Population Dynamics and Ecosystem Modeling.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Population Dynamics and Ecosystem Modeling.",
+                "Solve standard curriculum problems and analyze worked exam questions for Population Dynamics and Ecosystem Modeling."
+              ],
+              "topics": [
+                {
+                  "id": "ca_ont_sbi4u_ch5_fnd",
+                  "title": "Foundations & Principles of Population Dynamics and Ecosystem Modeling",
+                  "description": "Core terminology, definitions, and foundational concepts of Population Dynamics and Ecosystem Modeling.",
+                  "learningObjectives": "Define terminology and fundamental laws of Population Dynamics and Ecosystem Modeling.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Population Dynamics and Ecosystem Modeling.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Population Dynamics and Ecosystem Modeling.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_ont_sbi4u_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "12"
+          ]
+        },
+        {
+          "id": "ca_on_elem_core",
+          "name": "Ontario Elementary Core (Language, Math, Science & Social Studies 1–8)",
+          "code": "ON-ELEM",
+          "category": "stem",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "1-8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum",
+          "description": "Ontario Grades 1–8 Language, Mathematics (Number, Algebra, Spatial Sense, Financial Literacy), Science & Tech, History & Geography.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_elem_math",
+              "name": "Elementary Number, Algebra, Spatial Sense & Coding (Grades 1–8)",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "1-8"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Apply BEDMAS, fractions/ratios, algebraic equations, and Scratch/Python coding."
+              ],
+              "topics": [
+                "Number & Operations",
+                "Algebra & Coding",
+                "Spatial Sense & Financial Literacy"
+              ]
+            },
+            {
+              "conceptId": "ca_on_elem_sci_soc",
+              "name": "Elementary Science & Tech and Heritage/Geography (Grades 1–8)",
+              "topic": "Science & Social Studies",
+              "gradeIds": [
+                "1-8"
+              ],
+              "difficulty": 0.35,
+              "number": 2,
+              "learningObjectives": [
+                "Explore habitats, matter, energy, New France/Confederation, and Canadian geography."
+              ],
+              "topics": [
+                "Life Systems & Matter",
+                "Structures, Mechanisms & Energy",
+                "Canadian Heritage & Geography"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_eng",
+          "name": "English (ENL1W / ENG2D / ENG3U / ENG4U)",
+          "code": "ENG-ON",
+          "category": "languages",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/secondary-english",
+          "description": "Ontario compulsory secondary English: literary studies, media literacy, rhetoric, and essay composition.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_eng_9_10",
+              "name": "ENL1W & ENG2D: Literary Analysis, Rhetoric & OSSLT Literacy (Grades 9–10)",
+              "topic": "English",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze short fiction, Shakespeare, informational texts, and argumentative paragraphs."
+              ],
+              "topics": [
+                "Reading Comprehension & Inference",
+                "News Report & Series of Paragraphs (OSSLT)",
+                "Literary Essays & Media Literacy"
+              ]
+            },
+            {
+              "conceptId": "ca_on_eng_11_12",
+              "name": "ENG3U & ENG4U: University Prep Literary Theory & Research Essays (Grades 11–12)",
+              "topic": "English",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Apply critical lenses to Hamlet/Macbeth, Canadian literature, and academic research."
+              ],
+              "topics": [
+                "Shakespearean Tragedy",
+                "Literary Criticism & Rhetorical Analysis",
+                "University-Prep Research Essays"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_math_9_11",
+          "name": "Mathematics (MTH1W / MPM2D / MCR3U)",
+          "code": "MATH-ON-9-11",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "9",
+            "10",
+            "11"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/secondary-mathematics",
+          "description": "Grade 9 De-streamed Math, Grade 10 Principles (Quadratics/Trig), and Grade 11 Functions.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_mth1w",
+              "name": "MTH1W (Grade 9): Number, Algebra, Linear Relations, Data & Coding",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Model linear relations, apply BEDMAS/exponents, and solve geometric/financial problems."
+              ],
+              "topics": [
+                "Linear Relations & Slope",
+                "Algebra, Exponents & Coding",
+                "Geometry, Measurement & Financial Literacy"
+              ]
+            },
+            {
+              "conceptId": "ca_on_mpm2d",
+              "name": "MPM2D (Grade 10): Linear Systems, Analytic Geometry, Quadratics & Trig",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Solve 2x2 linear systems, factor/complete square for quadratics, and use SOHCAHTOA/Sine Law."
+              ],
+              "topics": [
+                "Systems of Linear Equations",
+                "Analytic Geometry & Midpoint/Distance",
+                "Quadratic Relations & Trigonometry"
+              ]
+            },
+            {
+              "conceptId": "ca_on_mcr3u",
+              "name": "MCR3U (Grade 11): Functions, Rationals, Exponentials, Trig & Sequences",
+              "topic": "Functions",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.55,
+              "number": 3,
+              "learningObjectives": [
+                "Analyze function transformations, trigonometric identities, and arithmetic/geometric series."
+              ],
+              "topics": [
+                "Function Transformations & Inverses",
+                "Exponential & Discrete Functions",
+                "Trigonometric Functions & Identities"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_sci_9_10",
+          "name": "Science (SNC1W / SNC2D)",
+          "code": "SNC-ON-9-10",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "9",
+            "10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/secondary-science",
+          "description": "Ontario Grade 9 & 10 Science covering Biology, Chemistry, Earth/Climate, and Physics (Optics/Electricity).",
+          "chapters": [
+            {
+              "conceptId": "ca_on_snc1w",
+              "name": "SNC1W (Grade 9): Ecosystems, Atoms & Elements, Electricity & Space",
+              "topic": "Science",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Examine sustainable ecosystems, atomic structure, static/current electricity, and astronomy."
+              ],
+              "topics": [
+                "Sustainable Ecosystems",
+                "Atoms, Elements & Compounds",
+                "Principles of Electricity & Space Exploration"
+              ]
+            },
+            {
+              "conceptId": "ca_on_snc2d",
+              "name": "SNC2D (Grade 10): Tissues/Organs, Chemical Reactions, Climate Change & Optics",
+              "topic": "Science",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Study cell mitosis/organ systems, balancing equations/acids, climate science, and ray optics."
+              ],
+              "topics": [
+                "Cells, Tissues & Organ Systems",
+                "Chemical Reactions & Acids/Bases",
+                "Climate Change & Geometric Optics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_phys_3u",
+          "name": "Physics (SPH3U)",
+          "code": "SPH3U",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "11"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/secondary-science",
+          "description": "Grade 11 University Physics: Kinematics, Forces, Energy & Society, Waves & Sound, Electricity & Magnetism.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_sph3u_1",
+              "name": "Kinematics, Dynamics, Work/Energy, Waves & Electromagnetism",
+              "topic": "Physics",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Solve 2D kinematics, Newton's laws, energy conservation, standing waves, and circuits."
+              ],
+              "topics": [
+                "1D & 2D Kinematics",
+                "Forces & Newton's Laws",
+                "Work, Energy, Waves & Electromagnetism"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_chem_3u",
+          "name": "Chemistry (SCH3U)",
+          "code": "SCH3U",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "11"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/secondary-science",
+          "description": "Grade 11 University Chemistry: Matter/Bonding, Quantities in Reactions, Solutions & Gases.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_sch3u_1",
+              "name": "Bonding, Stoichiometry, Solutions, Acids/Bases & Ideal Gas Law",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Calculate molarity, limiting reagents, titration pH, and PV=nRT."
+              ],
+              "topics": [
+                "Periodic Trends & Bonding",
+                "Mole & Stoichiometry",
+                "Solutions, Solubility & Gas Laws"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_bio_3u",
+          "name": "Biology (SBI3U)",
+          "code": "SBI3U",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "11"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/secondary-science",
+          "description": "Grade 11 University Biology: Biodiversity, Evolution, Genetic Processes, Animal & Plant Systems.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_sbi3u_1",
+              "name": "Biodiversity, Evolution, Genetics & Mammalian/Plant Anatomy",
+              "topic": "Biology",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze Punnett squares, meiosis, natural selection, and circulatory/respiratory systems."
+              ],
+              "topics": [
+                "Diversity of Living Things & Evolution",
+                "Meiosis & Mendelian Genetics",
+                "Animals & Plants: Structure and Function"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_geog_hist_civ",
+          "name": "Canadian Geography, History & Civics (CGC1W / CHC2D / CHV2O)",
+          "code": "CAN-SOC-ON",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/canadian-and-world-studies",
+          "description": "Compulsory Grade 9 Geography, Grade 10 Canadian History & Civics, plus Grade 11–12 World History & Politics.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_cgc1w",
+              "name": "CGC1W (Grade 9): Issues in Canadian Geography",
+              "topic": "Geography",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze landforms, climate, natural resources, demographics, and liveable communities."
+              ],
+              "topics": [
+                "Physical Processes & Climate",
+                "Natural Resources & Sustainability",
+                "Demographics & Urban Communities"
+              ]
+            },
+            {
+              "conceptId": "ca_on_chc2d_chv2o",
+              "name": "CHC2D & CHV2O (Grade 10): Canadian History Since WWI & Civics",
+              "topic": "History & Civics",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Examine Canada 1914–Present and federal/provincial/municipal civic governance."
+              ],
+              "topics": [
+                "WWI, 1920s/30s & WWII",
+                "Postwar Canada & Rights",
+                "Canadian Government, Charter & Active Citizenship"
+              ]
+            },
+            {
+              "conceptId": "ca_on_chw_chy",
+              "name": "CHW3M / CHY4U / CPW4U (Grades 11–12): World History & Global Politics",
+              "topic": "World History",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 3,
+              "learningObjectives": [
+                "Trace world civilizations, Renaissance-to-Cold War, and international relations."
+              ],
+              "topics": [
+                "Ancient Civilizations to 1500",
+                "Modern World History (1450–Present)",
+                "Canadian & International Politics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_french",
+          "name": "French as a Second Language (FSF1D–FSF4U)",
+          "code": "FSF-ON",
+          "category": "languages",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/fsl",
+          "description": "Ontario Core French: listening, speaking, reading, writing, and Francophone cultures.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_fsf_1",
+              "name": "Core French Grammar, Tenses & Francophone Culture (Grades 9–12)",
+              "topic": "French",
+              "gradeIds": [
+                "9",
+                "10",
+                "11",
+                "12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Communicate using passé composé, imparfait, futur simple, and subjonctif."
+              ],
+              "topics": [
+                "Present, Passé Composé & Imparfait",
+                "Future, Conditional & Pronouns",
+                "Francophone Canada & Global Media"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_cs",
+          "name": "Computer Science (ICS2O / ICS3U / ICS4U)",
+          "code": "ICS-ON",
+          "category": "computing",
+          "requirement": "elective",
+          "gradeIds": [
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/computer-studies",
+          "description": "Programming, Object-Oriented Design, Recursion, Searching/Sorting & Software Engineering.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_ics_1",
+              "name": "Programming, Modular Design, Recursion & Algorithms (ICS3U / ICS4U)",
+              "topic": "Computer Science",
+              "gradeIds": [
+                "10",
+                "11",
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Design OOP classes, recursive methods, and O(n log n) sorting algorithms."
+              ],
+              "topics": [
+                "Control Structures, Arrays & File I/O",
+                "Object-Oriented Programming",
+                "Recursion, Searching & Sorting"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_bus_econ",
+          "name": "Accounting, Business & Economics (BAF3M / BAT4M / CIA4U)",
+          "code": "BUS-ON",
+          "category": "business_economics",
+          "requirement": "elective",
+          "gradeIds": [
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum/business-studies",
+          "description": "Financial Accounting Principles, International Business & Analysing Current Economic Issues.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_acc_1",
+              "name": "Financial Accounting Cycle, Inventory, Depreciation & Corporations (BAF3M / BAT4M)",
+              "topic": "Accounting",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare trial balances, GAAP statements, FIFO/LIFO, and corporate balance sheets."
+              ],
+              "topics": [
+                "Double-Entry & Accounting Cycle",
+                "Merchandising & Inventory Valuation",
+                "Partnerships, Corporations & Financial Ratios"
+              ]
+            },
+            {
+              "conceptId": "ca_on_cia4u",
+              "name": "CIA4U: Microeconomics, Macroeconomics, Monetary Policy & Global Trade",
+              "topic": "Economics",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze market structures, Bank of Canada policy, GDP, and exchange rates."
+              ],
+              "topics": [
+                "Scarcity, Supply & Market Structures",
+                "GDP, Fiscal & Bank of Canada Policy",
+                "International Trade & Exchange Rates"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_on_hpe_arts",
+          "name": "Health & Physical Education, Kinesiology & The Arts",
+          "code": "HPE-ART-ON",
+          "category": "health_pe",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.dcp.edu.gov.on.ca/en/curriculum",
+          "description": "Healthy Active Living (PPL1O), Introductory Kinesiology (PSK4U), and Visual/Dramatic Arts.",
+          "chapters": [
+            {
+              "conceptId": "ca_on_psk4u",
+              "name": "Healthy Active Living, Anatomy, Biomechanics & Motor Learning",
+              "topic": "Kinesiology & PE",
+              "gradeIds": [
+                "9",
+                "10",
+                "11",
+                "12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze musculoskeletal anatomy, energy systems, and biomechanics of human movement."
+              ],
+              "topics": [
+                "Anatomy & Physiology of Movement",
+                "Energy Systems & Nutrition",
+                "Biomechanics & Visual Arts Foundations"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "1-8",
+          "label": "Grades 1–8 (Elementary)",
+          "shortLabel": "Grades 1–8",
+          "stageName": "Elementary",
+          "sortOrder": 1
+        },
+        {
+          "id": "9",
+          "label": "Grade 9 (De-streamed / OSSD)",
+          "shortLabel": "Grade 9",
+          "stageName": "Secondary",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "10",
+          "label": "Grade 10 (OSSD)",
+          "shortLabel": "Grade 10",
+          "stageName": "Secondary",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "11",
+          "label": "Grade 11 (3U / 3M)",
+          "shortLabel": "Grade 11",
+          "stageName": "Senior",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "12",
+          "label": "Grade 12 (4U / 4M OSSD)",
+          "shortLabel": "Grade 12",
+          "stageName": "Senior",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "id": "ca_bc",
+      "countryCode": "CA",
+      "name": "British Columbia Ministry of Education",
+      "shortName": "BC Curriculum",
+      "slug": "bc-curriculum",
+      "authorityType": "state_provincial_curriculum",
+      "description": "British Columbia K–12 Curriculum focused on Core Competencies, Big Ideas, and Curricular Competencies.",
+      "officialUrl": "https://curriculum.gov.bc.ca",
+      "academicYear": "2026-2027",
+      "verificationStatus": "partially_verified",
+      "supportedLocales": [
+        "en-CA"
+      ],
+      "regionalConventions": {
+        "locale": "en-CA",
+        "spellingVariant": "en-CA",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "CAD$",
+        "currencyCode": "CAD",
+        "mathTerminology": {
+          "divisionOfOperations": "BEDMAS",
+          "slope": "slope",
+          "trapezoid": "trapezoid",
+          "radicals": "radicals",
+          "reviewTerm": "review",
+          "gradingTerm": "points"
+        },
+        "examQuestionStyle": "Inquiry-based and competency-evaluated tasks."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Graduation Program",
+        "gradeLabel": "Grade",
+        "subjectLabel": "Course",
+        "chapterLabel": "Big Idea",
+        "lessonLabel": "Curricular Competency"
+      },
+      "subjects": [
+        {
+          "id": "ca_bc_prec12",
+          "name": "Pre-Calculus 12",
+          "code": "PREC-12",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.gov.bc.ca",
+          "description": "British Columbia Ministry of Education Pre-Calculus 12.",
+          "chapters": [
+            {
+              "conceptId": "ca_bc_prec12_ch1",
+              "name": "Trigonometry and the Unit Circle",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometry and the Unit Circle.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometry and the Unit Circle.",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometry and the Unit Circle."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_prec12_ch1_fnd",
+                  "title": "Foundations & Principles of Trigonometry and the Unit Circle",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometry and the Unit Circle.",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometry and the Unit Circle.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_prec12_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometry and the Unit Circle.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_prec12_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometry and the Unit Circle.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_prec12_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_prec12_ch2",
+              "name": "Trigonometric Functions and Graphs",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_bc_prec12_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometric Functions and Graphs.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometric Functions and Graphs.",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometric Functions and Graphs."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_prec12_ch2_fnd",
+                  "title": "Foundations & Principles of Trigonometric Functions and Graphs",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometric Functions and Graphs.",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometric Functions and Graphs.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_prec12_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometric Functions and Graphs.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_prec12_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometric Functions and Graphs.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_prec12_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_prec12_ch3",
+              "name": "Exponential and Logarithmic Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Exponential and Logarithmic Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Exponential and Logarithmic Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Exponential and Logarithmic Functions."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_prec12_ch3_fnd",
+                  "title": "Foundations & Principles of Exponential and Logarithmic Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Exponential and Logarithmic Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Exponential and Logarithmic Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_prec12_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Exponential and Logarithmic Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_prec12_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Exponential and Logarithmic Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_prec12_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_prec12_ch4",
+              "name": "Polynomial Functions and Equations",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Polynomial Functions and Equations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Polynomial Functions and Equations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Polynomial Functions and Equations."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_prec12_ch4_fnd",
+                  "title": "Foundations & Principles of Polynomial Functions and Equations",
+                  "description": "Core terminology, definitions, and foundational concepts of Polynomial Functions and Equations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Polynomial Functions and Equations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_prec12_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Polynomial Functions and Equations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_prec12_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Polynomial Functions and Equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_prec12_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_prec12_ch5",
+              "name": "Radical and Rational Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Radical and Rational Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Radical and Rational Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Radical and Rational Functions."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_prec12_ch5_fnd",
+                  "title": "Foundations & Principles of Radical and Rational Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Radical and Rational Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Radical and Rational Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_prec12_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Radical and Rational Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_prec12_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Radical and Rational Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_prec12_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_prec12_ch6",
+              "name": "Transformations and Operations of Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Transformations and Operations of Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Transformations and Operations of Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Transformations and Operations of Functions."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_prec12_ch6_fnd",
+                  "title": "Foundations & Principles of Transformations and Operations of Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Transformations and Operations of Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Transformations and Operations of Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_prec12_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Transformations and Operations of Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_prec12_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Transformations and Operations of Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_prec12_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "12"
+          ]
+        },
+        {
+          "id": "ca_bc_phys12",
+          "name": "Physics 12",
+          "code": "PHYS-12",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.gov.bc.ca",
+          "description": "British Columbia Ministry of Education Physics 12.",
+          "chapters": [
+            {
+              "conceptId": "ca_bc_phys12_ch1",
+              "name": "Kinematics and Dynamics in Two Dimensions",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Kinematics and Dynamics in Two Dimensions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Kinematics and Dynamics in Two Dimensions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Kinematics and Dynamics in Two Dimensions."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_phys12_ch1_fnd",
+                  "title": "Foundations & Principles of Kinematics and Dynamics in Two Dimensions",
+                  "description": "Core terminology, definitions, and foundational concepts of Kinematics and Dynamics in Two Dimensions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Kinematics and Dynamics in Two Dimensions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_phys12_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Kinematics and Dynamics in Two Dimensions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_phys12_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Kinematics and Dynamics in Two Dimensions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_phys12_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_phys12_ch2",
+              "name": "Energy, Momentum and Impulse Conservation",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ca_bc_phys12_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Energy, Momentum and Impulse Conservation.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Energy, Momentum and Impulse Conservation.",
+                "Solve standard curriculum problems and analyze worked exam questions for Energy, Momentum and Impulse Conservation."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_phys12_ch2_fnd",
+                  "title": "Foundations & Principles of Energy, Momentum and Impulse Conservation",
+                  "description": "Core terminology, definitions, and foundational concepts of Energy, Momentum and Impulse Conservation.",
+                  "learningObjectives": "Define terminology and fundamental laws of Energy, Momentum and Impulse Conservation.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_phys12_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Energy, Momentum and Impulse Conservation.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_phys12_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Energy, Momentum and Impulse Conservation.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_phys12_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_phys12_ch3",
+              "name": "Static Equilibrium and Torque Analysis",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_bc_phys12_ch1"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Static Equilibrium and Torque Analysis.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Static Equilibrium and Torque Analysis.",
+                "Solve standard curriculum problems and analyze worked exam questions for Static Equilibrium and Torque Analysis."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_phys12_ch3_fnd",
+                  "title": "Foundations & Principles of Static Equilibrium and Torque Analysis",
+                  "description": "Core terminology, definitions, and foundational concepts of Static Equilibrium and Torque Analysis.",
+                  "learningObjectives": "Define terminology and fundamental laws of Static Equilibrium and Torque Analysis.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_phys12_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Static Equilibrium and Torque Analysis.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_phys12_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Static Equilibrium and Torque Analysis.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_phys12_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_phys12_ch4",
+              "name": "Circular Motion and Universal Gravitation",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_bc_phys12_ch1"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Circular Motion and Universal Gravitation.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Circular Motion and Universal Gravitation.",
+                "Solve standard curriculum problems and analyze worked exam questions for Circular Motion and Universal Gravitation."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_phys12_ch4_fnd",
+                  "title": "Foundations & Principles of Circular Motion and Universal Gravitation",
+                  "description": "Core terminology, definitions, and foundational concepts of Circular Motion and Universal Gravitation.",
+                  "learningObjectives": "Define terminology and fundamental laws of Circular Motion and Universal Gravitation.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_phys12_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Circular Motion and Universal Gravitation.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_phys12_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Circular Motion and Universal Gravitation.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_phys12_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_phys12_ch5",
+              "name": "Electrostatics and Electromagnetism",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ca_bc_phys12_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.gov.bc.ca",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electrostatics and Electromagnetism.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electrostatics and Electromagnetism.",
+                "Solve standard curriculum problems and analyze worked exam questions for Electrostatics and Electromagnetism."
+              ],
+              "topics": [
+                {
+                  "id": "ca_bc_phys12_ch5_fnd",
+                  "title": "Foundations & Principles of Electrostatics and Electromagnetism",
+                  "description": "Core terminology, definitions, and foundational concepts of Electrostatics and Electromagnetism.",
+                  "learningObjectives": "Define terminology and fundamental laws of Electrostatics and Electromagnetism.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ca_bc_phys12_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electrostatics and Electromagnetism.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ca_bc_phys12_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electrostatics and Electromagnetism.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ca_bc_phys12_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "12"
+          ]
+        },
+        {
+          "id": "ca_bc_k9_core",
+          "name": "BC K–9 Core (ELA, Math, Science, Social Studies & ADST)",
+          "code": "BC-K9",
+          "category": "stem",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "K-9"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.gov.bc.ca",
+          "description": "BC Big Ideas & Curricular Competencies across K–9 Literacy, Numeracy, Science, Social Studies, and ADST.",
+          "chapters": [
+            {
+              "conceptId": "ca_bc_k9_1",
+              "name": "Foundational Literacy, Numeracy, Inquiry Science & Social Studies (K–9)",
+              "topic": "K–9 Core",
+              "gradeIds": [
+                "K-9"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Develop core numeracy, scientific inquiry, and Canadian/Indigenous perspectives."
+              ],
+              "topics": [
+                "Literacy & Communication",
+                "Number Operations, Algebra & Geometry",
+                "Scientific Inquiry & Canadian History"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_bc_ela",
+          "name": "English Language Arts 10–12 (English Studies 12)",
+          "code": "BC-ELA",
+          "category": "languages",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.gov.bc.ca/curriculum/english-language-arts",
+          "description": "BC Compulsory Language Arts including Literary Studies, Composition & First Peoples Perspectives.",
+          "chapters": [
+            {
+              "conceptId": "ca_bc_ela_1",
+              "name": "Literary Analysis, Indigenous Story & Synthesis Composition (Grades 10–12)",
+              "topic": "Language Arts",
+              "gradeIds": [
+                "10",
+                "11",
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze literary devices, First Peoples texts, and synthesize multi-source arguments."
+              ],
+              "topics": [
+                "Close Reading & Literary Form",
+                "First Peoples Principles & Texts",
+                "Composition & BC Literacy Assessment Prep"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_bc_math_10_11",
+          "name": "Foundations of Math & Pre-Calculus 10–11 & Calculus 12",
+          "code": "BC-MATH",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.gov.bc.ca/curriculum/mathematics",
+          "description": "BC Graduation Math: Factoring, Polynomials, Linear/Quadratic Functions, Trigonometry & Calculus 12.",
+          "chapters": [
+            {
+              "conceptId": "ca_bc_math_10_11",
+              "name": "FMP 10 & Pre-Calculus 11: Polynomials, Radicals, Quadratics & Trig",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "10",
+                "11"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Factor polynomials, simplify radicals, solve quadratics, and apply Sine/Cosine laws."
+              ],
+              "topics": [
+                "Exponents, Polynomials & Factoring",
+                "Linear Relations & Systems",
+                "Radicals, Quadratics & Trigonometry"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_calc_12",
+              "name": "Calculus 12: Limits, Derivatives, Applications & Integration",
+              "topic": "Calculus",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Compute derivatives, related rates, optimization, and definite integrals."
+              ],
+              "topics": [
+                "Limits & Continuity",
+                "Derivatives & Applications",
+                "Integration & Differential Equations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_bc_sci_10_11",
+          "name": "Science 10, Physics 11, Chemistry 11–12 & Anatomy/Physiology 12",
+          "code": "BC-SCI",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.gov.bc.ca/curriculum/science",
+          "description": "BC Science 10 (Genetics, Chemical Reactions, Energy, Astronomy) and Grade 11–12 Sciences.",
+          "chapters": [
+            {
+              "conceptId": "ca_bc_sci_10",
+              "name": "Science 10: DNA/Genetics, Chemical Equations, Energy & Big Bang",
+              "topic": "Science",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Explain Mendelian genetics, types of chemical reactions, energy transformations, and cosmology."
+              ],
+              "topics": [
+                "Genetics & Natural Selection",
+                "Chemical Processes & Nuclear Reactions",
+                "Energy Conservation & Universe"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_chem_11_12",
+              "name": "Chemistry 11 & 12: Mole, Stoichiometry, Equilibrium, Acids/Bases & Electrochemistry",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.6,
+              "number": 2,
+              "learningObjectives": [
+                "Calculate Ksp, Ka/Kb, pH buffers, and redox electrochemical cells."
+              ],
+              "topics": [
+                "Mole Concept & Solutions (Chem 11)",
+                "Reaction Kinetics & Equilibrium (Chem 12)",
+                "Acids, Bases & Electrochemistry (Chem 12)"
+              ]
+            },
+            {
+              "conceptId": "ca_bc_bio_11_12",
+              "name": "Life Sciences 11 & Anatomy and Physiology 12",
+              "topic": "Biology",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 3,
+              "learningObjectives": [
+                "Explain taxonomy/evolution, biochemistry, DNA/protein synthesis, and human organ systems."
+              ],
+              "topics": [
+                "Evolution & Taxonomy (Bio 11)",
+                "Biochemistry, DNA & Enzymes (Bio 12)",
+                "Circulatory, Nervous, Endocrine & Excretory Systems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_bc_soc",
+          "name": "Social Studies 10, 20th Century World History 12 & Economics/Law 12",
+          "code": "BC-SOC",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.gov.bc.ca/curriculum/social-studies",
+          "description": "Canadian/Global 20th-century history, Indigenous governance, Physical Geography 12, and Law/Economics 12.",
+          "chapters": [
+            {
+              "conceptId": "ca_bc_soc_1",
+              "name": "Canadian Society, 20th Century World History, Geography & Law",
+              "topic": "Social Studies",
+              "gradeIds": [
+                "10",
+                "11",
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze Canadian federalism, Reconciliation, global conflicts, and Charter rights."
+              ],
+              "topics": [
+                "Canada 1914–Present & Governance",
+                "20th Century Geopolitics & Cold War",
+                "Physical Geography, Economics & Law 12"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca_bc_cs_adst",
+          "name": "Computer Programming 11–12, Accounting & Physical Education",
+          "code": "BC-ADST",
+          "category": "computing",
+          "requirement": "elective",
+          "gradeIds": [
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.gov.bc.ca/curriculum/adst",
+          "description": "BC ADST Coding/Data Structures, Financial Accounting 11–12, and Physical & Health Education.",
+          "chapters": [
+            {
+              "conceptId": "ca_bc_cs_1",
+              "name": "Computer Programming, Accounting Principles & Physical Health Education",
+              "topic": "ADST & PHE",
+              "gradeIds": [
+                "10",
+                "11",
+                "12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Write modular algorithms, analyze financial statements, and design personal fitness plans."
+              ],
+              "topics": [
+                "Algorithms & Software Design",
+                "Financial Accounting Basics",
+                "Physical & Health Education 10–12"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "K-9",
+          "label": "Grades K–9 (Foundational & Intermediate)",
+          "shortLabel": "Grades K–9",
+          "stageName": "K–9",
+          "sortOrder": 1
+        },
+        {
+          "id": "10",
+          "label": "Grade 10 (Graduation Program)",
+          "shortLabel": "Grade 10",
+          "stageName": "Graduation",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "11",
+          "label": "Grade 11 (Graduation Program)",
+          "shortLabel": "Grade 11",
+          "stageName": "Graduation",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "12",
+          "label": "Grade 12 (Dogwood Final)",
+          "shortLabel": "Grade 12",
+          "stageName": "Graduation",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

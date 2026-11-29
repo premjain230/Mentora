@@ -1,16 +1,17 @@
-// api/_curriculum.js
-// Server-side, read-only adapter over the existing curriculum dataset.
-//
-// There is exactly one curriculum source of truth in this repo:
-// js/learning/curriculum-data.js (590 concepts, used by Arena, onboarding and the
-// legacy Learning Hub). That file is an ES module importing createConceptV1, so it
-// cannot be require()d from a CommonJS serverless function. Rather than duplicate
-// or hand-copy the syllabus, this adapter reads and indexes that file once per
-// function instance. A test asserts the parsed concept count and required fields,
-// so a future edit to the dataset cannot silently break this path.
+// server/_curriculum.js
+// Unified Global Curriculum Adapter over:
+//   1. js/learning/curriculum-data.js (590 legacy Indian concepts — preserved 1:1 for Arena, LearningHub & existing user progress)
+//   2. server/_curriculum-catalog.js (modular per-country catalogs in lib/learning/curriculum/catalog/*.json)
+//   3. lib/learning/curriculum/global-curriculum.json (15 countries metadata)
 
 const fs = require("fs");
 const path = require("path");
+const {
+  buildNormalizedCatalog,
+  resolveGradeMatch,
+  subjectMatchesGrade,
+  chapterMatchesGrade,
+} = require("./_curriculum-catalog");
 
 const TRACKS = {
   maharashtra: {
@@ -72,16 +73,47 @@ const SUBJECT_ORDER = [
   "Mathematics - Part 2",
   "Mathematics - Part 1 (Algebra)",
   "Mathematics - Part 2 (Geometry)",
+  "Applied Mathematics",
+  "English",
+  "English Core",
+  "Hindi",
+  "Marathi",
   "History",
   "Political Science",
+  "History and Political Science",
   "Geography",
   "Social Science",
-  "English",
+  "Economics",
+  "Accountancy",
+  "Book-Keeping and Accountancy",
+  "Business Studies",
+  "Organisation of Commerce and Management (OCM)",
+  "Secretarial Practice (SP)",
+  "Computer Science",
+  "Computer Applications / Information Technology",
+  "Informatics Practices",
+  "Information Technology (IT)",
+  "Psychology",
+  "Sociology",
+  "Physical Education",
+  "Fine Arts / Painting",
 ];
 
 function subjectRank(subject) {
   const i = SUBJECT_ORDER.indexOf(subject);
   return i === -1 ? 999 : i;
+}
+
+function inferSubjectCategory(name) {
+  const s = String(name || "").toLowerCase();
+  if (/phys|chem|bio|science|environment|earth|botany|zoology/.test(s)) return "sciences";
+  if (/math|calc|alg|geom|stat|numeracy/.test(s)) return "mathematics";
+  if (/comput|informat|ict|digital|software|cyber|coding/.test(s)) return "computing";
+  if (/account|econom|business|commerce|financ|secretarial|ocm|marketing/.test(s)) return "business_economics";
+  if (/english|hindi|marathi|urdu|bangla|arabic|french|spanish|gaeilge|irish|bahasa|melayu|sanskrit|mother tongue|language|literature/.test(s)) return "languages";
+  if (/physical ed|health|pdhpe|kinesiology|life orientation|wellbeing/.test(s)) return "health_pe";
+  if (/art|music|drama|design/.test(s)) return "arts";
+  return "humanities";
 }
 
 function parseString(body, key) {
@@ -153,7 +185,14 @@ function loadConcepts() {
   return concepts;
 }
 
-const { INTERNATIONAL_CURRICULUM } = require("./_international-curriculum");
+const { internationalMap: INTERNATIONAL_CURRICULUM, trackById: CATALOG_TRACK_BY_ID, tracksByCountry: CATALOG_TRACKS_BY_COUNTRY, tracks: ALL_CATALOG_TRACKS } = buildNormalizedCatalog();
+
+let globalCurriculumData = null;
+try {
+  globalCurriculumData = require("../lib/learning/curriculum/global-curriculum.json");
+} catch (_) {
+  globalCurriculumData = { countries: [], tracks: [] };
+}
 
 function getConcept(conceptId) {
   loadConcepts();
@@ -161,9 +200,9 @@ function getConcept(conceptId) {
   const found = conceptById.get(idStr);
   if (found) return found;
 
-  // Search across international curriculum
+  // Search across modular global curriculum catalog (all 38 tracks)
   for (const [trackId, data] of Object.entries(INTERNATIONAL_CURRICULUM)) {
-    for (const [subjName, chList] of Object.entries(data.chapters || {})) {
+    for (const [, chList] of Object.entries(data.chapters || {})) {
       const match = chList.find((ch) => ch.conceptId === idStr);
       if (match) {
         return {
@@ -178,16 +217,31 @@ function getConcept(conceptId) {
           verificationStatus: match.verificationStatus || "officially_verified",
           academicYear: "2026-2027",
           officialSource: match.officialSource || data.officialUrl || "",
-          estimatedMinutes: match.estimatedMinutes || 50,
+          estimatedMinutes: match.estimatedMinutes || 45,
+          summary: match.summary || "",
           learningObjectives: match.learningObjectives || [],
           topics: match.topics || [],
         };
       }
 
       // Check if idStr references a sub-topic / individual concept
-      const topicMatch = chList.find((ch) => ch.topics && ch.topics.some((t) => t.id === idStr || `${ch.conceptId}.${t.id}` === idStr || `${ch.conceptId}_${t.id}` === idStr));
+      const topicMatch = chList.find(
+        (ch) =>
+          ch.topics &&
+          ch.topics.some(
+            (t) =>
+              t.id === idStr ||
+              `${ch.conceptId}.${t.id}` === idStr ||
+              `${ch.conceptId}_${t.id}` === idStr
+          )
+      );
       if (topicMatch) {
-        const sub = topicMatch.topics.find((t) => t.id === idStr || `${topicMatch.conceptId}.${t.id}` === idStr || `${topicMatch.conceptId}_${t.id}` === idStr);
+        const sub = topicMatch.topics.find(
+          (t) =>
+            t.id === idStr ||
+            `${topicMatch.conceptId}.${t.id}` === idStr ||
+            `${topicMatch.conceptId}_${t.id}` === idStr
+        );
         return {
           conceptId: topicMatch.conceptId,
           subConceptId: sub.id,
@@ -213,53 +267,84 @@ function getConcept(conceptId) {
   return null;
 }
 
-let globalCurriculumData = null;
-try {
-  globalCurriculumData = require("../lib/learning/curriculum/global-curriculum.json");
-} catch (_) {
-  globalCurriculumData = { countries: [], tracks: [] };
-}
-
-function listCountries() {
-  return globalCurriculumData?.countries || [];
+function listCountries({ includeInternational = false } = {}) {
+  const base = globalCurriculumData?.countries || [];
+  if (!includeInternational) return base;
+  if (base.some((c) => c.code === "INTL")) return base;
+  return [...base, getCountry("INTL")];
 }
 
 function getCountry(code) {
   if (!code) return null;
   const upper = String(code).toUpperCase();
+  if (upper === "INTL" || upper === "INTERNATIONAL") {
+    return {
+      code: "INTL",
+      name: "International Curricula (IB & Cambridge)",
+      slug: "international",
+      region: "Global",
+      defaultCurrency: "USD",
+      defaultLocale: "en-GB",
+      flagEmoji: "🌐",
+    };
+  }
   return globalCurriculumData?.countries?.find((c) => c.code === upper || c.slug === code.toLowerCase()) || null;
 }
 
+const LEGACY_ALIAS_TO_MODULAR = {
+  cbse: "in_cbse",
+  maharashtra: "in_maharashtra",
+  jee_main: "in_jee_main",
+  jee_advanced: "in_jee_advanced",
+  neet: "in_neet",
+};
+
+const MODULAR_TO_LEGACY_ALIAS = {
+  in_cbse: "cbse",
+  in_maharashtra: "maharashtra",
+  in_jee_main: "jee_main",
+  in_jee_advanced: "jee_advanced",
+  in_neet: "neet",
+};
+
 function getTrack(trackId) {
   const clean = String(trackId || "").toLowerCase();
-  if (TRACKS[clean]) return TRACKS[clean];
-  // Map legacy aliases
-  const aliasMap = {
-    in_cbse: "cbse",
-    in_maharashtra: "maharashtra",
-    in_jee_main: "jee_main",
-    in_jee_advanced: "jee_advanced",
-    in_neet: "neet",
-  };
-  if (aliasMap[clean] && TRACKS[aliasMap[clean]]) return TRACKS[aliasMap[clean]];
-
-  // Global track lookup
-  const globalTrack = globalCurriculumData?.tracks?.find((t) => t.id === clean || t.slug === clean);
-  if (globalTrack) {
-    const isAp = globalTrack.id.includes("ap");
+  if (TRACKS[clean]) {
+    const modular = CATALOG_TRACK_BY_ID.get(LEGACY_ALIAS_TO_MODULAR[clean]);
     return {
-      id: globalTrack.id,
-      label: globalTrack.name,
-      short: globalTrack.shortName,
-      countryCode: globalTrack.countryCode,
-      grades: !isAp,
-      classes: isAp ? [] : [9, 10, 11, 12],
-      notice: globalTrack.description,
-      officialUrl: globalTrack.officialUrl,
-      academicYear: globalTrack.academicYear,
-      verificationStatus: globalTrack.verificationStatus,
-      regionalConventions: globalTrack.regionalConventions,
-      hierarchyTerminology: globalTrack.hierarchyTerminology,
+      ...TRACKS[clean],
+      gradeOptions: modular?.gradeOptions || TRACKS[clean].classes.map((c) => ({ id: String(c), label: `Class ${c}`, shortLabel: `Class ${c}`, numericGrade: c })),
+      hierarchyTerminology: modular?.hierarchyTerminology || {
+        stageLabel: "Stage",
+        gradeLabel: "Class",
+        subjectLabel: "Subject",
+        chapterLabel: "Chapter",
+        lessonLabel: "Topic",
+      },
+      regionalConventions: modular?.regionalConventions,
+      officialUrl: modular?.officialUrl,
+    };
+  }
+  if (MODULAR_TO_LEGACY_ALIAS[clean] && TRACKS[MODULAR_TO_LEGACY_ALIAS[clean]]) {
+    return getTrack(MODULAR_TO_LEGACY_ALIAS[clean]);
+  }
+
+  const modTrack = CATALOG_TRACK_BY_ID.get(clean) || ALL_CATALOG_TRACKS.find((t) => t.slug === clean);
+  if (modTrack) {
+    return {
+      id: modTrack.id,
+      label: modTrack.name,
+      short: modTrack.shortName,
+      countryCode: modTrack.countryCode,
+      grades: modTrack.grades,
+      classes: modTrack.classes,
+      gradeOptions: modTrack.gradeOptions,
+      notice: modTrack.description || null,
+      officialUrl: modTrack.officialUrl,
+      academicYear: modTrack.academicYear,
+      verificationStatus: modTrack.verificationStatus,
+      regionalConventions: modTrack.regionalConventions,
+      hierarchyTerminology: modTrack.hierarchyTerminology,
     };
   }
   return null;
@@ -276,66 +361,85 @@ function countForTrack(track) {
   for (const concept of loadConcepts()) {
     if (classes.some((cls) => matchesTrack(concept, track, cls))) count += 1;
   }
+  // Add expanded modular chapters for Indian tracks
+  const modId = LEGACY_ALIAS_TO_MODULAR[track.id] || track.id;
+  const modTrack = CATALOG_TRACK_BY_ID.get(modId);
+  if (modTrack) {
+    for (const chList of Object.values(modTrack.chapters || {})) {
+      count += chList.length;
+    }
+  }
   trackCountCache.set(track.id, count);
   return count;
+}
+
+function modularTrackChapterCount(modTrack) {
+  if (!modTrack) return 0;
+  return Object.values(modTrack.chapters || {}).reduce((acc, list) => acc + list.length, 0);
+}
+
+function formatTrackSummary(t) {
+  return {
+    id: t.id,
+    label: t.name,
+    short: t.shortName,
+    grades: t.grades,
+    classes: t.classes,
+    gradeOptions: t.gradeOptions,
+    notice: t.description || null,
+    chapterCount: modularTrackChapterCount(t),
+    subjectCount: (t.subjects || []).length,
+    countryCode: t.countryCode,
+    academicYear: t.academicYear,
+    verificationStatus: t.verificationStatus,
+    officialUrl: t.officialUrl,
+    regionalConventions: t.regionalConventions,
+    hierarchyTerminology: t.hierarchyTerminology,
+  };
 }
 
 function listTracks(options) {
   if (options && options.countryCode) {
     const cc = String(options.countryCode).toUpperCase();
     if (cc === "IN") {
-      return Object.values(TRACKS).map((t) => ({
-        id: t.id,
-        label: t.label,
-        short: t.short,
-        grades: t.grades,
-        classes: t.classes,
-        notice: t.notice || null,
-        chapterCount: countForTrack(t),
-        countryCode: "IN",
-        academicYear: "2026-2027",
-        verificationStatus: "officially_verified",
-        officialUrl:
-          t.id === "maharashtra"
-            ? "https://mahahsscboard.in"
-            : t.id === "cbse"
-            ? "https://www.cbse.gov.in"
-            : t.id === "jee_main" || t.id === "jee_advanced"
-            ? "https://jeemain.nta.nic.in"
-            : "https://neet.nta.nic.in",
-      }));
+      const legacyMapped = Object.values(TRACKS).map((t) => {
+        const mod = CATALOG_TRACK_BY_ID.get(LEGACY_ALIAS_TO_MODULAR[t.id]);
+        return {
+          id: t.id,
+          label: t.label,
+          short: t.short,
+          grades: t.grades,
+          classes: t.classes,
+          gradeOptions: mod?.gradeOptions || t.classes.map((c) => ({ id: String(c), label: `Class ${c}`, shortLabel: `Class ${c}`, numericGrade: c })),
+          notice: t.notice || null,
+          chapterCount: countForTrack(t),
+          countryCode: "IN",
+          academicYear: "2026-2027",
+          verificationStatus: "officially_verified",
+          hierarchyTerminology: mod?.hierarchyTerminology,
+          officialUrl:
+            t.id === "maharashtra"
+              ? "https://mahahsscboard.in"
+              : t.id === "cbse"
+              ? "https://www.cbse.gov.in"
+              : t.id === "jee_main" || t.id === "jee_advanced"
+              ? "https://jeemain.nta.nic.in"
+              : "https://neet.nta.nic.in",
+        };
+      });
+      // Append non-legacy Indian boards (NCERT Primary/Middle 1-8 and CISCE ICSE/ISC)
+      const extraIndian = (CATALOG_TRACKS_BY_COUNTRY.get("IN") || [])
+        .filter((t) => !MODULAR_TO_LEGACY_ALIAS[t.id])
+        .map(formatTrackSummary);
+      return [...legacyMapped, ...extraIndian];
     }
-    const filtered = (globalCurriculumData?.tracks || []).filter((t) => t.countryCode === cc);
-    return filtered.map((t) => ({
-      id: t.id,
-      label: t.name,
-      short: t.shortName,
-      grades: true,
-      classes: [9, 10, 11, 12],
-      notice: t.description || null,
-      chapterCount: 12,
-      countryCode: t.countryCode,
-      academicYear: t.academicYear,
-      verificationStatus: t.verificationStatus,
-      officialUrl: t.officialUrl,
-      regionalConventions: t.regionalConventions,
-      hierarchyTerminology: t.hierarchyTerminology,
-    }));
+
+    const filtered = CATALOG_TRACKS_BY_COUNTRY.get(cc) || [];
+    return filtered.map(formatTrackSummary);
   }
 
   if (options && options.global) {
-    return (globalCurriculumData?.tracks || []).map((t) => ({
-      id: t.id,
-      label: t.name,
-      short: t.shortName,
-      grades: true,
-      classes: [9, 10, 11, 12],
-      notice: t.description || null,
-      chapterCount: 12,
-      countryCode: t.countryCode,
-      academicYear: t.academicYear,
-      verificationStatus: t.verificationStatus,
-    }));
+    return ALL_CATALOG_TRACKS.map(formatTrackSummary);
   }
 
   // Default: exact 5 Indian tracks for backward compatibility
@@ -434,51 +538,130 @@ function difficultyLabel(d) {
   return "Challenging";
 }
 
-function getChapters({ trackId, classNum, subject, query }) {
+function getModularTrack(trackId) {
+  const track = getTrack(trackId);
+  if (!track) return null;
+  const modId = LEGACY_ALIAS_TO_MODULAR[track.id] || track.id;
+  return CATALOG_TRACK_BY_ID.get(modId) || null;
+}
+
+function getChapters({ trackId, classNum, gradeId, subject, query }) {
   const track = getTrack(trackId);
   if (!track || !subject) return [];
-  if (INTERNATIONAL_CURRICULUM[track.id]) {
-    const list = INTERNATIONAL_CURRICULUM[track.id].chapters[subject] || [];
-    const q = String(query || "").trim().toLowerCase();
-    if (!q) return list;
-    return list.filter((c) => c.name.toLowerCase().includes(q) || c.topic.toLowerCase().includes(q));
+
+  const modTrack = getModularTrack(track.id);
+  const gradeInput = gradeId ?? classNum;
+  const resolvedGrade = modTrack ? resolveGradeMatch(modTrack, gradeInput) : null;
+  const q = String(query || "").trim().toLowerCase();
+
+  // Check legacy curriculum-data.js first for Indian legacy tracks
+  if (TRACKS[track.id]) {
+    const legacyFiltered = filterConcepts({ trackId: track.id, classNum: resolvedGrade?.numericGrade || classNum, subject, query });
+    if (legacyFiltered.length > 0) {
+      return topologicalChapters(legacyFiltered).map((c, index) => ({
+        conceptId: c.conceptId,
+        name: c.name,
+        subject: c.subject,
+        topic: c.topic,
+        difficulty: c.difficulty,
+        difficultyLabel: difficultyLabel(c.difficulty),
+        prerequisites: c.prerequisites,
+        number: index + 1,
+      }));
+    }
   }
-  const filtered = filterConcepts({ trackId, classNum, subject, query });
-  return topologicalChapters(filtered).map((c, index) => ({
-    conceptId: c.conceptId,
-    name: c.name,
-    subject: c.subject,
-    topic: c.topic,
-    difficulty: c.difficulty,
-    difficultyLabel: difficultyLabel(c.difficulty),
-    prerequisites: c.prerequisites,
-    number: index + 1,
-  }));
+
+  if (modTrack) {
+    let list = modTrack.chapters[subject];
+    if (!list) {
+      const subjLower = String(subject).toLowerCase();
+      const matchedKey = Object.keys(modTrack.chapters).find((k) => k.toLowerCase() === subjLower);
+      list = matchedKey ? modTrack.chapters[matchedKey] : [];
+    }
+    let filtered = resolvedGrade ? list.filter((ch) => chapterMatchesGrade(ch, resolvedGrade)) : list;
+    if (resolvedGrade && filtered.length === 0 && list.length > 0) {
+      // Only fall back if the subject itself applies to this grade
+      const subjObj = (modTrack.subjects || []).find((s) => s.name.toLowerCase() === String(subject).toLowerCase());
+      if (!subjObj || subjectMatchesGrade(subjObj, resolvedGrade)) {
+        filtered = list;
+      }
+    }
+    if (!q) return filtered;
+    return filtered.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        (c.topic && c.topic.toLowerCase().includes(q)) ||
+        (c.topics && c.topics.some((t) => t.title.toLowerCase().includes(q)))
+    );
+  }
+
+  return [];
 }
 
-function listSubjects({ trackId, classNum }) {
+function listSubjects({ trackId, classNum, gradeId }) {
   const track = getTrack(trackId);
   if (!track) return [];
-  if (INTERNATIONAL_CURRICULUM[track.id]) {
-    return INTERNATIONAL_CURRICULUM[track.id].subjects;
+
+  const modTrack = getModularTrack(track.id);
+  const gradeInput = gradeId ?? classNum;
+  const resolvedGrade = modTrack ? resolveGradeMatch(modTrack, gradeInput) : null;
+
+  if (TRACKS[track.id]) {
+    const cls = track.grades ? Number(resolvedGrade?.numericGrade || classNum) || null : null;
+    if (track.grades && !cls) return [];
+    const seen = new Map();
+    for (const c of loadConcepts()) {
+      if (!matchesTrack(c, track, cls)) continue;
+      seen.set(c.subject, (seen.get(c.subject) || 0) + 1);
+    }
+    const out = [...seen.entries()].map(([name, count]) => ({
+      name,
+      count,
+      category: inferSubjectCategory(name),
+      requirement: /english/i.test(name) || !track.grades ? "mandatory" : "elective",
+      verificationStatus: "officially_verified",
+    }));
+
+    // Merge expanded modular subjects for CBSE & Maharashtra (e.g. Class 9 SST, English, Hindi, Class 12 Econ, MH Commerce/Arts)
+    if (modTrack) {
+      const existingNames = new Set(out.map((s) => s.name.toLowerCase()));
+      for (const ms of modTrack.subjects || []) {
+        if (resolvedGrade && !subjectMatchesGrade(ms, resolvedGrade)) continue;
+        if (existingNames.has(ms.name.toLowerCase())) continue;
+        const chs = modTrack.chapters[ms.name] || [];
+        const gradeChs = resolvedGrade ? chs.filter((ch) => chapterMatchesGrade(ch, resolvedGrade)) : chs;
+        out.push({
+          ...ms,
+          count: gradeChs.length || chs.length || ms.count,
+        });
+      }
+    }
+
+    return out.sort((a, b) => subjectRank(a.name) - subjectRank(b.name) || a.name.localeCompare(b.name));
   }
-  const cls = track.grades ? Number(classNum) || null : null;
-  if (track.grades && !cls) return [];
-  const seen = new Map();
-  for (const c of loadConcepts()) {
-    if (!matchesTrack(c, track, cls)) continue;
-    seen.set(c.subject, (seen.get(c.subject) || 0) + 1);
+
+  if (modTrack) {
+    const subjs = (modTrack.subjects || []).filter((s) => subjectMatchesGrade(s, resolvedGrade));
+    return subjs.map((s) => {
+      const chs = modTrack.chapters[s.name] || [];
+      const count = resolvedGrade
+        ? chs.filter((ch) => chapterMatchesGrade(ch, resolvedGrade)).length || chs.length
+        : chs.length || s.count;
+      return {
+        ...s,
+        count,
+      };
+    });
   }
-  return [...seen.entries()]
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => subjectRank(a.name) - subjectRank(b.name) || a.name.localeCompare(b.name));
+
+  return [];
 }
 
-function getCatalog({ countryCode, trackId, classNum, subject, query, step } = {}) {
+function getCatalog({ countryCode, trackId, classNum, gradeId, subject, query, step, allCountries = false } = {}) {
   if (step === "country" || countryCode === "all") {
     return {
       step: "country",
-      countries: listCountries(),
+      countries: listCountries({ includeInternational: Boolean(allCountries || countryCode === "all") }),
     };
   }
   if (countryCode && !trackId) {
@@ -492,47 +675,61 @@ function getCatalog({ countryCode, trackId, classNum, subject, query, step } = {
   if (!track) {
     return { step: "board", tracks: listTracks() };
   }
-  // For international tracks that don't need classNum filter or where classNum is null
-  if (INTERNATIONAL_CURRICULUM[track.id]) {
-    if (!subject) {
-      return {
-        step: "subject",
-        track: { id: track.id, label: track.label, short: track.short, grades: track.grades, classes: track.classes, notice: track.notice || null },
-        classNum: classNum || null,
-        subjects: listSubjects({ trackId: track.id, classNum }),
-      };
-    }
+
+  const modTrack = getModularTrack(track.id);
+  const gradeInput = gradeId ?? classNum;
+  const resolvedGrade = modTrack ? resolveGradeMatch(modTrack, gradeInput) : null;
+
+  const trackMeta = {
+    id: track.id,
+    label: track.label,
+    short: track.short,
+    grades: track.grades,
+    classes: track.classes,
+    gradeOptions: (track.gradeOptions || []).map((g) => ({
+      ...g,
+      subjectCount: modTrack
+        ? (modTrack.subjects || []).filter((s) => subjectMatchesGrade(s, g)).length
+        : undefined,
+    })),
+    hierarchyTerminology: track.hierarchyTerminology,
+    officialUrl: track.officialUrl,
+    verificationStatus: track.verificationStatus,
+    notice: track.notice || null,
+  };
+
+  if (track.grades && !gradeInput) {
     return {
-      step: "chapter",
-      track: { id: track.id, label: track.label, short: track.short, grades: track.grades, classes: track.classes, notice: track.notice || null },
-      classNum: classNum || null,
-      subject,
-      chapters: getChapters({ trackId: track.id, classNum, subject, query }),
+      step: "class",
+      track: trackMeta,
+      classes: track.classes,
+      gradeOptions: trackMeta.gradeOptions,
     };
   }
 
-  const cls = track.grades ? Number(classNum) || null : null;
-  if (track.grades && !cls) {
-    return {
-      step: "class",
-      track: { id: track.id, label: track.label, grades: true, classes: track.classes, notice: track.notice || null },
-      classes: track.classes,
-    };
-  }
+  const effectiveClassNum = resolvedGrade
+    ? resolvedGrade.numericGrade ?? resolvedGrade.id
+    : Number(classNum) || null;
+
   if (!subject) {
     return {
       step: "subject",
-      track: { id: track.id, label: track.label, short: track.short, grades: track.grades, classes: track.classes, notice: track.notice || null },
-      classNum: cls,
-      subjects: listSubjects({ trackId: track.id, classNum: cls }),
+      track: trackMeta,
+      classNum: effectiveClassNum,
+      gradeId: resolvedGrade?.id || (gradeInput ? String(gradeInput) : null),
+      gradeLabel: resolvedGrade?.label || (effectiveClassNum ? `Class ${effectiveClassNum}` : null),
+      subjects: listSubjects({ trackId: track.id, classNum: effectiveClassNum, gradeId: resolvedGrade?.id }),
     };
   }
+
   return {
     step: "chapter",
-    track: { id: track.id, label: track.label, short: track.short, grades: track.grades, classes: track.classes, notice: track.notice || null },
-    classNum: cls,
+    track: trackMeta,
+    classNum: effectiveClassNum,
+    gradeId: resolvedGrade?.id || (gradeInput ? String(gradeInput) : null),
+    gradeLabel: resolvedGrade?.label || (effectiveClassNum ? `Class ${effectiveClassNum}` : null),
     subject,
-    chapters: getChapters({ trackId: track.id, classNum: cls, subject, query }),
+    chapters: getChapters({ trackId: track.id, classNum: effectiveClassNum, gradeId: resolvedGrade?.id, subject, query }),
   };
 }
 
@@ -602,12 +799,6 @@ function tokenize(text) {
     .filter((t) => t.length > 1 && !STOPWORDS.has(t));
 }
 
-/**
- * Find the curriculum concept a free-text question is about. This is deliberately
- * local and deterministic — no AI call is spent on classification. It returns
- * null rather than guessing when the overlap is weak, and the caller then lets
- * the tutor generate an answer without curriculum anchoring.
- */
 function matchConcept(text, opts = {}) {
   const rawTokens = tokenize(text);
   if (!rawTokens.length) return null;
@@ -643,9 +834,8 @@ function matchConcept(text, opts = {}) {
     const matchedCandDistinctive = candidateDistinctiveName.filter((t) => querySet.has(t)).length;
     const cleanName = c.name.toLowerCase().replace(/[^a-z0-9\s]+/g, " ");
     const isPhraseMatch = cleanName.includes(cleanQuery) || (cleanQuery.length > 8 && cleanQuery.includes(cleanName));
-    const candDistinctiveCoverage = candidateDistinctiveName.length > 0 ? (matchedCandDistinctive / candidateDistinctiveName.length) : 0;
+    const candDistinctiveCoverage = candidateDistinctiveName.length > 0 ? matchedCandDistinctive / candidateDistinctiveName.length : 0;
 
-    // Require substantive connection to candidate topic
     if (!isPhraseMatch && candDistinctiveCoverage < 0.4 && matchedDistinctive < 2) {
       continue;
     }
@@ -693,7 +883,7 @@ function searchCurriculum({ query, countryCode, limit = 25 } = {}) {
   const ccFilter = countryCode ? String(countryCode).toUpperCase() : null;
 
   // 1. Search Countries
-  for (const c of listCountries()) {
+  for (const c of [...listCountries(), getCountry("INTL")]) {
     if (ccFilter && c.code !== ccFilter) continue;
     if (c.name.toLowerCase().includes(q) || c.code.toLowerCase() === q) {
       results.push({
@@ -728,35 +918,34 @@ function searchCurriculum({ query, countryCode, limit = 25 } = {}) {
     }
   }
 
-  // 3. Search International Subjects, Chapters & Subtopics
+  // 3. Search Modular Subjects, Chapters & Subtopics
   for (const [tId, trackData] of Object.entries(INTERNATIONAL_CURRICULUM)) {
     const track = getTrack(tId);
     if (ccFilter && track?.countryCode && track.countryCode !== ccFilter) continue;
     const country = getCountry(track?.countryCode);
     const flag = country?.flagEmoji || "🌍";
 
-    // Subjects
     for (const subj of trackData.subjects || []) {
       if (subj.name.toLowerCase().includes(q) || (subj.code && subj.code.toLowerCase().includes(q))) {
         results.push({
           type: "subject",
           id: `${tId}.${subj.name}`,
           title: subj.name,
-          sub: `${flag} ${track?.label || tId} · ${subj.code ? subj.code + " · " : ""}${subj.count || 5}+ Chapters`,
+          sub: `${flag} ${track?.label || tId} · ${subj.code ? subj.code + " · " : ""}${subj.count || 1} Chapters`,
           countryCode: track?.countryCode,
           countryName: country?.name,
           flag,
           trackId: tId,
           trackName: track?.label,
           subject: subj.name,
+          gradeIds: subj.gradeIds || [],
         });
       }
     }
 
-    // Chapters & Topics
     for (const [sName, chList] of Object.entries(trackData.chapters || {})) {
       for (const ch of chList) {
-        const chMatches = ch.name.toLowerCase().includes(q) || ch.topic.toLowerCase().includes(q);
+        const chMatches = ch.name.toLowerCase().includes(q) || (ch.topic && ch.topic.toLowerCase().includes(q));
         if (chMatches) {
           results.push({
             type: "chapter",
@@ -773,10 +962,10 @@ function searchCurriculum({ query, countryCode, limit = 25 } = {}) {
             chapterId: ch.conceptId,
             chapterName: ch.name,
             difficultyLabel: ch.difficultyLabel,
+            gradeIds: ch.gradeIds || [],
           });
         }
 
-        // Subtopics / Topics
         for (const top of ch.topics || []) {
           if (top.title.toLowerCase().includes(q) || (top.description && top.description.toLowerCase().includes(q))) {
             results.push({
@@ -795,6 +984,7 @@ function searchCurriculum({ query, countryCode, limit = 25 } = {}) {
               chapterId: ch.conceptId,
               chapterName: ch.name,
               topicName: top.title,
+              gradeIds: ch.gradeIds || [],
             });
           }
         }
@@ -829,7 +1019,11 @@ function searchCurriculum({ query, countryCode, limit = 25 } = {}) {
 
 function curriculumStats() {
   loadConcepts();
-  return { concepts: conceptCache.length, tracks: Object.keys(TRACKS).length };
+  return {
+    concepts: conceptCache.length,
+    tracks: Object.keys(TRACKS).length,
+    globalTracks: ALL_CATALOG_TRACKS.length,
+  };
 }
 
 module.exports = {

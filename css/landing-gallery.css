@@ -72,31 +72,7 @@
 }
 
 /* ── Navbar Refinements for Gallery Calm ───────────────────────────────────── */
-.nav-wrap .nav-actions .btn {
-  border-radius: 9999px;
-  min-height: 36px;
-  padding: 0 16px;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-
-.nav-wrap .nav-actions .btn-primary {
-  background: var(--la-text);
-  color: var(--la-bg);
-  border-color: var(--la-text);
-  font-weight: 600;
-}
-
-.nav-wrap .nav-actions .btn-secondary {
-  background: transparent;
-  color: var(--la-muted);
-  border: 1px solid var(--la-line-strong);
-}
-
-.nav-wrap .nav-actions .btn-secondary:hover {
-  color: var(--la-text);
-  background: var(--la-surface-2);
-}
+/* Base Liquid Glass navbar styling lives in app/globals.css for all public pages. */
 
 /* ── Section Rhythm & Editorial Headings ───────────────────────────────────── */
 .land-section {

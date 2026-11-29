@@ -203,7 +203,9 @@ async function runAll() {
     assert.strictEqual(sgCatalog.country.code, "SG");
     assert(sgCatalog.tracks.some((t) => t.id === "sg_secondary"));
 
-    const sgSubjs = getCatalog({ trackId: "sg_secondary" });
+    const sgGrades = getCatalog({ trackId: "sg_secondary" });
+    assert.strictEqual(sgGrades.step, "class");
+    const sgSubjs = getCatalog({ trackId: "sg_secondary", gradeId: "Sec 3" });
     assert(sgSubjs.subjects.some((s) => s.name.includes("Pure Physics")));
   });
 

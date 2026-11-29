@@ -1,0 +1,2128 @@
+{
+  "countryCode": "SA",
+  "countryName": "Saudi Arabia",
+  "tracks": [
+    {
+      "id": "sa_moe_primary_intermediate",
+      "countryCode": "SA",
+      "name": "Saudi Ministry of Education (Primary & Intermediate Grades 1–9)",
+      "shortName": "Saudi MoE (Grades 1–9)",
+      "slug": "saudi-moe-primary-intermediate",
+      "authorityType": "national_curriculum",
+      "description": "Saudi national curriculum for Primary (Grades 1–6) and Intermediate (Grades 7–9) across Mathematics, Science, Arabic, English, Islamic Studies, Social Studies & Digital Skills.",
+      "officialUrl": "https://moe.gov.sa",
+      "academicYear": "2026-2027",
+      "verificationStatus": "partially_verified",
+      "supportedLocales": [
+        "en-SA",
+        "ar-SA"
+      ],
+      "regionalConventions": {
+        "locale": "en-SA",
+        "spellingVariant": "en-US",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "SAR",
+        "currencyCode": "SAR",
+        "mathTerminology": {
+          "divisionOfOperations": "PEMDAS",
+          "slope": "slope",
+          "trapezoid": "trapezoid",
+          "radicals": "radicals",
+          "reviewTerm": "review",
+          "gradingTerm": "points"
+        },
+        "examQuestionStyle": "Ministerial exams and Qiyas Tahsili / GAT format preparation."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "School Stage",
+        "gradeLabel": "Grade",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Unit",
+        "lessonLabel": "Lesson"
+      },
+      "grades": [
+        {
+          "id": "Grades 1-6",
+          "label": "Primary Stage (Grades 1–6)",
+          "shortLabel": "Primary (1–6)",
+          "stageName": "Primary",
+          "sortOrder": 1
+        },
+        {
+          "id": "Grades 7-9",
+          "label": "Intermediate Stage (Grades 7–9)",
+          "shortLabel": "Intermediate (7–9)",
+          "stageName": "Intermediate",
+          "sortOrder": 7
+        }
+      ],
+      "subjects": [
+        {
+          "id": "sa_pi_math",
+          "name": "Mathematics (الرياضيات — Grades 1–9)",
+          "code": "SA-MATH-19",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grades 1-6",
+            "Grades 7-9"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Arithmetic, Fractions, Ratios, Algebra, Equations, Geometry, Congruence & Probability.",
+          "chapters": [
+            {
+              "conceptId": "sa_pi_math_1",
+              "name": "Operations, Fractions, Proportions, Linear Equations & Geometry (G1–9)",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Grades 1-6",
+                "Grades 7-9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Solve proportional reasoning, linear equations, and geometric congruence problems."
+              ],
+              "topics": [
+                "Whole Numbers, Fractions & Ratios",
+                "Integers & Linear Equations",
+                "Geometry, Pythagoras & Statistics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sa_pi_science",
+          "name": "Science (العلوم — Grades 1–9)",
+          "code": "SA-SCI-19",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grades 1-6",
+            "Grades 7-9"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Life Science, Earth & Space, Matter, Chemical Reactions, Forces, Motion & Electricity.",
+          "chapters": [
+            {
+              "conceptId": "sa_pi_sci_1",
+              "name": "Cells, Matter, Chemical Reactions, Forces & Earth Systems (G1–9)",
+              "topic": "Science",
+              "gradeIds": [
+                "Grades 1-6",
+                "Grades 7-9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Explain cell structure, states of matter, Newton's laws, and plate tectonics."
+              ],
+              "topics": [
+                "Organisms, Cells & Ecosystems",
+                "Matter, Atoms & Chemical Changes",
+                "Motion, Forces, Electricity & Earth"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sa_pi_lang_soc",
+          "name": "Arabic (لغتي), English, Islamic Studies, Social Studies & Digital Skills",
+          "code": "SA-CORE-19",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grades 1-6",
+            "Grades 7-9"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Core language literacy, Saudi history & geography, Islamic values, and Digital Skills (التقنية الرقمية).",
+          "chapters": [
+            {
+              "conceptId": "sa_pi_lang_1",
+              "name": "Arabic Grammar (Lughati), English & Digital Skills (Grades 1–9)",
+              "topic": "Languages & Tech",
+              "gradeIds": [
+                "Grades 1-6",
+                "Grades 7-9"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Develop Arabic/English reading & writing fluency and block/Python coding."
+              ],
+              "topics": [
+                "Arabic Lughati Grammar & Reading",
+                "English Communication & Grammar",
+                "Digital Skills & Social Studies"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sa_moe_masarat",
+      "countryCode": "SA",
+      "name": "Saudi Ministry of Education (Masarat Pathways)",
+      "shortName": "Saudi MoE Masarat",
+      "slug": "saudi-moe-masarat",
+      "authorityType": "national_curriculum",
+      "description": "Saudi secondary school pathways (General, Computer Science & Engineering, Health & Life, Business).",
+      "officialUrl": "https://moe.gov.sa",
+      "academicYear": "2026-2027",
+      "verificationStatus": "partially_verified",
+      "supportedLocales": [
+        "en-SA",
+        "ar-SA"
+      ],
+      "regionalConventions": {
+        "locale": "en-SA",
+        "spellingVariant": "en-US",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "SAR",
+        "currencyCode": "SAR",
+        "mathTerminology": {
+          "divisionOfOperations": "PEMDAS",
+          "slope": "slope",
+          "trapezoid": "trapezoid",
+          "radicals": "radicals",
+          "reviewTerm": "review",
+          "gradingTerm": "points"
+        },
+        "examQuestionStyle": "Ministerial exams and Qiyas Tahsili / GAT format preparation."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Pathway (Masar)",
+        "gradeLabel": "Secondary Year",
+        "subjectLabel": "Course",
+        "chapterLabel": "Unit",
+        "lessonLabel": "Lesson"
+      },
+      "subjects": [
+        {
+          "id": "sa_moe_phys2",
+          "name": "Physics 2 (Computer Science & Engineering Pathway)",
+          "code": "SA-PHYS-2",
+          "category": "stem",
+          "requirement": "stream_core",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Saudi Ministry of Education Masarat Secondary Pathway Physics.",
+          "chapters": [
+            {
+              "conceptId": "sa_moe_phys2_ch1",
+              "name": "Kinematics and Motion in One and Two Dimensions",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Kinematics and Motion in One and Two Dimensions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Kinematics and Motion in One and Two Dimensions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Kinematics and Motion in One and Two Dimensions."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch1_fnd",
+                  "title": "Foundations & Principles of Kinematics and Motion in One and Two Dimensions",
+                  "description": "Core terminology, definitions, and foundational concepts of Kinematics and Motion in One and Two Dimensions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Kinematics and Motion in One and Two Dimensions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Kinematics and Motion in One and Two Dimensions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Kinematics and Motion in One and Two Dimensions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_phys2_ch2",
+              "name": "Forces, Newton's Laws, and Friction",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_phys2_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Forces, Newton's Laws, and Friction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Forces, Newton's Laws, and Friction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Forces, Newton's Laws, and Friction."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch2_fnd",
+                  "title": "Foundations & Principles of Forces, Newton's Laws, and Friction",
+                  "description": "Core terminology, definitions, and foundational concepts of Forces, Newton's Laws, and Friction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Forces, Newton's Laws, and Friction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Forces, Newton's Laws, and Friction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Forces, Newton's Laws, and Friction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_phys2_ch3",
+              "name": "Circular Motion and Universal Gravitation",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_phys2_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Circular Motion and Universal Gravitation.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Circular Motion and Universal Gravitation.",
+                "Solve standard curriculum problems and analyze worked exam questions for Circular Motion and Universal Gravitation."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch3_fnd",
+                  "title": "Foundations & Principles of Circular Motion and Universal Gravitation",
+                  "description": "Core terminology, definitions, and foundational concepts of Circular Motion and Universal Gravitation.",
+                  "learningObjectives": "Define terminology and fundamental laws of Circular Motion and Universal Gravitation.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Circular Motion and Universal Gravitation.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Circular Motion and Universal Gravitation.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_phys2_ch4",
+              "name": "Rotational Motion and Angular Momentum",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sa_moe_phys2_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Rotational Motion and Angular Momentum.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Rotational Motion and Angular Momentum.",
+                "Solve standard curriculum problems and analyze worked exam questions for Rotational Motion and Angular Momentum."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch4_fnd",
+                  "title": "Foundations & Principles of Rotational Motion and Angular Momentum",
+                  "description": "Core terminology, definitions, and foundational concepts of Rotational Motion and Angular Momentum.",
+                  "learningObjectives": "Define terminology and fundamental laws of Rotational Motion and Angular Momentum.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Rotational Motion and Angular Momentum.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Rotational Motion and Angular Momentum.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_phys2_ch5",
+              "name": "Work, Energy, and Energy Conservation",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_phys2_ch2"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Work, Energy, and Energy Conservation.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Work, Energy, and Energy Conservation.",
+                "Solve standard curriculum problems and analyze worked exam questions for Work, Energy, and Energy Conservation."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch5_fnd",
+                  "title": "Foundations & Principles of Work, Energy, and Energy Conservation",
+                  "description": "Core terminology, definitions, and foundational concepts of Work, Energy, and Energy Conservation.",
+                  "learningObjectives": "Define terminology and fundamental laws of Work, Energy, and Energy Conservation.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Work, Energy, and Energy Conservation.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Work, Energy, and Energy Conservation.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_phys2_ch6",
+              "name": "Linear Momentum and Collisions",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_phys2_ch2"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Linear Momentum and Collisions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Linear Momentum and Collisions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Linear Momentum and Collisions."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch6_fnd",
+                  "title": "Foundations & Principles of Linear Momentum and Collisions",
+                  "description": "Core terminology, definitions, and foundational concepts of Linear Momentum and Collisions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Linear Momentum and Collisions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Linear Momentum and Collisions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Linear Momentum and Collisions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_phys2_ch7",
+              "name": "Vibrations and Waves",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Vibrations and Waves.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Vibrations and Waves.",
+                "Solve standard curriculum problems and analyze worked exam questions for Vibrations and Waves."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch7_fnd",
+                  "title": "Foundations & Principles of Vibrations and Waves",
+                  "description": "Core terminology, definitions, and foundational concepts of Vibrations and Waves.",
+                  "learningObjectives": "Define terminology and fundamental laws of Vibrations and Waves.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Vibrations and Waves.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Vibrations and Waves.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_phys2_ch8",
+              "name": "Sound Waves and Acoustics",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_phys2_ch7"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Sound Waves and Acoustics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Sound Waves and Acoustics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Sound Waves and Acoustics."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch8_fnd",
+                  "title": "Foundations & Principles of Sound Waves and Acoustics",
+                  "description": "Core terminology, definitions, and foundational concepts of Sound Waves and Acoustics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Sound Waves and Acoustics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Sound Waves and Acoustics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Sound Waves and Acoustics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_phys2_ch9",
+              "name": "Fundamentals of Light and Reflection/Refraction",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_phys2_ch7"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Fundamentals of Light and Reflection/Refraction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Fundamentals of Light and Reflection/Refraction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Fundamentals of Light and Reflection/Refraction."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch9_fnd",
+                  "title": "Foundations & Principles of Fundamentals of Light and Reflection/Refraction",
+                  "description": "Core terminology, definitions, and foundational concepts of Fundamentals of Light and Reflection/Refraction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Fundamentals of Light and Reflection/Refraction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Fundamentals of Light and Reflection/Refraction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Fundamentals of Light and Reflection/Refraction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_phys2_ch10",
+              "name": "Thermal Energy and Thermodynamics",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Thermal Energy and Thermodynamics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Thermal Energy and Thermodynamics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Thermal Energy and Thermodynamics."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_phys2_ch10_fnd",
+                  "title": "Foundations & Principles of Thermal Energy and Thermodynamics",
+                  "description": "Core terminology, definitions, and foundational concepts of Thermal Energy and Thermodynamics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Thermal Energy and Thermodynamics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_phys2_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Thermal Energy and Thermodynamics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_phys2_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Thermal Energy and Thermodynamics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_phys2_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Secondary Year 1",
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ]
+        },
+        {
+          "id": "sa_moe_math3",
+          "name": "Mathematics 3 (Masarat)",
+          "code": "SA-MATH-3",
+          "category": "stem",
+          "requirement": "stream_core",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Saudi Ministry of Education Masarat Secondary Pathway Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "sa_moe_math3_ch1",
+              "name": "Functions, Polynomial and Rational Equations",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Functions, Polynomial and Rational Equations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Functions, Polynomial and Rational Equations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Functions, Polynomial and Rational Equations."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_math3_ch1_fnd",
+                  "title": "Foundations & Principles of Functions, Polynomial and Rational Equations",
+                  "description": "Core terminology, definitions, and foundational concepts of Functions, Polynomial and Rational Equations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Functions, Polynomial and Rational Equations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_math3_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Functions, Polynomial and Rational Equations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_math3_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Functions, Polynomial and Rational Equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_math3_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_math3_ch2",
+              "name": "Exponential and Logarithmic Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_math3_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Exponential and Logarithmic Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Exponential and Logarithmic Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Exponential and Logarithmic Functions."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_math3_ch2_fnd",
+                  "title": "Foundations & Principles of Exponential and Logarithmic Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Exponential and Logarithmic Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Exponential and Logarithmic Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_math3_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Exponential and Logarithmic Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_math3_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Exponential and Logarithmic Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_math3_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_math3_ch3",
+              "name": "Trigonometry, Trigonometric Graphs, and Identities",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometry, Trigonometric Graphs, and Identities.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometry, Trigonometric Graphs, and Identities.",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometry, Trigonometric Graphs, and Identities."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_math3_ch3_fnd",
+                  "title": "Foundations & Principles of Trigonometry, Trigonometric Graphs, and Identities",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometry, Trigonometric Graphs, and Identities.",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometry, Trigonometric Graphs, and Identities.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_math3_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometry, Trigonometric Graphs, and Identities.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_math3_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometry, Trigonometric Graphs, and Identities.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_math3_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_math3_ch4",
+              "name": "Vectors in 2D and 3D Systems",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Vectors in 2D and 3D Systems.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Vectors in 2D and 3D Systems.",
+                "Solve standard curriculum problems and analyze worked exam questions for Vectors in 2D and 3D Systems."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_math3_ch4_fnd",
+                  "title": "Foundations & Principles of Vectors in 2D and 3D Systems",
+                  "description": "Core terminology, definitions, and foundational concepts of Vectors in 2D and 3D Systems.",
+                  "learningObjectives": "Define terminology and fundamental laws of Vectors in 2D and 3D Systems.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_math3_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Vectors in 2D and 3D Systems.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_math3_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Vectors in 2D and 3D Systems.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_math3_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_math3_ch5",
+              "name": "Systems of Equations and Matrices",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Systems of Equations and Matrices.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Systems of Equations and Matrices.",
+                "Solve standard curriculum problems and analyze worked exam questions for Systems of Equations and Matrices."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_math3_ch5_fnd",
+                  "title": "Foundations & Principles of Systems of Equations and Matrices",
+                  "description": "Core terminology, definitions, and foundational concepts of Systems of Equations and Matrices.",
+                  "learningObjectives": "Define terminology and fundamental laws of Systems of Equations and Matrices.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_math3_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Systems of Equations and Matrices.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_math3_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Systems of Equations and Matrices.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_math3_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_math3_ch6",
+              "name": "Conic Sections and Analytic Geometry",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Conic Sections and Analytic Geometry.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Conic Sections and Analytic Geometry.",
+                "Solve standard curriculum problems and analyze worked exam questions for Conic Sections and Analytic Geometry."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_math3_ch6_fnd",
+                  "title": "Foundations & Principles of Conic Sections and Analytic Geometry",
+                  "description": "Core terminology, definitions, and foundational concepts of Conic Sections and Analytic Geometry.",
+                  "learningObjectives": "Define terminology and fundamental laws of Conic Sections and Analytic Geometry.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_math3_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Conic Sections and Analytic Geometry.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_math3_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Conic Sections and Analytic Geometry.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_math3_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_math3_ch7",
+              "name": "Sequences, Series, and Binomial Theorem",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Sequences, Series, and Binomial Theorem.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Sequences, Series, and Binomial Theorem.",
+                "Solve standard curriculum problems and analyze worked exam questions for Sequences, Series, and Binomial Theorem."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_math3_ch7_fnd",
+                  "title": "Foundations & Principles of Sequences, Series, and Binomial Theorem",
+                  "description": "Core terminology, definitions, and foundational concepts of Sequences, Series, and Binomial Theorem.",
+                  "learningObjectives": "Define terminology and fundamental laws of Sequences, Series, and Binomial Theorem.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_math3_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Sequences, Series, and Binomial Theorem.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_math3_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Sequences, Series, and Binomial Theorem.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_math3_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_math3_ch8",
+              "name": "Introduction to Limits and Differential Calculus",
+              "topic": "Calculus",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sa_moe_math3_ch1"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Introduction to Limits and Differential Calculus.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Introduction to Limits and Differential Calculus.",
+                "Solve standard curriculum problems and analyze worked exam questions for Introduction to Limits and Differential Calculus."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_math3_ch8_fnd",
+                  "title": "Foundations & Principles of Introduction to Limits and Differential Calculus",
+                  "description": "Core terminology, definitions, and foundational concepts of Introduction to Limits and Differential Calculus.",
+                  "learningObjectives": "Define terminology and fundamental laws of Introduction to Limits and Differential Calculus.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_math3_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Introduction to Limits and Differential Calculus.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_math3_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Introduction to Limits and Differential Calculus.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_math3_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Secondary Year 1",
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ]
+        },
+        {
+          "id": "sa_moe_chem",
+          "name": "Chemistry (Masarat)",
+          "code": "SA-CHEM-MAS",
+          "category": "stem",
+          "requirement": "stream_core",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Saudi Ministry of Education Masarat Secondary Pathway Chemistry.",
+          "chapters": [
+            {
+              "conceptId": "sa_moe_chem_ch1",
+              "name": "Matter, Atomic Structure, and Periodic Table Trends",
+              "topic": "Chemistry",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Matter, Atomic Structure, and Periodic Table Trends.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Matter, Atomic Structure, and Periodic Table Trends.",
+                "Solve standard curriculum problems and analyze worked exam questions for Matter, Atomic Structure, and Periodic Table Trends."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_chem_ch1_fnd",
+                  "title": "Foundations & Principles of Matter, Atomic Structure, and Periodic Table Trends",
+                  "description": "Core terminology, definitions, and foundational concepts of Matter, Atomic Structure, and Periodic Table Trends.",
+                  "learningObjectives": "Define terminology and fundamental laws of Matter, Atomic Structure, and Periodic Table Trends.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_chem_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Matter, Atomic Structure, and Periodic Table Trends.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_chem_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Matter, Atomic Structure, and Periodic Table Trends.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_chem_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_chem_ch2",
+              "name": "Chemical Bonding and Molecular Geometry",
+              "topic": "Chemistry",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_chem_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Bonding and Molecular Geometry.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Bonding and Molecular Geometry.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Bonding and Molecular Geometry."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_chem_ch2_fnd",
+                  "title": "Foundations & Principles of Chemical Bonding and Molecular Geometry",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Bonding and Molecular Geometry.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Bonding and Molecular Geometry.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_chem_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Bonding and Molecular Geometry.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_chem_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Bonding and Molecular Geometry.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_chem_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_chem_ch3",
+              "name": "Chemical Formulas and Stoichiometric Calculations",
+              "topic": "Chemistry",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_chem_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Formulas and Stoichiometric Calculations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Formulas and Stoichiometric Calculations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Formulas and Stoichiometric Calculations."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_chem_ch3_fnd",
+                  "title": "Foundations & Principles of Chemical Formulas and Stoichiometric Calculations",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Formulas and Stoichiometric Calculations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Formulas and Stoichiometric Calculations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_chem_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Formulas and Stoichiometric Calculations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_chem_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Formulas and Stoichiometric Calculations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_chem_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_chem_ch4",
+              "name": "States of Matter, Gas Laws, and Solutions",
+              "topic": "Chemistry",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of States of Matter, Gas Laws, and Solutions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of States of Matter, Gas Laws, and Solutions.",
+                "Solve standard curriculum problems and analyze worked exam questions for States of Matter, Gas Laws, and Solutions."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_chem_ch4_fnd",
+                  "title": "Foundations & Principles of States of Matter, Gas Laws, and Solutions",
+                  "description": "Core terminology, definitions, and foundational concepts of States of Matter, Gas Laws, and Solutions.",
+                  "learningObjectives": "Define terminology and fundamental laws of States of Matter, Gas Laws, and Solutions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_chem_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for States of Matter, Gas Laws, and Solutions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_chem_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for States of Matter, Gas Laws, and Solutions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_chem_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_chem_ch5",
+              "name": "Thermochemistry and Reaction Energy",
+              "topic": "Chemistry",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_chem_ch3"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Thermochemistry and Reaction Energy.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Thermochemistry and Reaction Energy.",
+                "Solve standard curriculum problems and analyze worked exam questions for Thermochemistry and Reaction Energy."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_chem_ch5_fnd",
+                  "title": "Foundations & Principles of Thermochemistry and Reaction Energy",
+                  "description": "Core terminology, definitions, and foundational concepts of Thermochemistry and Reaction Energy.",
+                  "learningObjectives": "Define terminology and fundamental laws of Thermochemistry and Reaction Energy.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_chem_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Thermochemistry and Reaction Energy.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_chem_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Thermochemistry and Reaction Energy.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_chem_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_chem_ch6",
+              "name": "Reaction Rates and Chemical Equilibrium",
+              "topic": "Chemistry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sa_moe_chem_ch5"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Reaction Rates and Chemical Equilibrium.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Reaction Rates and Chemical Equilibrium.",
+                "Solve standard curriculum problems and analyze worked exam questions for Reaction Rates and Chemical Equilibrium."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_chem_ch6_fnd",
+                  "title": "Foundations & Principles of Reaction Rates and Chemical Equilibrium",
+                  "description": "Core terminology, definitions, and foundational concepts of Reaction Rates and Chemical Equilibrium.",
+                  "learningObjectives": "Define terminology and fundamental laws of Reaction Rates and Chemical Equilibrium.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_chem_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Reaction Rates and Chemical Equilibrium.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_chem_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Reaction Rates and Chemical Equilibrium.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_chem_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_chem_ch7",
+              "name": "Acids, Bases, and Neutralization Reactions",
+              "topic": "Chemistry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sa_moe_chem_ch6"
+              ],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Acids, Bases, and Neutralization Reactions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Acids, Bases, and Neutralization Reactions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Acids, Bases, and Neutralization Reactions."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_chem_ch7_fnd",
+                  "title": "Foundations & Principles of Acids, Bases, and Neutralization Reactions",
+                  "description": "Core terminology, definitions, and foundational concepts of Acids, Bases, and Neutralization Reactions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Acids, Bases, and Neutralization Reactions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_chem_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Acids, Bases, and Neutralization Reactions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_chem_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Acids, Bases, and Neutralization Reactions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_chem_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            },
+            {
+              "conceptId": "sa_moe_chem_ch8",
+              "name": "Hydrocarbons, Functional Groups, and Polymers",
+              "topic": "Chemistry",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sa_moe_chem_ch2"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://moe.gov.sa",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Hydrocarbons, Functional Groups, and Polymers.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Hydrocarbons, Functional Groups, and Polymers.",
+                "Solve standard curriculum problems and analyze worked exam questions for Hydrocarbons, Functional Groups, and Polymers."
+              ],
+              "topics": [
+                {
+                  "id": "sa_moe_chem_ch8_fnd",
+                  "title": "Foundations & Principles of Hydrocarbons, Functional Groups, and Polymers",
+                  "description": "Core terminology, definitions, and foundational concepts of Hydrocarbons, Functional Groups, and Polymers.",
+                  "learningObjectives": "Define terminology and fundamental laws of Hydrocarbons, Functional Groups, and Polymers.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sa_moe_chem_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Hydrocarbons, Functional Groups, and Polymers.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sa_moe_chem_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Hydrocarbons, Functional Groups, and Polymers.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sa_moe_chem_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Secondary Year 1",
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ]
+        },
+        {
+          "id": "sa_mas_arabic",
+          "name": "Arabic Language & Literature (الكفايات اللغوية)",
+          "code": "MASAR-ARB",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Secondary Year 1",
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Compulsory Saudi Masarat Arabic: Grammar (Nahw), Rhetoric, Literary Criticism & Academic Writing.",
+          "chapters": [
+            {
+              "conceptId": "sa_mas_arb_1",
+              "name": "Arabic Linguistic Competencies, Syntax, Rhetoric & Composition",
+              "topic": "Arabic",
+              "gradeIds": [
+                "Secondary Year 1",
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Master Arabic grammatical cases, literary analysis, and formal essay writing."
+              ],
+              "topics": [
+                "Grammatical Syntax & Punctuation",
+                "Rhetorical Analysis (Balaghah)",
+                "Academic & Literary Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sa_mas_english",
+          "name": "English Language (Mega Goal — Masarat)",
+          "code": "MASAR-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Secondary Year 1",
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Compulsory Saudi Secondary English: Grammar, Academic Reading, Listening & STEP/IELTS alignment.",
+          "chapters": [
+            {
+              "conceptId": "sa_mas_eng_1",
+              "name": "English Grammar, Reading Comprehension & Academic Essays (Mega Goal)",
+              "topic": "English",
+              "gradeIds": [
+                "Secondary Year 1",
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Use complex clauses, passive/conditionals, and write structured essays."
+              ],
+              "topics": [
+                "Advanced Tenses & Clauses",
+                "Academic Reading & Inference",
+                "Argumentative & Business Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sa_mas_islamic_soc",
+          "name": "Islamic Studies, Social Studies & Critical Thinking",
+          "code": "MASAR-ISL-SOC",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Secondary Year 1",
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Quran/Islamic Studies, Saudi History & Vision 2030 Geography, and Critical Thinking (التفكير الناقد).",
+          "chapters": [
+            {
+              "conceptId": "sa_mas_isl_1",
+              "name": "Islamic Studies, Critical Thinking & Saudi/World History",
+              "topic": "Humanities & Ethics",
+              "gradeIds": [
+                "Secondary Year 1",
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Apply deductive/inductive reasoning, evaluate fallacies, and trace Islamic & Saudi history."
+              ],
+              "topics": [
+                "Islamic Jurisprudence & Ethics",
+                "Critical Thinking & Logic",
+                "Saudi History, Geography & Vision 2030"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sa_mas_biology",
+          "name": "Biology & Health Sciences (الأحياء وعلوم الصحة — Masarat)",
+          "code": "MASAR-BIO",
+          "category": "sciences",
+          "requirement": "stream_core",
+          "stream": "Health & Life",
+          "gradeIds": [
+            "Secondary Year 1",
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Classification, Cell Biology, Human Body Systems, Genetics, Biotechnology & Health/Life Pathway.",
+          "chapters": [
+            {
+              "conceptId": "sa_mas_bio_1",
+              "name": "Cellular Biology, Genetics, Human Anatomy & Health Systems (Tahsili)",
+              "topic": "Biology",
+              "gradeIds": [
+                "Secondary Year 1",
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Master taxonomy, cellular respiration, human physiology, and molecular genetics for Tahsili."
+              ],
+              "topics": [
+                "Taxonomy, Microorganisms & Fungi",
+                "Human Body Systems & Immunity",
+                "Genetics, DNA & Biotechnology"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sa_mas_earth",
+          "name": "Earth and Space Sciences (علم الأرض والفضاء)",
+          "code": "MASAR-ESS",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Minerals & Rocks, Plate Tectonics, Atmospheric Science, Oceanography & Astronomy.",
+          "chapters": [
+            {
+              "conceptId": "sa_mas_ess_1",
+              "name": "Geology, Plate Tectonics, Meteorology & Astronomy",
+              "topic": "Earth & Space",
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Classify igneous/sedimentary/metamorphic rocks, seismic waves, and stellar spectra."
+              ],
+              "topics": [
+                "Minerals, Rocks & Plate Tectonics",
+                "Atmosphere, Climate & Oceans",
+                "Solar System, Stars & Cosmology"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sa_mas_digital",
+          "name": "Digital Technology, Programming & Cybersecurity (التقنية الرقمية)",
+          "code": "MASAR-DIG",
+          "category": "computing",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Secondary Year 1",
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Python programming, Data Science, IoT, Artificial Intelligence, and Cybersecurity (CS & Engineering Masar).",
+          "chapters": [
+            {
+              "conceptId": "sa_mas_dig_1",
+              "name": "Python Programming, Data Science, AI & Cybersecurity",
+              "topic": "Digital Technology",
+              "gradeIds": [
+                "Secondary Year 1",
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Build Python programs, analyze datasets, and apply network security & encryption."
+              ],
+              "topics": [
+                "Python Programming & OOP",
+                "Data Science & AI Foundations",
+                "Cybersecurity, Networks & Engineering Design"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sa_mas_business",
+          "name": "Business Administration, Economics, Accounting & Financial Literacy",
+          "code": "MASAR-BUS",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Business Administration",
+          "gradeIds": [
+            "Secondary Year 2",
+            "Secondary Year 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://moe.gov.sa",
+          "description": "Business Administration Pathway: Principles of Economics, Accounting, Management, Marketing & Law.",
+          "chapters": [
+            {
+              "conceptId": "sa_mas_bus_1",
+              "name": "Principles of Economics, Accounting, Management & Financial Literacy",
+              "topic": "Business & Economics",
+              "gradeIds": [
+                "Secondary Year 2",
+                "Secondary Year 3"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare financial statements, analyze supply/demand, and evaluate management & marketing."
+              ],
+              "topics": [
+                "Micro/Macroeconomics & Financial Literacy",
+                "Accounting Principles & Statements",
+                "Business Management, Marketing & Law"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "Secondary Year 1",
+          "label": "First Secondary Year (Common Year)",
+          "shortLabel": "Year 1 (Common)",
+          "stageName": "Common First Year",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "Secondary Year 2",
+          "label": "Second Secondary Year (Masarat)",
+          "shortLabel": "Year 2 (Masarat)",
+          "stageName": "Specialized Track",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "Secondary Year 3",
+          "label": "Third Secondary Year (Graduation & Tahsili)",
+          "shortLabel": "Year 3 (Tahsili)",
+          "stageName": "Specialized Track",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

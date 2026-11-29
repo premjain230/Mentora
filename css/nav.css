@@ -6,7 +6,7 @@
 .mnav-btn{position:fixed;top:calc(12px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:44px;height:44px;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--m-bg) 85%,transparent);border:1px solid var(--m-line);border-radius:10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--m-tx);z-index:101;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
 .mnav-btn:hover{border-color:var(--m-tx3)}.mnav-btn:active{transform:scale(.96)}
 .mnav-btn svg,.mnav-close svg{width:20px;height:20px}
-@media(max-width:880px){.mnav-btn{display:flex}}
+@media(max-width:980px){.mnav-btn{display:flex}}
 
 .mnav-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s ease}
 .mnav-overlay.open{opacity:1;pointer-events:auto}
@@ -31,9 +31,9 @@
 .mnav-links a.mnav-ghost:hover{border-color:var(--m-tx3)}
 .mnav-btn:focus-visible,.mnav-close:focus-visible,.mnav-links a:focus-visible{outline:2px solid var(--m-ac);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.mnav-panel,.mnav-overlay,.mnav-btn{transition:none!important}}
-/* Orbit theme */
-.mnav-btn,.mnav-close{border-radius:6px;width:36px;height:36px}
-.mnav-panel{border-radius:12px 0 0 12px}
-.mnav-links a{border-radius:6px;min-height:38px}
+/* Liquid Glass Drawer Polish */
+.mnav-btn,.mnav-close{border-radius:9999px;width:36px;height:36px}
+.mnav-panel{border-radius:22px 0 0 22px;background:color-mix(in srgb,var(--m-bg) 78%,transparent);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+.mnav-links a{border-radius:9999px;min-height:40px;padding:0 14px}
 .mnav-links a.mnav-cta{background:var(--pill-bg,#fff);color:var(--pill-fg,#000)}
-.mnav-links a.mnav-cta:hover{background:var(--pill-bg,#fff);opacity:.88}
+.mnav-links a.mnav-cta:hover{background:var(--pill-bg,#fff);opacity:.9}

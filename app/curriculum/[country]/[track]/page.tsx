@@ -28,13 +28,26 @@ export function generateStaticParams() {
   return params;
 }
 
+const INTL_COUNTRY = {
+  code: "INTL",
+  name: "International Curricula",
+  slug: "international",
+  region: "Global",
+  flagEmoji: "🌐",
+};
+
+function findCountry(param: string) {
+  const upper = param.toUpperCase();
+  if (upper === "INTL" || param.toLowerCase() === "international") return INTL_COUNTRY;
+  return curriculumData.countries.find(
+    (c) => c.code.toUpperCase() === upper || c.slug.toLowerCase() === param.toLowerCase()
+  );
+}
+
 export function generateMetadata({ params }: PageProps) {
-  const countryCode = params.country.toUpperCase();
   const trackId = params.track.toLowerCase();
 
-  const country = curriculumData.countries.find(
-    (c) => c.code.toUpperCase() === countryCode || c.slug.toLowerCase() === params.country.toLowerCase()
-  );
+  const country = findCountry(params.country);
 
   const track = curriculumData.tracks.find(
     (t) =>
@@ -78,12 +91,9 @@ export function generateMetadata({ params }: PageProps) {
 }
 
 export default function CurriculumTrackPage({ params }: PageProps) {
-  const countryCode = params.country.toUpperCase();
   const trackId = params.track.toLowerCase();
 
-  const country = curriculumData.countries.find(
-    (c) => c.code.toUpperCase() === countryCode || c.slug.toLowerCase() === params.country.toLowerCase()
-  );
+  const country = findCountry(params.country);
 
   const track = curriculumData.tracks.find(
     (t) =>

@@ -33,9 +33,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final List<Map<String, dynamic>> _messages = [];
   String? _chatId;
   String _model = 'auto';
-  bool _tutorStructuredMode = true;
   bool _streaming = false;
-  StreamSubscription<Map<String, dynamic>>? _streamSub;
   String? _conceptId;
 
   static const _models = [
@@ -65,7 +63,6 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
-    _streamSub?.cancel();
     _inputCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
@@ -140,11 +137,7 @@ class _ChatScreenState extends State<ChatScreen> {
     await _ensureChatDoc(text);
     _persistMessage('user', text);
 
-    if (_tutorStructuredMode) {
-      await _runTutorChat(text);
-    } else {
-      await _runStreamChat();
-    }
+    await _runTutorChat(text);
   }
 
   Future<void> _runTutorChat(String question) async {
@@ -224,78 +217,7 @@ class _ChatScreenState extends State<ChatScreen> {
     return out.isNotEmpty ? out : 'No response generated.';
   }
 
-  Future<void> _runStreamChat() async {
-    final history = _messages
-        .where((m) => m['streaming'] != true && (m['content'] ?? '').toString().isNotEmpty)
-        .map((m) => {
-              'role': m['role'].toString(),
-              'content': m['content'].toString(),
-            })
-        .toList();
-
-    final msgs = <Map<String, String>>[
-      {
-        'role': 'system',
-        'content': 'You are Learning Allied, a clear, accurate AI tutor for school and competitive exams. Use markdown and LaTeX (\$...\$) for formulas.',
-      },
-      ...history,
-    ];
-
-    final acc = StringBuffer();
-    try {
-      final stream = _svc.streamChat(messages: msgs, model: _model);
-      _streamSub = stream.listen(
-        (chunk) {
-          if (!mounted) return;
-          if (chunk['event'] == 'provider_switch' && chunk['reset'] == true) {
-            acc.clear();
-            setState(() {
-              _messages.last['content'] = '';
-            });
-            return;
-          }
-          final choices = chunk['choices'];
-          if (choices is List && choices.isNotEmpty) {
-            final delta = choices.first['delta'];
-            if (delta is Map && delta['content'] != null) {
-              acc.write(delta['content'].toString());
-              setState(() {
-                _messages.last['content'] = acc.toString();
-              });
-              _scrollToBottom();
-            }
-          }
-        },
-        onError: (e) {
-          if (e is ApiException) {
-            _handleApiError(e);
-          } else {
-            _handleGenericError(e);
-          }
-        },
-        onDone: () {
-          if (!mounted) return;
-          final finalText = acc.toString().trim();
-          setState(() {
-            _messages.last['content'] = finalText.isNotEmpty ? finalText : 'No response received.';
-            _messages.last['streaming'] = false;
-            _streaming = false;
-          });
-          if (finalText.isNotEmpty) {
-            _persistMessage('assistant', finalText);
-          }
-        },
-      );
-    } on ApiException catch (e) {
-      _handleApiError(e);
-    } catch (e) {
-      _handleGenericError(e);
-    }
-  }
-
   void _stopStreaming() {
-    _streamSub?.cancel();
-    _streamSub = null;
     if (mounted) {
       setState(() {
         if (_messages.isNotEmpty) _messages.last['streaming'] = false;
@@ -484,19 +406,6 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
       body: Column(
         children: [
-          // Mode bar: Tutor (structured) vs Stream (SSE)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: LASegmentedControl<bool>(
-              value: _tutorStructuredMode,
-              items: const [
-                (true, 'Structured Tutor'),
-                (false, 'Live Stream'),
-              ],
-              onChanged: (v) => setState(() => _tutorStructuredMode = v),
-            ),
-          ),
-
           Expanded(
             child: _messages.isEmpty
                 ? _buildEmptyState(c)
@@ -590,7 +499,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          'Use Structured Tutor for guided lessons or Live Stream for direct answers.',
+          'Ask a syllabus question, work through a problem step by step, or start a practice drill.',
           textAlign: TextAlign.center,
           style: LATypo.secondary(c),
         ),

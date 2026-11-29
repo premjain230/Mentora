@@ -1,0 +1,1274 @@
+{
+  "countryCode": "NZ",
+  "countryName": "New Zealand",
+  "tracks": [
+    {
+      "id": "nz_te_mataiaho",
+      "countryCode": "NZ",
+      "name": "New Zealand Curriculum (Te Mātaiaho Years 1–10)",
+      "shortName": "Te Mātaiaho (Years 1–10)",
+      "slug": "nz-te-mataiaho-years-1-10",
+      "authorityType": "national_curriculum",
+      "description": "Refreshed New Zealand Curriculum (Te Mātaiaho) across all 8 Learning Areas for Primary & Junior Secondary (Years 1–10).",
+      "officialUrl": "https://curriculumrefresh.education.govt.nz",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-NZ",
+        "mi-NZ"
+      ],
+      "regionalConventions": {
+        "locale": "en-NZ",
+        "spellingVariant": "en-NZ",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "NZ$",
+        "currencyCode": "NZD",
+        "mathTerminology": {
+          "divisionOfOperations": "BEDMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "credits"
+        },
+        "examQuestionStyle": "Achievement standard criteria evaluated as Not Achieved, Achieved, Merit, or Excellence."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Curriculum Phase",
+        "gradeLabel": "Year Level",
+        "subjectLabel": "Learning Area",
+        "chapterLabel": "Topic / Strand",
+        "lessonLabel": "Learning Objective"
+      },
+      "grades": [
+        {
+          "id": "Years 1-6",
+          "label": "Years 1–6 (Primary)",
+          "shortLabel": "Years 1–6",
+          "stageName": "Primary",
+          "sortOrder": 1
+        },
+        {
+          "id": "Years 7-8",
+          "label": "Years 7–8 (Intermediate)",
+          "shortLabel": "Years 7–8",
+          "stageName": "Intermediate",
+          "sortOrder": 7
+        },
+        {
+          "id": "Year 9",
+          "label": "Year 9 (Junior Secondary)",
+          "shortLabel": "Year 9",
+          "stageName": "Junior Secondary",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "Year 10",
+          "label": "Year 10 (NCEA Prep)",
+          "shortLabel": "Year 10",
+          "stageName": "Junior Secondary",
+          "numericGrade": 10,
+          "sortOrder": 10
+        }
+      ],
+      "subjects": [
+        {
+          "id": "nz_tm_english",
+          "name": "English (Literacy & Communication)",
+          "code": "NZC-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "Years 1-6",
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumrefresh.education.govt.nz",
+          "description": "Structured literacy, reading comprehension, creative & formal writing, and Aotearoa literature.",
+          "chapters": [
+            {
+              "conceptId": "nz_tm_eng_1",
+              "name": "Structured Literacy, Language Features & Textual Analysis (Years 1–10)",
+              "topic": "English",
+              "gradeIds": [
+                "Years 1-6",
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze narrative/persuasive techniques and build literacy co-requisite readiness."
+              ],
+              "topics": [
+                "Phonics, Fluency & Grammar",
+                "Poetic & Narrative Techniques",
+                "Formal & Persuasive Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_tm_math",
+          "name": "Mathematics and Statistics",
+          "code": "NZC-MATH",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "Years 1-6",
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumrefresh.education.govt.nz",
+          "description": "Number, Algebra, Measurement, Geometry, Statistics, and Probability (BEDMAS).",
+          "chapters": [
+            {
+              "conceptId": "nz_tm_math_1",
+              "name": "Number, Algebra, Geometry & Statistical Enquiry (Years 1–10)",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Years 1-6",
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Solve linear/quadratic patterns, BEDMAS operations, and PPDAC statistical investigations."
+              ],
+              "topics": [
+                "Number Operations, Fractions & Percentages",
+                "Algebraic Equations & Linear Graphs",
+                "Pythagoras, Trigonometry & PPDAC Statistics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_tm_science",
+          "name": "Science (Nature of Science & Physical/Living/Earth Worlds)",
+          "code": "NZC-SCI",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "Years 1-6",
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nzcurriculum.tki.org.nz",
+          "description": "Living World, Material World, Physical World, and Planet Earth & Beyond.",
+          "chapters": [
+            {
+              "conceptId": "nz_tm_sci_1",
+              "name": "Living World, Material World, Physical World & Planet Earth (Years 1–10)",
+              "topic": "Science",
+              "gradeIds": [
+                "Years 1-6",
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Investigate ecosystems, atomic reactions, forces/electricity, and Aotearoa geology."
+              ],
+              "topics": [
+                "Cells, Ecology & Genetics",
+                "Atoms, Acids/Bases & Reactions",
+                "Forces, Energy, Circuits & Geology"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_tm_soc",
+          "name": "Social Sciences & Aotearoa New Zealand's Histories",
+          "code": "NZC-SOC",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "Years 1-6",
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://aotearoahistories.education.govt.nz",
+          "description": "Te Tiriti o Waitangi, Māori & Pacific navigation, NZ history, civics, and economic literacy.",
+          "chapters": [
+            {
+              "conceptId": "nz_tm_soc_1",
+              "name": "Aotearoa NZ Histories, Te Tiriti o Waitangi & Social Studies",
+              "topic": "Social Sciences",
+              "gradeIds": [
+                "Years 1-6",
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Understand Te Tiriti o Waitangi, Pacific migration, and NZ democratic/economic systems."
+              ],
+              "topics": [
+                "Māori & Pacific Settlement",
+                "Te Tiriti o Waitangi & Sovereignty",
+                "Civics, Geography & Enterprise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_tm_tech_arts",
+          "name": "Technology (Digital Tech), Te Reo Māori, Health & PE, and The Arts",
+          "code": "NZC-TECH-ART",
+          "category": "computing",
+          "requirement": "elective",
+          "gradeIds": [
+            "Years 1-6",
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nzcurriculum.tki.org.nz",
+          "description": "Computational thinking, coding, Te Reo Māori, Hauora (Health & PE), and Visual/Performing Arts.",
+          "chapters": [
+            {
+              "conceptId": "nz_tm_tech_1",
+              "name": "Digital Technologies, Te Reo Māori & Hauora Foundations",
+              "topic": "Tech & Languages",
+              "gradeIds": [
+                "Years 1-6",
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Apply computational thinking, Te Reo Māori greetings/tikanga, and Hauora wellbeing."
+              ],
+              "topics": [
+                "Computational Thinking & Coding",
+                "Te Reo Māori & Tikanga",
+                "Hauora (Health & PE) & Visual Arts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nz_ncea",
+      "countryCode": "NZ",
+      "name": "New Zealand NZQA & Te Mātaiaho (NCEA)",
+      "shortName": "NZQA NCEA",
+      "slug": "nzqa-ncea",
+      "authorityType": "qualification_pathway",
+      "description": "National Certificate of Educational Achievement Levels 1, 2, and 3 aligned to Te Mātaiaho.",
+      "officialUrl": "https://www.nzqa.govt.nz",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-NZ"
+      ],
+      "regionalConventions": {
+        "locale": "en-NZ",
+        "spellingVariant": "en-NZ",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "NZ$",
+        "currencyCode": "NZD",
+        "mathTerminology": {
+          "divisionOfOperations": "BEDMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "credits"
+        },
+        "examQuestionStyle": "Achievement standard criteria evaluated as Not Achieved, Achieved, Merit, or Excellence."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Curriculum Level",
+        "gradeLabel": "Year / Level",
+        "subjectLabel": "Subject Area",
+        "chapterLabel": "Achievement Standard",
+        "lessonLabel": "Learning Objective"
+      },
+      "subjects": [
+        {
+          "id": "nz_ncea_calc",
+          "name": "Mathematics with Calculus (Level 3)",
+          "code": "NCEA-L3-CALC",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz",
+          "description": "NZQA NCEA Level 3 Calculus achievement standards.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_calc_ch1",
+              "name": "Apply the Algebra of Complex Numbers in Solving Problems (AS 91577)",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.nzqa.govt.nz",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Apply the Algebra of Complex Numbers in Solving Problems (AS 91577).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Apply the Algebra of Complex Numbers in Solving Problems (AS 91577).",
+                "Solve standard curriculum problems and analyze worked exam questions for Apply the Algebra of Complex Numbers in Solving Problems (AS 91577)."
+              ],
+              "topics": [
+                {
+                  "id": "nz_ncea_calc_ch1_fnd",
+                  "title": "Foundations & Principles of Apply the Algebra of Complex Numbers in Solving Problems (AS 91577)",
+                  "description": "Core terminology, definitions, and foundational concepts of Apply the Algebra of Complex Numbers in Solving Problems (AS 91577).",
+                  "learningObjectives": "Define terminology and fundamental laws of Apply the Algebra of Complex Numbers in Solving Problems (AS 91577).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "nz_ncea_calc_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Apply the Algebra of Complex Numbers in Solving Problems (AS 91577).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "nz_ncea_calc_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Apply the Algebra of Complex Numbers in Solving Problems (AS 91577).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "nz_ncea_calc_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "NCEA Level 3"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_calc_ch2",
+              "name": "Apply Trigonometric Methods in Solving Problems (AS 91575)",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.nzqa.govt.nz",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Apply Trigonometric Methods in Solving Problems (AS 91575).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Apply Trigonometric Methods in Solving Problems (AS 91575).",
+                "Solve standard curriculum problems and analyze worked exam questions for Apply Trigonometric Methods in Solving Problems (AS 91575)."
+              ],
+              "topics": [
+                {
+                  "id": "nz_ncea_calc_ch2_fnd",
+                  "title": "Foundations & Principles of Apply Trigonometric Methods in Solving Problems (AS 91575)",
+                  "description": "Core terminology, definitions, and foundational concepts of Apply Trigonometric Methods in Solving Problems (AS 91575).",
+                  "learningObjectives": "Define terminology and fundamental laws of Apply Trigonometric Methods in Solving Problems (AS 91575).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "nz_ncea_calc_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Apply Trigonometric Methods in Solving Problems (AS 91575).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "nz_ncea_calc_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Apply Trigonometric Methods in Solving Problems (AS 91575).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "nz_ncea_calc_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "NCEA Level 3"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_calc_ch3",
+              "name": "Apply Differentiation Methods in Solving Problems (AS 91578)",
+              "topic": "Mathematics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.nzqa.govt.nz",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Apply Differentiation Methods in Solving Problems (AS 91578).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Apply Differentiation Methods in Solving Problems (AS 91578).",
+                "Solve standard curriculum problems and analyze worked exam questions for Apply Differentiation Methods in Solving Problems (AS 91578)."
+              ],
+              "topics": [
+                {
+                  "id": "nz_ncea_calc_ch3_fnd",
+                  "title": "Foundations & Principles of Apply Differentiation Methods in Solving Problems (AS 91578)",
+                  "description": "Core terminology, definitions, and foundational concepts of Apply Differentiation Methods in Solving Problems (AS 91578).",
+                  "learningObjectives": "Define terminology and fundamental laws of Apply Differentiation Methods in Solving Problems (AS 91578).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "nz_ncea_calc_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Apply Differentiation Methods in Solving Problems (AS 91578).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "nz_ncea_calc_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Apply Differentiation Methods in Solving Problems (AS 91578).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "nz_ncea_calc_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "NCEA Level 3"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_calc_ch4",
+              "name": "Apply Integration Methods in Solving Problems (AS 91579)",
+              "topic": "Mathematics",
+              "difficulty": 0.7,
+              "difficultyLabel": "Challenging",
+              "prerequisites": [
+                "nz_ncea_calc_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.nzqa.govt.nz",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Apply Integration Methods in Solving Problems (AS 91579).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Apply Integration Methods in Solving Problems (AS 91579).",
+                "Solve standard curriculum problems and analyze worked exam questions for Apply Integration Methods in Solving Problems (AS 91579)."
+              ],
+              "topics": [
+                {
+                  "id": "nz_ncea_calc_ch4_fnd",
+                  "title": "Foundations & Principles of Apply Integration Methods in Solving Problems (AS 91579)",
+                  "description": "Core terminology, definitions, and foundational concepts of Apply Integration Methods in Solving Problems (AS 91579).",
+                  "learningObjectives": "Define terminology and fundamental laws of Apply Integration Methods in Solving Problems (AS 91579).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "nz_ncea_calc_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Apply Integration Methods in Solving Problems (AS 91579).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "nz_ncea_calc_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Apply Integration Methods in Solving Problems (AS 91579).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "nz_ncea_calc_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "NCEA Level 3"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_calc_ch5",
+              "name": "Apply Systems of Simultaneous Equations in Solving Problems (AS 91587)",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.nzqa.govt.nz",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Apply Systems of Simultaneous Equations in Solving Problems (AS 91587).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Apply Systems of Simultaneous Equations in Solving Problems (AS 91587).",
+                "Solve standard curriculum problems and analyze worked exam questions for Apply Systems of Simultaneous Equations in Solving Problems (AS 91587)."
+              ],
+              "topics": [
+                {
+                  "id": "nz_ncea_calc_ch5_fnd",
+                  "title": "Foundations & Principles of Apply Systems of Simultaneous Equations in Solving Problems (AS 91587)",
+                  "description": "Core terminology, definitions, and foundational concepts of Apply Systems of Simultaneous Equations in Solving Problems (AS 91587).",
+                  "learningObjectives": "Define terminology and fundamental laws of Apply Systems of Simultaneous Equations in Solving Problems (AS 91587).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "nz_ncea_calc_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Apply Systems of Simultaneous Equations in Solving Problems (AS 91587).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "nz_ncea_calc_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Apply Systems of Simultaneous Equations in Solving Problems (AS 91587).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "nz_ncea_calc_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "NCEA Level 3"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "NCEA Level 3"
+          ]
+        },
+        {
+          "id": "nz_ncea_phys",
+          "name": "NCEA Level 3 Physics",
+          "code": "NCEA-L3-PHYS",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz",
+          "description": "NZQA NCEA Level 3 Physics achievement standards.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_phys_ch1",
+              "name": "Demonstrate Understanding of Translational and Rotational Motion (AS 91524)",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.nzqa.govt.nz",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Demonstrate Understanding of Translational and Rotational Motion (AS 91524).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Demonstrate Understanding of Translational and Rotational Motion (AS 91524).",
+                "Solve standard curriculum problems and analyze worked exam questions for Demonstrate Understanding of Translational and Rotational Motion (AS 91524)."
+              ],
+              "topics": [
+                {
+                  "id": "nz_ncea_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Demonstrate Understanding of Translational and Rotational Motion (AS 91524)",
+                  "description": "Core terminology, definitions, and foundational concepts of Demonstrate Understanding of Translational and Rotational Motion (AS 91524).",
+                  "learningObjectives": "Define terminology and fundamental laws of Demonstrate Understanding of Translational and Rotational Motion (AS 91524).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "nz_ncea_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Demonstrate Understanding of Translational and Rotational Motion (AS 91524).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "nz_ncea_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Demonstrate Understanding of Translational and Rotational Motion (AS 91524).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "nz_ncea_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "NCEA Level 3"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_phys_ch2",
+              "name": "Demonstrate Understanding of Wave Systems (AS 91523)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.nzqa.govt.nz",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Demonstrate Understanding of Wave Systems (AS 91523).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Demonstrate Understanding of Wave Systems (AS 91523).",
+                "Solve standard curriculum problems and analyze worked exam questions for Demonstrate Understanding of Wave Systems (AS 91523)."
+              ],
+              "topics": [
+                {
+                  "id": "nz_ncea_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Demonstrate Understanding of Wave Systems (AS 91523)",
+                  "description": "Core terminology, definitions, and foundational concepts of Demonstrate Understanding of Wave Systems (AS 91523).",
+                  "learningObjectives": "Define terminology and fundamental laws of Demonstrate Understanding of Wave Systems (AS 91523).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "nz_ncea_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Demonstrate Understanding of Wave Systems (AS 91523).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "nz_ncea_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Demonstrate Understanding of Wave Systems (AS 91523).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "nz_ncea_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "NCEA Level 3"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_phys_ch3",
+              "name": "Demonstrate Understanding of Mechanical and Electrical Systems (AS 91526)",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "nz_ncea_phys_ch1"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.nzqa.govt.nz",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Demonstrate Understanding of Mechanical and Electrical Systems (AS 91526).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Demonstrate Understanding of Mechanical and Electrical Systems (AS 91526).",
+                "Solve standard curriculum problems and analyze worked exam questions for Demonstrate Understanding of Mechanical and Electrical Systems (AS 91526)."
+              ],
+              "topics": [
+                {
+                  "id": "nz_ncea_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Demonstrate Understanding of Mechanical and Electrical Systems (AS 91526)",
+                  "description": "Core terminology, definitions, and foundational concepts of Demonstrate Understanding of Mechanical and Electrical Systems (AS 91526).",
+                  "learningObjectives": "Define terminology and fundamental laws of Demonstrate Understanding of Mechanical and Electrical Systems (AS 91526).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "nz_ncea_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Demonstrate Understanding of Mechanical and Electrical Systems (AS 91526).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "nz_ncea_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Demonstrate Understanding of Mechanical and Electrical Systems (AS 91526).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "nz_ncea_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "NCEA Level 3"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_phys_ch4",
+              "name": "Demonstrate Understanding of Modern Physics (AS 91525)",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.nzqa.govt.nz",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Demonstrate Understanding of Modern Physics (AS 91525).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Demonstrate Understanding of Modern Physics (AS 91525).",
+                "Solve standard curriculum problems and analyze worked exam questions for Demonstrate Understanding of Modern Physics (AS 91525)."
+              ],
+              "topics": [
+                {
+                  "id": "nz_ncea_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Demonstrate Understanding of Modern Physics (AS 91525)",
+                  "description": "Core terminology, definitions, and foundational concepts of Demonstrate Understanding of Modern Physics (AS 91525).",
+                  "learningObjectives": "Define terminology and fundamental laws of Demonstrate Understanding of Modern Physics (AS 91525).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "nz_ncea_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Demonstrate Understanding of Modern Physics (AS 91525).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "nz_ncea_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Demonstrate Understanding of Modern Physics (AS 91525).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "nz_ncea_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "NCEA Level 3"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "NCEA Level 3"
+          ]
+        },
+        {
+          "id": "nz_ncea_english",
+          "name": "NCEA English (Levels 1–3)",
+          "code": "NZQA-ENG",
+          "category": "languages",
+          "requirement": "core",
+          "gradeIds": [
+            "NCEA Level 1",
+            "NCEA Level 2",
+            "NCEA Level 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz/ncea/subjects/english/",
+          "description": "Literacy co-requisite, written/visual text studies, unfamiliar texts, and critical essays.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_eng_1",
+              "name": "Unfamiliar Texts, Extended Written/Visual Studies & Critical Writing",
+              "topic": "English",
+              "gradeIds": [
+                "NCEA Level 1",
+                "NCEA Level 2",
+                "NCEA Level 3"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze language/film techniques for Achieved, Merit, and Excellence criteria."
+              ],
+              "topics": [
+                "Literacy Co-requisite & Writing Portfolio",
+                "Written & Visual Text Analysis",
+                "Unfamiliar Texts & Critical Theory"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_ncea_math_l1_l2",
+          "name": "NCEA Mathematics & Statistics (Levels 1–2 & Level 3 Statistics)",
+          "code": "NZQA-MATH",
+          "category": "mathematics",
+          "requirement": "core",
+          "gradeIds": [
+            "NCEA Level 1",
+            "NCEA Level 2",
+            "NCEA Level 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz/ncea/subjects/mathematics/",
+          "description": "Numeracy co-requisite, Algebraic Methods, Trigonometry, Probability Distributions & Time Series.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_math_l1",
+              "name": "Level 1 & 2 Algebraic Methods, Graphing, Calculus Intro & Inference",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "NCEA Level 1",
+                "NCEA Level 2"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Solve algebraic/quadratic problems, coordinate geometry, and normal distributions."
+              ],
+              "topics": [
+                "Number & Algebraic Methods",
+                "Coordinate Geometry & Graphing",
+                "Normal Distribution & Probability"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_stat_l3",
+              "name": "Level 3 Statistics: Time Series, Bivariate Data, Probability & Inference",
+              "topic": "Statistics",
+              "gradeIds": [
+                "NCEA Level 3"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Conduct bootstrapping confidence intervals, time-series decomposition, and Poisson/Binomial models."
+              ],
+              "topics": [
+                "Statistical Inference & Bootstrapping",
+                "Time Series & Bivariate Analysis",
+                "Probability Distributions (Normal, Binomial, Poisson)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_ncea_phys_l1_l2",
+          "name": "NCEA Physics (Levels 1–2)",
+          "code": "NZQA-PHYS-12",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "NCEA Level 1",
+            "NCEA Level 2"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz/ncea/subjects/physics/",
+          "description": "Mechanics, Waves, Electricity & Electromagnetism, and Atomic/Nuclear Physics for Levels 1–2.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_phys_12",
+              "name": "Mechanics, Projectile Motion, Waves & Electromagnetism (Levels 1–2)",
+              "topic": "Physics",
+              "gradeIds": [
+                "NCEA Level 1",
+                "NCEA Level 2"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Apply kinematics, momentum conservation, wave interference, and DC circuits."
+              ],
+              "topics": [
+                "Mechanics & Conservation of Momentum",
+                "Waves, Reflection & Refraction",
+                "Electricity, Magnetism & Nuclear Physics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_ncea_chem",
+          "name": "NCEA Chemistry (Levels 1–3)",
+          "code": "NZQA-CHEM",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "NCEA Level 1",
+            "NCEA Level 2",
+            "NCEA Level 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz/ncea/subjects/chemistry/",
+          "description": "Structure & Bonding, Reactivity, Thermochemistry, Equilibrium, Aqueous Systems & Organic Chemistry.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_chem_12",
+              "name": "Atomic Structure, Bonding, Rates & Equilibrium (Levels 1–2)",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "NCEA Level 1",
+                "NCEA Level 2"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Explain Lewis structures, enthalpy changes, Le Chatelier, and organic functional groups."
+              ],
+              "topics": [
+                "Structure, Bonding & Thermochemistry",
+                "Chemical Reactivity & Acids/Bases",
+                "Organic Compounds"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_chem_3",
+              "name": "Level 3 Thermochemistry, Aqueous Systems, Organic Synthesis & Redox",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "NCEA Level 3"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Calculate Hess's law, pH buffers/Ksp, electrolysis, and spectroscopic identification."
+              ],
+              "topics": [
+                "Thermochemical Principles & Periodic Trends",
+                "Aqueous Equilibria & Buffers",
+                "Organic Synthesis & Redox Processes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_ncea_bio",
+          "name": "NCEA Biology (Levels 1–3)",
+          "code": "NZQA-BIO",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "NCEA Level 1",
+            "NCEA Level 2",
+            "NCEA Level 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz/ncea/subjects/biology/",
+          "description": "Cellular processes, Genetic Variation, Gene Expression, Plant/Animal Responses & Human Evolution.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_bio_12",
+              "name": "Cells, Enzymes, Genetic Variation & Gene Expression (Levels 1–2)",
+              "topic": "Biology",
+              "gradeIds": [
+                "NCEA Level 1",
+                "NCEA Level 2"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Explain photosynthesis/respiration, meiosis, mutations, and natural selection."
+              ],
+              "topics": [
+                "Cell Structure, Enzymes & Respiration",
+                "Genetic Variation & Natural Selection",
+                "Gene Expression & Metabolic Pathways"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_bio_3",
+              "name": "Level 3 Plant/Animal Responses, Speciation, Homeostasis & Human Evolution",
+              "topic": "Biology",
+              "gradeIds": [
+                "NCEA Level 3"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze tropisms/taxes, allopatric speciation, thermoregulation, and hominin evolution."
+              ],
+              "topics": [
+                "Plant & Animal Orientation Responses",
+                "Speciation & Evolutionary Processes",
+                "Homeostasis & Human Evolution"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_ncea_ess",
+          "name": "NCEA Earth and Space Science (Levels 2–3)",
+          "code": "NZQA-ESS",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "NCEA Level 2",
+            "NCEA Level 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz/ncea/subjects/earth-and-space-science/",
+          "description": "Geological processes, ocean/atmosphere systems, extreme Earth events, and planetary science.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_ess_1",
+              "name": "Ocean-Atmosphere Systems, Plate Tectonics & Astronomical Cycles",
+              "topic": "Earth & Space",
+              "gradeIds": [
+                "NCEA Level 2",
+                "NCEA Level 3"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze ENSO, thermohaline circulation, volcanic hazards, and stellar evolution."
+              ],
+              "topics": [
+                "Extreme Earth Events & Tectonics",
+                "Ocean & Atmosphere Systems",
+                "Stars, Exoplanets & Planetary Cycles"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_ncea_soc",
+          "name": "NCEA History, Geography, Economics & Accounting (Levels 1–3)",
+          "code": "NZQA-HUM-COM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "gradeIds": [
+            "NCEA Level 1",
+            "NCEA Level 2",
+            "NCEA Level 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz/ncea/subjects/",
+          "description": "Historical inquiry, Geographic environments, Micro/Macroeconomics, and Accounting entities.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_hist_geog",
+              "name": "History & Geography: Causes/Consequences, Natural Processes & Sustainability",
+              "topic": "History & Geography",
+              "gradeIds": [
+                "NCEA Level 1",
+                "NCEA Level 2",
+                "NCEA Level 3"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate historical perspectives/significance and coastal/fluvial/urban processes."
+              ],
+              "topics": [
+                "Historical Sources & Perspectives",
+                "Natural Landscapes & Sustainability",
+                "Te Tiriti & Global Case Studies"
+              ]
+            },
+            {
+              "conceptId": "nz_ncea_econ_acc",
+              "name": "Economics & Accounting: Allocative Efficiency, Macro Models & Financial Statements",
+              "topic": "Economics & Accounting",
+              "gradeIds": [
+                "NCEA Level 1",
+                "NCEA Level 2",
+                "NCEA Level 3"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze marginal analysis, market failure, AD-AS, and partnership/company statements."
+              ],
+              "topics": [
+                "Microeconomics & Market Failure",
+                "Macroeconomic Policy & Trade",
+                "Accounting Systems & Financial Reporting"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nz_ncea_dig_pe",
+          "name": "NCEA Digital Technologies, Te Reo Māori & Physical Education (Levels 1–3)",
+          "code": "NZQA-DIG-PE",
+          "category": "computing",
+          "requirement": "elective",
+          "gradeIds": [
+            "NCEA Level 1",
+            "NCEA Level 2",
+            "NCEA Level 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.nzqa.govt.nz/ncea/subjects/",
+          "description": "Computer science & software development, Te Reo Māori, and biophysical/sociocultural PE.",
+          "chapters": [
+            {
+              "conceptId": "nz_ncea_dig_1",
+              "name": "Digital Technologies, Te Reo Māori & Physical Education",
+              "topic": "Tech, Language & PE",
+              "gradeIds": [
+                "NCEA Level 1",
+                "NCEA Level 2",
+                "NCEA Level 3"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Develop full-stack/algorithmic projects, Te Reo fluency, and biomechanics/training programs."
+              ],
+              "topics": [
+                "Algorithms, Complexity & Software Dev",
+                "Te Reo Māori Composition & Comprehension",
+                "Biomechanics, Anatomy & Sports Psychology"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "NCEA Level 1",
+          "label": "NCEA Level 1 (Year 11)",
+          "shortLabel": "Level 1 (Y11)",
+          "stageName": "NCEA Level 1",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "NCEA Level 2",
+          "label": "NCEA Level 2 (Year 12)",
+          "shortLabel": "Level 2 (Y12)",
+          "stageName": "NCEA Level 2",
+          "numericGrade": 12,
+          "sortOrder": 12
+        },
+        {
+          "id": "NCEA Level 3",
+          "label": "NCEA Level 3 (Year 13 & UE)",
+          "shortLabel": "Level 3 (Y13)",
+          "stageName": "NCEA Level 3",
+          "numericGrade": 13,
+          "sortOrder": 13
+        }
+      ]
+    }
+  ]
+}

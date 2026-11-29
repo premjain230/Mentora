@@ -111,8 +111,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               padding: const EdgeInsets.all(LATokens.space4),
               children: [
                 LACard(
-                  borderColor: _isPro ? c.accent : c.border,
-                  backgroundColor: _isPro ? c.accentSoft : c.surface,
+                  borderColor: _isPro ? c.cardMintBorder : c.cardSkyBorder,
+                  backgroundColor: _isPro ? c.cardMintBg : c.cardSkyBg,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -134,6 +134,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 const SectionHeader(icon: Icons.bar_chart_rounded, title: "Today's usage"),
                 const SizedBox(height: LATokens.space2),
                 LACard(
+                  backgroundColor: c.cardLavenderBg,
+                  borderColor: c.cardLavenderBorder,
                   child: Column(
                     children: [
                       _meterRow(c, 'AI Tutor chats', _chatsToday, _isPro ? null : 20),
@@ -147,6 +149,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   const SectionHeader(icon: Icons.workspace_premium_outlined, title: 'Request Pro Access'),
                   const SizedBox(height: LATokens.space2),
                   LACard(
+                    backgroundColor: c.cardAmberBg,
+                    borderColor: c.cardAmberBorder,
                     child: _requestExists
                         ? Row(
                             children: [

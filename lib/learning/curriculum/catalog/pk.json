@@ -1,0 +1,3128 @@
+{
+  "countryCode": "PK",
+  "countryName": "Pakistan",
+  "tracks": [
+    {
+      "id": "pk_ncc_foundation",
+      "countryCode": "PK",
+      "name": "Pakistan National Curriculum (Primary & Middle Classes 1–8)",
+      "shortName": "Pakistan NCC (Classes 1–8)",
+      "slug": "pakistan-ncc-classes-1-8",
+      "authorityType": "national_curriculum",
+      "description": "National Curriculum of Pakistan (SNC/NCC) for Primary (Classes 1–5) and Middle (Classes 6–8).",
+      "officialUrl": "https://www.fbise.edu.pk",
+      "academicYear": "2026-2027",
+      "verificationStatus": "partially_verified",
+      "supportedLocales": [
+        "en-PK",
+        "ur-PK"
+      ],
+      "regionalConventions": {
+        "locale": "en-PK",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "Rs",
+        "currencyCode": "PKR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "slope",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Student Learning Outcomes (SLO) based questions and board exam patterns."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "School Stage",
+        "gradeLabel": "Class",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Unit",
+        "lessonLabel": "Topic"
+      },
+      "grades": [
+        {
+          "id": "Classes 1-5",
+          "label": "Primary Stage (Classes 1–5)",
+          "shortLabel": "Classes 1–5",
+          "stageName": "Primary",
+          "sortOrder": 1
+        },
+        {
+          "id": "Classes 6-8",
+          "label": "Middle Stage (Classes 6–8)",
+          "shortLabel": "Classes 6–8",
+          "stageName": "Middle",
+          "sortOrder": 6
+        }
+      ],
+      "subjects": [
+        {
+          "id": "pk_ncc_eng",
+          "name": "English (Classes 1–8)",
+          "code": "NCC-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Classes 1-5",
+            "Classes 6-8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Reading comprehension, grammar, tenses, active/passive voice, and paragraph/letter writing.",
+          "chapters": [
+            {
+              "conceptId": "pk_ncc_eng_1",
+              "name": "Grammar, Comprehension, Tenses & Essay Writing (Classes 1–8)",
+              "topic": "English",
+              "gradeIds": [
+                "Classes 1-5",
+                "Classes 6-8"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Apply parts of speech, tenses, and write coherent paragraphs and formal letters."
+              ],
+              "topics": [
+                "Phonics & Parts of Speech",
+                "Tenses, Active/Passive & Narration",
+                "Comprehension & Guided Composition"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_ncc_urdu",
+          "name": "Urdu (اردو — Classes 1–8)",
+          "code": "NCC-URD",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Classes 1-5",
+            "Classes 6-8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Urdu Nazm, Nasr, Qawaid (Grammar), Tafheem & Mazmoon Nigari.",
+          "chapters": [
+            {
+              "conceptId": "pk_ncc_urdu_1",
+              "name": "Urdu Qawaid, Tafheem, Nazm & Mazmoon Nigari (Classes 1–8)",
+              "topic": "Urdu",
+              "gradeIds": [
+                "Classes 1-5",
+                "Classes 6-8"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Apply Urdu grammar rules (Ism, Fail, Harf) and write formal letters and essays."
+              ],
+              "topics": [
+                "Haroof, Alfaz & Jumlay",
+                "Urdu Qawaid & Muhavarat",
+                "Tafheem, Khat & Mazmoon Nigari"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_ncc_math",
+          "name": "Mathematics (Classes 1–8)",
+          "code": "NCC-MATH",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Classes 1-5",
+            "Classes 6-8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Whole numbers, fractions, decimals, ratios, sets, algebraic expressions, linear equations & geometry.",
+          "chapters": [
+            {
+              "conceptId": "pk_ncc_math_1",
+              "name": "Arithmetic, Sets, Algebra, Linear Equations & Geometry (Classes 1–8)",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Classes 1-5",
+                "Classes 6-8"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Operate on rational numbers, sets, algebraic polynomials, and Pythagoras' theorem."
+              ],
+              "topics": [
+                "Numbers, Fractions & Percentages",
+                "Sets & Algebraic Expressions",
+                "Linear Equations, Pythagoras & Mensuration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_ncc_sci",
+          "name": "General Science (Classes 4–8)",
+          "code": "NCC-SCI",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Classes 1-5",
+            "Classes 6-8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Cellular organisation, human body systems, atoms/elements, chemical changes, force/pressure, light & electricity.",
+          "chapters": [
+            {
+              "conceptId": "pk_ncc_sci_1",
+              "name": "Cells, Human Systems, Matter, Periodic Table, Force & Circuits (Classes 4–8)",
+              "topic": "General Science",
+              "gradeIds": [
+                "Classes 1-5",
+                "Classes 6-8"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Explain cell organelles, photosynthesis, chemical reactions, and series/parallel circuits."
+              ],
+              "topics": [
+                "Cellular Organisation & Ecosystems",
+                "Matter, Atoms & Chemical Changes",
+                "Force, Pressure, Light & Electricity"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_ncc_soc_isl",
+          "name": "Islamiyat, Social Studies & Computer Education (Classes 1–8)",
+          "code": "NCC-SOC-CS",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Classes 1-5",
+            "Classes 6-8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Islamiyat / Ethics, Geography & History of Pakistan, and Middle School Computer Education.",
+          "chapters": [
+            {
+              "conceptId": "pk_ncc_soc_1",
+              "name": "Islamiyat, Pakistan History/Geography & Computer Basics (Classes 1–8)",
+              "topic": "Social & Computing",
+              "gradeIds": [
+                "Classes 1-5",
+                "Classes 6-8"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Understand Pakistan's geography, Islamic history, and foundational programming/MS Office."
+              ],
+              "topics": [
+                "Islamiyat & Civic Ethics",
+                "History & Geography of South Asia",
+                "Computer Hardware, Logic & Scratch/Python"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pk_fbise",
+      "countryCode": "PK",
+      "name": "Pakistan Federal Board (FBISE SSC & HSSC)",
+      "shortName": "FBISE (Pakistan)",
+      "slug": "fbise-pakistan",
+      "authorityType": "awarding_body_exam_board",
+      "description": "Federal Board of Intermediate and Secondary Education Islamabad curriculum for Matric and Intermediate.",
+      "officialUrl": "https://www.fbise.edu.pk",
+      "academicYear": "2026-2027",
+      "verificationStatus": "partially_verified",
+      "supportedLocales": [
+        "en-PK",
+        "ur-PK"
+      ],
+      "regionalConventions": {
+        "locale": "en-PK",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "Rs",
+        "currencyCode": "PKR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "slope",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Student Learning Outcomes (SLO) based questions and board exam patterns."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Board Level",
+        "gradeLabel": "Class (9–12)",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Unit",
+        "lessonLabel": "Topic"
+      },
+      "subjects": [
+        {
+          "id": "pk_fbise_phys10",
+          "name": "Physics (SSC-II Class 10)",
+          "code": "PK-SSC-PHYS10",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Federal Board FBISE SSC-II Class 10 Physics.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_phys10_ch1",
+              "name": "Simple Harmonic Motion and Waves",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Simple Harmonic Motion and Waves.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Simple Harmonic Motion and Waves.",
+                "Solve standard curriculum problems and analyze worked exam questions for Simple Harmonic Motion and Waves."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys10_ch1_fnd",
+                  "title": "Foundations & Principles of Simple Harmonic Motion and Waves",
+                  "description": "Core terminology, definitions, and foundational concepts of Simple Harmonic Motion and Waves.",
+                  "learningObjectives": "Define terminology and fundamental laws of Simple Harmonic Motion and Waves.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Simple Harmonic Motion and Waves.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Simple Harmonic Motion and Waves.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys10_ch2",
+              "name": "Sound and Acoustics",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_phys10_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Sound and Acoustics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Sound and Acoustics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Sound and Acoustics."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys10_ch2_fnd",
+                  "title": "Foundations & Principles of Sound and Acoustics",
+                  "description": "Core terminology, definitions, and foundational concepts of Sound and Acoustics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Sound and Acoustics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Sound and Acoustics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Sound and Acoustics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys10_ch3",
+              "name": "Geometrical Optics (Reflection, Refraction, Lenses)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Geometrical Optics (Reflection, Refraction, Lenses).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Geometrical Optics (Reflection, Refraction, Lenses).",
+                "Solve standard curriculum problems and analyze worked exam questions for Geometrical Optics (Reflection, Refraction, Lenses)."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys10_ch3_fnd",
+                  "title": "Foundations & Principles of Geometrical Optics (Reflection, Refraction, Lenses)",
+                  "description": "Core terminology, definitions, and foundational concepts of Geometrical Optics (Reflection, Refraction, Lenses).",
+                  "learningObjectives": "Define terminology and fundamental laws of Geometrical Optics (Reflection, Refraction, Lenses).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Geometrical Optics (Reflection, Refraction, Lenses).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Geometrical Optics (Reflection, Refraction, Lenses).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys10_ch4",
+              "name": "Electrostatics and Coulomb's Law",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electrostatics and Coulomb's Law.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electrostatics and Coulomb's Law.",
+                "Solve standard curriculum problems and analyze worked exam questions for Electrostatics and Coulomb's Law."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys10_ch4_fnd",
+                  "title": "Foundations & Principles of Electrostatics and Coulomb's Law",
+                  "description": "Core terminology, definitions, and foundational concepts of Electrostatics and Coulomb's Law.",
+                  "learningObjectives": "Define terminology and fundamental laws of Electrostatics and Coulomb's Law.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electrostatics and Coulomb's Law.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electrostatics and Coulomb's Law.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys10_ch5",
+              "name": "Current Electricity and Ohm's Law",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_phys10_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Current Electricity and Ohm's Law.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Current Electricity and Ohm's Law.",
+                "Solve standard curriculum problems and analyze worked exam questions for Current Electricity and Ohm's Law."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys10_ch5_fnd",
+                  "title": "Foundations & Principles of Current Electricity and Ohm's Law",
+                  "description": "Core terminology, definitions, and foundational concepts of Current Electricity and Ohm's Law.",
+                  "learningObjectives": "Define terminology and fundamental laws of Current Electricity and Ohm's Law.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Current Electricity and Ohm's Law.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Current Electricity and Ohm's Law.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys10_ch6",
+              "name": "Electromagnetism and Electromagnetic Induction",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "pk_fbise_phys10_ch5"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electromagnetism and Electromagnetic Induction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electromagnetism and Electromagnetic Induction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Electromagnetism and Electromagnetic Induction."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys10_ch6_fnd",
+                  "title": "Foundations & Principles of Electromagnetism and Electromagnetic Induction",
+                  "description": "Core terminology, definitions, and foundational concepts of Electromagnetism and Electromagnetic Induction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Electromagnetism and Electromagnetic Induction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electromagnetism and Electromagnetic Induction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electromagnetism and Electromagnetic Induction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys10_ch7",
+              "name": "Basic Electronics and Logic Gates",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Basic Electronics and Logic Gates.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Basic Electronics and Logic Gates.",
+                "Solve standard curriculum problems and analyze worked exam questions for Basic Electronics and Logic Gates."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys10_ch7_fnd",
+                  "title": "Foundations & Principles of Basic Electronics and Logic Gates",
+                  "description": "Core terminology, definitions, and foundational concepts of Basic Electronics and Logic Gates.",
+                  "learningObjectives": "Define terminology and fundamental laws of Basic Electronics and Logic Gates.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Basic Electronics and Logic Gates.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Basic Electronics and Logic Gates.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys10_ch8",
+              "name": "Information and Communication Technology (ICT)",
+              "topic": "Physics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Information and Communication Technology (ICT).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Information and Communication Technology (ICT).",
+                "Solve standard curriculum problems and analyze worked exam questions for Information and Communication Technology (ICT)."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys10_ch8_fnd",
+                  "title": "Foundations & Principles of Information and Communication Technology (ICT)",
+                  "description": "Core terminology, definitions, and foundational concepts of Information and Communication Technology (ICT).",
+                  "learningObjectives": "Define terminology and fundamental laws of Information and Communication Technology (ICT).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Information and Communication Technology (ICT).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Information and Communication Technology (ICT).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys10_ch9",
+              "name": "Atomic and Nuclear Physics",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Atomic and Nuclear Physics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Atomic and Nuclear Physics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Atomic and Nuclear Physics."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys10_ch9_fnd",
+                  "title": "Foundations & Principles of Atomic and Nuclear Physics",
+                  "description": "Core terminology, definitions, and foundational concepts of Atomic and Nuclear Physics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Atomic and Nuclear Physics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Atomic and Nuclear Physics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Atomic and Nuclear Physics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys10_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Class 9"
+          ]
+        },
+        {
+          "id": "pk_fbise_phys9",
+          "name": "Physics (SSC-I Class 9)",
+          "code": "PK-SSC-PHYS9",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Federal Board FBISE SSC-I Class 9 Physics.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_phys9_ch1",
+              "name": "Physical Quantities and Measurement",
+              "topic": "Physics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Physical Quantities and Measurement.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Physical Quantities and Measurement.",
+                "Solve standard curriculum problems and analyze worked exam questions for Physical Quantities and Measurement."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys9_ch1_fnd",
+                  "title": "Foundations & Principles of Physical Quantities and Measurement",
+                  "description": "Core terminology, definitions, and foundational concepts of Physical Quantities and Measurement.",
+                  "learningObjectives": "Define terminology and fundamental laws of Physical Quantities and Measurement.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Physical Quantities and Measurement.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Physical Quantities and Measurement.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys9_ch2",
+              "name": "Kinematics: Scalar, Vector, Velocity and Acceleration",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_phys9_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Kinematics: Scalar, Vector, Velocity and Acceleration.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Kinematics: Scalar, Vector, Velocity and Acceleration.",
+                "Solve standard curriculum problems and analyze worked exam questions for Kinematics: Scalar, Vector, Velocity and Acceleration."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys9_ch2_fnd",
+                  "title": "Foundations & Principles of Kinematics: Scalar, Vector, Velocity and Acceleration",
+                  "description": "Core terminology, definitions, and foundational concepts of Kinematics: Scalar, Vector, Velocity and Acceleration.",
+                  "learningObjectives": "Define terminology and fundamental laws of Kinematics: Scalar, Vector, Velocity and Acceleration.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Kinematics: Scalar, Vector, Velocity and Acceleration.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Kinematics: Scalar, Vector, Velocity and Acceleration.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys9_ch3",
+              "name": "Dynamics: Newton's Laws and Momentum",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_phys9_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Dynamics: Newton's Laws and Momentum.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Dynamics: Newton's Laws and Momentum.",
+                "Solve standard curriculum problems and analyze worked exam questions for Dynamics: Newton's Laws and Momentum."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys9_ch3_fnd",
+                  "title": "Foundations & Principles of Dynamics: Newton's Laws and Momentum",
+                  "description": "Core terminology, definitions, and foundational concepts of Dynamics: Newton's Laws and Momentum.",
+                  "learningObjectives": "Define terminology and fundamental laws of Dynamics: Newton's Laws and Momentum.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Dynamics: Newton's Laws and Momentum.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Dynamics: Newton's Laws and Momentum.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys9_ch4",
+              "name": "Turning Effect of Forces and Equilibrium",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_phys9_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Turning Effect of Forces and Equilibrium.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Turning Effect of Forces and Equilibrium.",
+                "Solve standard curriculum problems and analyze worked exam questions for Turning Effect of Forces and Equilibrium."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys9_ch4_fnd",
+                  "title": "Foundations & Principles of Turning Effect of Forces and Equilibrium",
+                  "description": "Core terminology, definitions, and foundational concepts of Turning Effect of Forces and Equilibrium.",
+                  "learningObjectives": "Define terminology and fundamental laws of Turning Effect of Forces and Equilibrium.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Turning Effect of Forces and Equilibrium.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Turning Effect of Forces and Equilibrium.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys9_ch5",
+              "name": "Gravitation and Planetary Motion",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_phys9_ch3"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Gravitation and Planetary Motion.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Gravitation and Planetary Motion.",
+                "Solve standard curriculum problems and analyze worked exam questions for Gravitation and Planetary Motion."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys9_ch5_fnd",
+                  "title": "Foundations & Principles of Gravitation and Planetary Motion",
+                  "description": "Core terminology, definitions, and foundational concepts of Gravitation and Planetary Motion.",
+                  "learningObjectives": "Define terminology and fundamental laws of Gravitation and Planetary Motion.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Gravitation and Planetary Motion.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Gravitation and Planetary Motion.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys9_ch6",
+              "name": "Work, Power, and Energy",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_phys9_ch3"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Work, Power, and Energy.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Work, Power, and Energy.",
+                "Solve standard curriculum problems and analyze worked exam questions for Work, Power, and Energy."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys9_ch6_fnd",
+                  "title": "Foundations & Principles of Work, Power, and Energy",
+                  "description": "Core terminology, definitions, and foundational concepts of Work, Power, and Energy.",
+                  "learningObjectives": "Define terminology and fundamental laws of Work, Power, and Energy.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Work, Power, and Energy.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Work, Power, and Energy.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys9_ch7",
+              "name": "Properties of Matter (Elasticity & Pressure)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Properties of Matter (Elasticity & Pressure).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Properties of Matter (Elasticity & Pressure).",
+                "Solve standard curriculum problems and analyze worked exam questions for Properties of Matter (Elasticity & Pressure)."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys9_ch7_fnd",
+                  "title": "Foundations & Principles of Properties of Matter (Elasticity & Pressure)",
+                  "description": "Core terminology, definitions, and foundational concepts of Properties of Matter (Elasticity & Pressure).",
+                  "learningObjectives": "Define terminology and fundamental laws of Properties of Matter (Elasticity & Pressure).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Properties of Matter (Elasticity & Pressure).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Properties of Matter (Elasticity & Pressure).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys9_ch8",
+              "name": "Thermal Properties of Matter",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Thermal Properties of Matter.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Thermal Properties of Matter.",
+                "Solve standard curriculum problems and analyze worked exam questions for Thermal Properties of Matter."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys9_ch8_fnd",
+                  "title": "Foundations & Principles of Thermal Properties of Matter",
+                  "description": "Core terminology, definitions, and foundational concepts of Thermal Properties of Matter.",
+                  "learningObjectives": "Define terminology and fundamental laws of Thermal Properties of Matter.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Thermal Properties of Matter.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Thermal Properties of Matter.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys9_ch9",
+              "name": "Transfer of Heat (Conduction, Convection & Radiation)",
+              "topic": "Physics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_phys9_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Transfer of Heat (Conduction, Convection & Radiation).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Transfer of Heat (Conduction, Convection & Radiation).",
+                "Solve standard curriculum problems and analyze worked exam questions for Transfer of Heat (Conduction, Convection & Radiation)."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_phys9_ch9_fnd",
+                  "title": "Foundations & Principles of Transfer of Heat (Conduction, Convection & Radiation)",
+                  "description": "Core terminology, definitions, and foundational concepts of Transfer of Heat (Conduction, Convection & Radiation).",
+                  "learningObjectives": "Define terminology and fundamental laws of Transfer of Heat (Conduction, Convection & Radiation).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Transfer of Heat (Conduction, Convection & Radiation).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Transfer of Heat (Conduction, Convection & Radiation).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_phys9_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Class 9"
+          ]
+        },
+        {
+          "id": "pk_fbise_math10",
+          "name": "Mathematics (SSC-II Class 10)",
+          "code": "PK-SSC-MATH10",
+          "category": "stem",
+          "requirement": "mandatory",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Federal Board FBISE SSC-II Class 10 Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_math10_ch1",
+              "name": "Quadratic Equations",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Quadratic Equations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Quadratic Equations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Quadratic Equations."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch1_fnd",
+                  "title": "Foundations & Principles of Quadratic Equations",
+                  "description": "Core terminology, definitions, and foundational concepts of Quadratic Equations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Quadratic Equations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Quadratic Equations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Quadratic Equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math10_ch2",
+              "name": "Theory of Quadratic Equations and Roots",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_math10_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Theory of Quadratic Equations and Roots.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Theory of Quadratic Equations and Roots.",
+                "Solve standard curriculum problems and analyze worked exam questions for Theory of Quadratic Equations and Roots."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch2_fnd",
+                  "title": "Foundations & Principles of Theory of Quadratic Equations and Roots",
+                  "description": "Core terminology, definitions, and foundational concepts of Theory of Quadratic Equations and Roots.",
+                  "learningObjectives": "Define terminology and fundamental laws of Theory of Quadratic Equations and Roots.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Theory of Quadratic Equations and Roots.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Theory of Quadratic Equations and Roots.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math10_ch3",
+              "name": "Variations (Direct and Inverse Proportion)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Variations (Direct and Inverse Proportion).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Variations (Direct and Inverse Proportion).",
+                "Solve standard curriculum problems and analyze worked exam questions for Variations (Direct and Inverse Proportion)."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch3_fnd",
+                  "title": "Foundations & Principles of Variations (Direct and Inverse Proportion)",
+                  "description": "Core terminology, definitions, and foundational concepts of Variations (Direct and Inverse Proportion).",
+                  "learningObjectives": "Define terminology and fundamental laws of Variations (Direct and Inverse Proportion).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Variations (Direct and Inverse Proportion).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Variations (Direct and Inverse Proportion).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math10_ch4",
+              "name": "Partial Fractions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_math10_ch1"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Partial Fractions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Partial Fractions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Partial Fractions."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch4_fnd",
+                  "title": "Foundations & Principles of Partial Fractions",
+                  "description": "Core terminology, definitions, and foundational concepts of Partial Fractions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Partial Fractions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Partial Fractions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Partial Fractions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math10_ch5",
+              "name": "Sets and Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Sets and Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Sets and Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Sets and Functions."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch5_fnd",
+                  "title": "Foundations & Principles of Sets and Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Sets and Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Sets and Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Sets and Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Sets and Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math10_ch6",
+              "name": "Basic Statistics (Measures of Central Tendency & Dispersion)",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Basic Statistics (Measures of Central Tendency & Dispersion).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Basic Statistics (Measures of Central Tendency & Dispersion).",
+                "Solve standard curriculum problems and analyze worked exam questions for Basic Statistics (Measures of Central Tendency & Dispersion)."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch6_fnd",
+                  "title": "Foundations & Principles of Basic Statistics (Measures of Central Tendency & Dispersion)",
+                  "description": "Core terminology, definitions, and foundational concepts of Basic Statistics (Measures of Central Tendency & Dispersion).",
+                  "learningObjectives": "Define terminology and fundamental laws of Basic Statistics (Measures of Central Tendency & Dispersion).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Basic Statistics (Measures of Central Tendency & Dispersion).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Basic Statistics (Measures of Central Tendency & Dispersion).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math10_ch7",
+              "name": "Introduction to Trigonometry and Angles",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Introduction to Trigonometry and Angles.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Introduction to Trigonometry and Angles.",
+                "Solve standard curriculum problems and analyze worked exam questions for Introduction to Trigonometry and Angles."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch7_fnd",
+                  "title": "Foundations & Principles of Introduction to Trigonometry and Angles",
+                  "description": "Core terminology, definitions, and foundational concepts of Introduction to Trigonometry and Angles.",
+                  "learningObjectives": "Define terminology and fundamental laws of Introduction to Trigonometry and Angles.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Introduction to Trigonometry and Angles.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Introduction to Trigonometry and Angles.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math10_ch8",
+              "name": "Projection of a Side of a Triangle",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_math10_ch7"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Projection of a Side of a Triangle.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Projection of a Side of a Triangle.",
+                "Solve standard curriculum problems and analyze worked exam questions for Projection of a Side of a Triangle."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch8_fnd",
+                  "title": "Foundations & Principles of Projection of a Side of a Triangle",
+                  "description": "Core terminology, definitions, and foundational concepts of Projection of a Side of a Triangle.",
+                  "learningObjectives": "Define terminology and fundamental laws of Projection of a Side of a Triangle.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Projection of a Side of a Triangle.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Projection of a Side of a Triangle.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math10_ch9",
+              "name": "Chords of a Circle and Tangents",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chords of a Circle and Tangents.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chords of a Circle and Tangents.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chords of a Circle and Tangents."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch9_fnd",
+                  "title": "Foundations & Principles of Chords of a Circle and Tangents",
+                  "description": "Core terminology, definitions, and foundational concepts of Chords of a Circle and Tangents.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chords of a Circle and Tangents.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chords of a Circle and Tangents.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chords of a Circle and Tangents.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math10_ch10",
+              "name": "Practical Geometry (Circles and Inscribed Shapes)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_math10_ch9"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Practical Geometry (Circles and Inscribed Shapes).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Practical Geometry (Circles and Inscribed Shapes).",
+                "Solve standard curriculum problems and analyze worked exam questions for Practical Geometry (Circles and Inscribed Shapes)."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math10_ch10_fnd",
+                  "title": "Foundations & Principles of Practical Geometry (Circles and Inscribed Shapes)",
+                  "description": "Core terminology, definitions, and foundational concepts of Practical Geometry (Circles and Inscribed Shapes).",
+                  "learningObjectives": "Define terminology and fundamental laws of Practical Geometry (Circles and Inscribed Shapes).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math10_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Practical Geometry (Circles and Inscribed Shapes).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math10_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Practical Geometry (Circles and Inscribed Shapes).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math10_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Class 9"
+          ]
+        },
+        {
+          "id": "pk_fbise_math9",
+          "name": "Mathematics (SSC-I Class 9)",
+          "code": "PK-SSC-MATH9",
+          "category": "stem",
+          "requirement": "mandatory",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Federal Board FBISE SSC-I Class 9 Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_math9_ch1",
+              "name": "Matrices and Determinants",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Matrices and Determinants.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Matrices and Determinants.",
+                "Solve standard curriculum problems and analyze worked exam questions for Matrices and Determinants."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch1_fnd",
+                  "title": "Foundations & Principles of Matrices and Determinants",
+                  "description": "Core terminology, definitions, and foundational concepts of Matrices and Determinants.",
+                  "learningObjectives": "Define terminology and fundamental laws of Matrices and Determinants.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Matrices and Determinants.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Matrices and Determinants.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math9_ch2",
+              "name": "Real and Complex Numbers",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Real and Complex Numbers.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Real and Complex Numbers.",
+                "Solve standard curriculum problems and analyze worked exam questions for Real and Complex Numbers."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch2_fnd",
+                  "title": "Foundations & Principles of Real and Complex Numbers",
+                  "description": "Core terminology, definitions, and foundational concepts of Real and Complex Numbers.",
+                  "learningObjectives": "Define terminology and fundamental laws of Real and Complex Numbers.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Real and Complex Numbers.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Real and Complex Numbers.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math9_ch3",
+              "name": "Logarithms",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_math9_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Logarithms.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Logarithms.",
+                "Solve standard curriculum problems and analyze worked exam questions for Logarithms."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch3_fnd",
+                  "title": "Foundations & Principles of Logarithms",
+                  "description": "Core terminology, definitions, and foundational concepts of Logarithms.",
+                  "learningObjectives": "Define terminology and fundamental laws of Logarithms.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Logarithms.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Logarithms.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math9_ch4",
+              "name": "Algebraic Expressions and Formulas",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Algebraic Expressions and Formulas.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Algebraic Expressions and Formulas.",
+                "Solve standard curriculum problems and analyze worked exam questions for Algebraic Expressions and Formulas."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch4_fnd",
+                  "title": "Foundations & Principles of Algebraic Expressions and Formulas",
+                  "description": "Core terminology, definitions, and foundational concepts of Algebraic Expressions and Formulas.",
+                  "learningObjectives": "Define terminology and fundamental laws of Algebraic Expressions and Formulas.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Algebraic Expressions and Formulas.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Algebraic Expressions and Formulas.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math9_ch5",
+              "name": "Factorization of Polynomials",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_math9_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Factorization of Polynomials.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Factorization of Polynomials.",
+                "Solve standard curriculum problems and analyze worked exam questions for Factorization of Polynomials."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch5_fnd",
+                  "title": "Foundations & Principles of Factorization of Polynomials",
+                  "description": "Core terminology, definitions, and foundational concepts of Factorization of Polynomials.",
+                  "learningObjectives": "Define terminology and fundamental laws of Factorization of Polynomials.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Factorization of Polynomials.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Factorization of Polynomials.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math9_ch6",
+              "name": "Algebraic Manipulation (HCF and LCM)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_math9_ch5"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Algebraic Manipulation (HCF and LCM).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Algebraic Manipulation (HCF and LCM).",
+                "Solve standard curriculum problems and analyze worked exam questions for Algebraic Manipulation (HCF and LCM)."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch6_fnd",
+                  "title": "Foundations & Principles of Algebraic Manipulation (HCF and LCM)",
+                  "description": "Core terminology, definitions, and foundational concepts of Algebraic Manipulation (HCF and LCM).",
+                  "learningObjectives": "Define terminology and fundamental laws of Algebraic Manipulation (HCF and LCM).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Algebraic Manipulation (HCF and LCM).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Algebraic Manipulation (HCF and LCM).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math9_ch7",
+              "name": "Linear Equations and Inequalities",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Linear Equations and Inequalities.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Linear Equations and Inequalities.",
+                "Solve standard curriculum problems and analyze worked exam questions for Linear Equations and Inequalities."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch7_fnd",
+                  "title": "Foundations & Principles of Linear Equations and Inequalities",
+                  "description": "Core terminology, definitions, and foundational concepts of Linear Equations and Inequalities.",
+                  "learningObjectives": "Define terminology and fundamental laws of Linear Equations and Inequalities.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Linear Equations and Inequalities.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Linear Equations and Inequalities.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math9_ch8",
+              "name": "Linear Graphs and Their Application",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_math9_ch7"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Linear Graphs and Their Application.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Linear Graphs and Their Application.",
+                "Solve standard curriculum problems and analyze worked exam questions for Linear Graphs and Their Application."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch8_fnd",
+                  "title": "Foundations & Principles of Linear Graphs and Their Application",
+                  "description": "Core terminology, definitions, and foundational concepts of Linear Graphs and Their Application.",
+                  "learningObjectives": "Define terminology and fundamental laws of Linear Graphs and Their Application.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Linear Graphs and Their Application.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Linear Graphs and Their Application.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math9_ch9",
+              "name": "Introduction to Coordinate Geometry",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "pk_fbise_math9_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Introduction to Coordinate Geometry.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Introduction to Coordinate Geometry.",
+                "Solve standard curriculum problems and analyze worked exam questions for Introduction to Coordinate Geometry."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch9_fnd",
+                  "title": "Foundations & Principles of Introduction to Coordinate Geometry",
+                  "description": "Core terminology, definitions, and foundational concepts of Introduction to Coordinate Geometry.",
+                  "learningObjectives": "Define terminology and fundamental laws of Introduction to Coordinate Geometry.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Introduction to Coordinate Geometry.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Introduction to Coordinate Geometry.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math9_ch10",
+              "name": "Congruent and Similar Triangles",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.fbise.edu.pk",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Congruent and Similar Triangles.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Congruent and Similar Triangles.",
+                "Solve standard curriculum problems and analyze worked exam questions for Congruent and Similar Triangles."
+              ],
+              "topics": [
+                {
+                  "id": "pk_fbise_math9_ch10_fnd",
+                  "title": "Foundations & Principles of Congruent and Similar Triangles",
+                  "description": "Core terminology, definitions, and foundational concepts of Congruent and Similar Triangles.",
+                  "learningObjectives": "Define terminology and fundamental laws of Congruent and Similar Triangles.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "pk_fbise_math9_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Congruent and Similar Triangles.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "pk_fbise_math9_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Congruent and Similar Triangles.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "pk_fbise_math9_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Class 9"
+          ]
+        },
+        {
+          "id": "pk_fbise_eng",
+          "name": "English (Compulsory — SSC & HSSC)",
+          "code": "FBISE-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "FBISE SLO-based Compulsory English: Reading Comprehension, Grammar, Translation, Essays & Literature.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_eng_ssc",
+              "name": "SSC English (Classes 9–10): Grammar, Narration, Voice & Comprehension",
+              "topic": "English",
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Master direct/indirect narration, active/passive voice, and SLO comprehension."
+              ],
+              "topics": [
+                "Parts of Speech, Tenses & Conditionals",
+                "Narration & Active/Passive Voice",
+                "Comprehension, Essays & Letters"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_eng_hssc",
+              "name": "HSSC English (Classes 11–12): Prose, Poetry, Novel & Academic Writing",
+              "topic": "English",
+              "gradeIds": [
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze literary essays, poetry, and compose formal reports and persuasive essays."
+              ],
+              "topics": [
+                "Prose & Critical Comprehension",
+                "Poetry & Drama Analysis",
+                "Report, Precis & Essay Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_fbise_urdu",
+          "name": "Urdu (Compulsory — SSC & HSSC)",
+          "code": "FBISE-URD",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "FBISE Compulsory Urdu: Nasr, Nazm, Ghazal Tashreeh, Qawaid & Mazmoon.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_urdu_1",
+              "name": "Urdu Tashreeh, Qawaid, Khulasa & Mazmoon Nigari (Classes 9–12)",
+              "topic": "Urdu",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Write Nazm/Ghazal Tashreeh, Khulasa, and SLO-aligned grammatical analyses."
+              ],
+              "topics": [
+                "Asnaf-e-Sukhan (Nazm, Ghazal, Nasr)",
+                "Qawaid, Muhavarat & Tashbeeh/Isteara",
+                "Khulasa, Khatoot & Mazmoon"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_fbise_pak_isl",
+          "name": "Pakistan Studies & Islamiyat (Compulsory — SSC & HSSC)",
+          "code": "FBISE-PST-ISL",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "Compulsory Pakistan Studies (Ideology, Constitutional History, Geography & Foreign Policy) and Islamiyat.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_pst_1",
+              "name": "Ideological Basis, Making of Pakistan, Constitution & Geography of Pakistan",
+              "topic": "Pakistan Studies",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Trace 1940–1947 movement, 1973 Constitution, physical geography, and economic planning."
+              ],
+              "topics": [
+                "Ideology & Pakistan Movement",
+                "Constitutional Development (1956, 1962, 1973)",
+                "Geography, Water Resources & Foreign Relations"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_isl_1",
+              "name": "Islamiyat: Quranic Studies, Hadith, Seerat-un-Nabi & Islamic Ethics",
+              "topic": "Islamiyat",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11"
+              ],
+              "difficulty": 0.4,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze Quranic injunctions, Hadith teachings, and socio-ethical principles of Islam."
+              ],
+              "topics": [
+                "Quranic Verses & Hadith",
+                "Seerat-un-Nabi & Khulafa-e-Rashideen",
+                "Islamic Ethics & Social Justice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_fbise_chem",
+          "name": "Chemistry (SSC & HSSC FSc)",
+          "code": "FBISE-CHEM",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": "Science / Pre-Med / Pre-Eng",
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "FBISE Chemistry: Fundamentals, Atomic Structure, Periodicity, Chemical Equilibrium, Organic & Industrial Chemistry.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_chem_ssc",
+              "name": "SSC Chemistry (Classes 9–10): Mole, Periodicity, Acids/Bases, Equilibrium & Organic",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Solve mole stoichiometry, chemical equilibrium Kc, pH calculations, and hydrocarbon reactions."
+              ],
+              "topics": [
+                "Fundamentals & Atomic Structure",
+                "Chemical Bonding & Solutions",
+                "Equilibrium, Acids/Bases & Hydrocarbons"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_chem_hssc",
+              "name": "HSSC FSc Chemistry (Classes 11–12): Stoichiometry, Kinetics, s/p/d-Block & Carbonyls",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Apply thermochemistry, chemical kinetics, transition element chemistry, and organic synthesis."
+              ],
+              "topics": [
+                "Stoichiometry, Gases & Thermochemistry",
+                "Kinetics, Equilibria & Electrochemistry",
+                "Inorganic Blocks & Organic Functional Groups"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_fbise_bio",
+          "name": "Biology (SSC & HSSC FSc Pre-Medical)",
+          "code": "FBISE-BIO",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": "Pre-Medical",
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "FBISE Biology: Cell Biology, Enzymes, Bioenergetics, Homeostasis, Genetics, Biotechnology & MDCAT foundation.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_bio_ssc",
+              "name": "SSC Biology (Classes 9–10): Cells, Enzymes, Bioenergetics, Homeostasis & Genetics",
+              "topic": "Biology",
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Explain mitosis/meiosis, photosynthesis, kidney homeostasis, nervous coordination, and inheritance."
+              ],
+              "topics": [
+                "Biodiversity, Cells & Enzymes",
+                "Bioenergetics & Nutrition",
+                "Gaseous Exchange, Homeostasis & Genetics"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_bio_hssc",
+              "name": "HSSC FSc Biology (Classes 11–12): Biomolecules, Circulation, Immunity, DNA & Evolution",
+              "topic": "Biology",
+              "gradeIds": [
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Master cellular physiology, Mendel/Morgan genetics, DNA replication, and recombinant DNA."
+              ],
+              "topics": [
+                "Biological Molecules & Enzymes",
+                "Immunity, Circulation & Nervous Coordination",
+                "Chromosomes, DNA & Biotechnology"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_fbise_phys_hssc",
+          "name": "Physics (HSSC-I & HSSC-II FSc)",
+          "code": "FBISE-PHYS-HSSC",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": "Pre-Eng / Pre-Med / ICS",
+          "gradeIds": [
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "FBISE Intermediate Physics: Vectors, Fluid Dynamics, Waves, Electrostatics, Electromagnetism, Electronics & Nuclear Physics.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_phys_11",
+              "name": "HSSC-I Physics (Class 11): Measurements, Vectors, Motion, Fluid Dynamics & Waves",
+              "topic": "Physics",
+              "gradeIds": [
+                "Class 11"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Apply vector cross products, Bernoulli's theorem, Doppler effect, and interference."
+              ],
+              "topics": [
+                "Vectors & Equilibrium",
+                "Work, Energy, Rotational & Fluid Dynamics",
+                "Oscillations, Waves & Physical Optics"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_phys_12",
+              "name": "HSSC-II Physics (Class 12): Electrostatics, Magnetism, AC Circuits, Quantum & Nuclear",
+              "topic": "Physics",
+              "gradeIds": [
+                "Class 12"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Solve Gauss's law, Faraday's law, RLC impedance, Compton/photoelectric, and nuclear binding energy."
+              ],
+              "topics": [
+                "Electrostatics & Current Electricity",
+                "Electromagnetism & AC Circuits",
+                "Electronics, Quantum & Nuclear Physics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_fbise_math_hssc",
+          "name": "Mathematics (HSSC-I & HSSC-II FSc / ICS)",
+          "code": "FBISE-MATH-HSSC",
+          "category": "mathematics",
+          "requirement": "elective",
+          "stream": "Pre-Eng / ICS",
+          "gradeIds": [
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "FBISE Intermediate Math: Complex Numbers, Matrices, Sequences, Trigonometry, Calculus, Vectors & Conics.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_math_11",
+              "name": "HSSC-I Mathematics (Class 11): Matrices, Quadratics, Series, Permutations & Trig",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Class 11"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Solve matrix systems, mathematical induction, binomial theorem, and trigonometric identities."
+              ],
+              "topics": [
+                "Complex Numbers & Matrices",
+                "Sequences, Permutations & Binomial Theorem",
+                "Trigonometric Identities & Inverse Trig"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_math_12",
+              "name": "HSSC-II Mathematics (Class 12): Limits, Differentiation, Integration, Analytic Geometry & Vectors",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Class 12"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Compute derivatives, definite integrals, circle/conic equations, and 3D vector products."
+              ],
+              "topics": [
+                "Functions, Limits & Differentiation",
+                "Integration & Differential Equations",
+                "Conic Sections & Vector Algebra"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_fbise_cs",
+          "name": "Computer Science (SSC & HSSC ICS)",
+          "code": "FBISE-CS",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": "ICS",
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "FBISE Computer Science: Problem Solving, Logic Gates, Networking, C/C++ Programming, Databases & SDLC.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_cs_ssc",
+              "name": "SSC Computer Science (Classes 9–10): Binary, Boolean Logic, Networks & C Programming",
+              "topic": "Computer Science",
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Build truth tables, explain OSI/TCP-IP layers, and write loops/functions in C."
+              ],
+              "topics": [
+                "Problem Solving, Binary & Logic Gates",
+                "Computer Networks & Cyber Security",
+                "Programming in C: Loops, Arrays & Functions"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_cs_hssc",
+              "name": "HSSC ICS Computer Science (Classes 11–12): Architecture, SDLC, OOP C++ & Relational Databases",
+              "topic": "Computer Science",
+              "gradeIds": [
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Design normalized ERD/SQL databases and write object-oriented C++ programs."
+              ],
+              "topics": [
+                "Computer Architecture & Operating Systems",
+                "Database Design, ERD & SQL",
+                "C++ OOP, Pointers & File Handling"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pk_fbise_icom",
+          "name": "Principles of Accounting, Economics & Commerce (I.Com / FA)",
+          "code": "FBISE-ICOM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Commerce & Humanities",
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.fbise.edu.pk",
+          "description": "FBISE Commerce & Humanities: Double-Entry Accounting, Financial Statements, Microeconomics, Macroeconomics & Civics.",
+          "chapters": [
+            {
+              "conceptId": "pk_fbise_acc_1",
+              "name": "Principles of Accounting: Journal, Ledger, BRS, Final Accounts & Partnerships (I.Com)",
+              "topic": "Accounting",
+              "gradeIds": [
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare Trial Balance, BRS, Depreciation, Final Accounts, and Non-Profit/Partnership accounts."
+              ],
+              "topics": [
+                "Accounting Cycle, Journal & Ledger",
+                "Bank Reconciliation & Depreciation",
+                "Final Accounts, Partnerships & Company Shares"
+              ]
+            },
+            {
+              "conceptId": "pk_fbise_econ_1",
+              "name": "Principles of Economics & Commercial Geography (SSC / HSSC)",
+              "topic": "Economics",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze demand/supply elasticity, cost curves, national income, banking, and trade."
+              ],
+              "topics": [
+                "Consumer Behaviour & Elasticity",
+                "Production, Costs & Market Forms",
+                "National Income, Money & Banking"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "Class 9",
+          "label": "Class 9 (SSC-I Matric)",
+          "shortLabel": "Class 9 (SSC-I)",
+          "stageName": "SSC Part I",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "Class 10",
+          "label": "Class 10 (SSC-II Matric)",
+          "shortLabel": "Class 10 (SSC-II)",
+          "stageName": "SSC Part II",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "Class 11",
+          "label": "Class 11 (HSSC-I FSc / ICS / I.Com / FA)",
+          "shortLabel": "Class 11 (HSSC-I)",
+          "stageName": "HSSC Part I",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "Class 12",
+          "label": "Class 12 (HSSC-II Intermediate)",
+          "shortLabel": "Class 12 (HSSC-II)",
+          "stageName": "HSSC Part II",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

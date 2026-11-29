@@ -1,0 +1,2676 @@
+{
+  "countryCode": "INTL",
+  "countryName": "International Curricula",
+  "tracks": [
+    {
+      "id": "intl_cambridge",
+      "countryCode": "INTL",
+      "name": "Cambridge International (IGCSE & International AS/A-Level)",
+      "shortName": "Cambridge IGCSE / A-Level",
+      "slug": "intl-cambridge",
+      "authorityType": "awarding_body_exam_board",
+      "description": "Cambridge Assessment International Education syllabi for IGCSE and International A-Level.",
+      "officialUrl": "https://www.cambridgeinternational.org",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-GB"
+      ],
+      "subjects": [
+        {
+          "id": "intl_cie_phys_0625",
+          "name": "Cambridge IGCSE Physics (0625)",
+          "code": "CIE-0625",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "Cambridge Assessment International Education IGCSE Physics 0625.",
+          "chapters": [
+            {
+              "conceptId": "intl_cie_phys_ch1",
+              "name": "Motion, Forces, and Energy",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Motion, Forces, and Energy.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Motion, Forces, and Energy.",
+                "Solve standard curriculum problems and analyze worked exam questions for Motion, Forces, and Energy."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Motion, Forces, and Energy",
+                  "description": "Core terminology, definitions, and foundational concepts of Motion, Forces, and Energy.",
+                  "learningObjectives": "Define terminology and fundamental laws of Motion, Forces, and Energy.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Motion, Forces, and Energy.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Motion, Forces, and Energy.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_phys_ch2",
+              "name": "Thermal Physics (Kinetic Particle Model & Heat Transfer)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "intl_cie_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Thermal Physics (Kinetic Particle Model & Heat Transfer).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Thermal Physics (Kinetic Particle Model & Heat Transfer).",
+                "Solve standard curriculum problems and analyze worked exam questions for Thermal Physics (Kinetic Particle Model & Heat Transfer)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Thermal Physics (Kinetic Particle Model & Heat Transfer)",
+                  "description": "Core terminology, definitions, and foundational concepts of Thermal Physics (Kinetic Particle Model & Heat Transfer).",
+                  "learningObjectives": "Define terminology and fundamental laws of Thermal Physics (Kinetic Particle Model & Heat Transfer).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Thermal Physics (Kinetic Particle Model & Heat Transfer).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Thermal Physics (Kinetic Particle Model & Heat Transfer).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_phys_ch3",
+              "name": "Waves and Light (Reflection, Refraction & Spectrum)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Waves and Light (Reflection, Refraction & Spectrum).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Waves and Light (Reflection, Refraction & Spectrum).",
+                "Solve standard curriculum problems and analyze worked exam questions for Waves and Light (Reflection, Refraction & Spectrum)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Waves and Light (Reflection, Refraction & Spectrum)",
+                  "description": "Core terminology, definitions, and foundational concepts of Waves and Light (Reflection, Refraction & Spectrum).",
+                  "learningObjectives": "Define terminology and fundamental laws of Waves and Light (Reflection, Refraction & Spectrum).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Waves and Light (Reflection, Refraction & Spectrum).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Waves and Light (Reflection, Refraction & Spectrum).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_phys_ch4",
+              "name": "Electricity and Magnetism (Circuits & Induction)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electricity and Magnetism (Circuits & Induction).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electricity and Magnetism (Circuits & Induction).",
+                "Solve standard curriculum problems and analyze worked exam questions for Electricity and Magnetism (Circuits & Induction)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Electricity and Magnetism (Circuits & Induction)",
+                  "description": "Core terminology, definitions, and foundational concepts of Electricity and Magnetism (Circuits & Induction).",
+                  "learningObjectives": "Define terminology and fundamental laws of Electricity and Magnetism (Circuits & Induction).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electricity and Magnetism (Circuits & Induction).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electricity and Magnetism (Circuits & Induction).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_phys_ch5",
+              "name": "Nuclear Physics (Atomic Structure & Radioactivity)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Nuclear Physics (Atomic Structure & Radioactivity).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Nuclear Physics (Atomic Structure & Radioactivity).",
+                "Solve standard curriculum problems and analyze worked exam questions for Nuclear Physics (Atomic Structure & Radioactivity)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_phys_ch5_fnd",
+                  "title": "Foundations & Principles of Nuclear Physics (Atomic Structure & Radioactivity)",
+                  "description": "Core terminology, definitions, and foundational concepts of Nuclear Physics (Atomic Structure & Radioactivity).",
+                  "learningObjectives": "Define terminology and fundamental laws of Nuclear Physics (Atomic Structure & Radioactivity).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Nuclear Physics (Atomic Structure & Radioactivity).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Nuclear Physics (Atomic Structure & Radioactivity).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_phys_ch6",
+              "name": "Space Physics (Solar System, Stars & the Universe)",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "intl_cie_phys_ch1"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Space Physics (Solar System, Stars & the Universe).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Space Physics (Solar System, Stars & the Universe).",
+                "Solve standard curriculum problems and analyze worked exam questions for Space Physics (Solar System, Stars & the Universe)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_phys_ch6_fnd",
+                  "title": "Foundations & Principles of Space Physics (Solar System, Stars & the Universe)",
+                  "description": "Core terminology, definitions, and foundational concepts of Space Physics (Solar System, Stars & the Universe).",
+                  "learningObjectives": "Define terminology and fundamental laws of Space Physics (Solar System, Stars & the Universe).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_phys_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Space Physics (Solar System, Stars & the Universe).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_phys_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Space Physics (Solar System, Stars & the Universe).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_phys_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "IGCSE"
+          ]
+        },
+        {
+          "id": "intl_cie_math_0580",
+          "name": "Cambridge IGCSE Mathematics (0580)",
+          "code": "CIE-0580",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "Cambridge Assessment International Education IGCSE Mathematics 0580.",
+          "chapters": [
+            {
+              "conceptId": "intl_cie_math_ch1",
+              "name": "Number (Fractions, Percentages, Ratio & Standard Form)",
+              "topic": "Mathematics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Number (Fractions, Percentages, Ratio & Standard Form).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Number (Fractions, Percentages, Ratio & Standard Form).",
+                "Solve standard curriculum problems and analyze worked exam questions for Number (Fractions, Percentages, Ratio & Standard Form)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_math_ch1_fnd",
+                  "title": "Foundations & Principles of Number (Fractions, Percentages, Ratio & Standard Form)",
+                  "description": "Core terminology, definitions, and foundational concepts of Number (Fractions, Percentages, Ratio & Standard Form).",
+                  "learningObjectives": "Define terminology and fundamental laws of Number (Fractions, Percentages, Ratio & Standard Form).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_math_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Number (Fractions, Percentages, Ratio & Standard Form).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_math_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Number (Fractions, Percentages, Ratio & Standard Form).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_math_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_math_ch2",
+              "name": "Algebra and Graphs (Equations, Inequalities & Functions)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "intl_cie_math_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Algebra and Graphs (Equations, Inequalities & Functions).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Algebra and Graphs (Equations, Inequalities & Functions).",
+                "Solve standard curriculum problems and analyze worked exam questions for Algebra and Graphs (Equations, Inequalities & Functions)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_math_ch2_fnd",
+                  "title": "Foundations & Principles of Algebra and Graphs (Equations, Inequalities & Functions)",
+                  "description": "Core terminology, definitions, and foundational concepts of Algebra and Graphs (Equations, Inequalities & Functions).",
+                  "learningObjectives": "Define terminology and fundamental laws of Algebra and Graphs (Equations, Inequalities & Functions).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_math_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Algebra and Graphs (Equations, Inequalities & Functions).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_math_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Algebra and Graphs (Equations, Inequalities & Functions).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_math_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_math_ch3",
+              "name": "Coordinate Geometry (Equations of Lines & Gradients)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "intl_cie_math_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Coordinate Geometry (Equations of Lines & Gradients).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Coordinate Geometry (Equations of Lines & Gradients).",
+                "Solve standard curriculum problems and analyze worked exam questions for Coordinate Geometry (Equations of Lines & Gradients)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_math_ch3_fnd",
+                  "title": "Foundations & Principles of Coordinate Geometry (Equations of Lines & Gradients)",
+                  "description": "Core terminology, definitions, and foundational concepts of Coordinate Geometry (Equations of Lines & Gradients).",
+                  "learningObjectives": "Define terminology and fundamental laws of Coordinate Geometry (Equations of Lines & Gradients).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_math_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Coordinate Geometry (Equations of Lines & Gradients).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_math_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Coordinate Geometry (Equations of Lines & Gradients).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_math_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_math_ch4",
+              "name": "Geometry and Mensuration (Angles, Area, Volume & Symmetry)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Geometry and Mensuration (Angles, Area, Volume & Symmetry).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Geometry and Mensuration (Angles, Area, Volume & Symmetry).",
+                "Solve standard curriculum problems and analyze worked exam questions for Geometry and Mensuration (Angles, Area, Volume & Symmetry)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_math_ch4_fnd",
+                  "title": "Foundations & Principles of Geometry and Mensuration (Angles, Area, Volume & Symmetry)",
+                  "description": "Core terminology, definitions, and foundational concepts of Geometry and Mensuration (Angles, Area, Volume & Symmetry).",
+                  "learningObjectives": "Define terminology and fundamental laws of Geometry and Mensuration (Angles, Area, Volume & Symmetry).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_math_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Geometry and Mensuration (Angles, Area, Volume & Symmetry).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_math_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Geometry and Mensuration (Angles, Area, Volume & Symmetry).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_math_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_math_ch5",
+              "name": "Trigonometry (Ratios, Sine/Cosine Rule & 3D Problems)",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometry (Ratios, Sine/Cosine Rule & 3D Problems).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometry (Ratios, Sine/Cosine Rule & 3D Problems).",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometry (Ratios, Sine/Cosine Rule & 3D Problems)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_math_ch5_fnd",
+                  "title": "Foundations & Principles of Trigonometry (Ratios, Sine/Cosine Rule & 3D Problems)",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometry (Ratios, Sine/Cosine Rule & 3D Problems).",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometry (Ratios, Sine/Cosine Rule & 3D Problems).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_math_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometry (Ratios, Sine/Cosine Rule & 3D Problems).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_math_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometry (Ratios, Sine/Cosine Rule & 3D Problems).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_math_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_math_ch6",
+              "name": "Vectors and Transformations (Translations, Rotations & Matrices)",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "intl_cie_math_ch3"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Vectors and Transformations (Translations, Rotations & Matrices).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Vectors and Transformations (Translations, Rotations & Matrices).",
+                "Solve standard curriculum problems and analyze worked exam questions for Vectors and Transformations (Translations, Rotations & Matrices)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_math_ch6_fnd",
+                  "title": "Foundations & Principles of Vectors and Transformations (Translations, Rotations & Matrices)",
+                  "description": "Core terminology, definitions, and foundational concepts of Vectors and Transformations (Translations, Rotations & Matrices).",
+                  "learningObjectives": "Define terminology and fundamental laws of Vectors and Transformations (Translations, Rotations & Matrices).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_math_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Vectors and Transformations (Translations, Rotations & Matrices).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_math_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Vectors and Transformations (Translations, Rotations & Matrices).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_math_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_math_ch7",
+              "name": "Probability and Statistics (Histograms, Cumulative Frequency)",
+              "topic": "Statistics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Probability and Statistics (Histograms, Cumulative Frequency).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Probability and Statistics (Histograms, Cumulative Frequency).",
+                "Solve standard curriculum problems and analyze worked exam questions for Probability and Statistics (Histograms, Cumulative Frequency)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_math_ch7_fnd",
+                  "title": "Foundations & Principles of Probability and Statistics (Histograms, Cumulative Frequency)",
+                  "description": "Core terminology, definitions, and foundational concepts of Probability and Statistics (Histograms, Cumulative Frequency).",
+                  "learningObjectives": "Define terminology and fundamental laws of Probability and Statistics (Histograms, Cumulative Frequency).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_math_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Probability and Statistics (Histograms, Cumulative Frequency).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_math_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Probability and Statistics (Histograms, Cumulative Frequency).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_math_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IGCSE"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "IGCSE"
+          ]
+        },
+        {
+          "id": "intl_cie_phys_9702",
+          "name": "Cambridge International A Level Physics (9702)",
+          "code": "CIE-9702",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "Cambridge International AS & A Level Physics 9702.",
+          "chapters": [
+            {
+              "conceptId": "intl_cie_a_phys_ch1",
+              "name": "Kinematics, Dynamics, and Forces",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Kinematics, Dynamics, and Forces.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Kinematics, Dynamics, and Forces.",
+                "Solve standard curriculum problems and analyze worked exam questions for Kinematics, Dynamics, and Forces."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_a_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Kinematics, Dynamics, and Forces",
+                  "description": "Core terminology, definitions, and foundational concepts of Kinematics, Dynamics, and Forces.",
+                  "learningObjectives": "Define terminology and fundamental laws of Kinematics, Dynamics, and Forces.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Kinematics, Dynamics, and Forces.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Kinematics, Dynamics, and Forces.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "International A-Level"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_a_phys_ch2",
+              "name": "Work, Energy, and Power",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "intl_cie_a_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Work, Energy, and Power.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Work, Energy, and Power.",
+                "Solve standard curriculum problems and analyze worked exam questions for Work, Energy, and Power."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_a_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Work, Energy, and Power",
+                  "description": "Core terminology, definitions, and foundational concepts of Work, Energy, and Power.",
+                  "learningObjectives": "Define terminology and fundamental laws of Work, Energy, and Power.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Work, Energy, and Power.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Work, Energy, and Power.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "International A-Level"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_a_phys_ch3",
+              "name": "Deformation of Solids and Waves",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Deformation of Solids and Waves.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Deformation of Solids and Waves.",
+                "Solve standard curriculum problems and analyze worked exam questions for Deformation of Solids and Waves."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_a_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Deformation of Solids and Waves",
+                  "description": "Core terminology, definitions, and foundational concepts of Deformation of Solids and Waves.",
+                  "learningObjectives": "Define terminology and fundamental laws of Deformation of Solids and Waves.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Deformation of Solids and Waves.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Deformation of Solids and Waves.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "International A-Level"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_a_phys_ch4",
+              "name": "Superposition and Electricity",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "intl_cie_a_phys_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Superposition and Electricity.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Superposition and Electricity.",
+                "Solve standard curriculum problems and analyze worked exam questions for Superposition and Electricity."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_a_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Superposition and Electricity",
+                  "description": "Core terminology, definitions, and foundational concepts of Superposition and Electricity.",
+                  "learningObjectives": "Define terminology and fundamental laws of Superposition and Electricity.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Superposition and Electricity.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Superposition and Electricity.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "International A-Level"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_a_phys_ch5",
+              "name": "Circular Motion and Gravitational Fields",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "intl_cie_a_phys_ch1"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Circular Motion and Gravitational Fields.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Circular Motion and Gravitational Fields.",
+                "Solve standard curriculum problems and analyze worked exam questions for Circular Motion and Gravitational Fields."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_a_phys_ch5_fnd",
+                  "title": "Foundations & Principles of Circular Motion and Gravitational Fields",
+                  "description": "Core terminology, definitions, and foundational concepts of Circular Motion and Gravitational Fields.",
+                  "learningObjectives": "Define terminology and fundamental laws of Circular Motion and Gravitational Fields.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Circular Motion and Gravitational Fields.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Circular Motion and Gravitational Fields.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "International A-Level"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_a_phys_ch6",
+              "name": "Ideal Gases and Thermodynamics",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Ideal Gases and Thermodynamics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Ideal Gases and Thermodynamics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Ideal Gases and Thermodynamics."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_a_phys_ch6_fnd",
+                  "title": "Foundations & Principles of Ideal Gases and Thermodynamics",
+                  "description": "Core terminology, definitions, and foundational concepts of Ideal Gases and Thermodynamics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Ideal Gases and Thermodynamics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Ideal Gases and Thermodynamics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Ideal Gases and Thermodynamics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "International A-Level"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_a_phys_ch7",
+              "name": "Oscillations and Electric Fields",
+              "topic": "Physics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "intl_cie_a_phys_ch5"
+              ],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Oscillations and Electric Fields.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Oscillations and Electric Fields.",
+                "Solve standard curriculum problems and analyze worked exam questions for Oscillations and Electric Fields."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_a_phys_ch7_fnd",
+                  "title": "Foundations & Principles of Oscillations and Electric Fields",
+                  "description": "Core terminology, definitions, and foundational concepts of Oscillations and Electric Fields.",
+                  "learningObjectives": "Define terminology and fundamental laws of Oscillations and Electric Fields.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Oscillations and Electric Fields.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Oscillations and Electric Fields.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "International A-Level"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_a_phys_ch8",
+              "name": "Magnetic Fields and Alternating Currents",
+              "topic": "Physics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "intl_cie_a_phys_ch4"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Magnetic Fields and Alternating Currents.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Magnetic Fields and Alternating Currents.",
+                "Solve standard curriculum problems and analyze worked exam questions for Magnetic Fields and Alternating Currents."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_a_phys_ch8_fnd",
+                  "title": "Foundations & Principles of Magnetic Fields and Alternating Currents",
+                  "description": "Core terminology, definitions, and foundational concepts of Magnetic Fields and Alternating Currents.",
+                  "learningObjectives": "Define terminology and fundamental laws of Magnetic Fields and Alternating Currents.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Magnetic Fields and Alternating Currents.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Magnetic Fields and Alternating Currents.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "International A-Level"
+              ]
+            },
+            {
+              "conceptId": "intl_cie_a_phys_ch9",
+              "name": "Quantum Physics, Nuclear Physics, and Medical Imaging",
+              "topic": "Physics",
+              "difficulty": 0.7,
+              "difficultyLabel": "Challenging",
+              "prerequisites": [
+                "intl_cie_a_phys_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.cambridgeinternational.org",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Quantum Physics, Nuclear Physics, and Medical Imaging.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Quantum Physics, Nuclear Physics, and Medical Imaging.",
+                "Solve standard curriculum problems and analyze worked exam questions for Quantum Physics, Nuclear Physics, and Medical Imaging."
+              ],
+              "topics": [
+                {
+                  "id": "intl_cie_a_phys_ch9_fnd",
+                  "title": "Foundations & Principles of Quantum Physics, Nuclear Physics, and Medical Imaging",
+                  "description": "Core terminology, definitions, and foundational concepts of Quantum Physics, Nuclear Physics, and Medical Imaging.",
+                  "learningObjectives": "Define terminology and fundamental laws of Quantum Physics, Nuclear Physics, and Medical Imaging.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Quantum Physics, Nuclear Physics, and Medical Imaging.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Quantum Physics, Nuclear Physics, and Medical Imaging.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_cie_a_phys_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "International A-Level"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "International A-Level"
+          ]
+        },
+        {
+          "id": "intl_camb_eng",
+          "name": "Cambridge IGCSE First Language English (0500) & Literature (0475)",
+          "code": "CAIE-0500",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "IGCSE"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "Reading comprehension, writer's effect, summary, directed writing & literary analysis.",
+          "chapters": [
+            {
+              "conceptId": "intl_camb_eng_1",
+              "name": "Directed Writing, Summary, Writer's Effect & Literary Analysis (0500/0475)",
+              "topic": "English",
+              "gradeIds": [
+                "IGCSE"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze explicit/implicit meanings, writer's imagery, and compose formal letters/speeches."
+              ],
+              "topics": [
+                "Reading Comprehension & Summary",
+                "Writer's Effect & Directed Writing",
+                "Prose, Poetry & Drama Analysis"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_camb_chem",
+          "name": "Cambridge IGCSE (0620) & A-Level (9701) Chemistry",
+          "code": "CAIE-0620-9701",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IGCSE",
+            "International A-Level"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "Atomic structure, stoichiometry, energetics, equilibrium, organic chemistry & spectroscopy.",
+          "chapters": [
+            {
+              "conceptId": "intl_camb_chem_igcse",
+              "name": "IGCSE Chemistry (0620): Bonding, Stoichiometry, Acids/Bases, Metals & Organic",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "IGCSE"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Balance ionic equations, calculate moles, and explain electrolysis and Haber/Contact processes."
+              ],
+              "topics": [
+                "States, Atoms & Chemical Bonding",
+                "Stoichiometry, Energetics & Rates",
+                "Acids, Metals & Organic Chemistry"
+              ]
+            },
+            {
+              "conceptId": "intl_camb_chem_al",
+              "name": "International A-Level Chemistry (9701): Lattice Enthalpy, Electrochemistry & NMR",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "International A-Level"
+              ],
+              "difficulty": 0.7,
+              "number": 2,
+              "learningObjectives": [
+                "Apply Born-Haber cycles, Kp/Ksp, transition complexes, and proton/C-13 NMR spectroscopy."
+              ],
+              "topics": [
+                "Physical Chemistry: Energetics & Equilibria",
+                "Inorganic & Transition Elements",
+                "Organic Mechanisms & NMR Spectroscopy"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_camb_bio",
+          "name": "Cambridge IGCSE (0610) & A-Level (9700) Biology",
+          "code": "CAIE-0610-9700",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IGCSE",
+            "International A-Level"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "Cells, enzymes, plant/animal transport, immunity, respiration, genetics & gene technology.",
+          "chapters": [
+            {
+              "conceptId": "intl_camb_bio_igcse",
+              "name": "IGCSE Biology (0610): Cells, Enzymes, Nutrition, Transport, Inheritance & Ecology",
+              "topic": "Biology",
+              "gradeIds": [
+                "IGCSE"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Explain enzyme specificity, double circulation, kidney dialysis, and genetic engineering."
+              ],
+              "topics": [
+                "Cells, Enzymes & Biological Molecules",
+                "Nutrition, Transport & Gas Exchange",
+                "Coordination, Inheritance & Biotechnology"
+              ]
+            },
+            {
+              "conceptId": "intl_camb_bio_al",
+              "name": "International A-Level Biology (9700): Ultrastructure, Protein Synthesis, Respiration & Immunity",
+              "topic": "Biology",
+              "gradeIds": [
+                "International A-Level"
+              ],
+              "difficulty": 0.7,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze mitotic/meiotic control, Krebs cycle/oxidative phosphorylation, and monoclonal antibodies."
+              ],
+              "topics": [
+                "Cell Ultrastructure & Transport",
+                "Mitosis, Nucleic Acids & Protein Synthesis",
+                "Respiration, Photosynthesis, Homeostasis & Gene Tech"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_camb_math_al",
+          "name": "Cambridge International AS & A-Level Mathematics (9709)",
+          "code": "CAIE-9709",
+          "category": "mathematics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "International A-Level"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "Pure Mathematics 1–3 (Quadratics, Series, Calculus, Vectors, Complex Numbers), Mechanics & Probability/Statistics.",
+          "chapters": [
+            {
+              "conceptId": "intl_camb_math_al_1",
+              "name": "Pure Mathematics 1–3: Functions, Calculus, Differential Equations, Vectors & Complex Numbers",
+              "topic": "Pure Math",
+              "gradeIds": [
+                "International A-Level"
+              ],
+              "difficulty": 0.7,
+              "number": 1,
+              "learningObjectives": [
+                "Differentiate/integrate trigonometric/log functions, solve differential equations, and use Argand diagrams."
+              ],
+              "topics": [
+                "Quadratics, Functions & Binomial Series",
+                "Differentiation, Integration & ODEs",
+                "Vectors, Numerical Solutions & Complex Numbers"
+              ]
+            },
+            {
+              "conceptId": "intl_camb_math_al_2",
+              "name": "Mechanics & Probability/Statistics (Forces, Kinematics, Normal & Hypothesis Testing)",
+              "topic": "Mechanics & Stats",
+              "gradeIds": [
+                "International A-Level"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Solve Newton's laws on inclined planes, work-energy, binomial/normal/Poisson, and hypothesis tests."
+              ],
+              "topics": [
+                "Kinematics, Forces & Momentum",
+                "Probability, Permutations & Normal Distribution",
+                "Sampling & Hypothesis Testing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_camb_cs",
+          "name": "Cambridge IGCSE (0478) & A-Level (9618) Computer Science",
+          "code": "CAIE-0478-9618",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IGCSE",
+            "International A-Level"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "Data representation, architecture, networking, algorithms, pseudocode/Python, SQL & AI.",
+          "chapters": [
+            {
+              "conceptId": "intl_camb_cs_1",
+              "name": "Data Representation, Logic Gates, Architecture, Algorithms & Programming",
+              "topic": "Computer Science",
+              "gradeIds": [
+                "IGCSE",
+                "International A-Level"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Trace pseudocode/Python algorithms, logic circuits, SQL databases, and recursion/ADTs."
+              ],
+              "topics": [
+                "Binary, Logic Gates & Architecture",
+                "Algorithms, Pseudocode & ADTs",
+                "Databases (SQL), Networks & Security"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_camb_econ_bus",
+          "name": "Cambridge IGCSE & A-Level Economics (0455/9708), Business (0450/9609) & Accounting",
+          "code": "CAIE-COM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IGCSE",
+            "International A-Level"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "Microeconomics, Macroeconomics, International Trade, Business Strategy & Financial/Cost Accounting.",
+          "chapters": [
+            {
+              "conceptId": "intl_camb_econ_1",
+              "name": "Price Mechanism, Elasticity, Market Failure, Fiscal/Monetary Policy & Trade",
+              "topic": "Economics",
+              "gradeIds": [
+                "IGCSE",
+                "International A-Level"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze indifference curves, AD-AS, inflation, exchange rates, and balance of payments."
+              ],
+              "topics": [
+                "Resource Allocation & Price Elasticity",
+                "Market Failure & Government Intervention",
+                "Macroeconomic Policy & Global Trade"
+              ]
+            },
+            {
+              "conceptId": "intl_camb_bus_acc",
+              "name": "Business Management, Marketing, HR & Financial/Cost Accounting",
+              "topic": "Business & Accounting",
+              "gradeIds": [
+                "IGCSE",
+                "International A-Level"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Evaluate investment appraisal (NPV/ARR), financial ratios, and marginal/standard costing."
+              ],
+              "topics": [
+                "Business Strategy, Operations & HR",
+                "Financial Statements & Cash Flow",
+                "Ratio Analysis & Cost Accounting"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_camb_hum",
+          "name": "Cambridge IGCSE & A-Level History (0470/9489), Geography (0460/9696) & Environmental Management (0680)",
+          "code": "CAIE-HUM",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IGCSE",
+            "International A-Level"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.cambridgeinternational.org",
+          "description": "20th Century International Relations, Physical/Human Geography & Environmental Sustainability.",
+          "chapters": [
+            {
+              "conceptId": "intl_camb_hum_1",
+              "name": "20th Century History, Physical/Human Geography & Environmental Management",
+              "topic": "Humanities",
+              "gradeIds": [
+                "IGCSE",
+                "International A-Level"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate Treaty of Versailles/Cold War sources, river/coastal/weather systems, and sustainability."
+              ],
+              "topics": [
+                "1919–1991 International History",
+                "Rivers, Coasts, Tectonics & Urbanisation",
+                "Energy, Water, Agriculture & Biodiversity"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "IGCSE",
+          "label": "Cambridge IGCSE (Ages 14–16)",
+          "shortLabel": "IGCSE",
+          "stageName": "Upper Secondary",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "International A-Level",
+          "label": "Cambridge International AS & A-Level (Ages 16–19)",
+          "shortLabel": "Int'l A-Level",
+          "stageName": "Advanced",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "id": "intl_ib",
+      "countryCode": "INTL",
+      "name": "International Baccalaureate (IB MYP & Diploma Programme)",
+      "shortName": "IB DP / MYP",
+      "slug": "intl-ib",
+      "authorityType": "awarding_body_exam_board",
+      "description": "International Baccalaureate Diploma Programme (SL/HL) and Middle Years Programme.",
+      "officialUrl": "https://www.ibo.org",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-GB"
+      ],
+      "subjects": [
+        {
+          "id": "intl_ib_phys",
+          "name": "IB DP Physics (HL/SL)",
+          "code": "IB-PHYS",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.ibo.org",
+          "description": "International Baccalaureate Diploma Programme Physics specification.",
+          "chapters": [
+            {
+              "conceptId": "intl_ib_phys_ch1",
+              "name": "Space, Time, and Motion (Kinematics, Dynamics & Forces)",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Space, Time, and Motion (Kinematics, Dynamics & Forces).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Space, Time, and Motion (Kinematics, Dynamics & Forces).",
+                "Solve standard curriculum problems and analyze worked exam questions for Space, Time, and Motion (Kinematics, Dynamics & Forces)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Space, Time, and Motion (Kinematics, Dynamics & Forces)",
+                  "description": "Core terminology, definitions, and foundational concepts of Space, Time, and Motion (Kinematics, Dynamics & Forces).",
+                  "learningObjectives": "Define terminology and fundamental laws of Space, Time, and Motion (Kinematics, Dynamics & Forces).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Space, Time, and Motion (Kinematics, Dynamics & Forces).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Space, Time, and Motion (Kinematics, Dynamics & Forces).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_phys_ch2",
+              "name": "The Particulate Nature of Matter (Thermal Energy & Gas Laws)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of The Particulate Nature of Matter (Thermal Energy & Gas Laws).",
+                "Apply mathematical relationships, governing laws, and scientific equations of The Particulate Nature of Matter (Thermal Energy & Gas Laws).",
+                "Solve standard curriculum problems and analyze worked exam questions for The Particulate Nature of Matter (Thermal Energy & Gas Laws)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_phys_ch2_fnd",
+                  "title": "Foundations & Principles of The Particulate Nature of Matter (Thermal Energy & Gas Laws)",
+                  "description": "Core terminology, definitions, and foundational concepts of The Particulate Nature of Matter (Thermal Energy & Gas Laws).",
+                  "learningObjectives": "Define terminology and fundamental laws of The Particulate Nature of Matter (Thermal Energy & Gas Laws).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for The Particulate Nature of Matter (Thermal Energy & Gas Laws).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for The Particulate Nature of Matter (Thermal Energy & Gas Laws).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_phys_ch3",
+              "name": "Wave Behaviour (Oscillations, Waves & Standing Waves)",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "intl_ib_phys_ch1"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Wave Behaviour (Oscillations, Waves & Standing Waves).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Wave Behaviour (Oscillations, Waves & Standing Waves).",
+                "Solve standard curriculum problems and analyze worked exam questions for Wave Behaviour (Oscillations, Waves & Standing Waves)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Wave Behaviour (Oscillations, Waves & Standing Waves)",
+                  "description": "Core terminology, definitions, and foundational concepts of Wave Behaviour (Oscillations, Waves & Standing Waves).",
+                  "learningObjectives": "Define terminology and fundamental laws of Wave Behaviour (Oscillations, Waves & Standing Waves).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Wave Behaviour (Oscillations, Waves & Standing Waves).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Wave Behaviour (Oscillations, Waves & Standing Waves).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_phys_ch4",
+              "name": "Fields (Gravitational, Electric and Magnetic Fields)",
+              "topic": "Physics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "intl_ib_phys_ch1"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Fields (Gravitational, Electric and Magnetic Fields).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Fields (Gravitational, Electric and Magnetic Fields).",
+                "Solve standard curriculum problems and analyze worked exam questions for Fields (Gravitational, Electric and Magnetic Fields)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Fields (Gravitational, Electric and Magnetic Fields)",
+                  "description": "Core terminology, definitions, and foundational concepts of Fields (Gravitational, Electric and Magnetic Fields).",
+                  "learningObjectives": "Define terminology and fundamental laws of Fields (Gravitational, Electric and Magnetic Fields).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Fields (Gravitational, Electric and Magnetic Fields).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Fields (Gravitational, Electric and Magnetic Fields).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_phys_ch5",
+              "name": "Nuclear and Quantum Physics (Radioactivity & Wave-Particle Duality)",
+              "topic": "Physics",
+              "difficulty": 0.7,
+              "difficultyLabel": "Challenging",
+              "prerequisites": [
+                "intl_ib_phys_ch3",
+                "intl_ib_phys_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Nuclear and Quantum Physics (Radioactivity & Wave-Particle Duality).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Nuclear and Quantum Physics (Radioactivity & Wave-Particle Duality).",
+                "Solve standard curriculum problems and analyze worked exam questions for Nuclear and Quantum Physics (Radioactivity & Wave-Particle Duality)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_phys_ch5_fnd",
+                  "title": "Foundations & Principles of Nuclear and Quantum Physics (Radioactivity & Wave-Particle Duality)",
+                  "description": "Core terminology, definitions, and foundational concepts of Nuclear and Quantum Physics (Radioactivity & Wave-Particle Duality).",
+                  "learningObjectives": "Define terminology and fundamental laws of Nuclear and Quantum Physics (Radioactivity & Wave-Particle Duality).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Nuclear and Quantum Physics (Radioactivity & Wave-Particle Duality).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Nuclear and Quantum Physics (Radioactivity & Wave-Particle Duality).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "IB DP (Years 1-2)"
+          ]
+        },
+        {
+          "id": "intl_ib_math",
+          "name": "IB DP Mathematics: Analysis and Approaches (HL/SL)",
+          "code": "IB-MATH-AA",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.ibo.org",
+          "description": "International Baccalaureate DP Mathematics Analysis and Approaches specification.",
+          "chapters": [
+            {
+              "conceptId": "intl_ib_math_ch1",
+              "name": "Number and Algebra (Sequences, Series, Proofs & Complex Numbers)",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Number and Algebra (Sequences, Series, Proofs & Complex Numbers).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Number and Algebra (Sequences, Series, Proofs & Complex Numbers).",
+                "Solve standard curriculum problems and analyze worked exam questions for Number and Algebra (Sequences, Series, Proofs & Complex Numbers)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_math_ch1_fnd",
+                  "title": "Foundations & Principles of Number and Algebra (Sequences, Series, Proofs & Complex Numbers)",
+                  "description": "Core terminology, definitions, and foundational concepts of Number and Algebra (Sequences, Series, Proofs & Complex Numbers).",
+                  "learningObjectives": "Define terminology and fundamental laws of Number and Algebra (Sequences, Series, Proofs & Complex Numbers).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_math_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Number and Algebra (Sequences, Series, Proofs & Complex Numbers).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_math_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Number and Algebra (Sequences, Series, Proofs & Complex Numbers).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_math_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_math_ch2",
+              "name": "Functions (Polynomial, Rational, Exponential & Logarithmic)",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "intl_ib_math_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Functions (Polynomial, Rational, Exponential & Logarithmic).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Functions (Polynomial, Rational, Exponential & Logarithmic).",
+                "Solve standard curriculum problems and analyze worked exam questions for Functions (Polynomial, Rational, Exponential & Logarithmic)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_math_ch2_fnd",
+                  "title": "Foundations & Principles of Functions (Polynomial, Rational, Exponential & Logarithmic)",
+                  "description": "Core terminology, definitions, and foundational concepts of Functions (Polynomial, Rational, Exponential & Logarithmic).",
+                  "learningObjectives": "Define terminology and fundamental laws of Functions (Polynomial, Rational, Exponential & Logarithmic).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_math_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Functions (Polynomial, Rational, Exponential & Logarithmic).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_math_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Functions (Polynomial, Rational, Exponential & Logarithmic).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_math_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_math_ch3",
+              "name": "Geometry and Trigonometry (Circle & Vector Geometry in 2D/3D)",
+              "topic": "Mathematics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Geometry and Trigonometry (Circle & Vector Geometry in 2D/3D).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Geometry and Trigonometry (Circle & Vector Geometry in 2D/3D).",
+                "Solve standard curriculum problems and analyze worked exam questions for Geometry and Trigonometry (Circle & Vector Geometry in 2D/3D)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_math_ch3_fnd",
+                  "title": "Foundations & Principles of Geometry and Trigonometry (Circle & Vector Geometry in 2D/3D)",
+                  "description": "Core terminology, definitions, and foundational concepts of Geometry and Trigonometry (Circle & Vector Geometry in 2D/3D).",
+                  "learningObjectives": "Define terminology and fundamental laws of Geometry and Trigonometry (Circle & Vector Geometry in 2D/3D).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_math_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Geometry and Trigonometry (Circle & Vector Geometry in 2D/3D).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_math_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Geometry and Trigonometry (Circle & Vector Geometry in 2D/3D).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_math_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_math_ch4",
+              "name": "Statistics and Probability (Distributions & Hypothesis Testing)",
+              "topic": "Statistics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Statistics and Probability (Distributions & Hypothesis Testing).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Statistics and Probability (Distributions & Hypothesis Testing).",
+                "Solve standard curriculum problems and analyze worked exam questions for Statistics and Probability (Distributions & Hypothesis Testing)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_math_ch4_fnd",
+                  "title": "Foundations & Principles of Statistics and Probability (Distributions & Hypothesis Testing)",
+                  "description": "Core terminology, definitions, and foundational concepts of Statistics and Probability (Distributions & Hypothesis Testing).",
+                  "learningObjectives": "Define terminology and fundamental laws of Statistics and Probability (Distributions & Hypothesis Testing).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_math_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Statistics and Probability (Distributions & Hypothesis Testing).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_math_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Statistics and Probability (Distributions & Hypothesis Testing).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_math_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_math_ch5",
+              "name": "Calculus (Limits, Derivatives, Integrals & Differential Equations)",
+              "topic": "Calculus",
+              "difficulty": 0.7,
+              "difficultyLabel": "Challenging",
+              "prerequisites": [
+                "intl_ib_math_ch2"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.ibo.org",
+              "estimatedMinutes": 65,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Calculus (Limits, Derivatives, Integrals & Differential Equations).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Calculus (Limits, Derivatives, Integrals & Differential Equations).",
+                "Solve standard curriculum problems and analyze worked exam questions for Calculus (Limits, Derivatives, Integrals & Differential Equations)."
+              ],
+              "topics": [
+                {
+                  "id": "intl_ib_math_ch5_fnd",
+                  "title": "Foundations & Principles of Calculus (Limits, Derivatives, Integrals & Differential Equations)",
+                  "description": "Core terminology, definitions, and foundational concepts of Calculus (Limits, Derivatives, Integrals & Differential Equations).",
+                  "learningObjectives": "Define terminology and fundamental laws of Calculus (Limits, Derivatives, Integrals & Differential Equations).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "intl_ib_math_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Calculus (Limits, Derivatives, Integrals & Differential Equations).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "intl_ib_math_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Calculus (Limits, Derivatives, Integrals & Differential Equations).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "intl_ib_math_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "IB DP (Years 1-2)"
+          ]
+        },
+        {
+          "id": "intl_ib_eng",
+          "name": "IB DP English A: Language and Literature (HL / SL)",
+          "code": "IB-ENGA",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "IB MYP (Years 1-5)",
+            "IB DP (Years 1-2)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.ibo.org",
+          "description": "Readers, Writers & Texts; Time & Space; Intertextuality; Paper 1 Guided Textual Analysis & Paper 2 Comparative Essay.",
+          "chapters": [
+            {
+              "conceptId": "intl_ib_eng_1",
+              "name": "Textual Analysis, Global Issues (IO), Literary Works & Comparative Essays",
+              "topic": "English A",
+              "gradeIds": [
+                "IB MYP (Years 1-5)",
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze non-literary multimodal texts and compare literary works across global issues."
+              ],
+              "topics": [
+                "Paper 1: Non-Literary Textual Analysis",
+                "Individual Oral & Global Issues",
+                "Paper 2: Comparative Literary Essay"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_ib_math_ai",
+          "name": "IB DP Mathematics: Applications and Interpretation (HL / SL)",
+          "code": "IB-MATH-AI",
+          "category": "mathematics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IB DP (Years 1-2)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.ibo.org",
+          "description": "Statistical Modelling, Hypothesis Testing (Chi-square/t-test), Graph Theory, Matrices, Financial Math & Differential Equations.",
+          "chapters": [
+            {
+              "conceptId": "intl_ib_math_ai_1",
+              "name": "Modelling, Statistics, Chi-Square/t-Tests, Matrices & Graph Theory",
+              "topic": "Math AI",
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Apply Voronoi diagrams, Markov chains, chi-square tests, and Euler/Hamilton graphs."
+              ],
+              "topics": [
+                "Financial Math & Modelling",
+                "Statistical Distributions & Hypothesis Tests",
+                "Voronoi Diagrams, Matrices & Graph Theory"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_ib_chem",
+          "name": "IB DP Chemistry (HL / SL)",
+          "code": "IB-CHEM",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IB MYP (Years 1-5)",
+            "IB DP (Years 1-2)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.ibo.org",
+          "description": "Structure (Models of Matter, Bonding, Periodicity) & Reactivity (Energetics, Kinetics, Equilibrium, Electron/Proton Transfer).",
+          "chapters": [
+            {
+              "conceptId": "intl_ib_chem_1",
+              "name": "Structure: Particulate Matter, Models of Bonding & Periodic Classification",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "IB MYP (Years 1-5)",
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze VSEPR/hybridization, intermolecular forces, ionization energies, and spectroscopy."
+              ],
+              "topics": [
+                "Atomic Structure & Electron Configuration",
+                "Ionic, Covalent & Metallic Bonding",
+                "Periodicity & Spectroscopic Identification"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_chem_2",
+              "name": "Reactivity: Enthalpy/Entropy, Kinetics, Equilibrium, Acids/Bases & Organic Mechanisms",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.7,
+              "number": 2,
+              "learningObjectives": [
+                "Calculate Gibbs free energy, rate laws, Ka/Kb/pH curves, and SN1/SN2/electrophilic mechanisms."
+              ],
+              "topics": [
+                "Energetics, Entropy & Spontaneity",
+                "Kinetics, Equilibrium & Acid-Base",
+                "Redox, Voltaic Cells & Organic Mechanisms"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_ib_bio",
+          "name": "IB DP Biology (HL / SL)",
+          "code": "IB-BIO",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IB MYP (Years 1-5)",
+            "IB DP (Years 1-2)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.ibo.org",
+          "description": "Unity & Diversity, Form & Function, Interaction & Interdependence, Continuity & Change across Molecules, Cells, Organisms & Ecosystems.",
+          "chapters": [
+            {
+              "conceptId": "intl_ib_bio_1",
+              "name": "Biomolecules, Cell Biology, Bioenergetics, Gene Expression & Evolution",
+              "topic": "Biology",
+              "gradeIds": [
+                "IB MYP (Years 1-5)",
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Explain membrane transport, cellular respiration/photosynthesis, transcription/epigenetics, and speciation."
+              ],
+              "topics": [
+                "Water, Biomolecules & Cell Ultrastructure",
+                "Membranes, Enzymes, Respiration & Photosynthesis",
+                "Gene Expression, Immunity, Ecology & Evolution"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_ib_cs",
+          "name": "IB DP Computer Science (HL / SL)",
+          "code": "IB-CS",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IB DP (Years 1-2)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.ibo.org",
+          "description": "System Fundamentals, Computer Organization, Networks, Computational Thinking, Abstract Data Structures & OOP.",
+          "chapters": [
+            {
+              "conceptId": "intl_ib_cs_1",
+              "name": "Systems, Networks, Pseudocode, Abstract Data Structures & OOP",
+              "topic": "Computer Science",
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Trace 2D arrays, linked lists, binary trees, recursion, and object-oriented inheritance."
+              ],
+              "topics": [
+                "System Fundamentals & Architecture",
+                "Networks & Computational Thinking",
+                "Abstract Data Structures (Stacks, Queues, Trees) & OOP"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_ib_econ_bus",
+          "name": "IB DP Economics & Business Management (HL / SL)",
+          "code": "IB-ECON-BM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IB DP (Years 1-2)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.ibo.org",
+          "description": "Microeconomics, Macroeconomics, Global Economy (Trade/Development); Business Organization, HR, Finance, Marketing & Operations.",
+          "chapters": [
+            {
+              "conceptId": "intl_ib_econ_1",
+              "name": "Microeconomics, Macroeconomics (Keynesian/Monetarist) & Global Development",
+              "topic": "Economics",
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate market failure, fiscal/monetary/supply-side policy, exchange rates, and SDGs."
+              ],
+              "topics": [
+                "Demand, Supply & Market Failure",
+                "Macroeconomic Policy & Inequality",
+                "International Trade, Exchange Rates & Development"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_bm_1",
+              "name": "Business Strategy, Finance & Accounts, HR, Marketing & Operations (BM Toolkit)",
+              "topic": "Business Management",
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.6,
+              "number": 2,
+              "learningObjectives": [
+                "Apply SWOT, STEEPLE, Ansoff, BCG, break-even, NPV/payback, and ratio analysis."
+              ],
+              "topics": [
+                "Business Organisation & STEEPLE/SWOT",
+                "Finance, Break-Even & Investment Appraisal",
+                "Marketing, HR & Operations Management"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intl_ib_hist_psych_tok",
+          "name": "IB DP History, Psychology & Theory of Knowledge (TOK)",
+          "code": "IB-HUM-TOK",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "IB MYP (Years 1-5)",
+            "IB DP (Years 1-2)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.ibo.org",
+          "description": "Authoritarian States & Cold War History; Biological/Cognitive/Sociocultural Psychology; TOK Areas & Ways of Knowing.",
+          "chapters": [
+            {
+              "conceptId": "intl_ib_hist_1",
+              "name": "Move to Global War, Authoritarian States, Cold War & OPCVL Source Evaluation",
+              "topic": "History",
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate Origin, Purpose, Content, Value and Limitations (OPCVL) across 20th-century crises."
+              ],
+              "topics": [
+                "Authoritarian States & Single-Party Rule",
+                "Cold War Superpower Tensions",
+                "Paper 1 Source Analysis (OPCVL)"
+              ]
+            },
+            {
+              "conceptId": "intl_ib_psych_tok",
+              "name": "Biological/Cognitive/Sociocultural Psychology & TOK Knowledge Questions",
+              "topic": "Psychology & TOK",
+              "gradeIds": [
+                "IB DP (Years 1-2)"
+              ],
+              "difficulty": 0.6,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze neuroplasticity, schema/memory models, cultural norms, and TOK knowledge frameworks."
+              ],
+              "topics": [
+                "Biological, Cognitive & Sociocultural Approaches",
+                "Research Methodology & Ethics",
+                "TOK: Knowledge & the Knower / Natural & Human Sciences"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "IB MYP (Years 1-5)",
+          "label": "IB Middle Years Programme (MYP Ages 11–16)",
+          "shortLabel": "IB MYP",
+          "stageName": "MYP",
+          "sortOrder": 9
+        },
+        {
+          "id": "IB DP (Years 1-2)",
+          "label": "IB Diploma Programme (DP1 & DP2 SL/HL)",
+          "shortLabel": "IB DP (SL/HL)",
+          "stageName": "Diploma Programme",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

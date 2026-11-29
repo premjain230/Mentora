@@ -1,0 +1,2199 @@
+{
+  "countryCode": "BD",
+  "countryName": "Bangladesh",
+  "tracks": [
+    {
+      "id": "bd_nctb",
+      "countryCode": "BD",
+      "name": "Bangladesh NCTB Curriculum (SSC & HSC)",
+      "shortName": "NCTB (SSC & HSC)",
+      "slug": "nctb-bangladesh",
+      "authorityType": "national_curriculum",
+      "description": "National Curriculum and Textbook Board (NCTB) syllabus for Secondary and Higher Secondary.",
+      "officialUrl": "https://nctb.gov.bd",
+      "academicYear": "2026-2027",
+      "verificationStatus": "partially_verified",
+      "supportedLocales": [
+        "en-BD",
+        "bn-BD"
+      ],
+      "regionalConventions": {
+        "locale": "en-BD",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "৳",
+        "currencyCode": "BDT",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "slope",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Creative Question (CQ) stems and Multiple Choice (MCQ) structure."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Education Level",
+        "gradeLabel": "Class",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Chapter",
+        "lessonLabel": "Topic"
+      },
+      "subjects": [
+        {
+          "id": "bd_nctb_phys",
+          "name": "Physics (SSC Classes 9–10)",
+          "code": "BD-SSC-PHYS",
+          "category": "stem",
+          "requirement": "stream_core",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "National Curriculum and Textbook Board Bangladesh SSC Physics.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_phys_ch1",
+              "name": "Physical Quantities and Measurement",
+              "topic": "Physics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Physical Quantities and Measurement.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Physical Quantities and Measurement.",
+                "Solve standard curriculum problems and analyze worked exam questions for Physical Quantities and Measurement."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Physical Quantities and Measurement",
+                  "description": "Core terminology, definitions, and foundational concepts of Physical Quantities and Measurement.",
+                  "learningObjectives": "Define terminology and fundamental laws of Physical Quantities and Measurement.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Physical Quantities and Measurement.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Physical Quantities and Measurement.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch2",
+              "name": "Motion (Linear Motion, Speed, Velocity & Acceleration)",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Motion (Linear Motion, Speed, Velocity & Acceleration).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Motion (Linear Motion, Speed, Velocity & Acceleration).",
+                "Solve standard curriculum problems and analyze worked exam questions for Motion (Linear Motion, Speed, Velocity & Acceleration)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Motion (Linear Motion, Speed, Velocity & Acceleration)",
+                  "description": "Core terminology, definitions, and foundational concepts of Motion (Linear Motion, Speed, Velocity & Acceleration).",
+                  "learningObjectives": "Define terminology and fundamental laws of Motion (Linear Motion, Speed, Velocity & Acceleration).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Motion (Linear Motion, Speed, Velocity & Acceleration).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Motion (Linear Motion, Speed, Velocity & Acceleration).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch3",
+              "name": "Force and Newton's Laws of Motion",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_phys_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Force and Newton's Laws of Motion.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Force and Newton's Laws of Motion.",
+                "Solve standard curriculum problems and analyze worked exam questions for Force and Newton's Laws of Motion."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Force and Newton's Laws of Motion",
+                  "description": "Core terminology, definitions, and foundational concepts of Force and Newton's Laws of Motion.",
+                  "learningObjectives": "Define terminology and fundamental laws of Force and Newton's Laws of Motion.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Force and Newton's Laws of Motion.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Force and Newton's Laws of Motion.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch4",
+              "name": "Work, Power, and Energy",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_phys_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Work, Power, and Energy.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Work, Power, and Energy.",
+                "Solve standard curriculum problems and analyze worked exam questions for Work, Power, and Energy."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Work, Power, and Energy",
+                  "description": "Core terminology, definitions, and foundational concepts of Work, Power, and Energy.",
+                  "learningObjectives": "Define terminology and fundamental laws of Work, Power, and Energy.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Work, Power, and Energy.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Work, Power, and Energy.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch5",
+              "name": "State of Matter and Pressure (Archimedes & Pascal)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of State of Matter and Pressure (Archimedes & Pascal).",
+                "Apply mathematical relationships, governing laws, and scientific equations of State of Matter and Pressure (Archimedes & Pascal).",
+                "Solve standard curriculum problems and analyze worked exam questions for State of Matter and Pressure (Archimedes & Pascal)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch5_fnd",
+                  "title": "Foundations & Principles of State of Matter and Pressure (Archimedes & Pascal)",
+                  "description": "Core terminology, definitions, and foundational concepts of State of Matter and Pressure (Archimedes & Pascal).",
+                  "learningObjectives": "Define terminology and fundamental laws of State of Matter and Pressure (Archimedes & Pascal).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for State of Matter and Pressure (Archimedes & Pascal).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for State of Matter and Pressure (Archimedes & Pascal).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch6",
+              "name": "Effect of Heat on Matter (Thermal Expansion & Heat Capacity)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Effect of Heat on Matter (Thermal Expansion & Heat Capacity).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Effect of Heat on Matter (Thermal Expansion & Heat Capacity).",
+                "Solve standard curriculum problems and analyze worked exam questions for Effect of Heat on Matter (Thermal Expansion & Heat Capacity)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch6_fnd",
+                  "title": "Foundations & Principles of Effect of Heat on Matter (Thermal Expansion & Heat Capacity)",
+                  "description": "Core terminology, definitions, and foundational concepts of Effect of Heat on Matter (Thermal Expansion & Heat Capacity).",
+                  "learningObjectives": "Define terminology and fundamental laws of Effect of Heat on Matter (Thermal Expansion & Heat Capacity).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Effect of Heat on Matter (Thermal Expansion & Heat Capacity).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Effect of Heat on Matter (Thermal Expansion & Heat Capacity).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch7",
+              "name": "Waves and Sound",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Waves and Sound.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Waves and Sound.",
+                "Solve standard curriculum problems and analyze worked exam questions for Waves and Sound."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch7_fnd",
+                  "title": "Foundations & Principles of Waves and Sound",
+                  "description": "Core terminology, definitions, and foundational concepts of Waves and Sound.",
+                  "learningObjectives": "Define terminology and fundamental laws of Waves and Sound.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Waves and Sound.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Waves and Sound.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch8",
+              "name": "Reflection of Light (Plane and Spherical Mirrors)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_phys_ch7"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Reflection of Light (Plane and Spherical Mirrors).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Reflection of Light (Plane and Spherical Mirrors).",
+                "Solve standard curriculum problems and analyze worked exam questions for Reflection of Light (Plane and Spherical Mirrors)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch8_fnd",
+                  "title": "Foundations & Principles of Reflection of Light (Plane and Spherical Mirrors)",
+                  "description": "Core terminology, definitions, and foundational concepts of Reflection of Light (Plane and Spherical Mirrors).",
+                  "learningObjectives": "Define terminology and fundamental laws of Reflection of Light (Plane and Spherical Mirrors).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Reflection of Light (Plane and Spherical Mirrors).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Reflection of Light (Plane and Spherical Mirrors).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch9",
+              "name": "Refraction of Light and Lenses",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_phys_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Refraction of Light and Lenses.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Refraction of Light and Lenses.",
+                "Solve standard curriculum problems and analyze worked exam questions for Refraction of Light and Lenses."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch9_fnd",
+                  "title": "Foundations & Principles of Refraction of Light and Lenses",
+                  "description": "Core terminology, definitions, and foundational concepts of Refraction of Light and Lenses.",
+                  "learningObjectives": "Define terminology and fundamental laws of Refraction of Light and Lenses.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Refraction of Light and Lenses.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Refraction of Light and Lenses.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch10",
+              "name": "Static Electricity and Coulomb's Law",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Static Electricity and Coulomb's Law.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Static Electricity and Coulomb's Law.",
+                "Solve standard curriculum problems and analyze worked exam questions for Static Electricity and Coulomb's Law."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch10_fnd",
+                  "title": "Foundations & Principles of Static Electricity and Coulomb's Law",
+                  "description": "Core terminology, definitions, and foundational concepts of Static Electricity and Coulomb's Law.",
+                  "learningObjectives": "Define terminology and fundamental laws of Static Electricity and Coulomb's Law.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Static Electricity and Coulomb's Law.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Static Electricity and Coulomb's Law.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch11",
+              "name": "Current Electricity and Electric Circuits",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_phys_ch10"
+              ],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Current Electricity and Electric Circuits.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Current Electricity and Electric Circuits.",
+                "Solve standard curriculum problems and analyze worked exam questions for Current Electricity and Electric Circuits."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch11_fnd",
+                  "title": "Foundations & Principles of Current Electricity and Electric Circuits",
+                  "description": "Core terminology, definitions, and foundational concepts of Current Electricity and Electric Circuits.",
+                  "learningObjectives": "Define terminology and fundamental laws of Current Electricity and Electric Circuits.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Current Electricity and Electric Circuits.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Current Electricity and Electric Circuits.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch12",
+              "name": "Magnetic Effects of Current and Induction",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "bd_nctb_phys_ch11"
+              ],
+              "number": 12,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Magnetic Effects of Current and Induction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Magnetic Effects of Current and Induction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Magnetic Effects of Current and Induction."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch12_fnd",
+                  "title": "Foundations & Principles of Magnetic Effects of Current and Induction",
+                  "description": "Core terminology, definitions, and foundational concepts of Magnetic Effects of Current and Induction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Magnetic Effects of Current and Induction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch12_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Magnetic Effects of Current and Induction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch12_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Magnetic Effects of Current and Induction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch12_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch13",
+              "name": "Modern Physics and Electronics (X-Rays & Semiconductors)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 13,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Modern Physics and Electronics (X-Rays & Semiconductors).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Modern Physics and Electronics (X-Rays & Semiconductors).",
+                "Solve standard curriculum problems and analyze worked exam questions for Modern Physics and Electronics (X-Rays & Semiconductors)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch13_fnd",
+                  "title": "Foundations & Principles of Modern Physics and Electronics (X-Rays & Semiconductors)",
+                  "description": "Core terminology, definitions, and foundational concepts of Modern Physics and Electronics (X-Rays & Semiconductors).",
+                  "learningObjectives": "Define terminology and fundamental laws of Modern Physics and Electronics (X-Rays & Semiconductors).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch13_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Modern Physics and Electronics (X-Rays & Semiconductors).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch13_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Modern Physics and Electronics (X-Rays & Semiconductors).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch13_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_phys_ch14",
+              "name": "Physics to Save Life (Medical Imaging & Diagnostic Physics)",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 14,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Physics to Save Life (Medical Imaging & Diagnostic Physics).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Physics to Save Life (Medical Imaging & Diagnostic Physics).",
+                "Solve standard curriculum problems and analyze worked exam questions for Physics to Save Life (Medical Imaging & Diagnostic Physics)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_phys_ch14_fnd",
+                  "title": "Foundations & Principles of Physics to Save Life (Medical Imaging & Diagnostic Physics)",
+                  "description": "Core terminology, definitions, and foundational concepts of Physics to Save Life (Medical Imaging & Diagnostic Physics).",
+                  "learningObjectives": "Define terminology and fundamental laws of Physics to Save Life (Medical Imaging & Diagnostic Physics).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_phys_ch14_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Physics to Save Life (Medical Imaging & Diagnostic Physics).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_phys_ch14_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Physics to Save Life (Medical Imaging & Diagnostic Physics).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_phys_ch14_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Class 9",
+            "Class 10"
+          ]
+        },
+        {
+          "id": "bd_nctb_hmath",
+          "name": "Higher Mathematics (SSC Classes 9–10)",
+          "code": "BD-SSC-HMATH",
+          "category": "stem",
+          "requirement": "stream_core",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "National Curriculum and Textbook Board Bangladesh SSC Higher Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_hmath_ch1",
+              "name": "Set and Function",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Set and Function.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Set and Function.",
+                "Solve standard curriculum problems and analyze worked exam questions for Set and Function."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch1_fnd",
+                  "title": "Foundations & Principles of Set and Function",
+                  "description": "Core terminology, definitions, and foundational concepts of Set and Function.",
+                  "learningObjectives": "Define terminology and fundamental laws of Set and Function.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Set and Function.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Set and Function.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch2",
+              "name": "Algebraic Expressions and Polynomial Operations",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_hmath_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Algebraic Expressions and Polynomial Operations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Algebraic Expressions and Polynomial Operations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Algebraic Expressions and Polynomial Operations."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch2_fnd",
+                  "title": "Foundations & Principles of Algebraic Expressions and Polynomial Operations",
+                  "description": "Core terminology, definitions, and foundational concepts of Algebraic Expressions and Polynomial Operations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Algebraic Expressions and Polynomial Operations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Algebraic Expressions and Polynomial Operations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Algebraic Expressions and Polynomial Operations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch3",
+              "name": "Geometry (Theorems of Brahmagupta, Apollonius & Ptolemy)",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Geometry (Theorems of Brahmagupta, Apollonius & Ptolemy).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Geometry (Theorems of Brahmagupta, Apollonius & Ptolemy).",
+                "Solve standard curriculum problems and analyze worked exam questions for Geometry (Theorems of Brahmagupta, Apollonius & Ptolemy)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch3_fnd",
+                  "title": "Foundations & Principles of Geometry (Theorems of Brahmagupta, Apollonius & Ptolemy)",
+                  "description": "Core terminology, definitions, and foundational concepts of Geometry (Theorems of Brahmagupta, Apollonius & Ptolemy).",
+                  "learningObjectives": "Define terminology and fundamental laws of Geometry (Theorems of Brahmagupta, Apollonius & Ptolemy).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Geometry (Theorems of Brahmagupta, Apollonius & Ptolemy).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Geometry (Theorems of Brahmagupta, Apollonius & Ptolemy).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch4",
+              "name": "Geometric Drawing and Constructions",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_hmath_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Geometric Drawing and Constructions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Geometric Drawing and Constructions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Geometric Drawing and Constructions."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch4_fnd",
+                  "title": "Foundations & Principles of Geometric Drawing and Constructions",
+                  "description": "Core terminology, definitions, and foundational concepts of Geometric Drawing and Constructions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Geometric Drawing and Constructions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Geometric Drawing and Constructions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Geometric Drawing and Constructions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch5",
+              "name": "Equations (Quadratic and Radical Equations)",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_hmath_ch2"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Equations (Quadratic and Radical Equations).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Equations (Quadratic and Radical Equations).",
+                "Solve standard curriculum problems and analyze worked exam questions for Equations (Quadratic and Radical Equations)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch5_fnd",
+                  "title": "Foundations & Principles of Equations (Quadratic and Radical Equations)",
+                  "description": "Core terminology, definitions, and foundational concepts of Equations (Quadratic and Radical Equations).",
+                  "learningObjectives": "Define terminology and fundamental laws of Equations (Quadratic and Radical Equations).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Equations (Quadratic and Radical Equations).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Equations (Quadratic and Radical Equations).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch6",
+              "name": "Inequalities in One and Two Variables",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_hmath_ch5"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Inequalities in One and Two Variables.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Inequalities in One and Two Variables.",
+                "Solve standard curriculum problems and analyze worked exam questions for Inequalities in One and Two Variables."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch6_fnd",
+                  "title": "Foundations & Principles of Inequalities in One and Two Variables",
+                  "description": "Core terminology, definitions, and foundational concepts of Inequalities in One and Two Variables.",
+                  "learningObjectives": "Define terminology and fundamental laws of Inequalities in One and Two Variables.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Inequalities in One and Two Variables.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Inequalities in One and Two Variables.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch7",
+              "name": "Infinite Series (Geometric and Rational Expansions)",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Infinite Series (Geometric and Rational Expansions).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Infinite Series (Geometric and Rational Expansions).",
+                "Solve standard curriculum problems and analyze worked exam questions for Infinite Series (Geometric and Rational Expansions)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch7_fnd",
+                  "title": "Foundations & Principles of Infinite Series (Geometric and Rational Expansions)",
+                  "description": "Core terminology, definitions, and foundational concepts of Infinite Series (Geometric and Rational Expansions).",
+                  "learningObjectives": "Define terminology and fundamental laws of Infinite Series (Geometric and Rational Expansions).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Infinite Series (Geometric and Rational Expansions).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Infinite Series (Geometric and Rational Expansions).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch8",
+              "name": "Trigonometry (Radian Measure and Circular Functions)",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometry (Radian Measure and Circular Functions).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometry (Radian Measure and Circular Functions).",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometry (Radian Measure and Circular Functions)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch8_fnd",
+                  "title": "Foundations & Principles of Trigonometry (Radian Measure and Circular Functions)",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometry (Radian Measure and Circular Functions).",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometry (Radian Measure and Circular Functions).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometry (Radian Measure and Circular Functions).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometry (Radian Measure and Circular Functions).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch9",
+              "name": "Coordinate Geometry (Distance, Slope & Triangle Area)",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Coordinate Geometry (Distance, Slope & Triangle Area).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Coordinate Geometry (Distance, Slope & Triangle Area).",
+                "Solve standard curriculum problems and analyze worked exam questions for Coordinate Geometry (Distance, Slope & Triangle Area)."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch9_fnd",
+                  "title": "Foundations & Principles of Coordinate Geometry (Distance, Slope & Triangle Area)",
+                  "description": "Core terminology, definitions, and foundational concepts of Coordinate Geometry (Distance, Slope & Triangle Area).",
+                  "learningObjectives": "Define terminology and fundamental laws of Coordinate Geometry (Distance, Slope & Triangle Area).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Coordinate Geometry (Distance, Slope & Triangle Area).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Coordinate Geometry (Distance, Slope & Triangle Area).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch10",
+              "name": "Planar Vectors",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "bd_nctb_hmath_ch9"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Planar Vectors.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Planar Vectors.",
+                "Solve standard curriculum problems and analyze worked exam questions for Planar Vectors."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch10_fnd",
+                  "title": "Foundations & Principles of Planar Vectors",
+                  "description": "Core terminology, definitions, and foundational concepts of Planar Vectors.",
+                  "learningObjectives": "Define terminology and fundamental laws of Planar Vectors.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Planar Vectors.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Planar Vectors.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch11",
+              "name": "Solid Geometry and Mensuration",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Solid Geometry and Mensuration.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Solid Geometry and Mensuration.",
+                "Solve standard curriculum problems and analyze worked exam questions for Solid Geometry and Mensuration."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch11_fnd",
+                  "title": "Foundations & Principles of Solid Geometry and Mensuration",
+                  "description": "Core terminology, definitions, and foundational concepts of Solid Geometry and Mensuration.",
+                  "learningObjectives": "Define terminology and fundamental laws of Solid Geometry and Mensuration.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Solid Geometry and Mensuration.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Solid Geometry and Mensuration.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hmath_ch12",
+              "name": "Probability and Counting Methods",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 12,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://nctb.gov.bd",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Probability and Counting Methods.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Probability and Counting Methods.",
+                "Solve standard curriculum problems and analyze worked exam questions for Probability and Counting Methods."
+              ],
+              "topics": [
+                {
+                  "id": "bd_nctb_hmath_ch12_fnd",
+                  "title": "Foundations & Principles of Probability and Counting Methods",
+                  "description": "Core terminology, definitions, and foundational concepts of Probability and Counting Methods.",
+                  "learningObjectives": "Define terminology and fundamental laws of Probability and Counting Methods.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch12_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Probability and Counting Methods.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch12_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Probability and Counting Methods.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "bd_nctb_hmath_ch12_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Class 9",
+            "Class 10"
+          ]
+        },
+        {
+          "id": "bd_nctb_pri_jr",
+          "name": "NCTB Primary & Junior Secondary Core (Classes 1–8)",
+          "code": "NCTB-18",
+          "category": "stem",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Classes 1-5",
+            "Classes 6-8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "Foundational Bangla, English, Mathematics, Elementary/General Science, Bangladesh & Global Studies, and ICT.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_18_math_sci",
+              "name": "Primary & Junior Mathematics and Science (Classes 1–8)",
+              "topic": "Math & Science",
+              "gradeIds": [
+                "Classes 1-5",
+                "Classes 6-8"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Master arithmetic, algebra/geometry basics, cell biology, atoms, and forces."
+              ],
+              "topics": [
+                "Arithmetic, Fractions & Algebra Basics",
+                "Living Organisms, Matter & Energy",
+                "Earth, Space & Scientific Method"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_18_lang_bgs",
+              "name": "Bangla, English, Bangladesh & Global Studies and ICT (Classes 1–8)",
+              "topic": "Languages & BGS",
+              "gradeIds": [
+                "Classes 1-5",
+                "Classes 6-8"
+              ],
+              "difficulty": 0.35,
+              "number": 2,
+              "learningObjectives": [
+                "Develop Bangla/English literacy, Liberation War heritage, and digital skills."
+              ],
+              "topics": [
+                "Bangla & English Grammar/Reading",
+                "Bangladesh & Global Studies",
+                "ICT Foundations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bd_nctb_bangla",
+          "name": "Bangla (1st & 2nd Paper — SSC & HSC)",
+          "code": "NCTB-BAN",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "NCTB Compulsory Bangla Prose, Poetry, Novel/Drama, Byakoron (Grammar) & Rachna.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_ban_1",
+              "name": "Bangla Byakoron, Gadya, Kobita & Rachna (SSC & HSC)",
+              "topic": "Bangla",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Apply Sandhi, Samas, Karok, Bakya, and analyze Bengali literary texts."
+              ],
+              "topics": [
+                "Byakoron: Sandhi, Samas & Karok",
+                "Sahitya Path (Gadya & Kobita)",
+                "Probondho, Patra & Bhab-Somprosaron"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bd_nctb_english",
+          "name": "English (1st & 2nd Paper — SSC & HSC)",
+          "code": "NCTB-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "NCTB Compulsory English for Today (Reading/CQ) & English Grammar and Composition.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_eng_1",
+              "name": "Reading Comprehension, Grammar Transformation & Composition (SSC & HSC)",
+              "topic": "English",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Master modifiers, connectors, completing sentences, narration, and formal essays/emails."
+              ],
+              "topics": [
+                "Reading Comprehension & Flowcharts",
+                "Grammar: Modifiers, Narration & Clauses",
+                "Paragraph, Story, Report & Letter Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bd_nctb_gen_math",
+          "name": "General Mathematics (SSC Classes 9–10)",
+          "code": "NCTB-109",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Class 9",
+            "Class 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "Compulsory SSC Mathematics: Sets & Functions, Algebraic Expressions, Exponents, Trigonometry, Geometry & Statistics.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_gmath_1",
+              "name": "Real Numbers, Sets, Algebra, Trigonometry, Circle Theorems & Mensuration",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Solve algebraic/logarithmic equations, circle geometry proofs, and mensuration."
+              ],
+              "topics": [
+                "Sets, Functions & Algebraic Expressions",
+                "Exponents, Logarithms & Linear Equations",
+                "Circle Theorems, Trigonometry & Statistics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bd_nctb_ict",
+          "name": "Information and Communication Technology (ICT — SSC & HSC)",
+          "code": "NCTB-275",
+          "category": "computing",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "Compulsory SSC & HSC ICT: Number Systems, Digital Logic Gates, HTML Web Design, C Programming & SQL Databases.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_ict_1",
+              "name": "Number Systems, Logic Gates, HTML, C Programming & DBMS (SSC & HSC)",
+              "topic": "ICT",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Convert binary/octal/hex, simplify Boolean algebra/logic gates, write HTML & C programs."
+              ],
+              "topics": [
+                "Number Systems & Digital Devices",
+                "Web Design & HTML",
+                "C Programming & Database Management"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bd_nctb_chem",
+          "name": "Chemistry (SSC & HSC 1st/2nd Paper)",
+          "code": "NCTB-CHEM",
+          "category": "sciences",
+          "requirement": "stream_core",
+          "stream": "Science",
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "NCTB Science Group Chemistry: Atomic Structure, Periodicity, Chemical Bonding, Mole/Stoichiometry, Quantitative, Organic & Electrochemistry.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_chem_ssc",
+              "name": "SSC Chemistry (Classes 9–10): Mole, Periodic Table, Bonding, Acids & Hydrocarbons",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Calculate molarity/percentage yield, balance redox reactions, and classify hydrocarbons."
+              ],
+              "topics": [
+                "Structure of Matter & Periodic Table",
+                "Mole Concept & Chemical Reactions",
+                "Minerals, Metals & Organic Hydrocarbons"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_chem_hsc",
+              "name": "HSC Chemistry (Classes 11–12): Quantum Orbitals, Kp/Kc, Environmental, Organic & Electrochemistry",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Apply Bohr/quantum models, chemical equilibrium, qualitative analysis, and organic mechanisms."
+              ],
+              "topics": [
+                "Qualitative & Periodic Chemistry (1st Paper)",
+                "Chemical Changes & Equilibrium",
+                "Quantitative, Organic & Electrochemistry (2nd Paper)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bd_nctb_bio",
+          "name": "Biology (SSC & HSC Botany & Zoology)",
+          "code": "NCTB-BIO",
+          "category": "sciences",
+          "requirement": "stream_core",
+          "stream": "Science",
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "NCTB Biology: Cell Division, Bioenergetics, Plant/Human Physiology, Genetics & Evolution.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_bio_ssc",
+              "name": "SSC Biology (Classes 9–10): Cells, Bioenergetics, Nutrition, Circulation & Heredity",
+              "topic": "Biology",
+              "gradeIds": [
+                "Class 9",
+                "Class 10"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Explain photosynthesis/respiration, human heart/kidney, and DNA/Mendelian heredity."
+              ],
+              "topics": [
+                "Cell Biology & Tissue",
+                "Bioenergetics, Nutrition & Transport",
+                "Coordination, Reproduction & Heredity"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_bio_hsc",
+              "name": "HSC Biology (Classes 11–12): Botany (Cell/Plant Physiology/Biotech) & Zoology (Animal Diversity/Physiology/Genetics)",
+              "topic": "Biology",
+              "gradeIds": [
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Master plant tissue/biotechnology and human digestion/circulation/genetics."
+              ],
+              "topics": [
+                "Botany: Cell, Microorganisms & Biotechnology",
+                "Zoology: Animal Diversity & Human Systems",
+                "Genetics & Evolution"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bd_nctb_hsc_phys_math",
+          "name": "HSC Physics & Higher Mathematics (Classes 11–12)",
+          "code": "NCTB-HSC-PM",
+          "category": "sciences",
+          "requirement": "stream_core",
+          "stream": "Science",
+          "gradeIds": [
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "HSC Science Group Physics (1st & 2nd Paper) and Higher Mathematics (Matrices, Vectors, Calculus, Statics & Dynamics).",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_hsc_phys",
+              "name": "HSC Physics (1st & 2nd Paper): Vectors, Mechanics, Thermodynamics, Optics & Modern Physics",
+              "topic": "Physics",
+              "gradeIds": [
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Solve vector/Newtonian dynamics, Carnot cycles, Kirchhoff's laws, and nuclear/semiconductor problems."
+              ],
+              "topics": [
+                "Vectors, Newtonian Mechanics & Gravity",
+                "Thermodynamics, Electrostatics & Current",
+                "Optics, Quantum & Semiconductor Electronics"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_hsc_hmath",
+              "name": "HSC Higher Mathematics (1st & 2nd Paper): Matrices, Straight Lines, Calculus, Conics & Mechanics",
+              "topic": "Higher Math",
+              "gradeIds": [
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Apply differentiation/integration, complex numbers, conics, statics, and projectile dynamics."
+              ],
+              "topics": [
+                "Matrices, Straight Lines & Circles",
+                "Differentiation & Integration",
+                "Complex Numbers, Conics & Mechanics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bd_nctb_humanities",
+          "name": "Bangladesh & Global Studies, History, Geography, Economics & Civics",
+          "code": "NCTB-HUM",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": "Humanities",
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "Compulsory BGS (SSC) plus Humanities electives: History, Geography & Environment, Economics & Civics/Good Governance.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_bgs_hist",
+              "name": "Bangladesh & Global Studies, Liberation War 1971, History & Geography",
+              "topic": "BGS & History",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Trace 1952 Language Movement, 1971 Liberation War, and deltaic geography."
+              ],
+              "topics": [
+                "Language Movement & 1971 Liberation War",
+                "Geography, Rivers & Climate of Bangladesh",
+                "World Civilizations & Civics"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_econ_civ",
+              "name": "Economics & Civics (SSC & HSC): Demand, National Income, Inflation & Governance",
+              "topic": "Economics & Civics",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze demand/supply, GDP/GNI, Bangladesh agriculture/industry, and constitutional governance."
+              ],
+              "topics": [
+                "Demand, Supply & Production",
+                "National Income, Banking & Trade",
+                "Constitution & Good Governance"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bd_nctb_business",
+          "name": "Accounting, Business Studies & Finance and Banking (SSC & HSC)",
+          "code": "NCTB-COM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Business Studies",
+          "gradeIds": [
+            "Class 9",
+            "Class 10",
+            "Class 11",
+            "Class 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nctb.gov.bd",
+          "description": "Business Studies Stream: Double-Entry Accounting, Financial Statements, Time Value of Money, Banking & Management.",
+          "chapters": [
+            {
+              "conceptId": "bd_nctb_acc_1",
+              "name": "Accounting (SSC & HSC): Journal, Ledger, Cash Book, Trial Balance & Financial Statements",
+              "topic": "Accounting",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare Income Statements, Statements of Financial Position, and Cost/Partnership accounts."
+              ],
+              "topics": [
+                "Double-Entry, Journal & Ledger",
+                "Trial Balance, BRS & Financial Statements",
+                "Partnership, Company Shares & Costing"
+              ]
+            },
+            {
+              "conceptId": "bd_nctb_fin_bus",
+              "name": "Finance, Banking & Business Organization and Management",
+              "topic": "Finance & Business",
+              "gradeIds": [
+                "Class 9",
+                "Class 10",
+                "Class 11",
+                "Class 12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Compute Time Value of Money (NPV/IRR), capital budgeting, central banking, and management."
+              ],
+              "topics": [
+                "Time Value of Money & Capital Budgeting",
+                "Banking, Insurance & Capital Markets",
+                "Business Management & Entrepreneurship"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "Classes 1-5",
+          "label": "Primary Stage (Classes 1–5)",
+          "shortLabel": "Primary (1–5)",
+          "stageName": "Primary",
+          "sortOrder": 1
+        },
+        {
+          "id": "Classes 6-8",
+          "label": "Junior Secondary (Classes 6–8)",
+          "shortLabel": "Classes 6–8",
+          "stageName": "Junior Secondary",
+          "sortOrder": 6
+        },
+        {
+          "id": "Class 9",
+          "label": "Class 9 (SSC)",
+          "shortLabel": "Class 9",
+          "stageName": "Secondary (SSC)",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "Class 10",
+          "label": "Class 10 (SSC Exam Year)",
+          "shortLabel": "Class 10 (SSC)",
+          "stageName": "Secondary (SSC)",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "Class 11",
+          "label": "Class 11 (HSC 1st Year)",
+          "shortLabel": "Class 11 (HSC)",
+          "stageName": "Higher Secondary",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "Class 12",
+          "label": "Class 12 (HSC Exam Year)",
+          "shortLabel": "Class 12 (HSC)",
+          "stageName": "Higher Secondary",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

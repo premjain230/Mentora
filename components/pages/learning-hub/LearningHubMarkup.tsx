@@ -218,33 +218,30 @@ export function LearningHubMarkup() {
               </p>
             </header>
 
-            {/* Global Curriculum Switcher & Country Selector */}
-            <div className="hub-country-bar-wrap">
+            {/* Global Curriculum Search & Country Quick-Switcher */}
+            <div className="hub-country-bar-wrap hub-global-search-bar">
               <div className="hub-country-bar-header">
                 <div className="hub-country-select-group">
-                  <label htmlFor="hubCountrySelect" className="hub-country-bar-label">
-                    🌍 Select Country:
+                  <label className="hub-country-bar-label" htmlFor="hubCountrySelect">
+                    Education System
                   </label>
-                  <select
-                    id="hubCountrySelect"
-                    className="hub-country-select"
-                    aria-label="Select Country or Education System"
-                  >
-                    <option value="IN">🇮🇳 India (CBSE, Maharashtra, JEE, NEET)</option>
-                    <option value="US">🇺🇸 United States (AP, CCSS, NGSS)</option>
-                    <option value="GB">🇬🇧 United Kingdom (GCSE, AQA, Edexcel, A-Levels)</option>
-                    <option value="CA">🇨🇦 Canada (Ontario OSSD, SPH4U, MHF4U)</option>
-                    <option value="AU">🇦🇺 Australia (VCE, HSC, Australian Curriculum)</option>
-                    <option value="NZ">🇳🇿 New Zealand (NCEA Levels 1–3)</option>
-                    <option value="SG">🇸🇬 Singapore (O-Level, A-Level, SEAB/MOE)</option>
-                    <option value="AE">🇦🇪 United Arab Emirates (MoE National Curriculum)</option>
-                    <option value="SA">🇸🇦 Saudi Arabia (MoE Masarat Pathways)</option>
-                    <option value="MY">🇲🇾 Malaysia (KSSM, SPM)</option>
-                    <option value="PK">🇵🇰 Pakistan (FBISE, Federal Board)</option>
-                    <option value="BD">🇧🇩 Bangladesh (NCTB SSC & HSC)</option>
-                    <option value="ZA">🇿🇦 South Africa (CAPS, NSC Matric)</option>
-                    <option value="NG">🇳🇬 Nigeria (WAEC WASSCE, NERDC)</option>
-                    <option value="IE">🇮🇪 Ireland (Leaving Certificate, SEC)</option>
+                  <select id="hubCountrySelect" className="hub-country-select" aria-label="Select country or education system">
+                    <option value="IN">🇮🇳 India</option>
+                    <option value="US">🇺🇸 United States</option>
+                    <option value="GB">🇬🇧 United Kingdom</option>
+                    <option value="CA">🇨🇦 Canada</option>
+                    <option value="AU">🇦🇺 Australia</option>
+                    <option value="NZ">🇳🇿 New Zealand</option>
+                    <option value="SG">🇸🇬 Singapore</option>
+                    <option value="AE">🇦🇪 UAE</option>
+                    <option value="SA">🇸🇦 Saudi Arabia</option>
+                    <option value="MY">🇲🇾 Malaysia</option>
+                    <option value="PK">🇵🇰 Pakistan</option>
+                    <option value="BD">🇧🇩 Bangladesh</option>
+                    <option value="ZA">🇿🇦 South Africa</option>
+                    <option value="NG">🇳🇬 Nigeria</option>
+                    <option value="IE">🇮🇪 Ireland</option>
+                    <option value="INTL">🌐 International (IB &amp; Cambridge)</option>
                   </select>
                 </div>
                 <div className="hub-global-search-wrap">
@@ -252,13 +249,13 @@ export function LearningHubMarkup() {
                     type="search"
                     id="hubGlobalSearchInput"
                     className="hub-global-search-input"
-                    placeholder="Search across 15 countries, boards, subjects & topics…"
+                    placeholder="Search across all 15 countries, boards, subjects & topics…"
                     aria-label="Global curriculum search"
                   />
                   <div id="hubGlobalSearchResults" className="hub-global-search-results" hidden />
                 </div>
               </div>
-              <div id="hubCountryBar" className="hub-country-bar" role="tablist" aria-label="Country selection" />
+              <div id="hubCountryBar" className="hub-country-bar" role="tablist" aria-label="Quick country selector" />
             </div>
 
             {/* Syllabus Verification & Provenance Badge */}

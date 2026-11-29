@@ -1,0 +1,2335 @@
+{
+  "countryCode": "MY",
+  "countryName": "Malaysia",
+  "tracks": [
+    {
+      "id": "my_kpm_kssr",
+      "countryCode": "MY",
+      "name": "Malaysia KPM KSSR Primary (Tahun 1–6)",
+      "shortName": "KPM KSSR (Primary)",
+      "slug": "malaysia-kpm-kssr-primary",
+      "authorityType": "national_curriculum",
+      "description": "Kurikulum Standard Sekolah Rendah (KSSR Semakan) for Malaysian Primary Years 1–6.",
+      "officialUrl": "https://www.moe.gov.my",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "ms-MY",
+        "en-MY"
+      ],
+      "regionalConventions": {
+        "locale": "en-MY",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "RM",
+        "currencyCode": "MYR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "SPM Paper 1 (objective) and Paper 2 (structured & essay) questions."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Primary Stage",
+        "gradeLabel": "Tahun (Year)",
+        "subjectLabel": "Mata Pelajaran",
+        "chapterLabel": "Unit / Bab",
+        "lessonLabel": "Topik"
+      },
+      "grades": [
+        {
+          "id": "Tahun 1-3",
+          "label": "Tahap 1 (Tahun 1–3)",
+          "shortLabel": "Tahun 1–3",
+          "stageName": "Tahap 1",
+          "sortOrder": 1
+        },
+        {
+          "id": "Tahun 4-6",
+          "label": "Tahap 2 (Tahun 4–6)",
+          "shortLabel": "Tahun 4–6",
+          "stageName": "Tahap 2",
+          "sortOrder": 4
+        }
+      ],
+      "subjects": [
+        {
+          "id": "my_kssr_bm",
+          "name": "Bahasa Melayu (KSSR)",
+          "code": "KSSR-BM",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Tahun 1-3",
+            "Tahun 4-6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Kemahiran mendengar, bertutur, membaca, menulis, tatabahasa dan karangan.",
+          "chapters": [
+            {
+              "conceptId": "my_kssr_bm_1",
+              "name": "Tatabahasa, Pemahaman & Penulisan Karangan (Tahun 1–6)",
+              "topic": "Bahasa Melayu",
+              "gradeIds": [
+                "Tahun 1-3",
+                "Tahun 4-6"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Menguasai imbuhan, ayat majmuk, pemahaman teks, dan penulisan karangan berformat."
+              ],
+              "topics": [
+                "Kata Nama, Kata Kerja & Imbuhan",
+                "Pembinaan Ayat & Sintaksis",
+                "Karangan Berformat & Tidak Berformat"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssr_bi",
+          "name": "English Language (CEFR KSSR)",
+          "code": "KSSR-BI",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Tahun 1-3",
+            "Tahun 4-6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "CEFR-aligned Listening, Speaking, Reading, Writing & Language Arts.",
+          "chapters": [
+            {
+              "conceptId": "my_kssr_bi_1",
+              "name": "CEFR Grammar, Reading Comprehension & Guided Writing (Years 1–6)",
+              "topic": "English",
+              "gradeIds": [
+                "Tahun 1-3",
+                "Tahun 4-6"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Apply present/past/future tenses and write coherent paragraphs and emails."
+              ],
+              "topics": [
+                "Grammar & Vocabulary",
+                "Reading Comprehension",
+                "Guided & Creative Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssr_math",
+          "name": "Matematik (Mathematics KSSR)",
+          "code": "KSSR-MATH",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Tahun 1-3",
+            "Tahun 4-6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Nombor Bulat, Pecahan, Perpuluhan, Peratus, Wang, Masa, Ruang & Pengurusan Data.",
+          "chapters": [
+            {
+              "conceptId": "my_kssr_math_1",
+              "name": "Nombor, Pecahan, Perpuluhan, Peratus, Ruang & Data (Tahun 1–6)",
+              "topic": "Matematik",
+              "gradeIds": [
+                "Tahun 1-3",
+                "Tahun 4-6"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Menyelesaikan masalah harian melibatkan pecahan, peratus, perimeter, luas, dan isi padu."
+              ],
+              "topics": [
+                "Nombor & Operasi Asas",
+                "Pecahan, Perpuluhan & Peratus",
+                "Wang, Masa, Ruang & Koordinat"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssr_sci",
+          "name": "Sains (Science KSSR)",
+          "code": "KSSR-SCI",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Tahun 1-3",
+            "Tahun 4-6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Kemahiran Saintifik, Sains Hayat, Sains Fizikal, Sains Bahan & Bumi dan Angkasa.",
+          "chapters": [
+            {
+              "conceptId": "my_kssr_sci_1",
+              "name": "Sains Hayat, Fizikal, Bahan, Daya, Tenaga & Sistem Suria (Tahun 1–6)",
+              "topic": "Sains",
+              "gradeIds": [
+                "Tahun 1-3",
+                "Tahun 4-6"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Memahami fotosintesis, daya geseran, litar elektrik, jirim, dan fasa bulan/gerhana."
+              ],
+              "topics": [
+                "Proses Hidup Manusia, Haiwan & Tumbuhan",
+                "Jirim, Daya, Litar & Tenaga",
+                "Bumi, Sistem Suria & Teknologi"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssr_sej",
+          "name": "Sejarah & Pendidikan Islam / Moral & RBT",
+          "code": "KSSR-SEJ-RBT",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Tahun 4-6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Sejarah Awal Negara, Kesultanan Melayu Melaka, Reka Bentuk dan Teknologi (RBT) & Nilai Murni.",
+          "chapters": [
+            {
+              "conceptId": "my_kssr_sej_1",
+              "name": "Sejarah Awal, Kesultanan Melaka, Kemerdekaan & RBT (Tahun 4–6)",
+              "topic": "Sejarah & RBT",
+              "gradeIds": [
+                "Tahun 4-6"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Menghuraikan sejarah Kesultanan Melayu Melaka, perjuangan kemerdekaan, dan asas reka bentuk."
+              ],
+              "topics": [
+                "Zaman Prasejarah & Kerajaan Awal",
+                "Kesultanan Melayu Melaka & Kemerdekaan",
+                "Reka Bentuk, Pengaturcaraan & Nilai Murni"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "my_kpm_spm",
+      "countryCode": "MY",
+      "name": "Malaysia KPM KSSM (SPM / Sijil Pelajaran Malaysia)",
+      "shortName": "KPM KSSM (SPM)",
+      "slug": "malaysia-kssm-spm",
+      "authorityType": "national_curriculum",
+      "description": "Kurikulum Standard Sekolah Menengah (KSSM) for Form 4–5 culminating in the national SPM examination.",
+      "officialUrl": "https://www.moe.gov.my",
+      "academicYear": "2026-2027",
+      "verificationStatus": "partially_verified",
+      "supportedLocales": [
+        "en-MY",
+        "ms-MY"
+      ],
+      "regionalConventions": {
+        "locale": "en-MY",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "RM",
+        "currencyCode": "MYR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "SPM Paper 1 (objective) and Paper 2 (structured & essay) questions."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "School Level",
+        "gradeLabel": "Form (Tingkatan)",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Chapter (Bab)",
+        "lessonLabel": "Sub-topic"
+      },
+      "subjects": [
+        {
+          "id": "my_kpm_phys",
+          "name": "Physics (Fizik KSSM Form 5)",
+          "code": "MY-SPM-PHYS",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Kementerian Pendidikan Malaysia KSSM SPM Physics.",
+          "chapters": [
+            {
+              "conceptId": "my_kpm_phys_ch1",
+              "name": "Measurement and Physical Quantities (Pengukuran)",
+              "topic": "Physics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Measurement and Physical Quantities (Pengukuran).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Measurement and Physical Quantities (Pengukuran).",
+                "Solve standard curriculum problems and analyze worked exam questions for Measurement and Physical Quantities (Pengukuran)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Measurement and Physical Quantities (Pengukuran)",
+                  "description": "Core terminology, definitions, and foundational concepts of Measurement and Physical Quantities (Pengukuran).",
+                  "learningObjectives": "Define terminology and fundamental laws of Measurement and Physical Quantities (Pengukuran).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Measurement and Physical Quantities (Pengukuran).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Measurement and Physical Quantities (Pengukuran).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch2",
+              "name": "Force and Motion I & II (Daya dan Gerakan)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "my_kpm_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Force and Motion I & II (Daya dan Gerakan).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Force and Motion I & II (Daya dan Gerakan).",
+                "Solve standard curriculum problems and analyze worked exam questions for Force and Motion I & II (Daya dan Gerakan)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Force and Motion I & II (Daya dan Gerakan)",
+                  "description": "Core terminology, definitions, and foundational concepts of Force and Motion I & II (Daya dan Gerakan).",
+                  "learningObjectives": "Define terminology and fundamental laws of Force and Motion I & II (Daya dan Gerakan).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Force and Motion I & II (Daya dan Gerakan).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Force and Motion I & II (Daya dan Gerakan).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch3",
+              "name": "Gravitation (Kegravitian)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "my_kpm_phys_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Gravitation (Kegravitian).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Gravitation (Kegravitian).",
+                "Solve standard curriculum problems and analyze worked exam questions for Gravitation (Kegravitian)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Gravitation (Kegravitian)",
+                  "description": "Core terminology, definitions, and foundational concepts of Gravitation (Kegravitian).",
+                  "learningObjectives": "Define terminology and fundamental laws of Gravitation (Kegravitian).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Gravitation (Kegravitian).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Gravitation (Kegravitian).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch4",
+              "name": "Heat and Thermal Physics (Haba)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Heat and Thermal Physics (Haba).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Heat and Thermal Physics (Haba).",
+                "Solve standard curriculum problems and analyze worked exam questions for Heat and Thermal Physics (Haba)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Heat and Thermal Physics (Haba)",
+                  "description": "Core terminology, definitions, and foundational concepts of Heat and Thermal Physics (Haba).",
+                  "learningObjectives": "Define terminology and fundamental laws of Heat and Thermal Physics (Haba).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Heat and Thermal Physics (Haba).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Heat and Thermal Physics (Haba).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch5",
+              "name": "Waves and Wave Behavior (Gelombang)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Waves and Wave Behavior (Gelombang).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Waves and Wave Behavior (Gelombang).",
+                "Solve standard curriculum problems and analyze worked exam questions for Waves and Wave Behavior (Gelombang)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch5_fnd",
+                  "title": "Foundations & Principles of Waves and Wave Behavior (Gelombang)",
+                  "description": "Core terminology, definitions, and foundational concepts of Waves and Wave Behavior (Gelombang).",
+                  "learningObjectives": "Define terminology and fundamental laws of Waves and Wave Behavior (Gelombang).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Waves and Wave Behavior (Gelombang).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Waves and Wave Behavior (Gelombang).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch6",
+              "name": "Light and Optics (Cahaya dan Optik)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "my_kpm_phys_ch5"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Light and Optics (Cahaya dan Optik).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Light and Optics (Cahaya dan Optik).",
+                "Solve standard curriculum problems and analyze worked exam questions for Light and Optics (Cahaya dan Optik)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch6_fnd",
+                  "title": "Foundations & Principles of Light and Optics (Cahaya dan Optik)",
+                  "description": "Core terminology, definitions, and foundational concepts of Light and Optics (Cahaya dan Optik).",
+                  "learningObjectives": "Define terminology and fundamental laws of Light and Optics (Cahaya dan Optik).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Light and Optics (Cahaya dan Optik).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Light and Optics (Cahaya dan Optik).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch7",
+              "name": "Pressure (Tekanan)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "my_kpm_phys_ch2"
+              ],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Pressure (Tekanan).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Pressure (Tekanan).",
+                "Solve standard curriculum problems and analyze worked exam questions for Pressure (Tekanan)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch7_fnd",
+                  "title": "Foundations & Principles of Pressure (Tekanan)",
+                  "description": "Core terminology, definitions, and foundational concepts of Pressure (Tekanan).",
+                  "learningObjectives": "Define terminology and fundamental laws of Pressure (Tekanan).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Pressure (Tekanan).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Pressure (Tekanan).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch8",
+              "name": "Electricity and Electric Circuits (Elektrik)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electricity and Electric Circuits (Elektrik).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electricity and Electric Circuits (Elektrik).",
+                "Solve standard curriculum problems and analyze worked exam questions for Electricity and Electric Circuits (Elektrik)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch8_fnd",
+                  "title": "Foundations & Principles of Electricity and Electric Circuits (Elektrik)",
+                  "description": "Core terminology, definitions, and foundational concepts of Electricity and Electric Circuits (Elektrik).",
+                  "learningObjectives": "Define terminology and fundamental laws of Electricity and Electric Circuits (Elektrik).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electricity and Electric Circuits (Elektrik).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electricity and Electric Circuits (Elektrik).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch9",
+              "name": "Electromagnetism and Induction (Keelektromagnetan)",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "my_kpm_phys_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electromagnetism and Induction (Keelektromagnetan).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electromagnetism and Induction (Keelektromagnetan).",
+                "Solve standard curriculum problems and analyze worked exam questions for Electromagnetism and Induction (Keelektromagnetan)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch9_fnd",
+                  "title": "Foundations & Principles of Electromagnetism and Induction (Keelektromagnetan)",
+                  "description": "Core terminology, definitions, and foundational concepts of Electromagnetism and Induction (Keelektromagnetan).",
+                  "learningObjectives": "Define terminology and fundamental laws of Electromagnetism and Induction (Keelektromagnetan).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electromagnetism and Induction (Keelektromagnetan).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electromagnetism and Induction (Keelektromagnetan).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch10",
+              "name": "Electronics (Elektronik)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "my_kpm_phys_ch8"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electronics (Elektronik).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electronics (Elektronik).",
+                "Solve standard curriculum problems and analyze worked exam questions for Electronics (Elektronik)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch10_fnd",
+                  "title": "Foundations & Principles of Electronics (Elektronik)",
+                  "description": "Core terminology, definitions, and foundational concepts of Electronics (Elektronik).",
+                  "learningObjectives": "Define terminology and fundamental laws of Electronics (Elektronik).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electronics (Elektronik).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electronics (Elektronik).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch11",
+              "name": "Nuclear Physics (Fizik Nuklear)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Nuclear Physics (Fizik Nuklear).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Nuclear Physics (Fizik Nuklear).",
+                "Solve standard curriculum problems and analyze worked exam questions for Nuclear Physics (Fizik Nuklear)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch11_fnd",
+                  "title": "Foundations & Principles of Nuclear Physics (Fizik Nuklear)",
+                  "description": "Core terminology, definitions, and foundational concepts of Nuclear Physics (Fizik Nuklear).",
+                  "learningObjectives": "Define terminology and fundamental laws of Nuclear Physics (Fizik Nuklear).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Nuclear Physics (Fizik Nuklear).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Nuclear Physics (Fizik Nuklear).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_phys_ch12",
+              "name": "Quantum Physics (Fizik Kuantum)",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "my_kpm_phys_ch11"
+              ],
+              "number": 12,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Quantum Physics (Fizik Kuantum).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Quantum Physics (Fizik Kuantum).",
+                "Solve standard curriculum problems and analyze worked exam questions for Quantum Physics (Fizik Kuantum)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_phys_ch12_fnd",
+                  "title": "Foundations & Principles of Quantum Physics (Fizik Kuantum)",
+                  "description": "Core terminology, definitions, and foundational concepts of Quantum Physics (Fizik Kuantum).",
+                  "learningObjectives": "Define terminology and fundamental laws of Quantum Physics (Fizik Kuantum).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_phys_ch12_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Quantum Physics (Fizik Kuantum).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_phys_ch12_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Quantum Physics (Fizik Kuantum).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_phys_ch12_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Form 4",
+            "Form 5"
+          ]
+        },
+        {
+          "id": "my_kpm_amath",
+          "name": "Additional Mathematics (Matematik Tambahan KSSM)",
+          "code": "MY-SPM-AMATH",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Kementerian Pendidikan Malaysia KSSM SPM Additional Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "my_kpm_amath_ch1",
+              "name": "Functions and Composite Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Functions and Composite Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Functions and Composite Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Functions and Composite Functions."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch1_fnd",
+                  "title": "Foundations & Principles of Functions and Composite Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Functions and Composite Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Functions and Composite Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Functions and Composite Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Functions and Composite Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch2",
+              "name": "Quadratic Functions and Equations",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "my_kpm_amath_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Quadratic Functions and Equations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Quadratic Functions and Equations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Quadratic Functions and Equations."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch2_fnd",
+                  "title": "Foundations & Principles of Quadratic Functions and Equations",
+                  "description": "Core terminology, definitions, and foundational concepts of Quadratic Functions and Equations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Quadratic Functions and Equations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Quadratic Functions and Equations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Quadratic Functions and Equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch3",
+              "name": "Systems of Equations",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "my_kpm_amath_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Systems of Equations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Systems of Equations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Systems of Equations."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch3_fnd",
+                  "title": "Foundations & Principles of Systems of Equations",
+                  "description": "Core terminology, definitions, and foundational concepts of Systems of Equations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Systems of Equations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Systems of Equations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Systems of Equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch4",
+              "name": "Indices, Surds, and Logarithms",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "my_kpm_amath_ch1"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Indices, Surds, and Logarithms.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Indices, Surds, and Logarithms.",
+                "Solve standard curriculum problems and analyze worked exam questions for Indices, Surds, and Logarithms."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch4_fnd",
+                  "title": "Foundations & Principles of Indices, Surds, and Logarithms",
+                  "description": "Core terminology, definitions, and foundational concepts of Indices, Surds, and Logarithms.",
+                  "learningObjectives": "Define terminology and fundamental laws of Indices, Surds, and Logarithms.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Indices, Surds, and Logarithms.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Indices, Surds, and Logarithms.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch5",
+              "name": "Progressions (Arithmetic and Geometric)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Progressions (Arithmetic and Geometric).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Progressions (Arithmetic and Geometric).",
+                "Solve standard curriculum problems and analyze worked exam questions for Progressions (Arithmetic and Geometric)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch5_fnd",
+                  "title": "Foundations & Principles of Progressions (Arithmetic and Geometric)",
+                  "description": "Core terminology, definitions, and foundational concepts of Progressions (Arithmetic and Geometric).",
+                  "learningObjectives": "Define terminology and fundamental laws of Progressions (Arithmetic and Geometric).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Progressions (Arithmetic and Geometric).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Progressions (Arithmetic and Geometric).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch6",
+              "name": "Linear Law and Data Modeling",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Linear Law and Data Modeling.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Linear Law and Data Modeling.",
+                "Solve standard curriculum problems and analyze worked exam questions for Linear Law and Data Modeling."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch6_fnd",
+                  "title": "Foundations & Principles of Linear Law and Data Modeling",
+                  "description": "Core terminology, definitions, and foundational concepts of Linear Law and Data Modeling.",
+                  "learningObjectives": "Define terminology and fundamental laws of Linear Law and Data Modeling.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Linear Law and Data Modeling.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Linear Law and Data Modeling.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch7",
+              "name": "Coordinate Geometry",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Coordinate Geometry.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Coordinate Geometry.",
+                "Solve standard curriculum problems and analyze worked exam questions for Coordinate Geometry."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch7_fnd",
+                  "title": "Foundations & Principles of Coordinate Geometry",
+                  "description": "Core terminology, definitions, and foundational concepts of Coordinate Geometry.",
+                  "learningObjectives": "Define terminology and fundamental laws of Coordinate Geometry.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Coordinate Geometry.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Coordinate Geometry.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch8",
+              "name": "Vectors in Two Dimensions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Vectors in Two Dimensions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Vectors in Two Dimensions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Vectors in Two Dimensions."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch8_fnd",
+                  "title": "Foundations & Principles of Vectors in Two Dimensions",
+                  "description": "Core terminology, definitions, and foundational concepts of Vectors in Two Dimensions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Vectors in Two Dimensions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Vectors in Two Dimensions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Vectors in Two Dimensions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch9",
+              "name": "Trigonometric Functions, Identities, and Equations",
+              "topic": "Mathematics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometric Functions, Identities, and Equations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometric Functions, Identities, and Equations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometric Functions, Identities, and Equations."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch9_fnd",
+                  "title": "Foundations & Principles of Trigonometric Functions, Identities, and Equations",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometric Functions, Identities, and Equations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometric Functions, Identities, and Equations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometric Functions, Identities, and Equations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometric Functions, Identities, and Equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch10",
+              "name": "Differentiation and Applications (Rates & Maxima)",
+              "topic": "Calculus",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "my_kpm_amath_ch1"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Differentiation and Applications (Rates & Maxima).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Differentiation and Applications (Rates & Maxima).",
+                "Solve standard curriculum problems and analyze worked exam questions for Differentiation and Applications (Rates & Maxima)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch10_fnd",
+                  "title": "Foundations & Principles of Differentiation and Applications (Rates & Maxima)",
+                  "description": "Core terminology, definitions, and foundational concepts of Differentiation and Applications (Rates & Maxima).",
+                  "learningObjectives": "Define terminology and fundamental laws of Differentiation and Applications (Rates & Maxima).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Differentiation and Applications (Rates & Maxima).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Differentiation and Applications (Rates & Maxima).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch11",
+              "name": "Integration and Applications to Areas and Volumes",
+              "topic": "Calculus",
+              "difficulty": 0.7,
+              "difficultyLabel": "Challenging",
+              "prerequisites": [
+                "my_kpm_amath_ch10"
+              ],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Integration and Applications to Areas and Volumes.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Integration and Applications to Areas and Volumes.",
+                "Solve standard curriculum problems and analyze worked exam questions for Integration and Applications to Areas and Volumes."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch11_fnd",
+                  "title": "Foundations & Principles of Integration and Applications to Areas and Volumes",
+                  "description": "Core terminology, definitions, and foundational concepts of Integration and Applications to Areas and Volumes.",
+                  "learningObjectives": "Define terminology and fundamental laws of Integration and Applications to Areas and Volumes.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Integration and Applications to Areas and Volumes.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Integration and Applications to Areas and Volumes.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch12",
+              "name": "Permutations and Combinations",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 12,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Permutations and Combinations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Permutations and Combinations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Permutations and Combinations."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch12_fnd",
+                  "title": "Foundations & Principles of Permutations and Combinations",
+                  "description": "Core terminology, definitions, and foundational concepts of Permutations and Combinations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Permutations and Combinations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch12_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Permutations and Combinations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch12_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Permutations and Combinations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch12_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            },
+            {
+              "conceptId": "my_kpm_amath_ch13",
+              "name": "Probability Distributions (Binomial & Normal)",
+              "topic": "Statistics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "my_kpm_amath_ch12"
+              ],
+              "number": 13,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.my",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Probability Distributions (Binomial & Normal).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Probability Distributions (Binomial & Normal).",
+                "Solve standard curriculum problems and analyze worked exam questions for Probability Distributions (Binomial & Normal)."
+              ],
+              "topics": [
+                {
+                  "id": "my_kpm_amath_ch13_fnd",
+                  "title": "Foundations & Principles of Probability Distributions (Binomial & Normal)",
+                  "description": "Core terminology, definitions, and foundational concepts of Probability Distributions (Binomial & Normal).",
+                  "learningObjectives": "Define terminology and fundamental laws of Probability Distributions (Binomial & Normal).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "my_kpm_amath_ch13_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Probability Distributions (Binomial & Normal).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "my_kpm_amath_ch13_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Probability Distributions (Binomial & Normal).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "my_kpm_amath_ch13_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Form 4",
+            "Form 5"
+          ]
+        },
+        {
+          "id": "my_kssm_bm",
+          "name": "Bahasa Melayu (KSSM 1103)",
+          "code": "KPM-1103",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Form 1-3",
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Mata Pelajaran Teras SPM: Tatabahasa, Rumusan, Pemahaman KOMSAS & Penulisan Karangan.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_bm_1",
+              "name": "Sistem Bahasa, Rumusan, Novel/KOMSAS & Karangan Respons Terbuka",
+              "topic": "Bahasa Melayu",
+              "gradeIds": [
+                "Form 1-3",
+                "Form 4",
+                "Form 5"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Menganalisis morfologi/sintaksis, merumus petikan, dan mengarang esei berstruktur SPM."
+              ],
+              "topics": [
+                "Morfologi, Sintaksis & Penyuntingan",
+                "Pemahaman Petikan, Rumusan & KOMSAS",
+                "Karangan Berpandu & Respons Terbuka"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssm_bi",
+          "name": "English Language (1119 CEFR SPM)",
+          "code": "KPM-1119",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Form 1-3",
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Compulsory Core SPM English (1119): Reading & Use of English, Writing (Email/Article/Report/Story), Listening & Speaking.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_bi_1",
+              "name": "CEFR B1/B2 Reading, Gapped Text, Essays, Reports & Reviews",
+              "topic": "English",
+              "gradeIds": [
+                "Form 1-3",
+                "Form 4",
+                "Form 5"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Master SPM 1119 Reading Parts 1–5 and Writing Parts 1–3."
+              ],
+              "topics": [
+                "Reading & Information Transfer",
+                "Grammar & Vocabulary in Context",
+                "Communicative Writing: Articles, Reports & Stories"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssm_math",
+          "name": "Matematik (Mathematics KSSM 1449)",
+          "code": "KPM-1449",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Form 1-3",
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Mata Pelajaran Teras SPM: Asas Nombor, Penaakulan Logik, Set, Graf Gerakan, Matriks, Kebarangkalian, Trigonometri & Percukaian.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_math_13",
+              "name": "Tingkatan 1–3: Algebra, Teorem Pythagoras, Bulatan, Poligon & Statistik",
+              "topic": "Matematik",
+              "gradeIds": [
+                "Form 1-3"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Menyelesaikan persamaan linear serentak, ketaksamaan, dan sifat geometri bulatan."
+              ],
+              "topics": [
+                "Persamaan Linear & Ungkapan Algebra",
+                "Poligon, Bulatan & Teorem Pythagoras",
+                "Sukatan Kecenderungan Memusat"
+              ]
+            },
+            {
+              "conceptId": "my_kssm_math_45",
+              "name": "Tingkatan 4–5 (SPM 1449): Kuadratik, Asas Nombor, Set, Matriks, Ubahan & Matematik Pengguna",
+              "topic": "Matematik",
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Mengaplikasi asas nombor, operasi set, graf gerakan, matriks, insurans, dan percukaian."
+              ],
+              "topics": [
+                "Fungsi Kuadratik, Asas Nombor & Set",
+                "Penaakulan Logik, Rangkaian & Graf Gerakan",
+                "Ubahan, Matriks, Insurans & Percukaian"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssm_sains",
+          "name": "Sains (Science KSSM 1511)",
+          "code": "KPM-1511",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Form 1-3",
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Teras KSSM Sains: Keselamatan Makmal, Pewarisan, Jadual Berkala, Daya & Gerakan, Tenaga Nuklear, Mikroorganisma & Kimia Industri.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_sains_13",
+              "name": "Tingkatan 1–3 Sains: Sel, Pembiakan, Jirim, Asid/Alkali, Elektrik & Astronomi",
+              "topic": "Sains",
+              "gradeIds": [
+                "Form 1-3"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Menghuraikan struktur sel, respirasi, peneutralan asid-alkali, dan tenaga elektrik."
+              ],
+              "topics": [
+                "Sel, Respirasi & Homeostasis",
+                "Udara, Cahaya, Asid & Alkali",
+                "Keelektrikan, Kemagnetan & Bintang"
+              ]
+            },
+            {
+              "conceptId": "my_kssm_sains_45",
+              "name": "Tingkatan 4–5 (SPM 1511): Genetik, Unsur, Tenaga Nuklear, Mikroorganisma & Sebatian Karbon",
+              "topic": "Sains",
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Menjelaskan pembahagian sel, aloi/polimer, kadar tindak balas, dan teknologi hijau."
+              ],
+              "topics": [
+                "Mitosis, Meiosis & Teknologi Hijau",
+                "Jadual Berkala, Aloi & Tenaga Nuklear",
+                "Mikroorganisma, Sebatian Karbon & Elektrokimia"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssm_sejarah",
+          "name": "Sejarah (History KSSM 1249 — Wajib Lulus SPM)",
+          "code": "KPM-1249",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Form 1-3",
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Mata Pelajaran Teras Wajib Lulus SPM: Tamadun, Kesultanan Melayu Melaka, Nasionalisme, Perlembagaan Persekutuan & Pembentukan Malaysia.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_sej_13",
+              "name": "Tingkatan 1–3: Tamadun Dunia, Kesultanan Melaka & Campur Tangan British",
+              "topic": "Sejarah",
+              "gradeIds": [
+                "Form 1-3"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Memahami tamadun awal, pentadbiran Kesultanan Melayu Melaka, dan penentangan tempatan."
+              ],
+              "topics": [
+                "Tamadun Awal & Islam",
+                "Kesultanan Melayu Melaka",
+                "Pentadbiran British di Tanah Melayu, Sabah & Sarawak"
+              ]
+            },
+            {
+              "conceptId": "my_kssm_sej_45",
+              "name": "Tingkatan 4–5 (SPM 1249): Nasionalisme, Kemerdekaan 1957, Perlembagaan & Malaysia",
+              "topic": "Sejarah",
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Menganalisis Malayan Union, PTM 1948, Kemerdekaan 1957, Pembentukan Malaysia 1963 & Dasar Luar."
+              ],
+              "topics": [
+                "Warisan Negara Bangsa & Perang Dunia",
+                "Malayan Union, PTM 1948 & Kemerdekaan 1957",
+                "Kedaulatan, Perlembagaan & Pembentukan Malaysia 1963"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssm_kimia",
+          "name": "Kimia (Chemistry KSSM 4541)",
+          "code": "KPM-4541",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": "STEM",
+          "gradeIds": [
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Elektif STEM SPM Kimia: Struktur Atom, Formula & Persamaan Kimia, Jadual Berkala, Ikatan Kimia, Asid/Bes/Garam, Kadar Tindak Balas, Redoks & Sebatian Karbon.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_kimia_4",
+              "name": "Tingkatan 4: Struktur Atom, Konsep Mol, Jadual Berkala, Ikatan & Asid/Bes/Garam",
+              "topic": "Kimia",
+              "gradeIds": [
+                "Form 4"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Mengira formula empirik, kemolaran, ikatan ion/kovalen, dan penyediaan garam."
+              ],
+              "topics": [
+                "Konsep Mol & Formula Kimia",
+                "Jadual Berkala & Ikatan Kimia",
+                "Asid, Bes, Garam & Kadar Tindak Balas"
+              ]
+            },
+            {
+              "conceptId": "my_kssm_kimia_5",
+              "name": "Tingkatan 5: Keseimbangan Redoks, Sebatian Karbon, Termokimia & Polimer",
+              "topic": "Kimia",
+              "gradeIds": [
+                "Form 5"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Mengimbangi persamaan redoks, sel kimia/elektrolisis, alkana/alkena/alkohol/ester, dan haba tindak balas."
+              ],
+              "topics": [
+                "Keseimbangan Redoks & Sel Elektrokimia",
+                "Sebatian Karbon (Alkana, Alkena, Alkohol, Ester)",
+                "Termokimia, Polimer & Kimia Konsumer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssm_biologi",
+          "name": "Biologi (Biology KSSM 4551)",
+          "code": "KPM-4551",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": "STEM",
+          "gradeIds": [
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Elektif STEM SPM Biologi: Biologi Sel, Pergerakan Bahan, Metabolisme, Respirasi, Pembiakan, Fotosintesis, Homeostasis & Genetik.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_bio_4",
+              "name": "Tingkatan 4: Biologi Sel, Membran Plasma, Enzim, Mitosis/Meiosis & Fisiologi Manusia",
+              "topic": "Biologi",
+              "gradeIds": [
+                "Form 4"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Menghuraikan pengangkutan aktif, tindak balas enzim, respirasi sel, sistem peredaran dan keimunan."
+              ],
+              "topics": [
+                "Organisasi Sel & Membran Plasma",
+                "Metabolisme, Enzim & Pembahagian Sel",
+                "Respirasi, Pencernaan, Peredaran & Keimunan"
+              ]
+            },
+            {
+              "conceptId": "my_kssm_bio_5",
+              "name": "Tingkatan 5: Struktur Tumbuhan, Fotosintesis, Koordinasi, Homeostasis & Pewarisan Mendel",
+              "topic": "Biologi",
+              "gradeIds": [
+                "Form 5"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Menerangkan fotosintesis, fitohormon, sistem saraf/endokrin, ginjal, dan kacukan Mendel."
+              ],
+              "topics": [
+                "Organisasi Tisu Tumbuhan & Fotosintesis",
+                "Koordinasi Saraf, Endokrin & Homeostasis",
+                "Pewarisan Mendel, Variasi & Ekosistem"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssm_cs",
+          "name": "Sains Komputer (Computer Science KSSM 3770)",
+          "code": "KPM-3770",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": "STEM",
+          "gradeIds": [
+            "Form 1-3",
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Strategi Penyelesaian Masalah, Pengaturcaraan Python/Java, Pangkalan Data Hubungan (SQL), Kriptografi & Pembangunan Web.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_cs_1",
+              "name": "Algoritma, Pengaturcaraan, Pangkalan Data Hubungan (SQL) & Web (KSSM)",
+              "topic": "Sains Komputer",
+              "gradeIds": [
+                "Form 1-3",
+                "Form 4",
+                "Form 5"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Membina carta alir, kod Python/Java, normalisasi 3NF, pertanyaan SQL dan laman web."
+              ],
+              "topics": [
+                "Penyelesaian Masalah & Algoritma",
+                "Pengaturcaraan Struktur Data & Fungsi",
+                "Pangkalan Data (ERD/3NF/SQL) & Pembangunan Web"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssm_acc_econ",
+          "name": "Prinsip Perakaunan (3756), Ekonomi (3767) & Perniagaan (3766)",
+          "code": "KPM-COM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Commerce & Humanities",
+          "gradeIds": [
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Elektif Kemanusiaan & Sastera Ikhtisas SPM: Perakaunan Bergu, Penyata Kewangan, Ekonomi Mikro/Makro & Pengurusan Perniagaan.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_poa_1",
+              "name": "Prinsip Perakaunan: Persamaan Perakaunan, Lejar, Imbangan Duga & Penyata Kewangan",
+              "topic": "Perakaunan",
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Menyediakan Akaun Perdagangan, Untung Rugi, Penyata Kedudukan Kewangan, Perkongsian & Kelab."
+              ],
+              "topics": [
+                "Dokumen Perniagaan, Jurnal & Lejar",
+                "Pelarasan, Susut Nilai & Penyata Kewangan",
+                "Perakaunan Perkongsian, Syarikat & Kelab"
+              ]
+            },
+            {
+              "conceptId": "my_kssm_econ_bus",
+              "name": "Ekonomi & Perniagaan: Permintaan/Penawaran, Pasaran, Dasar Kerajaan & Rancangan Perniagaan",
+              "topic": "Ekonomi & Perniagaan",
+              "gradeIds": [
+                "Form 4",
+                "Form 5"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Menganalisis keanjalan harga, dasar fiskal/kewangan BNM, perdagangan antarabangsa dan strategi perniagaan."
+              ],
+              "topics": [
+                "Permintaan, Penawaran & Keanjalan",
+                "Wang, Bank Negara & Dasar Ekonomi",
+                "Organisasi, Pemasaran & Rancangan Perniagaan"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my_kssm_geog_isl",
+          "name": "Geografi, Pendidikan Islam / Pendidikan Moral & Pendidikan Seni Visual",
+          "code": "KPM-HUM-ART",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Form 1-3",
+            "Form 4",
+            "Form 5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.my",
+          "description": "Geografi Fizikal/Manusia Malaysia, Pendidikan Islam/Moral (Wajib) dan Seni Visual.",
+          "chapters": [
+            {
+              "conceptId": "my_kssm_geog_1",
+              "name": "Geografi Fizikal, Iklim, Petempatan, Pengangkutan & Nilai Murni KSSM",
+              "topic": "Geografi & Nilai",
+              "gradeIds": [
+                "Form 1-3",
+                "Form 4",
+                "Form 5"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Membaca peta topografi, menganalisis fenomena cuaca, dan menghayati etika sivik."
+              ],
+              "topics": [
+                "Kemahiran Peta & Bentuk Muka Bumi",
+                "Cuaca, Iklim & Alam Sekitar",
+                "Pendidikan Moral / Islam & Seni Visual"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "Form 1-3",
+          "label": "Tingkatan 1–3 (Menengah Rendah)",
+          "shortLabel": "Form 1–3",
+          "stageName": "Lower Secondary",
+          "sortOrder": 7
+        },
+        {
+          "id": "Form 4",
+          "label": "Tingkatan 4 (SPM Year 1)",
+          "shortLabel": "Form 4",
+          "stageName": "Upper Secondary",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "Form 5",
+          "label": "Tingkatan 5 (SPM Exam Year)",
+          "shortLabel": "Form 5",
+          "stageName": "Upper Secondary",
+          "numericGrade": 11,
+          "sortOrder": 11
+        }
+      ]
+    }
+  ]
+}

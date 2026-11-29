@@ -926,13 +926,17 @@ html.light-mode .lh-board-icon, html.light-mode .lh-sub-ico { background: rgba(v
   margin: 4px 0;
 }
 
-/* ── Global Country Selector & Curriculum Switcher ─────────────────────── */
+/* ── Global Curriculum Search Bar ─────────────────────────────────────── */
 .page-learning-hub .hub-country-bar-wrap {
   margin: 16px 0 20px;
-  padding: 16px;
+  padding: 12px 14px;
   background: var(--lh-surface-2, rgba(255, 255, 255, 0.03));
   border: 1px solid var(--lh-border, rgba(255, 255, 255, 0.08));
   border-radius: 14px;
+}
+
+.page-learning-hub .hub-global-search-bar .hub-global-search-wrap {
+  max-width: 100%;
 }
 
 .page-learning-hub .hub-country-bar-header {
@@ -1407,6 +1411,26 @@ html.light-mode .lh-board-icon, html.light-mode .lh-sub-ico { background: rgba(v
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
+}
+
+.page-learning-hub .hub-subject-req-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.page-learning-hub .hub-subject-req-tag.is-core {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+.page-learning-hub .hub-subject-req-tag.is-elective {
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--lh-accent, #38bdf8);
 }
 
 @keyframes hubFadeIn {

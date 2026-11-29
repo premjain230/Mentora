@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
+import '../services/global_curriculum_service.dart';
 import '../services/learning_service.dart';
 import '../theme/design_tokens.dart';
 import '../widgets/app_components.dart';
@@ -29,6 +30,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String _country = 'IN';
   String _trackId = 'cbse';
   String _trackName = 'CBSE';
+  String _gradeId = '10';
+  String _gradeLabel = 'Class 10';
   int _grade = 10;
   final Set<String> _subjects = {'Physics', 'Chemistry', 'Mathematics'};
   String _goal = 'Exam excellence';
@@ -37,6 +40,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String _personality = 'mentor';
 
   List<Map<String, dynamic>> _tracks = [];
+  List<Map<String, dynamic>> _gradeOptions = [];
   List<String> _availableSubjects = [
     'Physics',
     'Chemistry',
@@ -47,15 +51,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     'Social Science',
   ];
 
-  static const _countries = [
-    {'code': 'IN', 'name': 'India'},
-    {'code': 'US', 'name': 'United States'},
-    {'code': 'GB', 'name': 'United Kingdom'},
-    {'code': 'CA', 'name': 'Canada'},
-    {'code': 'AU', 'name': 'Australia'},
-    {'code': 'SG', 'name': 'Singapore'},
-    {'code': 'AE', 'name': 'UAE'},
+  static const _fallbackCountries = [
+    {'code': 'IN', 'name': 'India', 'flag': '🇮🇳'},
+    {'code': 'US', 'name': 'United States', 'flag': '🇺🇸'},
+    {'code': 'GB', 'name': 'United Kingdom', 'flag': '🇬🇧'},
+    {'code': 'CA', 'name': 'Canada', 'flag': '🇨🇦'},
+    {'code': 'AU', 'name': 'Australia', 'flag': '🇦🇺'},
+    {'code': 'NZ', 'name': 'New Zealand', 'flag': '🇳🇿'},
+    {'code': 'SG', 'name': 'Singapore', 'flag': '🇸🇬'},
+    {'code': 'AE', 'name': 'UAE', 'flag': '🇦🇪'},
+    {'code': 'SA', 'name': 'Saudi Arabia', 'flag': '🇸🇦'},
+    {'code': 'MY', 'name': 'Malaysia', 'flag': '🇲🇾'},
+    {'code': 'PK', 'name': 'Pakistan', 'flag': '🇵🇰'},
+    {'code': 'BD', 'name': 'Bangladesh', 'flag': '🇧🇩'},
+    {'code': 'ZA', 'name': 'South Africa', 'flag': '🇿🇦'},
+    {'code': 'NG', 'name': 'Nigeria', 'flag': '🇳🇬'},
+    {'code': 'IE', 'name': 'Ireland', 'flag': '🇮🇪'},
+    {'code': 'INTL', 'name': 'International (IB & Cambridge)', 'flag': '🌐'},
   ];
+
+  List<Map<String, dynamic>> get _countries =>
+      GlobalCurriculumService.countries.isNotEmpty
+          ? GlobalCurriculumService.countries
+          : _fallbackCountries;
 
   static const _personalities = [
     {'id': 'mentor', 'name': 'Mentor', 'desc': 'Patient, structured guidance'},
@@ -88,9 +106,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _loadCatalog() async {
+    final auth = context.read<AuthService>();
     setState(() => _loadingCatalog = true);
+    await GlobalCurriculumService.ensureLoaded();
     try {
-      final auth = context.read<AuthService>();
       final svc = LearningService(ApiClient(auth));
       final res = await svc.fetchCatalog(countryCode: _country);
       final catalog = res['catalog'] as Map<String, dynamic>?;
@@ -102,31 +121,87 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             _trackId = (_tracks.first['id'] ?? _tracks.first['trackId'] ?? 'cbse').toString();
             _trackName = (_tracks.first['name'] ?? _tracks.first['label'] ?? _trackId).toString();
           }
+          _syncGradesForSelectedTrack();
         });
       }
     } catch (_) {
+      final localTracks = GlobalCurriculumService.tracksForCountry(_country);
+      if (mounted && localTracks.isNotEmpty) {
+        setState(() {
+          _tracks = localTracks;
+          if (!_tracks.any((t) => (t['id'] ?? t['trackId']) == _trackId)) {
+            _trackId = (_tracks.first['id'] ?? 'cbse').toString();
+            _trackName = (_tracks.first['label'] ?? _trackId).toString();
+          }
+          _syncGradesForSelectedTrack();
+        });
+      }
     } finally {
       if (mounted) setState(() => _loadingCatalog = false);
     }
   }
 
+  void _syncGradesForSelectedTrack() {
+    final grades = GlobalCurriculumService.gradesForTrack(_trackId);
+    _gradeOptions = grades;
+    if (grades.isNotEmpty) {
+      if (!grades.any((g) => g['id'].toString() == _gradeId)) {
+        final chosen = grades.last;
+        _gradeId = chosen['id'].toString();
+        _gradeLabel = (chosen['shortLabel'] ?? chosen['label'] ?? _gradeId).toString();
+        if (chosen['numericGrade'] is num) {
+          _grade = (chosen['numericGrade'] as num).toInt();
+        }
+      }
+    } else {
+      _gradeId = '';
+      _gradeLabel = 'All Levels';
+    }
+  }
+
   Future<void> _loadSubjectsForTrack() async {
+    final auth = context.read<AuthService>();
+    await GlobalCurriculumService.ensureLoaded();
     try {
-      final auth = context.read<AuthService>();
       final svc = LearningService(ApiClient(auth));
       final res = await svc.fetchCatalog(
         countryCode: _country,
         track: _trackId,
+        gradeId: _gradeId.isNotEmpty ? _gradeId : null,
         classNum: _grade,
       );
       final catalog = res['catalog'] as Map<String, dynamic>?;
       final subs = (catalog?['subjects'] as List<dynamic>?) ?? [];
       if (mounted && subs.isNotEmpty) {
         setState(() {
-          _availableSubjects = subs.map((e) => e is Map ? (e['name'] ?? e['subject'] ?? '').toString() : e.toString()).where((s) => s.isNotEmpty).toList();
+          _availableSubjects = subs
+              .map((e) => e is Map ? (e['name'] ?? e['subject'] ?? '').toString() : e.toString())
+              .where((s) => s.isNotEmpty)
+              .toList();
+          if (_availableSubjects.isNotEmpty && !_subjects.any(_availableSubjects.contains)) {
+            _subjects
+              ..clear()
+              ..addAll(_availableSubjects.take(3));
+          }
         });
+        return;
       }
     } catch (_) {}
+    final localSubs = GlobalCurriculumService.subjectsForTrack(
+      _trackId,
+      gradeId: _gradeId.isNotEmpty ? _gradeId : null,
+      classNum: _grade,
+    );
+    if (mounted && localSubs.isNotEmpty) {
+      setState(() {
+        _availableSubjects = localSubs.map((e) => (e['name'] ?? '').toString()).where((s) => s.isNotEmpty).toList();
+        if (_availableSubjects.isNotEmpty && !_subjects.any(_availableSubjects.contains)) {
+          _subjects
+            ..clear()
+            ..addAll(_availableSubjects.take(3));
+        }
+      });
+    }
   }
 
   Future<void> _save() async {
@@ -142,7 +217,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         'board': _trackId,
         'trackId': _trackId,
         'trackName': _trackName,
-        'grade': _grade,
+        'grade': _gradeLabel.isNotEmpty ? _gradeLabel : _grade,
+        'gradeId': _gradeId,
+        'classNum': _grade,
         'subjects': _subjects.toList(),
         'academicGoal': _goal,
         'dailyHours': _dailyHours,
@@ -260,12 +337,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           spacing: 8,
           runSpacing: 8,
           children: _countries.map((co) {
-            final selected = _country == co['code'];
+            final code = (co['code'] ?? '').toString();
+            final name = (co['name'] ?? code).toString();
+            final flag = (co['flag'] ?? '').toString();
+            final selected = _country == code;
             return ChoiceChip(
-              label: Text(co['name']!),
+              label: Text(flag.isNotEmpty ? '$flag $name' : name),
               selected: selected,
               onSelected: (_) {
-                setState(() => _country = co['code']!);
+                setState(() => _country = code);
                 _loadCatalog();
               },
             );
@@ -306,6 +386,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     onTap: () => setState(() {
                       _trackId = id;
                       _trackName = name;
+                      _syncGradesForSelectedTrack();
                     }),
                   );
                 }).toList(),
@@ -324,18 +405,49 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         const SizedBox(height: 6),
         Text('Choose your class and the subjects you want to focus on.', style: TextStyle(fontSize: LATokens.fsSm, color: c.textSecondary)),
         const SizedBox(height: LATokens.space4),
-        Text('Class / Grade', style: TextStyle(fontSize: LATokens.fsSm, fontWeight: FontWeight.w600, color: c.text)),
+        Text('Class / Grade / Year', style: TextStyle(fontSize: LATokens.fsSm, fontWeight: FontWeight.w600, color: c.text)),
         const SizedBox(height: LATokens.space2),
-        Wrap(
-          spacing: 8,
-          children: [8, 9, 10, 11, 12].map((g) {
-            return ChoiceChip(
-              label: Text('Class $g'),
-              selected: _grade == g,
-              onSelected: (_) => setState(() => _grade = g),
-            );
-          }).toList(),
-        ),
+        if (_gradeOptions.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _gradeOptions.map((g) {
+              final gId = (g['id'] ?? '').toString();
+              final label = (g['shortLabel'] ?? g['label'] ?? gId).toString();
+              return ChoiceChip(
+                label: Text(label),
+                selected: _gradeId == gId,
+                onSelected: (_) {
+                  setState(() {
+                    _gradeId = gId;
+                    _gradeLabel = label;
+                    if (g['numericGrade'] is num) {
+                      _grade = (g['numericGrade'] as num).toInt();
+                    }
+                  });
+                  _loadSubjectsForTrack();
+                },
+              );
+            }).toList(),
+          )
+        else
+          Wrap(
+            spacing: 8,
+            children: [8, 9, 10, 11, 12].map((g) {
+              return ChoiceChip(
+                label: Text('Class $g'),
+                selected: _grade == g,
+                onSelected: (_) {
+                  setState(() {
+                    _grade = g;
+                    _gradeId = g.toString();
+                    _gradeLabel = 'Class $g';
+                  });
+                  _loadSubjectsForTrack();
+                },
+              );
+            }).toList(),
+          ),
         const SizedBox(height: LATokens.space5),
         Text('Subjects', style: TextStyle(fontSize: LATokens.fsSm, fontWeight: FontWeight.w600, color: c.text)),
         const SizedBox(height: LATokens.space2),

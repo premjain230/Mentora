@@ -1,0 +1,2616 @@
+{
+  "countryCode": "AU",
+  "countryName": "Australia",
+  "tracks": [
+    {
+      "id": "au_acara",
+      "countryCode": "AU",
+      "name": "Australian Curriculum v9.0 (ACARA)",
+      "shortName": "Australian Curriculum",
+      "slug": "australian-curriculum-v9",
+      "authorityType": "national_curriculum",
+      "description": "National curriculum framework for Foundation to Year 10 developed by ACARA.",
+      "officialUrl": "https://v9.australiancurriculum.edu.au",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-AU"
+      ],
+      "regionalConventions": {
+        "locale": "en-AU",
+        "spellingVariant": "en-AU",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "A$",
+        "currencyCode": "AUD",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Achievement standards and content description elaborations."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Learning Band",
+        "gradeLabel": "Year",
+        "subjectLabel": "Learning Area",
+        "chapterLabel": "Strand / Sub-strand",
+        "lessonLabel": "Content Description"
+      },
+      "subjects": [
+        {
+          "id": "au_acara_sci10",
+          "name": "Australian Curriculum Science (Year 10)",
+          "code": "ACARA-SCI-10",
+          "category": "stem",
+          "requirement": "mandatory",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://v9.australiancurriculum.edu.au",
+          "description": "Australian Curriculum Version 9.0 Year 10 Science.",
+          "chapters": [
+            {
+              "conceptId": "au_acara_sci10_ch1",
+              "name": "Biological Sciences: Genetics, DNA, and Evolutionary Theory",
+              "topic": "Biological Sciences",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Biological Sciences: Genetics, DNA, and Evolutionary Theory.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Biological Sciences: Genetics, DNA, and Evolutionary Theory.",
+                "Solve standard curriculum problems and analyze worked exam questions for Biological Sciences: Genetics, DNA, and Evolutionary Theory."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_sci10_ch1_fnd",
+                  "title": "Foundations & Principles of Biological Sciences: Genetics, DNA, and Evolutionary Theory",
+                  "description": "Core terminology, definitions, and foundational concepts of Biological Sciences: Genetics, DNA, and Evolutionary Theory.",
+                  "learningObjectives": "Define terminology and fundamental laws of Biological Sciences: Genetics, DNA, and Evolutionary Theory.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_sci10_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Biological Sciences: Genetics, DNA, and Evolutionary Theory.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_sci10_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Biological Sciences: Genetics, DNA, and Evolutionary Theory.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_sci10_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            },
+            {
+              "conceptId": "au_acara_sci10_ch2",
+              "name": "Chemical Sciences: Periodic Table Trends and Reaction Rates",
+              "topic": "Chemical Sciences",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Sciences: Periodic Table Trends and Reaction Rates.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Sciences: Periodic Table Trends and Reaction Rates.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Sciences: Periodic Table Trends and Reaction Rates."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_sci10_ch2_fnd",
+                  "title": "Foundations & Principles of Chemical Sciences: Periodic Table Trends and Reaction Rates",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Sciences: Periodic Table Trends and Reaction Rates.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Sciences: Periodic Table Trends and Reaction Rates.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_sci10_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Sciences: Periodic Table Trends and Reaction Rates.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_sci10_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Sciences: Periodic Table Trends and Reaction Rates.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_sci10_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            },
+            {
+              "conceptId": "au_acara_sci10_ch3",
+              "name": "Earth and Space Sciences: Global Systems and the Universe",
+              "topic": "Earth Sciences",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Earth and Space Sciences: Global Systems and the Universe.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Earth and Space Sciences: Global Systems and the Universe.",
+                "Solve standard curriculum problems and analyze worked exam questions for Earth and Space Sciences: Global Systems and the Universe."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_sci10_ch3_fnd",
+                  "title": "Foundations & Principles of Earth and Space Sciences: Global Systems and the Universe",
+                  "description": "Core terminology, definitions, and foundational concepts of Earth and Space Sciences: Global Systems and the Universe.",
+                  "learningObjectives": "Define terminology and fundamental laws of Earth and Space Sciences: Global Systems and the Universe.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_sci10_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Earth and Space Sciences: Global Systems and the Universe.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_sci10_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Earth and Space Sciences: Global Systems and the Universe.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_sci10_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            },
+            {
+              "conceptId": "au_acara_sci10_ch4",
+              "name": "Physical Sciences: Motion, Forces, and Energy Conservation",
+              "topic": "Physical Sciences",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Physical Sciences: Motion, Forces, and Energy Conservation.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Physical Sciences: Motion, Forces, and Energy Conservation.",
+                "Solve standard curriculum problems and analyze worked exam questions for Physical Sciences: Motion, Forces, and Energy Conservation."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_sci10_ch4_fnd",
+                  "title": "Foundations & Principles of Physical Sciences: Motion, Forces, and Energy Conservation",
+                  "description": "Core terminology, definitions, and foundational concepts of Physical Sciences: Motion, Forces, and Energy Conservation.",
+                  "learningObjectives": "Define terminology and fundamental laws of Physical Sciences: Motion, Forces, and Energy Conservation.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_sci10_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Physical Sciences: Motion, Forces, and Energy Conservation.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_sci10_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Physical Sciences: Motion, Forces, and Energy Conservation.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_sci10_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ]
+        },
+        {
+          "id": "au_acara_math10",
+          "name": "Australian Curriculum Mathematics (Year 10)",
+          "code": "ACARA-MATH-10",
+          "category": "stem",
+          "requirement": "mandatory",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://v9.australiancurriculum.edu.au",
+          "description": "Australian Curriculum Version 9.0 Year 10 Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "au_acara_math10_ch1",
+              "name": "Real Numbers, Surds, and Algebraic Expressions",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Real Numbers, Surds, and Algebraic Expressions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Real Numbers, Surds, and Algebraic Expressions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Real Numbers, Surds, and Algebraic Expressions."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_math10_ch1_fnd",
+                  "title": "Foundations & Principles of Real Numbers, Surds, and Algebraic Expressions",
+                  "description": "Core terminology, definitions, and foundational concepts of Real Numbers, Surds, and Algebraic Expressions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Real Numbers, Surds, and Algebraic Expressions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_math10_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Real Numbers, Surds, and Algebraic Expressions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_math10_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Real Numbers, Surds, and Algebraic Expressions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_math10_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            },
+            {
+              "conceptId": "au_acara_math10_ch2",
+              "name": "Linear and Non-Linear Relationships (Parabolas & Circles)",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "au_acara_math10_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Linear and Non-Linear Relationships (Parabolas & Circles).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Linear and Non-Linear Relationships (Parabolas & Circles).",
+                "Solve standard curriculum problems and analyze worked exam questions for Linear and Non-Linear Relationships (Parabolas & Circles)."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_math10_ch2_fnd",
+                  "title": "Foundations & Principles of Linear and Non-Linear Relationships (Parabolas & Circles)",
+                  "description": "Core terminology, definitions, and foundational concepts of Linear and Non-Linear Relationships (Parabolas & Circles).",
+                  "learningObjectives": "Define terminology and fundamental laws of Linear and Non-Linear Relationships (Parabolas & Circles).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_math10_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Linear and Non-Linear Relationships (Parabolas & Circles).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_math10_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Linear and Non-Linear Relationships (Parabolas & Circles).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_math10_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            },
+            {
+              "conceptId": "au_acara_math10_ch3",
+              "name": "Measurement: Surface Area and Volume of Complex Solids",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Measurement: Surface Area and Volume of Complex Solids.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Measurement: Surface Area and Volume of Complex Solids.",
+                "Solve standard curriculum problems and analyze worked exam questions for Measurement: Surface Area and Volume of Complex Solids."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_math10_ch3_fnd",
+                  "title": "Foundations & Principles of Measurement: Surface Area and Volume of Complex Solids",
+                  "description": "Core terminology, definitions, and foundational concepts of Measurement: Surface Area and Volume of Complex Solids.",
+                  "learningObjectives": "Define terminology and fundamental laws of Measurement: Surface Area and Volume of Complex Solids.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_math10_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Measurement: Surface Area and Volume of Complex Solids.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_math10_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Measurement: Surface Area and Volume of Complex Solids.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_math10_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            },
+            {
+              "conceptId": "au_acara_math10_ch4",
+              "name": "Geometric Reasoning and Right-Triangle Trigonometry",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Geometric Reasoning and Right-Triangle Trigonometry.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Geometric Reasoning and Right-Triangle Trigonometry.",
+                "Solve standard curriculum problems and analyze worked exam questions for Geometric Reasoning and Right-Triangle Trigonometry."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_math10_ch4_fnd",
+                  "title": "Foundations & Principles of Geometric Reasoning and Right-Triangle Trigonometry",
+                  "description": "Core terminology, definitions, and foundational concepts of Geometric Reasoning and Right-Triangle Trigonometry.",
+                  "learningObjectives": "Define terminology and fundamental laws of Geometric Reasoning and Right-Triangle Trigonometry.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_math10_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Geometric Reasoning and Right-Triangle Trigonometry.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_math10_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Geometric Reasoning and Right-Triangle Trigonometry.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_math10_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            },
+            {
+              "conceptId": "au_acara_math10_ch5",
+              "name": "Probability: Chance Experiments and Venn Diagrams",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Probability: Chance Experiments and Venn Diagrams.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Probability: Chance Experiments and Venn Diagrams.",
+                "Solve standard curriculum problems and analyze worked exam questions for Probability: Chance Experiments and Venn Diagrams."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_math10_ch5_fnd",
+                  "title": "Foundations & Principles of Probability: Chance Experiments and Venn Diagrams",
+                  "description": "Core terminology, definitions, and foundational concepts of Probability: Chance Experiments and Venn Diagrams.",
+                  "learningObjectives": "Define terminology and fundamental laws of Probability: Chance Experiments and Venn Diagrams.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_math10_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Probability: Chance Experiments and Venn Diagrams.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_math10_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Probability: Chance Experiments and Venn Diagrams.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_math10_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            },
+            {
+              "conceptId": "au_acara_math10_ch6",
+              "name": "Statistics: Bivariate Data Analysis and Scatter Plots",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://v9.australiancurriculum.edu.au",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Statistics: Bivariate Data Analysis and Scatter Plots.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Statistics: Bivariate Data Analysis and Scatter Plots.",
+                "Solve standard curriculum problems and analyze worked exam questions for Statistics: Bivariate Data Analysis and Scatter Plots."
+              ],
+              "topics": [
+                {
+                  "id": "au_acara_math10_ch6_fnd",
+                  "title": "Foundations & Principles of Statistics: Bivariate Data Analysis and Scatter Plots",
+                  "description": "Core terminology, definitions, and foundational concepts of Statistics: Bivariate Data Analysis and Scatter Plots.",
+                  "learningObjectives": "Define terminology and fundamental laws of Statistics: Bivariate Data Analysis and Scatter Plots.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_acara_math10_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Statistics: Bivariate Data Analysis and Scatter Plots.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_acara_math10_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Statistics: Bivariate Data Analysis and Scatter Plots.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_acara_math10_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 10"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ]
+        },
+        {
+          "id": "au_acara_english",
+          "name": "Australian Curriculum English (F–Year 10)",
+          "code": "ACARA-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "F-Year 6",
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english",
+          "description": "Language, Literature (including First Nations Australian & Asian texts), and Literacy.",
+          "chapters": [
+            {
+              "conceptId": "au_acara_eng_pri",
+              "name": "Primary Phonics, Grammar, Storytelling & Persuasive Writing (F–Year 6)",
+              "topic": "English",
+              "gradeIds": [
+                "F-Year 6"
+              ],
+              "difficulty": 0.3,
+              "number": 1,
+              "learningObjectives": [
+                "Develop phonological awareness, text structure, and informative/narrative writing."
+              ],
+              "topics": [
+                "Phonics, Spelling & Grammar",
+                "Storytelling & Comprehension",
+                "Persuasive & Informative Texts"
+              ]
+            },
+            {
+              "conceptId": "au_acara_eng_sec",
+              "name": "Secondary Literary Analysis, Rhetoric & Multimodal Texts (Years 7–10)",
+              "topic": "English",
+              "gradeIds": [
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze literary devices, Australian/First Nations literature, and persuasive essays."
+              ],
+              "topics": [
+                "Language Variation & Rhetoric",
+                "Novel, Poetry & Drama Analysis",
+                "Analytical & Persuasive Essays"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_acara_math_pri",
+          "name": "Australian Curriculum Mathematics (F–Year 8)",
+          "code": "ACARA-MATH-F8",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "F-Year 6",
+            "Years 7-8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics",
+          "description": "Number, Algebra, Measurement, Space, Statistics, and Probability for Foundation–Year 8.",
+          "chapters": [
+            {
+              "conceptId": "au_acara_math_f6",
+              "name": "Primary Number, Fractions, Measurement & Geometry (F–Year 6)",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "F-Year 6"
+              ],
+              "difficulty": 0.3,
+              "number": 1,
+              "learningObjectives": [
+                "Apply place value, fractions/decimals/percentages, perimeter/area, and chance."
+              ],
+              "topics": [
+                "Place Value & Four Operations",
+                "Fractions, Decimals & Percentages",
+                "Measurement, Angles & Data"
+              ]
+            },
+            {
+              "conceptId": "au_acara_math_78",
+              "name": "Years 7–8 Algebra, Linear Equations, Ratio, Geometry & Probability",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Years 7-8"
+              ],
+              "difficulty": 0.4,
+              "number": 2,
+              "learningObjectives": [
+                "Solve linear equations, rates/ratios, area/volume of prisms, and Venn probability."
+              ],
+              "topics": [
+                "Integers, Indices & Algebra",
+                "Linear Equations & Cartesian Plane",
+                "Geometry, Ratios & Probability"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_acara_sci_f8",
+          "name": "Australian Curriculum Science (F–Year 8)",
+          "code": "ACARA-SCI-F8",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "F-Year 6",
+            "Years 7-8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science",
+          "description": "Biological, Chemical, Earth & Space, and Physical Sciences for F–Year 8.",
+          "chapters": [
+            {
+              "conceptId": "au_acara_sci_f8_1",
+              "name": "Cells, Particle Model, Mixtures, Forces & Earth/Space Systems",
+              "topic": "Science",
+              "gradeIds": [
+                "F-Year 6",
+                "Years 7-8"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Classify living organisms, separate mixtures, model cells, and analyze forces/seasons."
+              ],
+              "topics": [
+                "Living Systems & Cells",
+                "States of Matter, Elements & Mixtures",
+                "Forces, Energy & Solar System"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_acara_hass",
+          "name": "Humanities and Social Sciences (HASS: History, Geography, Civics & Economics)",
+          "code": "ACARA-HASS",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "F-Year 6",
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/humanities-and-social-sciences",
+          "description": "Australian & World History, Geography, Civics & Citizenship, and Economics & Business.",
+          "chapters": [
+            {
+              "conceptId": "au_acara_hass_hist",
+              "name": "History: Ancient Civilisations, Industrial Revolution, WWI/WWII & Rights",
+              "topic": "History",
+              "gradeIds": [
+                "F-Year 6",
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate primary sources across ancient societies, Australian Federation, and modern history."
+              ],
+              "topics": [
+                "First Nations Australia & Ancient World",
+                "Making of the Modern World (1750–1918)",
+                "Modern World & Australia (1918–Present)"
+              ]
+            },
+            {
+              "conceptId": "au_acara_hass_geog",
+              "name": "Geography, Civics & Economics and Business",
+              "topic": "Geography & Civics",
+              "gradeIds": [
+                "F-Year 6",
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze biomes/food security, Westminster democracy, and macroeconomic indicators."
+              ],
+              "topics": [
+                "Water, Biomes & Environmental Change",
+                "Australian Constitution & Civics",
+                "Markets, GDP & Living Standards"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_acara_tech",
+          "name": "Technologies (Digital Technologies & Design and Technologies)",
+          "code": "ACARA-TECH",
+          "category": "computing",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "F-Year 6",
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/technologies",
+          "description": "Data representation, algorithms, Python/JS programming, cybersecurity, and engineering design.",
+          "chapters": [
+            {
+              "conceptId": "au_acara_tech_1",
+              "name": "Algorithms, Binary, Relational Data & Design Thinking (F–Year 10)",
+              "topic": "Technologies",
+              "gradeIds": [
+                "F-Year 6",
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Design modular programs, model relational databases, and evaluate cybersecurity risks."
+              ],
+              "topics": [
+                "Data Representation & Networks",
+                "Branching, Iteration & Functions",
+                "Design Process & Sustainable Engineering"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_acara_hpe_arts",
+          "name": "Health & Physical Education (HPE), The Arts & Languages",
+          "code": "ACARA-HPE-ART",
+          "category": "health_pe",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "F-Year 6",
+            "Years 7-8",
+            "Year 9",
+            "Year 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://v9.australiancurriculum.edu.au",
+          "description": "Personal/community health, movement science, Visual Arts, Music, and Languages.",
+          "chapters": [
+            {
+              "conceptId": "au_acara_hpe_1",
+              "name": "Movement Science, Nutrition, Wellbeing & Visual/Performing Arts",
+              "topic": "HPE & Arts",
+              "gradeIds": [
+                "F-Year 6",
+                "Years 7-8",
+                "Year 9",
+                "Year 10"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze biomechanics, nutrition, mental health, and artistic design elements."
+              ],
+              "topics": [
+                "Movement Skills & Fitness",
+                "Health, Nutrition & Wellbeing",
+                "Visual Arts, Drama & Music"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "F-Year 6",
+          "label": "Foundation to Year 6 (Primary)",
+          "shortLabel": "Primary (F–6)",
+          "stageName": "Primary",
+          "sortOrder": 1
+        },
+        {
+          "id": "Years 7-8",
+          "label": "Years 7–8 (Junior Secondary)",
+          "shortLabel": "Years 7–8",
+          "stageName": "Secondary",
+          "sortOrder": 7
+        },
+        {
+          "id": "Year 9",
+          "label": "Year 9",
+          "shortLabel": "Year 9",
+          "stageName": "Secondary",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "Year 10",
+          "label": "Year 10",
+          "shortLabel": "Year 10",
+          "stageName": "Secondary",
+          "numericGrade": 10,
+          "sortOrder": 10
+        }
+      ]
+    },
+    {
+      "id": "au_vce",
+      "countryCode": "AU",
+      "name": "Victorian Certificate of Education (VCAA VCE)",
+      "shortName": "VCE (Victoria)",
+      "slug": "vce-victoria",
+      "authorityType": "qualification_pathway",
+      "description": "Victorian Certificate of Education Units 1 to 4 senior secondary study designs.",
+      "officialUrl": "https://www.vcaa.vic.edu.au",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-AU"
+      ],
+      "regionalConventions": {
+        "locale": "en-AU",
+        "spellingVariant": "en-AU",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "A$",
+        "currencyCode": "AUD",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "VCAA study design School-Assessed Coursework (SAC) and external examination criteria."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Senior Secondary",
+        "gradeLabel": "Year Level",
+        "subjectLabel": "Study",
+        "chapterLabel": "Unit & Area of Study",
+        "lessonLabel": "Key Knowledge & Skill"
+      },
+      "subjects": [
+        {
+          "id": "au_vce_phys",
+          "name": "VCE Physics (Units 3 & 4)",
+          "code": "VCE-PHYS",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au",
+          "description": "Victorian Curriculum and Assessment Authority VCE Physics.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_phys_ch1",
+              "name": "How Do Fields Form and How Does Matter Behave in Fields?",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.vcaa.vic.edu.au",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of How Do Fields Form and How Does Matter Behave in Fields?.",
+                "Apply mathematical relationships, governing laws, and scientific equations of How Do Fields Form and How Does Matter Behave in Fields?.",
+                "Solve standard curriculum problems and analyze worked exam questions for How Do Fields Form and How Does Matter Behave in Fields?."
+              ],
+              "topics": [
+                {
+                  "id": "au_vce_phys_ch1_fnd",
+                  "title": "Foundations & Principles of How Do Fields Form and How Does Matter Behave in Fields?",
+                  "description": "Core terminology, definitions, and foundational concepts of How Do Fields Form and How Does Matter Behave in Fields?.",
+                  "learningObjectives": "Define terminology and fundamental laws of How Do Fields Form and How Does Matter Behave in Fields?.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_vce_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for How Do Fields Form and How Does Matter Behave in Fields?.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_vce_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for How Do Fields Form and How Does Matter Behave in Fields?.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_vce_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_vce_phys_ch2",
+              "name": "How Are Motion and Light Explained? (Wave & Particle Nature)",
+              "topic": "Physics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "au_vce_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.vcaa.vic.edu.au",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of How Are Motion and Light Explained? (Wave & Particle Nature).",
+                "Apply mathematical relationships, governing laws, and scientific equations of How Are Motion and Light Explained? (Wave & Particle Nature).",
+                "Solve standard curriculum problems and analyze worked exam questions for How Are Motion and Light Explained? (Wave & Particle Nature)."
+              ],
+              "topics": [
+                {
+                  "id": "au_vce_phys_ch2_fnd",
+                  "title": "Foundations & Principles of How Are Motion and Light Explained? (Wave & Particle Nature)",
+                  "description": "Core terminology, definitions, and foundational concepts of How Are Motion and Light Explained? (Wave & Particle Nature).",
+                  "learningObjectives": "Define terminology and fundamental laws of How Are Motion and Light Explained? (Wave & Particle Nature).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_vce_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for How Are Motion and Light Explained? (Wave & Particle Nature).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_vce_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for How Are Motion and Light Explained? (Wave & Particle Nature).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_vce_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_vce_phys_ch3",
+              "name": "How Has Understanding of Space and Time Changed? (Relativity & Quantum)",
+              "topic": "Physics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "au_vce_phys_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.vcaa.vic.edu.au",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of How Has Understanding of Space and Time Changed? (Relativity & Quantum).",
+                "Apply mathematical relationships, governing laws, and scientific equations of How Has Understanding of Space and Time Changed? (Relativity & Quantum).",
+                "Solve standard curriculum problems and analyze worked exam questions for How Has Understanding of Space and Time Changed? (Relativity & Quantum)."
+              ],
+              "topics": [
+                {
+                  "id": "au_vce_phys_ch3_fnd",
+                  "title": "Foundations & Principles of How Has Understanding of Space and Time Changed? (Relativity & Quantum)",
+                  "description": "Core terminology, definitions, and foundational concepts of How Has Understanding of Space and Time Changed? (Relativity & Quantum).",
+                  "learningObjectives": "Define terminology and fundamental laws of How Has Understanding of Space and Time Changed? (Relativity & Quantum).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_vce_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for How Has Understanding of Space and Time Changed? (Relativity & Quantum).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_vce_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for How Has Understanding of Space and Time Changed? (Relativity & Quantum).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_vce_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ]
+        },
+        {
+          "id": "au_vce_math",
+          "name": "Mathematical Methods (Units 3 & 4)",
+          "code": "VCE-MATH",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au",
+          "description": "Victorian Curriculum and Assessment Authority VCE Mathematical Methods.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_math_ch1",
+              "name": "Functions, Relations, and Graphical Transformations",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.vcaa.vic.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Functions, Relations, and Graphical Transformations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Functions, Relations, and Graphical Transformations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Functions, Relations, and Graphical Transformations."
+              ],
+              "topics": [
+                {
+                  "id": "au_vce_math_ch1_fnd",
+                  "title": "Foundations & Principles of Functions, Relations, and Graphical Transformations",
+                  "description": "Core terminology, definitions, and foundational concepts of Functions, Relations, and Graphical Transformations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Functions, Relations, and Graphical Transformations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_vce_math_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Functions, Relations, and Graphical Transformations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_vce_math_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Functions, Relations, and Graphical Transformations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_vce_math_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_vce_math_ch2",
+              "name": "Algebra, Number, and Coordinate Structure",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "au_vce_math_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.vcaa.vic.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Algebra, Number, and Coordinate Structure.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Algebra, Number, and Coordinate Structure.",
+                "Solve standard curriculum problems and analyze worked exam questions for Algebra, Number, and Coordinate Structure."
+              ],
+              "topics": [
+                {
+                  "id": "au_vce_math_ch2_fnd",
+                  "title": "Foundations & Principles of Algebra, Number, and Coordinate Structure",
+                  "description": "Core terminology, definitions, and foundational concepts of Algebra, Number, and Coordinate Structure.",
+                  "learningObjectives": "Define terminology and fundamental laws of Algebra, Number, and Coordinate Structure.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_vce_math_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Algebra, Number, and Coordinate Structure.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_vce_math_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Algebra, Number, and Coordinate Structure.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_vce_math_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_vce_math_ch3",
+              "name": "Differential and Integral Calculus",
+              "topic": "Mathematics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "au_vce_math_ch1"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.vcaa.vic.edu.au",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Differential and Integral Calculus.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Differential and Integral Calculus.",
+                "Solve standard curriculum problems and analyze worked exam questions for Differential and Integral Calculus."
+              ],
+              "topics": [
+                {
+                  "id": "au_vce_math_ch3_fnd",
+                  "title": "Foundations & Principles of Differential and Integral Calculus",
+                  "description": "Core terminology, definitions, and foundational concepts of Differential and Integral Calculus.",
+                  "learningObjectives": "Define terminology and fundamental laws of Differential and Integral Calculus.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_vce_math_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Differential and Integral Calculus.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_vce_math_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Differential and Integral Calculus.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_vce_math_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_vce_math_ch4",
+              "name": "Data Analysis, Probability, and Random Variables",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.vcaa.vic.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Data Analysis, Probability, and Random Variables.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Data Analysis, Probability, and Random Variables.",
+                "Solve standard curriculum problems and analyze worked exam questions for Data Analysis, Probability, and Random Variables."
+              ],
+              "topics": [
+                {
+                  "id": "au_vce_math_ch4_fnd",
+                  "title": "Foundations & Principles of Data Analysis, Probability, and Random Variables",
+                  "description": "Core terminology, definitions, and foundational concepts of Data Analysis, Probability, and Random Variables.",
+                  "learningObjectives": "Define terminology and fundamental laws of Data Analysis, Probability, and Random Variables.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_vce_math_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Data Analysis, Probability, and Random Variables.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_vce_math_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Data Analysis, Probability, and Random Variables.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_vce_math_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ]
+        },
+        {
+          "id": "au_vce_english",
+          "name": "VCE English & Literature (Units 1–4)",
+          "code": "VCE-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au/curriculum/vce/vce-study-designs/english-and-eal",
+          "description": "Compulsory VCE English: Reading & Exploring Texts, Crafting Texts, and Argument Analysis.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_eng_1",
+              "name": "Analytical Text Response, Crafting Texts & Argument Analysis",
+              "topic": "English",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Compose analytical text essays, framework writing, and media argument analyses."
+              ],
+              "topics": [
+                "Reading & Responding to Texts",
+                "Creating / Crafting Texts",
+                "Analysing Argument & Language"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_vce_spec_math",
+          "name": "VCE Specialist Mathematics (Units 1–4)",
+          "code": "VCE-SPEC",
+          "category": "mathematics",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au",
+          "description": "Logic & proof, complex numbers, vectors, calculus, differential equations, and mechanics/stats.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_spec_1",
+              "name": "Complex Numbers, Vectors, Calculus, ODEs & Statistical Inference",
+              "topic": "Specialist Math",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.75,
+              "number": 1,
+              "learningObjectives": [
+                "Prove theorems, manipulate Argand loci, solve ODEs, and perform hypothesis tests."
+              ],
+              "topics": [
+                "Logic, Proof & Complex Numbers",
+                "Vectors & 3D Geometry",
+                "Advanced Calculus, Differential Equations & Mechanics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_vce_gen_math",
+          "name": "VCE General Mathematics (Units 1–4)",
+          "code": "VCE-GENM",
+          "category": "mathematics",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au",
+          "description": "Data analysis, recursion & financial modelling, matrices, and networks/decision mathematics.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_genm_1",
+              "name": "Data Analysis, Financial Recursion, Matrices & Networks",
+              "topic": "General Math",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Compute regression, compound interest/annuities, transition matrices, and shortest paths."
+              ],
+              "topics": [
+                "Univariate & Bivariate Data",
+                "Recursion & Financial Modelling",
+                "Matrices & Network Decision Math"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_vce_chem",
+          "name": "VCE Chemistry (Units 1–4)",
+          "code": "VCE-CHEM",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au",
+          "description": "Fuels & energy, galvanic/fuel cells, rate/equilibrium, organic chemistry, spectroscopy & food chemistry.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_chem_1",
+              "name": "Energy, Electrochemistry, Equilibrium, Organic Pathways & Spectroscopy",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze thermochemical equations, Faraday's laws, Le Chatelier, and IR/NMR/MS spectra."
+              ],
+              "topics": [
+                "Fuels, Galvanic & Electrolytic Cells",
+                "Rates, Equilibrium & Green Chemistry",
+                "Organic Synthesis & Instrumental Analysis"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_vce_bio",
+          "name": "VCE Biology (Units 1–4)",
+          "code": "VCE-BIO",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au",
+          "description": "Gene expression, CRISPR, photosynthesis/cellular respiration, immunity, and human evolution.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_bio_1",
+              "name": "Nucleic Acids, CRISPR, Bioenergetics, Immunity & Evolution",
+              "topic": "Biology",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Explain trp operon, biochemical pathways, adaptive immunity, and speciation."
+              ],
+              "topics": [
+                "Proteins, DNA & CRISPR-Cas9",
+                "Photosynthesis & Cellular Respiration",
+                "Immunity & Human Evolution"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_vce_psych",
+          "name": "VCE Psychology (Units 1–4)",
+          "code": "VCE-PSYCH",
+          "category": "humanities",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au",
+          "description": "Nervous system, stress, memory & learning, sleep, mental wellbeing, and research methods.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_psych_1",
+              "name": "Nervous System, Stress, Learning, Memory, Sleep & Mental Wellbeing",
+              "topic": "Psychology",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Apply Lazarus & Folkman stress model, Atkinson-Shiffrin memory, and sleep stages."
+              ],
+              "topics": [
+                "Nervous System & Gut-Brain Axis",
+                "Memory, Conditioning & Sleep",
+                "Mental Wellbeing & Scientific Investigation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_vce_bus_econ",
+          "name": "VCE Accounting, Business Management & Economics",
+          "code": "VCE-COM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au",
+          "description": "VCE double-entry accounting, management/HR/operations, and micro/macroeconomic policy.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_com_1",
+              "name": "VCE Accounting Reports, Business Strategy & Macroeconomic Policy",
+              "topic": "Commerce",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare Income Statements/Balance Sheets, evaluate RBA monetary policy, and manage change."
+              ],
+              "topics": [
+                "Financial Accounting & Cash Flow",
+                "Business Operations & Change Management",
+                "Markets, Fiscal & RBA Monetary Policy"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_vce_legal_hist",
+          "name": "VCE Legal Studies, History & Applied Computing",
+          "code": "VCE-HUM-IT",
+          "category": "humanities",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.vcaa.vic.edu.au",
+          "description": "Victorian/Australian criminal & civil law, Constitution, Revolutions History, and Software Development.",
+          "chapters": [
+            {
+              "conceptId": "au_vce_legal_1",
+              "name": "Australian Justice System, Constitutional Law, History & Software Dev",
+              "topic": "Humanities & Tech",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze High Court constitutional interpretation, historical revolutions, and OOP algorithms."
+              ],
+              "topics": [
+                "Criminal/Civil Justice & Constitution",
+                "Revolutions & Modern History",
+                "Applied Computing & Software Development"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "Year 11",
+          "label": "Year 11 (VCE Units 1 & 2)",
+          "shortLabel": "Year 11",
+          "stageName": "VCE Units 1–2",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "Year 12",
+          "label": "Year 12 (VCE Units 3 & 4 ATAR)",
+          "shortLabel": "Year 12",
+          "stageName": "VCE Units 3–4",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "id": "au_nsw_hsc",
+      "countryCode": "AU",
+      "name": "NSW Higher School Certificate (NESA HSC)",
+      "shortName": "NSW HSC",
+      "slug": "au-nsw-hsc",
+      "authorityType": "awarding_body_exam_board",
+      "description": "New South Wales Education Standards Authority (NESA) Preliminary & HSC courses.",
+      "officialUrl": "https://curriculum.nesa.nsw.edu.au",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-GB"
+      ],
+      "subjects": [
+        {
+          "id": "au_nsw_math",
+          "name": "NSW HSC Mathematics Advanced",
+          "code": "HSC-MATH",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.nesa.nsw.edu.au",
+          "description": "NSW Education Standards Authority Mathematics Advanced.",
+          "chapters": [
+            {
+              "conceptId": "au_nsw_math_ch1",
+              "name": "Functions and Relations",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Functions and Relations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Functions and Relations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Functions and Relations."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_math_ch1_fnd",
+                  "title": "Foundations & Principles of Functions and Relations",
+                  "description": "Core terminology, definitions, and foundational concepts of Functions and Relations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Functions and Relations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_math_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Functions and Relations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_math_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Functions and Relations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_math_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_nsw_math_ch2",
+              "name": "Trigonometric Functions and Trigonometric Identities",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "au_nsw_math_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometric Functions and Trigonometric Identities.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometric Functions and Trigonometric Identities.",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometric Functions and Trigonometric Identities."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_math_ch2_fnd",
+                  "title": "Foundations & Principles of Trigonometric Functions and Trigonometric Identities",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometric Functions and Trigonometric Identities.",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometric Functions and Trigonometric Identities.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_math_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometric Functions and Trigonometric Identities.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_math_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometric Functions and Trigonometric Identities.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_math_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_nsw_math_ch3",
+              "name": "Differential Calculus and Curve Sketching",
+              "topic": "Mathematics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "au_nsw_math_ch1"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Differential Calculus and Curve Sketching.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Differential Calculus and Curve Sketching.",
+                "Solve standard curriculum problems and analyze worked exam questions for Differential Calculus and Curve Sketching."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_math_ch3_fnd",
+                  "title": "Foundations & Principles of Differential Calculus and Curve Sketching",
+                  "description": "Core terminology, definitions, and foundational concepts of Differential Calculus and Curve Sketching.",
+                  "learningObjectives": "Define terminology and fundamental laws of Differential Calculus and Curve Sketching.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_math_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Differential Calculus and Curve Sketching.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_math_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Differential Calculus and Curve Sketching.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_math_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_nsw_math_ch4",
+              "name": "Integral Calculus and Areas Under Curves",
+              "topic": "Mathematics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "au_nsw_math_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Integral Calculus and Areas Under Curves.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Integral Calculus and Areas Under Curves.",
+                "Solve standard curriculum problems and analyze worked exam questions for Integral Calculus and Areas Under Curves."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_math_ch4_fnd",
+                  "title": "Foundations & Principles of Integral Calculus and Areas Under Curves",
+                  "description": "Core terminology, definitions, and foundational concepts of Integral Calculus and Areas Under Curves.",
+                  "learningObjectives": "Define terminology and fundamental laws of Integral Calculus and Areas Under Curves.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_math_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Integral Calculus and Areas Under Curves.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_math_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Integral Calculus and Areas Under Curves.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_math_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_nsw_math_ch5",
+              "name": "Financial Mathematics and Annuities",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Financial Mathematics and Annuities.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Financial Mathematics and Annuities.",
+                "Solve standard curriculum problems and analyze worked exam questions for Financial Mathematics and Annuities."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_math_ch5_fnd",
+                  "title": "Foundations & Principles of Financial Mathematics and Annuities",
+                  "description": "Core terminology, definitions, and foundational concepts of Financial Mathematics and Annuities.",
+                  "learningObjectives": "Define terminology and fundamental laws of Financial Mathematics and Annuities.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_math_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Financial Mathematics and Annuities.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_math_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Financial Mathematics and Annuities.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_math_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_nsw_math_ch6",
+              "name": "Statistical Analysis and Continuous Random Variables",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Statistical Analysis and Continuous Random Variables.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Statistical Analysis and Continuous Random Variables.",
+                "Solve standard curriculum problems and analyze worked exam questions for Statistical Analysis and Continuous Random Variables."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_math_ch6_fnd",
+                  "title": "Foundations & Principles of Statistical Analysis and Continuous Random Variables",
+                  "description": "Core terminology, definitions, and foundational concepts of Statistical Analysis and Continuous Random Variables.",
+                  "learningObjectives": "Define terminology and fundamental laws of Statistical Analysis and Continuous Random Variables.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_math_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Statistical Analysis and Continuous Random Variables.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_math_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Statistical Analysis and Continuous Random Variables.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_math_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ]
+        },
+        {
+          "id": "au_nsw_phys",
+          "name": "NSW HSC Physics",
+          "code": "HSC-PHYS",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculum.nesa.nsw.edu.au",
+          "description": "NSW Education Standards Authority Physics Stage 6.",
+          "chapters": [
+            {
+              "conceptId": "au_nsw_phys_ch1",
+              "name": "Advanced Mechanics (Projectile Motion, Circular Motion & Gravity)",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Advanced Mechanics (Projectile Motion, Circular Motion & Gravity).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Advanced Mechanics (Projectile Motion, Circular Motion & Gravity).",
+                "Solve standard curriculum problems and analyze worked exam questions for Advanced Mechanics (Projectile Motion, Circular Motion & Gravity)."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Advanced Mechanics (Projectile Motion, Circular Motion & Gravity)",
+                  "description": "Core terminology, definitions, and foundational concepts of Advanced Mechanics (Projectile Motion, Circular Motion & Gravity).",
+                  "learningObjectives": "Define terminology and fundamental laws of Advanced Mechanics (Projectile Motion, Circular Motion & Gravity).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Advanced Mechanics (Projectile Motion, Circular Motion & Gravity).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Advanced Mechanics (Projectile Motion, Circular Motion & Gravity).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_nsw_phys_ch2",
+              "name": "Electromagnetism (Charged Particles, Electric & Magnetic Fields)",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "au_nsw_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electromagnetism (Charged Particles, Electric & Magnetic Fields).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electromagnetism (Charged Particles, Electric & Magnetic Fields).",
+                "Solve standard curriculum problems and analyze worked exam questions for Electromagnetism (Charged Particles, Electric & Magnetic Fields)."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Electromagnetism (Charged Particles, Electric & Magnetic Fields)",
+                  "description": "Core terminology, definitions, and foundational concepts of Electromagnetism (Charged Particles, Electric & Magnetic Fields).",
+                  "learningObjectives": "Define terminology and fundamental laws of Electromagnetism (Charged Particles, Electric & Magnetic Fields).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electromagnetism (Charged Particles, Electric & Magnetic Fields).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electromagnetism (Charged Particles, Electric & Magnetic Fields).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_nsw_phys_ch3",
+              "name": "The Nature of Light (Electromagnetic Spectrum & Spectra)",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of The Nature of Light (Electromagnetic Spectrum & Spectra).",
+                "Apply mathematical relationships, governing laws, and scientific equations of The Nature of Light (Electromagnetic Spectrum & Spectra).",
+                "Solve standard curriculum problems and analyze worked exam questions for The Nature of Light (Electromagnetic Spectrum & Spectra)."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_phys_ch3_fnd",
+                  "title": "Foundations & Principles of The Nature of Light (Electromagnetic Spectrum & Spectra)",
+                  "description": "Core terminology, definitions, and foundational concepts of The Nature of Light (Electromagnetic Spectrum & Spectra).",
+                  "learningObjectives": "Define terminology and fundamental laws of The Nature of Light (Electromagnetic Spectrum & Spectra).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for The Nature of Light (Electromagnetic Spectrum & Spectra).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for The Nature of Light (Electromagnetic Spectrum & Spectra).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            },
+            {
+              "conceptId": "au_nsw_phys_ch4",
+              "name": "From the Universe to the Atom (Quantum & Nuclear Physics)",
+              "topic": "Physics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "au_nsw_phys_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://curriculum.nesa.nsw.edu.au",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of From the Universe to the Atom (Quantum & Nuclear Physics).",
+                "Apply mathematical relationships, governing laws, and scientific equations of From the Universe to the Atom (Quantum & Nuclear Physics).",
+                "Solve standard curriculum problems and analyze worked exam questions for From the Universe to the Atom (Quantum & Nuclear Physics)."
+              ],
+              "topics": [
+                {
+                  "id": "au_nsw_phys_ch4_fnd",
+                  "title": "Foundations & Principles of From the Universe to the Atom (Quantum & Nuclear Physics)",
+                  "description": "Core terminology, definitions, and foundational concepts of From the Universe to the Atom (Quantum & Nuclear Physics).",
+                  "learningObjectives": "Define terminology and fundamental laws of From the Universe to the Atom (Quantum & Nuclear Physics).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "au_nsw_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for From the Universe to the Atom (Quantum & Nuclear Physics).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "au_nsw_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for From the Universe to the Atom (Quantum & Nuclear Physics).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "au_nsw_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Year 12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ]
+        },
+        {
+          "id": "au_hsc_english",
+          "name": "NSW HSC English (Standard & Advanced)",
+          "code": "NESA-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://educationstandards.nsw.edu.au",
+          "description": "Compulsory NSW HSC English: Texts & Human Experiences, Textual Conversations, Critical Study & Craft of Writing.",
+          "chapters": [
+            {
+              "conceptId": "au_hsc_eng_1",
+              "name": "Common Module: Human Experiences, Critical Study & Craft of Writing",
+              "topic": "English",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Synthesize textual integrity, comparative pairs, and imaginative/discursive writing."
+              ],
+              "topics": [
+                "Texts and Human Experiences",
+                "Textual Conversations & Critical Study",
+                "The Craft of Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_hsc_chem",
+          "name": "NSW HSC Chemistry",
+          "code": "NESA-CHEM",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://educationstandards.nsw.edu.au",
+          "description": "Equilibrium & Acid Reactions, Acid/Base Reactions, Organic Chemistry & Applying Chemical Ideas.",
+          "chapters": [
+            {
+              "conceptId": "au_hsc_chem_1",
+              "name": "Equilibrium, Acid/Base Titration, Organic Chemistry & Spectroscopy",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Calculate Keq/pH/buffers, map organic syntheses, and interpret analytical spectra."
+              ],
+              "topics": [
+                "Quantitative & Reactive Chemistry (Y11)",
+                "Equilibrium & Acid/Base Reactions (Y12)",
+                "Organic Chemistry & Spectroscopy"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_hsc_bio",
+          "name": "NSW HSC Biology",
+          "code": "NESA-BIO",
+          "category": "sciences",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://educationstandards.nsw.edu.au",
+          "description": "Heredity, Genetic Change, Infectious Disease & Non-infectious Disease and Disorders.",
+          "chapters": [
+            {
+              "conceptId": "au_hsc_bio_1",
+              "name": "Heredity, Genetic Technologies, Infectious & Non-Infectious Disease",
+              "topic": "Biology",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Explain polypeptide synthesis, mutations/biotech, Koch's postulates, and homeostasis."
+              ],
+              "topics": [
+                "Cells & Ecosystems (Y11)",
+                "Heredity & Genetic Change (Y12)",
+                "Infectious Disease & Homeostasis"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_hsc_hsie",
+          "name": "NSW HSC Economics, Business Studies & Legal Studies",
+          "code": "NESA-HSIE",
+          "category": "business_economics",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://educationstandards.nsw.edu.au",
+          "description": "Global Economy, Australia's Place in Global Economy, Operations/Marketing/Finance/HR, Crime & Human Rights.",
+          "chapters": [
+            {
+              "conceptId": "au_hsc_econ_bus",
+              "name": "Global Economics, Australian Policy, Business Functions & Legal Studies",
+              "topic": "HSIE",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate balance of payments, RBA policy, business case studies, and criminal/human rights law."
+              ],
+              "topics": [
+                "Globalisation & Australian Economy",
+                "Business Operations, Marketing & Finance",
+                "Crime, Human Rights & Modern History"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "au_hsc_tech_pe",
+          "name": "NSW HSC Software Engineering & PDHPE",
+          "code": "NESA-TECH-PE",
+          "category": "computing",
+          "requirement": "elective",
+          "gradeIds": [
+            "Year 11",
+            "Year 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://educationstandards.nsw.edu.au",
+          "description": "Software Automation, Secure Software, OOP/Data Structures, and Health Priorities & Sports Medicine.",
+          "chapters": [
+            {
+              "conceptId": "au_hsc_soft_pe",
+              "name": "Software Engineering (OOP/Web/ML) & PDHPE (Physiology & Training)",
+              "topic": "Tech & PDHPE",
+              "gradeIds": [
+                "Year 11",
+                "Year 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Design secure modular software and analyze energy systems, sports medicine, and health equity."
+              ],
+              "topics": [
+                "Programming Paradigms & Secure Software",
+                "Data Structures & ML Foundations",
+                "PDHPE: Energy Systems & Health Priorities"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "Year 11",
+          "label": "Year 11 (Preliminary HSC)",
+          "shortLabel": "Year 11",
+          "stageName": "Preliminary",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "Year 12",
+          "label": "Year 12 (HSC Exam Year)",
+          "shortLabel": "Year 12",
+          "stageName": "HSC",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

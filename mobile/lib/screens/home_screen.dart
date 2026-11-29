@@ -318,7 +318,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                     ),
                                   ),
-                                  borderColor: c.accent.withValues(alpha: 0.35),
+                                  backgroundColor: c.cardSkyBg,
+                                  borderColor: c.cardSkyBorder,
                                   padding: const EdgeInsets.all(LATokens.space4),
                                   child: Row(
                                     children: [
@@ -375,6 +376,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                           : '—',
                                       icon: Icons.timer_outlined,
                                       color: c.green,
+                                      backgroundColor: c.cardMintBg,
+                                      borderColor: c.cardMintBorder,
                                       onTap: () => Navigator.push(
                                         context,
                                         MaterialPageRoute(builder: (_) => const StudySessionScreen()),
@@ -388,6 +391,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       value: '$_sessionCount',
                                       icon: Icons.check_circle_outline_rounded,
                                       color: c.accent,
+                                      backgroundColor: c.cardSkyBg,
+                                      borderColor: c.cardSkyBorder,
                                       onTap: () => Navigator.push(
                                         context,
                                         MaterialPageRoute(builder: (_) => const StudySessionScreen()),
@@ -418,6 +423,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     title: 'AI Tutor',
                                     subtitle: 'Ask & solve step-by-step',
                                     color: c.accent,
+                                    backgroundColor: c.cardSkyBg,
+                                    borderColor: c.cardSkyBorder,
                                     onTap: () => widget.onNavigateTab(2),
                                   ),
                                   _actionTile(
@@ -425,7 +432,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     icon: Icons.school_outlined,
                                     title: 'Learning Hub',
                                     subtitle: '7-stage adaptive lessons',
-                                    color: c.accent,
+                                    color: c.lavender,
+                                    backgroundColor: c.cardLavenderBg,
+                                    borderColor: c.cardLavenderBorder,
                                     onTap: () => widget.onNavigateTab(1),
                                   ),
                                   _actionTile(
@@ -434,6 +443,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     title: 'Study Session',
                                     subtitle: 'Focus timer & AI plan',
                                     color: c.green,
+                                    backgroundColor: c.cardMintBg,
+                                    borderColor: c.cardMintBorder,
                                     onTap: () => Navigator.push(
                                       context,
                                       MaterialPageRoute(builder: (_) => const StudySessionScreen()),
@@ -445,6 +456,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     title: 'Study Planner',
                                     subtitle: 'Schedule & AI replanning',
                                     color: c.amber,
+                                    backgroundColor: c.cardAmberBg,
+                                    borderColor: c.cardAmberBorder,
                                     onTap: () => Navigator.push(
                                       context,
                                       MaterialPageRoute(builder: (_) => const PlannerScreen()),
@@ -547,6 +560,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   return Padding(
                                     padding: const EdgeInsets.only(bottom: LATokens.space2),
                                     child: LACard(
+                                      backgroundColor: passed ? c.cardMintBg : c.cardPeachBg,
+                                      borderColor: passed ? c.cardMintBorder : c.cardPeachBorder,
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                       child: Row(
                                         children: [
@@ -604,10 +619,14 @@ class _HomeScreenState extends State<HomeScreen> {
     required String title,
     required String subtitle,
     required Color color,
+    Color? backgroundColor,
+    Color? borderColor,
     required VoidCallback onTap,
   }) {
     return LACard(
       onTap: onTap,
+      backgroundColor: backgroundColor,
+      borderColor: borderColor,
       padding: const EdgeInsets.all(LATokens.space3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

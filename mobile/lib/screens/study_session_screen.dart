@@ -272,6 +272,8 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
       padding: const EdgeInsets.all(LATokens.space4),
       children: [
         LACard(
+          backgroundColor: c.cardSkyBg,
+          borderColor: c.cardSkyBorder,
           padding: const EdgeInsets.all(LATokens.space5),
           child: Column(
             children: [
@@ -339,6 +341,8 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
           const SectionHeader(icon: Icons.lightbulb_outline_rounded, title: 'Key points'),
           const SizedBox(height: 8),
           LACard(
+            backgroundColor: c.cardMintBg,
+            borderColor: c.cardMintBorder,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: keyPoints
@@ -355,6 +359,8 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
           const SectionHeader(icon: Icons.quiz_outlined, title: 'Practice prompts'),
           const SizedBox(height: 8),
           LACard(
+            backgroundColor: c.cardPeachBg,
+            borderColor: c.cardPeachBorder,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: practice

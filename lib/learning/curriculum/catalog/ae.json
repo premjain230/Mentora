@@ -1,0 +1,1932 @@
+{
+  "countryCode": "AE",
+  "countryName": "United Arab Emirates",
+  "tracks": [
+    {
+      "id": "ae_moe_national",
+      "countryCode": "AE",
+      "name": "UAE Ministry of Education (MoE) Curriculum",
+      "shortName": "UAE MoE National",
+      "slug": "uae-moe-national",
+      "authorityType": "national_curriculum",
+      "description": "UAE MoE national curriculum across General and Advanced streams for Cycle 3 (Grades 9–12).",
+      "officialUrl": "https://www.moe.gov.ae",
+      "academicYear": "2026-2027",
+      "verificationStatus": "partially_verified",
+      "supportedLocales": [
+        "en-AE",
+        "ar-AE"
+      ],
+      "regionalConventions": {
+        "locale": "en-AE",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "AED",
+        "currencyCode": "AED",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "slope",
+          "trapezoid": "trapezoid",
+          "radicals": "radicals",
+          "reviewTerm": "review",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "MoE standardized term examinations and EmSAT alignment."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Cycle",
+        "gradeLabel": "Grade",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Unit",
+        "lessonLabel": "Lesson"
+      },
+      "subjects": [
+        {
+          "id": "ae_moe_phys",
+          "name": "Physics (Advanced Stream)",
+          "code": "AE-PHYS-ADV",
+          "category": "stem",
+          "requirement": "stream_core",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "UAE Ministry of Education Advanced Stream Physics.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_phys_ch1",
+              "name": "Motion in Two Dimensions and Projectile Mechanics",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Motion in Two Dimensions and Projectile Mechanics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Motion in Two Dimensions and Projectile Mechanics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Motion in Two Dimensions and Projectile Mechanics."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Motion in Two Dimensions and Projectile Mechanics",
+                  "description": "Core terminology, definitions, and foundational concepts of Motion in Two Dimensions and Projectile Mechanics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Motion in Two Dimensions and Projectile Mechanics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Motion in Two Dimensions and Projectile Mechanics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Motion in Two Dimensions and Projectile Mechanics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_phys_ch2",
+              "name": "Circular Motion and Universal Gravitation",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ae_moe_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Circular Motion and Universal Gravitation.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Circular Motion and Universal Gravitation.",
+                "Solve standard curriculum problems and analyze worked exam questions for Circular Motion and Universal Gravitation."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Circular Motion and Universal Gravitation",
+                  "description": "Core terminology, definitions, and foundational concepts of Circular Motion and Universal Gravitation.",
+                  "learningObjectives": "Define terminology and fundamental laws of Circular Motion and Universal Gravitation.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Circular Motion and Universal Gravitation.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Circular Motion and Universal Gravitation.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_phys_ch3",
+              "name": "Rotational Equilibrium and Dynamics",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_phys_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Rotational Equilibrium and Dynamics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Rotational Equilibrium and Dynamics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Rotational Equilibrium and Dynamics."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Rotational Equilibrium and Dynamics",
+                  "description": "Core terminology, definitions, and foundational concepts of Rotational Equilibrium and Dynamics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Rotational Equilibrium and Dynamics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Rotational Equilibrium and Dynamics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Rotational Equilibrium and Dynamics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_phys_ch4",
+              "name": "Fluid Mechanics: Hydrostatics and Fluid Dynamics",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Fluid Mechanics: Hydrostatics and Fluid Dynamics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Fluid Mechanics: Hydrostatics and Fluid Dynamics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Fluid Mechanics: Hydrostatics and Fluid Dynamics."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Fluid Mechanics: Hydrostatics and Fluid Dynamics",
+                  "description": "Core terminology, definitions, and foundational concepts of Fluid Mechanics: Hydrostatics and Fluid Dynamics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Fluid Mechanics: Hydrostatics and Fluid Dynamics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Fluid Mechanics: Hydrostatics and Fluid Dynamics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Fluid Mechanics: Hydrostatics and Fluid Dynamics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_phys_ch5",
+              "name": "Thermodynamics and Thermal Energy Systems",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Thermodynamics and Thermal Energy Systems.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Thermodynamics and Thermal Energy Systems.",
+                "Solve standard curriculum problems and analyze worked exam questions for Thermodynamics and Thermal Energy Systems."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch5_fnd",
+                  "title": "Foundations & Principles of Thermodynamics and Thermal Energy Systems",
+                  "description": "Core terminology, definitions, and foundational concepts of Thermodynamics and Thermal Energy Systems.",
+                  "learningObjectives": "Define terminology and fundamental laws of Thermodynamics and Thermal Energy Systems.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Thermodynamics and Thermal Energy Systems.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Thermodynamics and Thermal Energy Systems.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_phys_ch6",
+              "name": "Vibrations, Waves, and Sound Phenomena",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Vibrations, Waves, and Sound Phenomena.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Vibrations, Waves, and Sound Phenomena.",
+                "Solve standard curriculum problems and analyze worked exam questions for Vibrations, Waves, and Sound Phenomena."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch6_fnd",
+                  "title": "Foundations & Principles of Vibrations, Waves, and Sound Phenomena",
+                  "description": "Core terminology, definitions, and foundational concepts of Vibrations, Waves, and Sound Phenomena.",
+                  "learningObjectives": "Define terminology and fundamental laws of Vibrations, Waves, and Sound Phenomena.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Vibrations, Waves, and Sound Phenomena.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Vibrations, Waves, and Sound Phenomena.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_phys_ch7",
+              "name": "Geometric and Physical Optics",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ae_moe_phys_ch6"
+              ],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Geometric and Physical Optics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Geometric and Physical Optics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Geometric and Physical Optics."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch7_fnd",
+                  "title": "Foundations & Principles of Geometric and Physical Optics",
+                  "description": "Core terminology, definitions, and foundational concepts of Geometric and Physical Optics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Geometric and Physical Optics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Geometric and Physical Optics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Geometric and Physical Optics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_phys_ch8",
+              "name": "Electrostatics and Electric Fields",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electrostatics and Electric Fields.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electrostatics and Electric Fields.",
+                "Solve standard curriculum problems and analyze worked exam questions for Electrostatics and Electric Fields."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch8_fnd",
+                  "title": "Foundations & Principles of Electrostatics and Electric Fields",
+                  "description": "Core terminology, definitions, and foundational concepts of Electrostatics and Electric Fields.",
+                  "learningObjectives": "Define terminology and fundamental laws of Electrostatics and Electric Fields.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electrostatics and Electric Fields.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electrostatics and Electric Fields.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_phys_ch9",
+              "name": "Electric Circuits and Ohm's Law",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ae_moe_phys_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electric Circuits and Ohm's Law.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electric Circuits and Ohm's Law.",
+                "Solve standard curriculum problems and analyze worked exam questions for Electric Circuits and Ohm's Law."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch9_fnd",
+                  "title": "Foundations & Principles of Electric Circuits and Ohm's Law",
+                  "description": "Core terminology, definitions, and foundational concepts of Electric Circuits and Ohm's Law.",
+                  "learningObjectives": "Define terminology and fundamental laws of Electric Circuits and Ohm's Law.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electric Circuits and Ohm's Law.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electric Circuits and Ohm's Law.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_phys_ch10",
+              "name": "Magnetism, Magnetic Fields, and Induction",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_phys_ch9"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Magnetism, Magnetic Fields, and Induction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Magnetism, Magnetic Fields, and Induction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Magnetism, Magnetic Fields, and Induction."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_phys_ch10_fnd",
+                  "title": "Foundations & Principles of Magnetism, Magnetic Fields, and Induction",
+                  "description": "Core terminology, definitions, and foundational concepts of Magnetism, Magnetic Fields, and Induction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Magnetism, Magnetic Fields, and Induction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_phys_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Magnetism, Magnetic Fields, and Induction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_phys_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Magnetism, Magnetic Fields, and Induction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_phys_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ]
+        },
+        {
+          "id": "ae_moe_math",
+          "name": "Mathematics (Advanced Stream)",
+          "code": "AE-MATH-ADV",
+          "category": "stem",
+          "requirement": "stream_core",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "UAE Ministry of Education Advanced Stream Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_math_ch1",
+              "name": "Functions, Limits, and Continuity",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Functions, Limits, and Continuity.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Functions, Limits, and Continuity.",
+                "Solve standard curriculum problems and analyze worked exam questions for Functions, Limits, and Continuity."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_math_ch1_fnd",
+                  "title": "Foundations & Principles of Functions, Limits, and Continuity",
+                  "description": "Core terminology, definitions, and foundational concepts of Functions, Limits, and Continuity.",
+                  "learningObjectives": "Define terminology and fundamental laws of Functions, Limits, and Continuity.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_math_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Functions, Limits, and Continuity.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_math_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Functions, Limits, and Continuity.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_math_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_math_ch2",
+              "name": "The Derivative and Differentiation Techniques",
+              "topic": "Calculus",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_math_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of The Derivative and Differentiation Techniques.",
+                "Apply mathematical relationships, governing laws, and scientific equations of The Derivative and Differentiation Techniques.",
+                "Solve standard curriculum problems and analyze worked exam questions for The Derivative and Differentiation Techniques."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_math_ch2_fnd",
+                  "title": "Foundations & Principles of The Derivative and Differentiation Techniques",
+                  "description": "Core terminology, definitions, and foundational concepts of The Derivative and Differentiation Techniques.",
+                  "learningObjectives": "Define terminology and fundamental laws of The Derivative and Differentiation Techniques.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_math_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for The Derivative and Differentiation Techniques.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_math_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for The Derivative and Differentiation Techniques.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_math_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_math_ch3",
+              "name": "Applications of Differentiation: Extreme Values & Optimization",
+              "topic": "Calculus",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_math_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Applications of Differentiation: Extreme Values & Optimization.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Applications of Differentiation: Extreme Values & Optimization.",
+                "Solve standard curriculum problems and analyze worked exam questions for Applications of Differentiation: Extreme Values & Optimization."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_math_ch3_fnd",
+                  "title": "Foundations & Principles of Applications of Differentiation: Extreme Values & Optimization",
+                  "description": "Core terminology, definitions, and foundational concepts of Applications of Differentiation: Extreme Values & Optimization.",
+                  "learningObjectives": "Define terminology and fundamental laws of Applications of Differentiation: Extreme Values & Optimization.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_math_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Applications of Differentiation: Extreme Values & Optimization.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_math_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Applications of Differentiation: Extreme Values & Optimization.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_math_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_math_ch4",
+              "name": "Antiderivatives and the Definite Integral",
+              "topic": "Calculus",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_math_ch2"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Antiderivatives and the Definite Integral.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Antiderivatives and the Definite Integral.",
+                "Solve standard curriculum problems and analyze worked exam questions for Antiderivatives and the Definite Integral."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_math_ch4_fnd",
+                  "title": "Foundations & Principles of Antiderivatives and the Definite Integral",
+                  "description": "Core terminology, definitions, and foundational concepts of Antiderivatives and the Definite Integral.",
+                  "learningObjectives": "Define terminology and fundamental laws of Antiderivatives and the Definite Integral.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_math_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Antiderivatives and the Definite Integral.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_math_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Antiderivatives and the Definite Integral.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_math_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_math_ch5",
+              "name": "Fundamental Theorem of Calculus and Applications of Integration",
+              "topic": "Calculus",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_math_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Fundamental Theorem of Calculus and Applications of Integration.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Fundamental Theorem of Calculus and Applications of Integration.",
+                "Solve standard curriculum problems and analyze worked exam questions for Fundamental Theorem of Calculus and Applications of Integration."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_math_ch5_fnd",
+                  "title": "Foundations & Principles of Fundamental Theorem of Calculus and Applications of Integration",
+                  "description": "Core terminology, definitions, and foundational concepts of Fundamental Theorem of Calculus and Applications of Integration.",
+                  "learningObjectives": "Define terminology and fundamental laws of Fundamental Theorem of Calculus and Applications of Integration.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_math_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Fundamental Theorem of Calculus and Applications of Integration.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_math_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Fundamental Theorem of Calculus and Applications of Integration.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_math_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_math_ch6",
+              "name": "Differential Equations and Exponential Growth/Decay",
+              "topic": "Calculus",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_math_ch5"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Differential Equations and Exponential Growth/Decay.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Differential Equations and Exponential Growth/Decay.",
+                "Solve standard curriculum problems and analyze worked exam questions for Differential Equations and Exponential Growth/Decay."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_math_ch6_fnd",
+                  "title": "Foundations & Principles of Differential Equations and Exponential Growth/Decay",
+                  "description": "Core terminology, definitions, and foundational concepts of Differential Equations and Exponential Growth/Decay.",
+                  "learningObjectives": "Define terminology and fundamental laws of Differential Equations and Exponential Growth/Decay.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_math_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Differential Equations and Exponential Growth/Decay.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_math_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Differential Equations and Exponential Growth/Decay.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_math_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_math_ch7",
+              "name": "Vectors and Analytic Geometry in 3D Space",
+              "topic": "Vectors",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Vectors and Analytic Geometry in 3D Space.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Vectors and Analytic Geometry in 3D Space.",
+                "Solve standard curriculum problems and analyze worked exam questions for Vectors and Analytic Geometry in 3D Space."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_math_ch7_fnd",
+                  "title": "Foundations & Principles of Vectors and Analytic Geometry in 3D Space",
+                  "description": "Core terminology, definitions, and foundational concepts of Vectors and Analytic Geometry in 3D Space.",
+                  "learningObjectives": "Define terminology and fundamental laws of Vectors and Analytic Geometry in 3D Space.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_math_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Vectors and Analytic Geometry in 3D Space.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_math_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Vectors and Analytic Geometry in 3D Space.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_math_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ]
+        },
+        {
+          "id": "ae_moe_chem",
+          "name": "Chemistry (Advanced Stream)",
+          "code": "AE-CHEM-ADV",
+          "category": "stem",
+          "requirement": "stream_core",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "UAE Ministry of Education Advanced Stream Chemistry.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_chem_ch1",
+              "name": "Chemical Foundations, Measurements, and Stoichiometry",
+              "topic": "Chemistry",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Foundations, Measurements, and Stoichiometry.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Foundations, Measurements, and Stoichiometry.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Foundations, Measurements, and Stoichiometry."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_chem_ch1_fnd",
+                  "title": "Foundations & Principles of Chemical Foundations, Measurements, and Stoichiometry",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Foundations, Measurements, and Stoichiometry.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Foundations, Measurements, and Stoichiometry.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_chem_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Foundations, Measurements, and Stoichiometry.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_chem_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Foundations, Measurements, and Stoichiometry.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_chem_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_chem_ch2",
+              "name": "Thermochemistry and Enthalpy of Reactions",
+              "topic": "Chemistry",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ae_moe_chem_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Thermochemistry and Enthalpy of Reactions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Thermochemistry and Enthalpy of Reactions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Thermochemistry and Enthalpy of Reactions."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_chem_ch2_fnd",
+                  "title": "Foundations & Principles of Thermochemistry and Enthalpy of Reactions",
+                  "description": "Core terminology, definitions, and foundational concepts of Thermochemistry and Enthalpy of Reactions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Thermochemistry and Enthalpy of Reactions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_chem_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Thermochemistry and Enthalpy of Reactions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_chem_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Thermochemistry and Enthalpy of Reactions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_chem_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_chem_ch3",
+              "name": "Chemical Kinetics and Reaction Mechanisms",
+              "topic": "Chemistry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_chem_ch1"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Kinetics and Reaction Mechanisms.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Kinetics and Reaction Mechanisms.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Kinetics and Reaction Mechanisms."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_chem_ch3_fnd",
+                  "title": "Foundations & Principles of Chemical Kinetics and Reaction Mechanisms",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Kinetics and Reaction Mechanisms.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Kinetics and Reaction Mechanisms.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_chem_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Kinetics and Reaction Mechanisms.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_chem_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Kinetics and Reaction Mechanisms.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_chem_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_chem_ch4",
+              "name": "Chemical Equilibrium and Le Chatelier's Principle",
+              "topic": "Chemistry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_chem_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Equilibrium and Le Chatelier's Principle.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Equilibrium and Le Chatelier's Principle.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Equilibrium and Le Chatelier's Principle."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_chem_ch4_fnd",
+                  "title": "Foundations & Principles of Chemical Equilibrium and Le Chatelier's Principle",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Equilibrium and Le Chatelier's Principle.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Equilibrium and Le Chatelier's Principle.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_chem_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Equilibrium and Le Chatelier's Principle.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_chem_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Equilibrium and Le Chatelier's Principle.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_chem_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_chem_ch5",
+              "name": "Acids, Bases, and Aqueous Equilibria",
+              "topic": "Chemistry",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_chem_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Acids, Bases, and Aqueous Equilibria.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Acids, Bases, and Aqueous Equilibria.",
+                "Solve standard curriculum problems and analyze worked exam questions for Acids, Bases, and Aqueous Equilibria."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_chem_ch5_fnd",
+                  "title": "Foundations & Principles of Acids, Bases, and Aqueous Equilibria",
+                  "description": "Core terminology, definitions, and foundational concepts of Acids, Bases, and Aqueous Equilibria.",
+                  "learningObjectives": "Define terminology and fundamental laws of Acids, Bases, and Aqueous Equilibria.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_chem_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Acids, Bases, and Aqueous Equilibria.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_chem_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Acids, Bases, and Aqueous Equilibria.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_chem_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_chem_ch6",
+              "name": "Electrochemistry and Galvanic Cells",
+              "topic": "Chemistry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ae_moe_chem_ch5"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electrochemistry and Galvanic Cells.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electrochemistry and Galvanic Cells.",
+                "Solve standard curriculum problems and analyze worked exam questions for Electrochemistry and Galvanic Cells."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_chem_ch6_fnd",
+                  "title": "Foundations & Principles of Electrochemistry and Galvanic Cells",
+                  "description": "Core terminology, definitions, and foundational concepts of Electrochemistry and Galvanic Cells.",
+                  "learningObjectives": "Define terminology and fundamental laws of Electrochemistry and Galvanic Cells.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_chem_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electrochemistry and Galvanic Cells.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_chem_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electrochemistry and Galvanic Cells.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_chem_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_chem_ch7",
+              "name": "Organic Chemistry and Macromolecules",
+              "topic": "Chemistry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.moe.gov.ae",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Organic Chemistry and Macromolecules.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Organic Chemistry and Macromolecules.",
+                "Solve standard curriculum problems and analyze worked exam questions for Organic Chemistry and Macromolecules."
+              ],
+              "topics": [
+                {
+                  "id": "ae_moe_chem_ch7_fnd",
+                  "title": "Foundations & Principles of Organic Chemistry and Macromolecules",
+                  "description": "Core terminology, definitions, and foundational concepts of Organic Chemistry and Macromolecules.",
+                  "learningObjectives": "Define terminology and fundamental laws of Organic Chemistry and Macromolecules.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ae_moe_chem_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Organic Chemistry and Macromolecules.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ae_moe_chem_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Organic Chemistry and Macromolecules.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ae_moe_chem_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 11",
+                "Grade 12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ]
+        },
+        {
+          "id": "ae_moe_c1_c2",
+          "name": "UAE MoE Cycle 1 & 2 Foundation Core (Math, Science, Arabic, English, Social Studies)",
+          "code": "MOE-C12",
+          "category": "stem",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Cycle 1 (G1-4)",
+            "Cycle 2 (G5-8)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "Core UAE Ministry of Education subjects across Cycle 1 (Grades 1–4) and Cycle 2 (Grades 5–8).",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_c12_math_sci",
+              "name": "Cycle 1–2 Mathematics, Integrated Science & ICT Foundations",
+              "topic": "Math & Science",
+              "gradeIds": [
+                "Cycle 1 (G1-4)",
+                "Cycle 2 (G5-8)"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Build arithmetic, pre-algebra, matter/energy, living systems, and computational thinking skills."
+              ],
+              "topics": [
+                "Number Operations, Fractions & Algebra Intro",
+                "Living Things, Matter, Energy & Earth",
+                "Digital Literacy & Coding Basics"
+              ]
+            },
+            {
+              "conceptId": "ae_moe_c12_lang_soc",
+              "name": "Cycle 1–2 Arabic, English, Islamic Education & UAE Social Studies / Moral Ed",
+              "topic": "Languages & Social",
+              "gradeIds": [
+                "Cycle 1 (G1-4)",
+                "Cycle 2 (G5-8)"
+              ],
+              "difficulty": 0.35,
+              "number": 2,
+              "learningObjectives": [
+                "Develop Arabic/English literacy, UAE heritage, and moral/civic values."
+              ],
+              "topics": [
+                "Arabic & English Reading and Grammar",
+                "UAE History, Geography & Heritage",
+                "Moral Education & Civic Values"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ae_moe_arabic",
+          "name": "Arabic Language (Cycle 3 Grades 9–12)",
+          "code": "MOE-ARB",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grade 9",
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "UAE Compulsory Arabic Grammar (Nahw & Sarf), Rhetoric (Balaghah), Literature & Composition.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_arb_1",
+              "name": "Arabic Syntax (Nahw), Rhetoric (Balaghah) & Literary Texts (Grades 9–12)",
+              "topic": "Arabic",
+              "gradeIds": [
+                "Grade 9",
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze Arabic poetry/prose, rhetorical figures, and grammatical case endings."
+              ],
+              "topics": [
+                "Nahw & Sarf Grammar",
+                "Balaghah (Simile, Metaphor & Eloquence)",
+                "Reading Comprehension & Essay Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ae_moe_english",
+          "name": "English Language (Cycle 3 Grades 9–12 / EmSAT)",
+          "code": "MOE-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grade 9",
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "Compulsory UAE MoE English: Academic Reading, Grammar, Argumentative Writing & EmSAT English alignment.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_eng_1",
+              "name": "Academic Reading, Grammar & Persuasive Essay Writing (Grades 9–12)",
+              "topic": "English",
+              "gradeIds": [
+                "Grade 9",
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Master complex sentence structures, academic vocabulary, and 250-word EmSAT essays."
+              ],
+              "topics": [
+                "Grammar & Academic Vocabulary",
+                "Informational & Inference Reading",
+                "Argumentative & Narrative Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ae_moe_islamic",
+          "name": "Islamic Education & UAE Social Studies / Moral Education",
+          "code": "MOE-ISL-SS",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grade 9",
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "Compulsory UAE Cycle 3 Islamic Education (Quranic Sciences, Hadith, Values) and UAE Social Studies & Moral Education.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_isl_1",
+              "name": "Quranic Values, Civic Ethics, UAE History & Global Citizenship",
+              "topic": "Islamic & Social Studies",
+              "gradeIds": [
+                "Grade 9",
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Connect UAE constitutional federation, economic vision, and ethical citizenship."
+              ],
+              "topics": [
+                "Islamic Values, Tolerance & Ethics",
+                "UAE Federation & Modern Economy",
+                "Global Citizenship & Sustainable Development"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ae_moe_biology",
+          "name": "Biology (General & Advanced Streams)",
+          "code": "MOE-BIO",
+          "category": "sciences",
+          "requirement": "stream_core",
+          "stream": null,
+          "gradeIds": [
+            "Grade 9",
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "UAE MoE Biology: Cellular Biology, Genetics, Biotechnology, Human Anatomy, Nervous System & Ecology.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_bio_1",
+              "name": "Cell Biology, Photosynthesis, Respiration & Mendelian/Molecular Genetics",
+              "topic": "Biology",
+              "gradeIds": [
+                "Grade 9",
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Explain ATP synthesis, DNA replication, transcription/translation, and biotechnology."
+              ],
+              "topics": [
+                "Cell Organelles & Bioenergetics",
+                "DNA, Gene Expression & Genetics",
+                "Human Organ Systems & Ecology"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ae_moe_math_9_10",
+          "name": "Mathematics (Grades 9–10 Foundation & General Stream)",
+          "code": "MOE-MATH-910",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grade 9",
+            "Grade 10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "UAE Grade 9–10 Linear/Quadratic Equations, Similarity, Trigonometry, Geometry & Probability.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_m910_1",
+              "name": "Quadratics, Polynomials, Circle Geometry, Trigonometry & Probability",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Grade 9",
+                "Grade 10"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Solve quadratic/rational equations, right/non-right triangles, and conditional probability."
+              ],
+              "topics": [
+                "Quadratic Equations & Functions",
+                "Circles, Similarity & Trigonometry",
+                "Probability & Statistical Distributions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ae_moe_cs_ai",
+          "name": "Computer Science, Artificial Intelligence & Design Innovation",
+          "code": "MOE-CS-AI",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Grade 9",
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "UAE MoE Computing & AI: Python programming, algorithms, data science, machine learning basics & cybersecurity.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_cs_1",
+              "name": "Python Programming, Data Structures, Machine Learning Intro & Cybersecurity",
+              "topic": "Computer Science & AI",
+              "gradeIds": [
+                "Grade 9",
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Implement Python algorithms, supervised ML concepts, and network security principles."
+              ],
+              "topics": [
+                "Python Algorithms & Modular Design",
+                "Data Analytics & AI Foundations",
+                "Cybersecurity & Cloud Systems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ae_moe_bus_econ",
+          "name": "Business Studies, Economics, Accounting & Health Sciences (Electives)",
+          "code": "MOE-BUS-HS",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.ae",
+          "description": "UAE Cycle 3 Electives: Financial Accounting, Economics, Entrepreneurship, Health Sciences & Visual Arts.",
+          "chapters": [
+            {
+              "conceptId": "ae_moe_bus_1",
+              "name": "Accounting, Business Entrepreneurship, Economics & Health Sciences",
+              "topic": "Electives",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze market equilibrium, financial statements, and human health/nutrition."
+              ],
+              "topics": [
+                "Entrepreneurship & Financial Literacy",
+                "Micro/Macroeconomics & Accounting",
+                "Health Sciences & Creative Design"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "Cycle 1 (G1-4)",
+          "label": "Cycle 1 (Grades 1–4)",
+          "shortLabel": "Cycle 1 (G1–4)",
+          "stageName": "Cycle 1",
+          "sortOrder": 1
+        },
+        {
+          "id": "Cycle 2 (G5-8)",
+          "label": "Cycle 2 (Grades 5–8)",
+          "shortLabel": "Cycle 2 (G5–8)",
+          "stageName": "Cycle 2",
+          "sortOrder": 5
+        },
+        {
+          "id": "Grade 9",
+          "label": "Grade 9 (Cycle 3)",
+          "shortLabel": "Grade 9",
+          "stageName": "Cycle 3",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "Grade 10",
+          "label": "Grade 10 (Cycle 3)",
+          "shortLabel": "Grade 10",
+          "stageName": "Cycle 3",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "Grade 11",
+          "label": "Grade 11 (General / Advanced)",
+          "shortLabel": "Grade 11",
+          "stageName": "Cycle 3",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "Grade 12",
+          "label": "Grade 12 (EmSAT / MoE Final)",
+          "shortLabel": "Grade 12",
+          "stageName": "Cycle 3",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

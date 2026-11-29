@@ -20,24 +20,25 @@ import { createLifecycle } from "./shared/lifecycle.js";
 import { el, qs } from "./shared/dom.js";
 import { renderTeaching } from "./shared/learning-blocks.js";
 
-const EMPTY_SELECTION = { track: "", classNum: null, subject: "", query: "" };
+const EMPTY_SELECTION = { track: "", classNum: null, gradeId: null, gradeLabel: "", subject: "", query: "" };
 
 export const GLOBAL_COUNTRIES = [
-  { code: "IN", name: "India", flag: "🇮🇳", region: "South Asia", tracks: "CBSE · Maharashtra State Board · CISCE · JEE Main · NEET-UG" },
-  { code: "US", name: "United States", flag: "🇺🇸", region: "North America", tracks: "College Board AP Courses · CCSS Math · NGSS Sciences · SAT" },
-  { code: "GB", name: "United Kingdom", flag: "🇬🇧", region: "Europe", tracks: "GCSE (AQA & Edexcel) · GCE A-Levels · SQA Higher (Scotland)" },
-  { code: "CA", name: "Canada", flag: "🇨🇦", region: "North America", tracks: "Ontario (OSSD Grades 9–12 / SPH4U) · British Columbia Curriculum" },
-  { code: "AU", name: "Australia", flag: "🇦🇺", region: "Oceania", tracks: "VCE (Victoria Units 1–4) · NSW HSC · Australian Curriculum v9.0" },
-  { code: "NZ", name: "New Zealand", flag: "🇳🇿", region: "Oceania", tracks: "NZQA NCEA Levels 1, 2, 3 · Te Mātaiaho / NZC Framework" },
-  { code: "SG", name: "Singapore", flag: "🇸🇬", region: "Asia", tracks: "Singapore-Cambridge GCE O-Level · Full Subject-Based Banding (MOE)" },
-  { code: "AE", name: "UAE", flag: "🇦🇪", region: "Middle East", tracks: "Ministry of Education National Curriculum (Cycle 3 Advanced Stream)" },
-  { code: "SA", name: "Saudi Arabia", flag: "🇸🇦", region: "Middle East", tracks: "Ministry of Education Masarat Pathways (CS & Engineering)" },
-  { code: "MY", name: "Malaysia", flag: "🇲🇾", region: "Asia", tracks: "KPM KSSM Secondary · SPM (Sijil Pelajaran Malaysia Form 4 & 5)" },
-  { code: "PK", name: "Pakistan", flag: "🇵🇰", region: "South Asia", tracks: "Federal Board FBISE (SSC Matric Class 10 & HSSC Class 12)" },
-  { code: "BD", name: "Bangladesh", flag: "🇧🇩", region: "South Asia", tracks: "NCTB National Curriculum (SSC Class 10 & HSC Class 12)" },
-  { code: "ZA", name: "South Africa", flag: "🇿🇦", region: "Africa", tracks: "DBE CAPS (FET Phase Grades 10–12) · National Senior Certificate" },
-  { code: "NG", name: "Nigeria", flag: "🇳🇬", region: "Africa", tracks: "WAEC WASSCE Senior Secondary · NERDC National Curriculum" },
-  { code: "IE", name: "Ireland", flag: "🇮🇪", region: "Europe", tracks: "State Examinations Commission (Leaving Certificate Higher Level)" },
+  { code: "IN", name: "India", flag: "🇮🇳", region: "South Asia", tracks: "CBSE (1–12) · Maharashtra Board · CISCE (ICSE/ISC) · JEE · NEET" },
+  { code: "US", name: "United States", flag: "🇺🇸", region: "North America", tracks: "College Board AP Courses · Common Core & NGSS (K–12) · Digital SAT" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧", region: "Europe", tracks: "National Curriculum (Y1–9) · GCSE · GCE A-Levels · Scotland SQA" },
+  { code: "CA", name: "Canada", flag: "🇨🇦", region: "North America", tracks: "Ontario OSSD (Grades 1–12) · British Columbia Dogwood (K–12)" },
+  { code: "AU", name: "Australia", flag: "🇦🇺", region: "Oceania", tracks: "ACARA v9.0 (F–10) · Victoria VCE · NSW HSC" },
+  { code: "NZ", name: "New Zealand", flag: "🇳🇿", region: "Oceania", tracks: "Te Mātaiaho (Years 1–10) · NZQA NCEA Levels 1, 2 & 3" },
+  { code: "SG", name: "Singapore", flag: "🇸🇬", region: "Asia", tracks: "MOE Primary / PSLE · Secondary Full SBB & O-Level · JC A-Level" },
+  { code: "AE", name: "UAE", flag: "🇦🇪", region: "Middle East", tracks: "UAE MoE National Curriculum (Cycles 1, 2 & 3 General/Advanced)" },
+  { code: "SA", name: "Saudi Arabia", flag: "🇸🇦", region: "Middle East", tracks: "Saudi MoE Primary/Intermediate (1–9) · Masarat Secondary Pathways" },
+  { code: "MY", name: "Malaysia", flag: "🇲🇾", region: "Asia", tracks: "KPM KSSR Primary (Tahun 1–6) · KPM KSSM Secondary & SPM" },
+  { code: "PK", name: "Pakistan", flag: "🇵🇰", region: "South Asia", tracks: "Pakistan NCC (Classes 1–8) · Federal Board FBISE (SSC & HSSC)" },
+  { code: "BD", name: "Bangladesh", flag: "🇧🇩", region: "South Asia", tracks: "NCTB Primary, Junior Secondary, SSC & HSC (Science/Humanities/Business)" },
+  { code: "ZA", name: "South Africa", flag: "🇿🇦", region: "Africa", tracks: "DBE CAPS GET (Grades 4–9) & FET NSC Matric (Grades 10–12)" },
+  { code: "NG", name: "Nigeria", flag: "🇳🇬", region: "Africa", tracks: "NERDC JSS 1–3 · Senior Secondary WAEC WASSCE & JAMB UTME" },
+  { code: "IE", name: "Ireland", flag: "🇮🇪", region: "Europe", tracks: "NCCA Primary & Junior Cycle · SEC Leaving Certificate" },
+  { code: "INTL", name: "International (IB & Cambridge)", flag: "🌐", region: "Global", tracks: "Cambridge IGCSE & International A-Level · IB MYP & Diploma Programme" },
 ];
 
 const RAIL_STEPS = [
@@ -424,10 +425,13 @@ export function mount(root, ctx) {
 
     // Header eyebrow & title
     if (els.eyebrow) {
+      const gradeTag =
+        state.selection.gradeLabel ||
+        (state.selection.classNum ? `Class ${state.selection.classNum}` : "");
       els.eyebrow.textContent = `${
         lesson.trackLabel ||
-        (state.selection.track ? state.selection.track.replace("_", " ") : "Understand")
-      }${state.selection.classNum ? ` · Class ${state.selection.classNum}` : ""}${
+        (state.selection.track ? state.selection.track.replace(/_/g, " ") : "Understand")
+      }${gradeTag ? ` · ${gradeTag}` : ""}${
         lesson.subject ? ` · ${lesson.subject}` : ""
       }`;
     }
@@ -1397,7 +1401,7 @@ export function mount(root, ctx) {
         try {
           const res = await callTutor(getToken, "catalog", {
             globalSearch: q,
-            countryCode: state.selectedCountry || undefined,
+            allCountries: true,
           });
           const results = (res && res.searchResults) || [];
 
@@ -1526,6 +1530,7 @@ export function mount(root, ctx) {
       const payload = {};
       payload.countryCode = next.countryCode || state.selectedCountry || "IN";
       if (next.track) payload.track = next.track;
+      if (next.gradeId) payload.gradeId = next.gradeId;
       if (next.classNum) payload.classNum = next.classNum;
       if (next.subject) payload.subject = next.subject;
       if (next.query) payload.query = next.query;
@@ -1537,9 +1542,11 @@ export function mount(root, ctx) {
       if (res.hub?.last) state.continueTopic = res.hub.last;
       state.selection = {
         ...next,
-        classNum: res.catalog.classNum ?? next.classNum,
-        subject: res.catalog.subject ?? next.subject,
-        query: next.query ?? state.selection.query,
+        classNum: res.catalog.classNum ?? next.classNum ?? null,
+        gradeId: res.catalog.gradeId ?? next.gradeId ?? null,
+        gradeLabel: res.catalog.gradeLabel ?? next.gradeLabel ?? "",
+        subject: res.catalog.subject ?? next.subject ?? "",
+        query: next.query ?? state.selection.query ?? "",
       };
     } catch (err) {
       if (lifecycle.disposed) return;
@@ -1567,7 +1574,7 @@ export function mount(root, ctx) {
     // Render region filter pills
     if (els.regionFilters) {
       els.regionFilters.replaceChildren();
-      const regions = ["All", "North America", "Europe", "Asia", "South Asia", "Middle East", "Africa", "Oceania"];
+      const regions = ["All", "North America", "Europe", "Asia", "South Asia", "Middle East", "Africa", "Oceania", "Global"];
       for (const reg of regions) {
         const regKey = reg.toLowerCase();
         const isCurrent =
@@ -1681,11 +1688,15 @@ export function mount(root, ctx) {
     const showBreadcrumb = !isCountryView && Boolean(catalog);
     if (els.breadcrumb) els.breadcrumb.hidden = !showBreadcrumb;
     if (showBreadcrumb && els.back && els.breadcrumbText) {
+      const activeGradeLabel =
+        catalog.gradeLabel ||
+        state.selection.gradeLabel ||
+        (state.selection.classNum ? `Class ${state.selection.classNum}` : "");
       els.back.textContent = `← ${
         catalog.step === "chapter"
           ? state.selection.subject || "Subjects"
           : catalog.step === "subject"
-          ? (state.selection.classNum ? `Class ${state.selection.classNum}` : "Boards")
+          ? (activeGradeLabel || "Boards")
           : catalog.step === "class"
           ? "Boards"
           : "Choose Country"
@@ -1695,7 +1706,7 @@ export function mount(root, ctx) {
         catalog.step === "board"
           ? (countryObj ? `${countryObj.flagEmoji || countryObj.flag || "🌍"} ${countryObj.name}` : (state.selectedCountry || "Global"))
           : `${catalog.track ? catalog.track.label : ""}${
-              catalog.classNum ? ` · Class ${catalog.classNum}` : ""
+              activeGradeLabel ? ` · ${activeGradeLabel}` : ""
             }${catalog.subject ? ` · ${catalog.subject}` : ""}`
       }`;
     }
@@ -1777,16 +1788,49 @@ export function mount(root, ctx) {
     if (!visible) return;
 
     els.classes.replaceChildren();
-    for (const classNum of catalog.classes || []) {
+    const gradeItems =
+      Array.isArray(catalog.gradeOptions) && catalog.gradeOptions.length > 0
+        ? catalog.gradeOptions
+        : (catalog.classes || []).map((c) => ({
+            id: String(c),
+            label: `Class ${c}`,
+            shortLabel: `Class ${c}`,
+            numericGrade: typeof c === "number" ? c : null,
+          }));
+
+    for (const g of gradeItems) {
       const card = el("button", "hub-class-card");
       card.type = "button";
+      const subText = [
+        g.stageName || "Official Board Syllabus",
+        g.subjectCount ? `${g.subjectCount} subjects` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+
       card.append(
-        el("span", "hub-class-num", `Class ${classNum}`),
-        el("span", "hub-class-sub", "Official Board Syllabus & Chapters")
+        el("span", "hub-class-num", g.label || g.shortLabel || `Class ${g.id}`),
+        el("span", "hub-class-sub", subText)
       );
       lifecycle.on(card, "click", () => {
-        state.selection = { ...state.selection, classNum, subject: "", query: "" };
-        void fetchCatalog({ countryCode: state.selectedCountry, ...state.selection, classNum, subject: "", query: "" });
+        const nextClassNum = g.numericGrade != null ? g.numericGrade : null;
+        state.selection = {
+          ...state.selection,
+          classNum: nextClassNum,
+          gradeId: g.id,
+          gradeLabel: g.shortLabel || g.label,
+          subject: "",
+          query: "",
+        };
+        void fetchCatalog({
+          countryCode: state.selectedCountry,
+          ...state.selection,
+          classNum: nextClassNum,
+          gradeId: g.id,
+          gradeLabel: g.shortLabel || g.label,
+          subject: "",
+          query: "",
+        });
       });
       els.classes.appendChild(card);
     }
@@ -1799,19 +1843,26 @@ export function mount(root, ctx) {
     if (els.subjectFilterWrap) els.subjectFilterWrap.hidden = !visible;
     if (!visible) return;
 
-    // Filter categories: All, STEM, Sciences, Mathematics, Humanities
+    // Filter categories across full global subject taxonomy
     if (els.subjectCategoryFilters) {
       els.subjectCategoryFilters.replaceChildren();
-      const categories = ["All", "STEM", "Sciences", "Mathematics", "Humanities"];
+      const categories = [
+        { key: "all", label: "All" },
+        { key: "stem", label: "STEM" },
+        { key: "sciences", label: "Sciences" },
+        { key: "mathematics", label: "Mathematics" },
+        { key: "languages", label: "Languages" },
+        { key: "humanities", label: "Humanities" },
+        { key: "business_economics", label: "Business & Econ" },
+        { key: "computing", label: "Computing & IT" },
+        { key: "arts_pe", label: "Arts & PE" },
+      ];
       for (const cat of categories) {
-        const catKey = cat.toLowerCase();
-        const isCurrent =
-          (state.subjectCategory || "all") === catKey ||
-          (cat === "All" && (!state.subjectCategory || state.subjectCategory === "all"));
-        const pill = el("button", `hub-category-pill${isCurrent ? " is-active" : ""}`, cat);
+        const isCurrent = (state.subjectCategory || "all") === cat.key;
+        const pill = el("button", `hub-category-pill${isCurrent ? " is-active" : ""}`, cat.label);
         pill.type = "button";
         lifecycle.on(pill, "click", () => {
-          state.subjectCategory = catKey;
+          state.subjectCategory = cat.key;
           renderSubjects(catalog);
         });
         els.subjectCategoryFilters.appendChild(pill);
@@ -1823,46 +1874,60 @@ export function mount(root, ctx) {
 
     const allSubjs = catalog.subjects || [];
     const filtered = allSubjs.filter((s) => {
-      const matchQuery = !q || s.name.toLowerCase().includes(q) || (s.code && s.code.toLowerCase().includes(q));
+      const lname = s.name.toLowerCase();
+      const matchQuery =
+        !q ||
+        lname.includes(q) ||
+        (s.code && s.code.toLowerCase().includes(q)) ||
+        (s.stream && s.stream.toLowerCase().includes(q));
+      const sc = (s.category || "").toLowerCase();
       let matchCat = true;
       if (curCat === "sciences") {
-        matchCat =
-          s.name.toLowerCase().includes("phys") ||
-          s.name.toLowerCase().includes("chem") ||
-          s.name.toLowerCase().includes("bio") ||
-          s.name.toLowerCase().includes("sci");
+        matchCat = sc === "sciences" || /phys|chem|bio|sci|env|earth/.test(lname);
       } else if (curCat === "mathematics") {
-        matchCat =
-          s.name.toLowerCase().includes("math") ||
-          s.name.toLowerCase().includes("calc") ||
-          s.name.toLowerCase().includes("alg");
+        matchCat = sc === "mathematics" || /math|calc|alg|stat|geom/.test(lname);
+      } else if (curCat === "languages") {
+        matchCat = sc === "languages" || /eng|hindi|marathi|urdu|bangla|arabic|french|spanish|gaeilge|bahasa|language|literature|mother tongue/.test(lname);
       } else if (curCat === "humanities") {
-        matchCat =
-          s.name.toLowerCase().includes("hist") ||
-          s.name.toLowerCase().includes("geog") ||
-          s.name.toLowerCase().includes("pol") ||
-          s.name.toLowerCase().includes("eng");
+        matchCat = sc === "humanities" || /hist|geog|pol|civ|gov|psych|sociol|relig|islamic|social|pakistan|bangladesh/.test(lname);
+      } else if (curCat === "business_economics") {
+        matchCat = sc === "business_economics" || /econ|account|bus|comm|financ|ocm|secretarial|perakaunan/.test(lname);
+      } else if (curCat === "computing") {
+        matchCat = sc === "computing" || /comput|informat|ict|digital|software|cyber|csa|csp/.test(lname);
+      } else if (curCat === "arts_pe") {
+        matchCat = sc === "arts" || sc === "health_pe" || /art|music|drama|physical ed|pdhpe|kinesiology|life orientation|hpe/.test(lname);
       } else if (curCat === "stem") {
-        matchCat = s.category === "stem" || !s.name.toLowerCase().includes("hist");
+        matchCat = sc === "stem" || sc === "sciences" || sc === "mathematics" || sc === "computing";
       }
       return matchQuery && matchCat;
     });
 
     els.subjects.replaceChildren();
+    if (filtered.length === 0) {
+      els.subjects.appendChild(
+        el("p", "hub-board-empty-note", "No subjects match your current search or category filter.")
+      );
+      return;
+    }
+
     for (const subject of filtered) {
       const card = el("button", "hub-subject-card");
       card.type = "button";
 
-      // Subject Icon
       let icon = "📖";
       const lower = subject.name.toLowerCase();
-      if (lower.includes("phys")) icon = "⚛️";
-      else if (lower.includes("calc") || lower.includes("math")) icon = "📐";
-      else if (lower.includes("chem")) icon = "🧪";
-      else if (lower.includes("bio") || lower.includes("life")) icon = "🧬";
-      else if (lower.includes("comput") || lower.includes("csa")) icon = "💻";
-      else if (lower.includes("hist") || lower.includes("pol")) icon = "🏛️";
-      else if (lower.includes("geog") || lower.includes("earth")) icon = "🌍";
+      if (/phys|fizik/.test(lower)) icon = "⚛️";
+      else if (/calc|math|matematik|stat/.test(lower)) icon = "📐";
+      else if (/chem|kimia/.test(lower)) icon = "🧪";
+      else if (/bio|life|anatomy/.test(lower)) icon = "🧬";
+      else if (/comput|informat|ict|digital|software|sains komputer|csa|csp/.test(lower)) icon = "💻";
+      else if (/account|econ|bus|comm|financ|perakaunan|ocm|secretarial/.test(lower)) icon = "📊";
+      else if (/eng|hindi|marathi|urdu|bangla|arabic|french|spanish|gaeilge|bahasa|language|literature|mother tongue/.test(lower)) icon = "🗣️";
+      else if (/hist|pol|gov|civ|sejarah|social/.test(lower)) icon = "🏛️";
+      else if (/geog|earth|env/.test(lower)) icon = "🌍";
+      else if (/psych|sociol/.test(lower)) icon = "🧠";
+      else if (/art|music|drama|design/.test(lower)) icon = "🎨";
+      else if (/physical|health|pe|pdhpe|kinesiology|life orientation|hpe/.test(lower)) icon = "🏃";
 
       const nameRow = el("div", "hub-subject-head");
       nameRow.append(
@@ -1874,12 +1939,31 @@ export function mount(root, ctx) {
       if (subject.code) {
         metaRow.appendChild(el("span", "hub-subject-code-tag", subject.code));
       }
-      metaRow.appendChild(el("span", "hub-subject-count", `${subject.count || 5}+ chapters`));
+      if (subject.requirement) {
+        const reqLabel =
+          subject.requirement === "mandatory"
+            ? "Core"
+            : subject.requirement === "stream_core"
+            ? (subject.stream || "Stream Core")
+            : "Elective";
+        const reqClass =
+          subject.requirement === "mandatory"
+            ? "hub-subject-req-tag is-core"
+            : "hub-subject-req-tag is-elective";
+        metaRow.appendChild(el("span", reqClass, reqLabel));
+      }
+      const countVal = Number(subject.count) || 1;
+      metaRow.appendChild(el("span", "hub-subject-count", `${countVal} ${countVal === 1 ? "unit" : "units"}`));
 
       card.append(nameRow, metaRow);
       lifecycle.on(card, "click", () => {
         state.selection = { ...state.selection, subject: subject.name, query: "" };
-        void fetchCatalog({ countryCode: state.selectedCountry, ...state.selection, subject: subject.name, query: "" });
+        void fetchCatalog({
+          countryCode: state.selectedCountry,
+          ...state.selection,
+          subject: subject.name,
+          query: "",
+        });
       });
       els.subjects.appendChild(card);
     }
@@ -2007,10 +2091,20 @@ export function mount(root, ctx) {
       void fetchCatalog({ countryCode: state.selectedCountry, ...state.selection, subject: "", query: "" });
       return;
     }
-    if (state.selection.classNum && state.catalog?.step === "subject") {
+    if ((state.selection.gradeId || state.selection.classNum) && state.catalog?.step === "subject") {
       state.subjectFilter = "";
       state.selection.classNum = null;
-      void fetchCatalog({ countryCode: state.selectedCountry, ...state.selection, classNum: null, subject: "", query: "" });
+      state.selection.gradeId = null;
+      state.selection.gradeLabel = "";
+      void fetchCatalog({
+        countryCode: state.selectedCountry,
+        ...state.selection,
+        classNum: null,
+        gradeId: null,
+        gradeLabel: "",
+        subject: "",
+        query: "",
+      });
       return;
     }
     if (state.selection.track) {

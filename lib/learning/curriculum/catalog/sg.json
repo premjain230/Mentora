@@ -1,0 +1,3381 @@
+{
+  "countryCode": "SG",
+  "countryName": "Singapore",
+  "tracks": [
+    {
+      "id": "sg_primary",
+      "countryCode": "SG",
+      "name": "Singapore MOE Primary & PSLE (Primary 1–6)",
+      "shortName": "MOE Primary / PSLE",
+      "slug": "singapore-moe-primary-psle",
+      "authorityType": "national_curriculum",
+      "description": "Singapore Ministry of Education Primary curriculum leading to the Primary School Leaving Examination (PSLE). Science begins in Primary 3.",
+      "officialUrl": "https://www.moe.gov.sg/primary/curriculum/syllabus",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-SG",
+        "zh-SG",
+        "ms-SG",
+        "ta-SG"
+      ],
+      "regionalConventions": {
+        "locale": "en-SG",
+        "spellingVariant": "en-SG",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "S$",
+        "currencyCode": "SGD",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Rigorous analytical problem-solving and structured O-Level papers."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Primary Stage",
+        "gradeLabel": "Primary Level",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Topic",
+        "lessonLabel": "Sub-topic"
+      },
+      "grades": [
+        {
+          "id": "P1-P2",
+          "label": "Primary 1–2 (Lower Primary)",
+          "shortLabel": "Primary 1–2",
+          "stageName": "Lower Primary",
+          "sortOrder": 1
+        },
+        {
+          "id": "P3-P4",
+          "label": "Primary 3–4 (Middle Primary)",
+          "shortLabel": "Primary 3–4",
+          "stageName": "Middle Primary",
+          "sortOrder": 3
+        },
+        {
+          "id": "P5-P6",
+          "label": "Primary 5–6 (Upper Primary / PSLE)",
+          "shortLabel": "Primary 5–6 (PSLE)",
+          "stageName": "Upper Primary",
+          "sortOrder": 5
+        }
+      ],
+      "subjects": [
+        {
+          "id": "sg_pri_eng",
+          "name": "English Language (Primary / PSLE)",
+          "code": "MOE-EL-P",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "P1-P2",
+            "P3-P4",
+            "P5-P6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.sg",
+          "description": "STELLAR Literacy, Grammar, Synthesis & Transformation, Situational & Continuous Writing.",
+          "chapters": [
+            {
+              "conceptId": "sg_pri_eng_1",
+              "name": "Grammar Cloze, Synthesis & Transformation and Comprehension (P1–P6)",
+              "topic": "English",
+              "gradeIds": [
+                "P1-P2",
+                "P3-P4",
+                "P5-P6"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Apply subject-verb agreement, synthesis/transformation, and inferential comprehension."
+              ],
+              "topics": [
+                "Phonics & Grammar Foundations",
+                "Synthesis & Transformation",
+                "Situational & Continuous Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_pri_math",
+          "name": "Mathematics (Primary / PSLE Model Method)",
+          "code": "MOE-MATH-P",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "P1-P2",
+            "P3-P4",
+            "P5-P6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.sg",
+          "description": "Singapore Concrete-Pictorial-Abstract (CPA) & Bar Model heuristics, Fractions, Ratio, Percentage & Speed.",
+          "chapters": [
+            {
+              "conceptId": "sg_pri_math_12",
+              "name": "Whole Numbers, Four Operations, Money & Shapes (Primary 1–2)",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "P1-P2"
+              ],
+              "difficulty": 0.25,
+              "number": 1,
+              "learningObjectives": [
+                "Use part-whole and comparison bar models for addition, subtraction, multiplication, and division."
+              ],
+              "topics": [
+                "Place Value up to 1000",
+                "Bar Model Word Problems",
+                "Fractions, Time & Length"
+              ]
+            },
+            {
+              "conceptId": "sg_pri_math_34",
+              "name": "Fractions, Decimals, Area, Perimeter & Angles (Primary 3–4)",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "P3-P4"
+              ],
+              "difficulty": 0.35,
+              "number": 2,
+              "learningObjectives": [
+                "Solve multi-step fraction/decimal word problems and measure angles/area."
+              ],
+              "topics": [
+                "Fractions & Decimals",
+                "Bar Models & Heuristic Problem Solving",
+                "Area, Perimeter & Symmetry"
+              ]
+            },
+            {
+              "conceptId": "sg_pri_math_56",
+              "name": "PSLE Ratio, Percentage, Rate, Speed, Algebra & Circles (Primary 5–6)",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "P5-P6"
+              ],
+              "difficulty": 0.5,
+              "number": 3,
+              "learningObjectives": [
+                "Solve PSLE non-routine heuristics involving ratio, percentage, speed, and pie charts."
+              ],
+              "topics": [
+                "Ratio, Percentage & Rate",
+                "PSLE Algebra & Speed",
+                "Circles, Volume of Cubes & Pie Charts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_pri_sci",
+          "name": "Science (Primary 3–6 / PSLE)",
+          "code": "MOE-SCI-P",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "P3-P4",
+            "P5-P6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.sg",
+          "description": "Five MOE Primary Science Themes: Diversity, Cycles, Systems, Interactions & Energy (taught from Primary 3).",
+          "chapters": [
+            {
+              "conceptId": "sg_pri_sci_34",
+              "name": "Diversity, Life Cycles, Matter, Magnets, Heat & Light (Primary 3–4)",
+              "topic": "Science",
+              "gradeIds": [
+                "P3-P4"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Classify living/non-living things, magnet poles, states of matter, and heat/light energy."
+              ],
+              "topics": [
+                "Diversity & Life Cycles",
+                "Plant & Human Systems",
+                "Magnets, Heat & Light"
+              ]
+            },
+            {
+              "conceptId": "sg_pri_sci_56",
+              "name": "PSLE Cycles, Systems, Interactions & Energy (Primary 5–6)",
+              "topic": "Science",
+              "gradeIds": [
+                "P5-P6"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Explain water cycle, photosynthesis, electrical circuits, forces, and adaptation/food webs."
+              ],
+              "topics": [
+                "Reproduction, Water Cycle & Cells",
+                "Circulatory, Respiratory & Electrical Systems",
+                "Forces, Photosynthesis & Food Webs"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_pri_mtl",
+          "name": "Mother Tongue Languages (Chinese / Malay / Tamil)",
+          "code": "MOE-MTL-P",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "P1-P2",
+            "P3-P4",
+            "P5-P6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.sg",
+          "description": "PSLE Mother Tongue Language listening, oral, composition, and comprehension.",
+          "chapters": [
+            {
+              "conceptId": "sg_pri_mtl_1",
+              "name": "Mother Tongue Reading, Oral Communication & Composition (P1–P6)",
+              "topic": "Mother Tongue",
+              "gradeIds": [
+                "P1-P2",
+                "P3-P4",
+                "P5-P6"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Build vocabulary, sentence construction, and oral picture/video discussion skills."
+              ],
+              "topics": [
+                "Character/Script Recognition & Vocabulary",
+                "Oral Discussion & Listening",
+                "Picture Composition & Comprehension"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_pri_ss_arts",
+          "name": "Social Studies, CCE, Art, Music & Physical Education",
+          "code": "MOE-SS-CCE-P",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "P1-P2",
+            "P3-P4",
+            "P5-P6"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.sg",
+          "description": "Singapore heritage, ASEAN/world communities, Character & Citizenship Education, Art, Music & PE.",
+          "chapters": [
+            {
+              "conceptId": "sg_pri_ss_1",
+              "name": "Singapore Heritage, ASEAN Neighbours, CCE, Arts & PE (P1–P6)",
+              "topic": "Social Studies & CCE",
+              "gradeIds": [
+                "P1-P2",
+                "P3-P4",
+                "P5-P6"
+              ],
+              "difficulty": 0.3,
+              "number": 1,
+              "learningObjectives": [
+                "Appreciate Singapore's multicultural history, civic responsibility, and active living."
+              ],
+              "topics": [
+                "Singapore's Journey & Multiculturalism",
+                "ASEAN & Global Connections",
+                "CCE, Art, Music & PE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sg_secondary",
+      "countryCode": "SG",
+      "name": "Singapore MOE & SEAB (Full SBB & GCE O-Level)",
+      "shortName": "Singapore MOE / O-Level",
+      "slug": "singapore-moe-olevel",
+      "authorityType": "national_curriculum",
+      "description": "Singapore MOE Full Subject-Based Banding (G1, G2, G3) and Singapore-Cambridge GCE O-Level.",
+      "officialUrl": "https://www.seab.gov.sg",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-SG"
+      ],
+      "regionalConventions": {
+        "locale": "en-SG",
+        "spellingVariant": "en-SG",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "S$",
+        "currencyCode": "SGD",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Rigorous analytical problem-solving and structured O-Level papers."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Level",
+        "gradeLabel": "Secondary Level (Sec 1–4)",
+        "subjectLabel": "Subject (G3/G2)",
+        "chapterLabel": "Topic",
+        "lessonLabel": "Sub-topic"
+      },
+      "subjects": [
+        {
+          "id": "sg_sec_phys",
+          "name": "Pure Physics (6091)",
+          "code": "SG-6091",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg/docs/default-source/national-examinations/syllabus/olevel/2026syllabus/6091_y26_sy.pdf",
+          "description": "SEAB Singapore-Cambridge GCE O-Level Pure Physics.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_phys_ch1",
+              "name": "Physical Quantities, Units and Measurement",
+              "topic": "Physics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Physical Quantities, Units and Measurement.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Physical Quantities, Units and Measurement.",
+                "Solve standard curriculum problems and analyze worked exam questions for Physical Quantities, Units and Measurement."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Physical Quantities, Units and Measurement",
+                  "description": "Core terminology, definitions, and foundational concepts of Physical Quantities, Units and Measurement.",
+                  "learningObjectives": "Define terminology and fundamental laws of Physical Quantities, Units and Measurement.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Physical Quantities, Units and Measurement.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Physical Quantities, Units and Measurement.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch2",
+              "name": "Kinematics: Speed, Velocity and Acceleration",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Kinematics: Speed, Velocity and Acceleration.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Kinematics: Speed, Velocity and Acceleration.",
+                "Solve standard curriculum problems and analyze worked exam questions for Kinematics: Speed, Velocity and Acceleration."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Kinematics: Speed, Velocity and Acceleration",
+                  "description": "Core terminology, definitions, and foundational concepts of Kinematics: Speed, Velocity and Acceleration.",
+                  "learningObjectives": "Define terminology and fundamental laws of Kinematics: Speed, Velocity and Acceleration.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Kinematics: Speed, Velocity and Acceleration.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Kinematics: Speed, Velocity and Acceleration.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch3",
+              "name": "Dynamics: Newton's Laws of Motion and Friction",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Dynamics: Newton's Laws of Motion and Friction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Dynamics: Newton's Laws of Motion and Friction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Dynamics: Newton's Laws of Motion and Friction."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Dynamics: Newton's Laws of Motion and Friction",
+                  "description": "Core terminology, definitions, and foundational concepts of Dynamics: Newton's Laws of Motion and Friction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Dynamics: Newton's Laws of Motion and Friction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Dynamics: Newton's Laws of Motion and Friction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Dynamics: Newton's Laws of Motion and Friction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch4",
+              "name": "Mass, Weight, and Density",
+              "topic": "Physics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Mass, Weight, and Density.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Mass, Weight, and Density.",
+                "Solve standard curriculum problems and analyze worked exam questions for Mass, Weight, and Density."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Mass, Weight, and Density",
+                  "description": "Core terminology, definitions, and foundational concepts of Mass, Weight, and Density.",
+                  "learningObjectives": "Define terminology and fundamental laws of Mass, Weight, and Density.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Mass, Weight, and Density.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Mass, Weight, and Density.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch5",
+              "name": "Turning Effect of Forces: Moments and Centre of Gravity",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch3"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Turning Effect of Forces: Moments and Centre of Gravity.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Turning Effect of Forces: Moments and Centre of Gravity.",
+                "Solve standard curriculum problems and analyze worked exam questions for Turning Effect of Forces: Moments and Centre of Gravity."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch5_fnd",
+                  "title": "Foundations & Principles of Turning Effect of Forces: Moments and Centre of Gravity",
+                  "description": "Core terminology, definitions, and foundational concepts of Turning Effect of Forces: Moments and Centre of Gravity.",
+                  "learningObjectives": "Define terminology and fundamental laws of Turning Effect of Forces: Moments and Centre of Gravity.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Turning Effect of Forces: Moments and Centre of Gravity.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Turning Effect of Forces: Moments and Centre of Gravity.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch6",
+              "name": "Pressure: Hydrostatic, Atmospheric, and Hydraulic Systems",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch4"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Pressure: Hydrostatic, Atmospheric, and Hydraulic Systems.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Pressure: Hydrostatic, Atmospheric, and Hydraulic Systems.",
+                "Solve standard curriculum problems and analyze worked exam questions for Pressure: Hydrostatic, Atmospheric, and Hydraulic Systems."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch6_fnd",
+                  "title": "Foundations & Principles of Pressure: Hydrostatic, Atmospheric, and Hydraulic Systems",
+                  "description": "Core terminology, definitions, and foundational concepts of Pressure: Hydrostatic, Atmospheric, and Hydraulic Systems.",
+                  "learningObjectives": "Define terminology and fundamental laws of Pressure: Hydrostatic, Atmospheric, and Hydraulic Systems.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Pressure: Hydrostatic, Atmospheric, and Hydraulic Systems.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Pressure: Hydrostatic, Atmospheric, and Hydraulic Systems.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch7",
+              "name": "Energy, Work, and Power",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch3"
+              ],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Energy, Work, and Power.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Energy, Work, and Power.",
+                "Solve standard curriculum problems and analyze worked exam questions for Energy, Work, and Power."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch7_fnd",
+                  "title": "Foundations & Principles of Energy, Work, and Power",
+                  "description": "Core terminology, definitions, and foundational concepts of Energy, Work, and Power.",
+                  "learningObjectives": "Define terminology and fundamental laws of Energy, Work, and Power.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Energy, Work, and Power.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Energy, Work, and Power.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch8",
+              "name": "Kinetic Model of Matter",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Kinetic Model of Matter.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Kinetic Model of Matter.",
+                "Solve standard curriculum problems and analyze worked exam questions for Kinetic Model of Matter."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch8_fnd",
+                  "title": "Foundations & Principles of Kinetic Model of Matter",
+                  "description": "Core terminology, definitions, and foundational concepts of Kinetic Model of Matter.",
+                  "learningObjectives": "Define terminology and fundamental laws of Kinetic Model of Matter.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Kinetic Model of Matter.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Kinetic Model of Matter.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch9",
+              "name": "Transfer of Thermal Energy: Conduction, Convection & Radiation",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Transfer of Thermal Energy: Conduction, Convection & Radiation.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Transfer of Thermal Energy: Conduction, Convection & Radiation.",
+                "Solve standard curriculum problems and analyze worked exam questions for Transfer of Thermal Energy: Conduction, Convection & Radiation."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch9_fnd",
+                  "title": "Foundations & Principles of Transfer of Thermal Energy: Conduction, Convection & Radiation",
+                  "description": "Core terminology, definitions, and foundational concepts of Transfer of Thermal Energy: Conduction, Convection & Radiation.",
+                  "learningObjectives": "Define terminology and fundamental laws of Transfer of Thermal Energy: Conduction, Convection & Radiation.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Transfer of Thermal Energy: Conduction, Convection & Radiation.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Transfer of Thermal Energy: Conduction, Convection & Radiation.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch10",
+              "name": "Thermal Properties of Matter: Heat Capacity and Latent Heat",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch9"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Thermal Properties of Matter: Heat Capacity and Latent Heat.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Thermal Properties of Matter: Heat Capacity and Latent Heat.",
+                "Solve standard curriculum problems and analyze worked exam questions for Thermal Properties of Matter: Heat Capacity and Latent Heat."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch10_fnd",
+                  "title": "Foundations & Principles of Thermal Properties of Matter: Heat Capacity and Latent Heat",
+                  "description": "Core terminology, definitions, and foundational concepts of Thermal Properties of Matter: Heat Capacity and Latent Heat.",
+                  "learningObjectives": "Define terminology and fundamental laws of Thermal Properties of Matter: Heat Capacity and Latent Heat.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Thermal Properties of Matter: Heat Capacity and Latent Heat.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Thermal Properties of Matter: Heat Capacity and Latent Heat.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch11",
+              "name": "General Wave Properties",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of General Wave Properties.",
+                "Apply mathematical relationships, governing laws, and scientific equations of General Wave Properties.",
+                "Solve standard curriculum problems and analyze worked exam questions for General Wave Properties."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch11_fnd",
+                  "title": "Foundations & Principles of General Wave Properties",
+                  "description": "Core terminology, definitions, and foundational concepts of General Wave Properties.",
+                  "learningObjectives": "Define terminology and fundamental laws of General Wave Properties.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for General Wave Properties.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for General Wave Properties.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch12",
+              "name": "Light: Reflection, Refraction, and Thin Lenses",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch11"
+              ],
+              "number": 12,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Light: Reflection, Refraction, and Thin Lenses.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Light: Reflection, Refraction, and Thin Lenses.",
+                "Solve standard curriculum problems and analyze worked exam questions for Light: Reflection, Refraction, and Thin Lenses."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch12_fnd",
+                  "title": "Foundations & Principles of Light: Reflection, Refraction, and Thin Lenses",
+                  "description": "Core terminology, definitions, and foundational concepts of Light: Reflection, Refraction, and Thin Lenses.",
+                  "learningObjectives": "Define terminology and fundamental laws of Light: Reflection, Refraction, and Thin Lenses.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch12_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Light: Reflection, Refraction, and Thin Lenses.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch12_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Light: Reflection, Refraction, and Thin Lenses.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch12_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch13",
+              "name": "Electromagnetic Spectrum",
+              "topic": "Physics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch11"
+              ],
+              "number": 13,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electromagnetic Spectrum.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electromagnetic Spectrum.",
+                "Solve standard curriculum problems and analyze worked exam questions for Electromagnetic Spectrum."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch13_fnd",
+                  "title": "Foundations & Principles of Electromagnetic Spectrum",
+                  "description": "Core terminology, definitions, and foundational concepts of Electromagnetic Spectrum.",
+                  "learningObjectives": "Define terminology and fundamental laws of Electromagnetic Spectrum.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch13_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electromagnetic Spectrum.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch13_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electromagnetic Spectrum.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch13_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch14",
+              "name": "Sound Waves and Ultrasound",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch11"
+              ],
+              "number": 14,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Sound Waves and Ultrasound.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Sound Waves and Ultrasound.",
+                "Solve standard curriculum problems and analyze worked exam questions for Sound Waves and Ultrasound."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch14_fnd",
+                  "title": "Foundations & Principles of Sound Waves and Ultrasound",
+                  "description": "Core terminology, definitions, and foundational concepts of Sound Waves and Ultrasound.",
+                  "learningObjectives": "Define terminology and fundamental laws of Sound Waves and Ultrasound.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch14_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Sound Waves and Ultrasound.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch14_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Sound Waves and Ultrasound.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch14_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch15",
+              "name": "Static Electricity and Electric Fields",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 15,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Static Electricity and Electric Fields.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Static Electricity and Electric Fields.",
+                "Solve standard curriculum problems and analyze worked exam questions for Static Electricity and Electric Fields."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch15_fnd",
+                  "title": "Foundations & Principles of Static Electricity and Electric Fields",
+                  "description": "Core terminology, definitions, and foundational concepts of Static Electricity and Electric Fields.",
+                  "learningObjectives": "Define terminology and fundamental laws of Static Electricity and Electric Fields.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch15_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Static Electricity and Electric Fields.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch15_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Static Electricity and Electric Fields.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch15_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch16",
+              "name": "Current of Electricity and DC Circuits",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_phys_ch15"
+              ],
+              "number": 16,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Current of Electricity and DC Circuits.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Current of Electricity and DC Circuits.",
+                "Solve standard curriculum problems and analyze worked exam questions for Current of Electricity and DC Circuits."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch16_fnd",
+                  "title": "Foundations & Principles of Current of Electricity and DC Circuits",
+                  "description": "Core terminology, definitions, and foundational concepts of Current of Electricity and DC Circuits.",
+                  "learningObjectives": "Define terminology and fundamental laws of Current of Electricity and DC Circuits.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch16_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Current of Electricity and DC Circuits.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch16_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Current of Electricity and DC Circuits.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch16_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch17",
+              "name": "Magnetism, Electromagnetism, and Induction",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sg_sec_phys_ch16"
+              ],
+              "number": 17,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Magnetism, Electromagnetism, and Induction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Magnetism, Electromagnetism, and Induction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Magnetism, Electromagnetism, and Induction."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch17_fnd",
+                  "title": "Foundations & Principles of Magnetism, Electromagnetism, and Induction",
+                  "description": "Core terminology, definitions, and foundational concepts of Magnetism, Electromagnetism, and Induction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Magnetism, Electromagnetism, and Induction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch17_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Magnetism, Electromagnetism, and Induction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch17_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Magnetism, Electromagnetism, and Induction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch17_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_phys_ch18",
+              "name": "Radioactivity and the Nuclear Atom",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 18,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Radioactivity and the Nuclear Atom.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Radioactivity and the Nuclear Atom.",
+                "Solve standard curriculum problems and analyze worked exam questions for Radioactivity and the Nuclear Atom."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_phys_ch18_fnd",
+                  "title": "Foundations & Principles of Radioactivity and the Nuclear Atom",
+                  "description": "Core terminology, definitions, and foundational concepts of Radioactivity and the Nuclear Atom.",
+                  "learningObjectives": "Define terminology and fundamental laws of Radioactivity and the Nuclear Atom.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_phys_ch18_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Radioactivity and the Nuclear Atom.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_phys_ch18_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Radioactivity and the Nuclear Atom.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_phys_ch18_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Sec 3",
+            "Sec 4"
+          ]
+        },
+        {
+          "id": "sg_sec_amath",
+          "name": "Additional Mathematics (4049)",
+          "code": "SG-4049",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg/docs/default-source/national-examinations/syllabus/olevel/2026syllabus/4049_y26_sy.pdf",
+          "description": "SEAB Singapore-Cambridge GCE O-Level Additional Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_amath_ch1",
+              "name": "Quadratic Functions, Equations, and Inequalities",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Quadratic Functions, Equations, and Inequalities.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Quadratic Functions, Equations, and Inequalities.",
+                "Solve standard curriculum problems and analyze worked exam questions for Quadratic Functions, Equations, and Inequalities."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch1_fnd",
+                  "title": "Foundations & Principles of Quadratic Functions, Equations, and Inequalities",
+                  "description": "Core terminology, definitions, and foundational concepts of Quadratic Functions, Equations, and Inequalities.",
+                  "learningObjectives": "Define terminology and fundamental laws of Quadratic Functions, Equations, and Inequalities.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Quadratic Functions, Equations, and Inequalities.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Quadratic Functions, Equations, and Inequalities.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_amath_ch2",
+              "name": "Surds, Indices, and Logarithmic Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_amath_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Surds, Indices, and Logarithmic Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Surds, Indices, and Logarithmic Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Surds, Indices, and Logarithmic Functions."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch2_fnd",
+                  "title": "Foundations & Principles of Surds, Indices, and Logarithmic Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Surds, Indices, and Logarithmic Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Surds, Indices, and Logarithmic Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Surds, Indices, and Logarithmic Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Surds, Indices, and Logarithmic Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_amath_ch3",
+              "name": "Polynomials and Partial Fractions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_amath_ch1"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Polynomials and Partial Fractions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Polynomials and Partial Fractions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Polynomials and Partial Fractions."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch3_fnd",
+                  "title": "Foundations & Principles of Polynomials and Partial Fractions",
+                  "description": "Core terminology, definitions, and foundational concepts of Polynomials and Partial Fractions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Polynomials and Partial Fractions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Polynomials and Partial Fractions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Polynomials and Partial Fractions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_amath_ch4",
+              "name": "Binomial Expansions",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_amath_ch1"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Binomial Expansions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Binomial Expansions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Binomial Expansions."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch4_fnd",
+                  "title": "Foundations & Principles of Binomial Expansions",
+                  "description": "Core terminology, definitions, and foundational concepts of Binomial Expansions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Binomial Expansions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Binomial Expansions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Binomial Expansions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_amath_ch5",
+              "name": "Trigonometric Functions, Identities, and Equations",
+              "topic": "Mathematics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometric Functions, Identities, and Equations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometric Functions, Identities, and Equations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometric Functions, Identities, and Equations."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch5_fnd",
+                  "title": "Foundations & Principles of Trigonometric Functions, Identities, and Equations",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometric Functions, Identities, and Equations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometric Functions, Identities, and Equations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometric Functions, Identities, and Equations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometric Functions, Identities, and Equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_amath_ch6",
+              "name": "Coordinate Geometry in Two Dimensions and Circles",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Coordinate Geometry in Two Dimensions and Circles.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Coordinate Geometry in Two Dimensions and Circles.",
+                "Solve standard curriculum problems and analyze worked exam questions for Coordinate Geometry in Two Dimensions and Circles."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch6_fnd",
+                  "title": "Foundations & Principles of Coordinate Geometry in Two Dimensions and Circles",
+                  "description": "Core terminology, definitions, and foundational concepts of Coordinate Geometry in Two Dimensions and Circles.",
+                  "learningObjectives": "Define terminology and fundamental laws of Coordinate Geometry in Two Dimensions and Circles.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Coordinate Geometry in Two Dimensions and Circles.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Coordinate Geometry in Two Dimensions and Circles.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_amath_ch7",
+              "name": "Proofs in Plane Geometry",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Proofs in Plane Geometry.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Proofs in Plane Geometry.",
+                "Solve standard curriculum problems and analyze worked exam questions for Proofs in Plane Geometry."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch7_fnd",
+                  "title": "Foundations & Principles of Proofs in Plane Geometry",
+                  "description": "Core terminology, definitions, and foundational concepts of Proofs in Plane Geometry.",
+                  "learningObjectives": "Define terminology and fundamental laws of Proofs in Plane Geometry.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Proofs in Plane Geometry.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Proofs in Plane Geometry.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_amath_ch8",
+              "name": "Differentiation and Its Applications (Rates & Tangents)",
+              "topic": "Calculus",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sg_sec_amath_ch1",
+                "sg_sec_amath_ch5"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Differentiation and Its Applications (Rates & Tangents).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Differentiation and Its Applications (Rates & Tangents).",
+                "Solve standard curriculum problems and analyze worked exam questions for Differentiation and Its Applications (Rates & Tangents)."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch8_fnd",
+                  "title": "Foundations & Principles of Differentiation and Its Applications (Rates & Tangents)",
+                  "description": "Core terminology, definitions, and foundational concepts of Differentiation and Its Applications (Rates & Tangents).",
+                  "learningObjectives": "Define terminology and fundamental laws of Differentiation and Its Applications (Rates & Tangents).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Differentiation and Its Applications (Rates & Tangents).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Differentiation and Its Applications (Rates & Tangents).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_amath_ch9",
+              "name": "Further Differentiation (Stationary Points & Maxima/Minima)",
+              "topic": "Calculus",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sg_sec_amath_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Further Differentiation (Stationary Points & Maxima/Minima).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Further Differentiation (Stationary Points & Maxima/Minima).",
+                "Solve standard curriculum problems and analyze worked exam questions for Further Differentiation (Stationary Points & Maxima/Minima)."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch9_fnd",
+                  "title": "Foundations & Principles of Further Differentiation (Stationary Points & Maxima/Minima)",
+                  "description": "Core terminology, definitions, and foundational concepts of Further Differentiation (Stationary Points & Maxima/Minima).",
+                  "learningObjectives": "Define terminology and fundamental laws of Further Differentiation (Stationary Points & Maxima/Minima).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Further Differentiation (Stationary Points & Maxima/Minima).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Further Differentiation (Stationary Points & Maxima/Minima).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_amath_ch10",
+              "name": "Integration and Definite Integral Applications (Kinematics & Areas)",
+              "topic": "Calculus",
+              "difficulty": 0.7,
+              "difficultyLabel": "Challenging",
+              "prerequisites": [
+                "sg_sec_amath_ch9"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Integration and Definite Integral Applications (Kinematics & Areas).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Integration and Definite Integral Applications (Kinematics & Areas).",
+                "Solve standard curriculum problems and analyze worked exam questions for Integration and Definite Integral Applications (Kinematics & Areas)."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_amath_ch10_fnd",
+                  "title": "Foundations & Principles of Integration and Definite Integral Applications (Kinematics & Areas)",
+                  "description": "Core terminology, definitions, and foundational concepts of Integration and Definite Integral Applications (Kinematics & Areas).",
+                  "learningObjectives": "Define terminology and fundamental laws of Integration and Definite Integral Applications (Kinematics & Areas).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_amath_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Integration and Definite Integral Applications (Kinematics & Areas).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_amath_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Integration and Definite Integral Applications (Kinematics & Areas).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_amath_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Sec 3",
+            "Sec 4"
+          ]
+        },
+        {
+          "id": "sg_sec_chem",
+          "name": "Pure Chemistry (6092)",
+          "code": "SG-6092",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "SEAB Singapore-Cambridge GCE O-Level Pure Chemistry.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_chem_ch1",
+              "name": "Experimental Chemistry and Separation Techniques",
+              "topic": "Chemistry",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Experimental Chemistry and Separation Techniques.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Experimental Chemistry and Separation Techniques.",
+                "Solve standard curriculum problems and analyze worked exam questions for Experimental Chemistry and Separation Techniques."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_chem_ch1_fnd",
+                  "title": "Foundations & Principles of Experimental Chemistry and Separation Techniques",
+                  "description": "Core terminology, definitions, and foundational concepts of Experimental Chemistry and Separation Techniques.",
+                  "learningObjectives": "Define terminology and fundamental laws of Experimental Chemistry and Separation Techniques.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_chem_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Experimental Chemistry and Separation Techniques.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_chem_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Experimental Chemistry and Separation Techniques.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_chem_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_chem_ch2",
+              "name": "Atomic Structure and Chemical Bonding",
+              "topic": "Chemistry",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_chem_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Atomic Structure and Chemical Bonding.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Atomic Structure and Chemical Bonding.",
+                "Solve standard curriculum problems and analyze worked exam questions for Atomic Structure and Chemical Bonding."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_chem_ch2_fnd",
+                  "title": "Foundations & Principles of Atomic Structure and Chemical Bonding",
+                  "description": "Core terminology, definitions, and foundational concepts of Atomic Structure and Chemical Bonding.",
+                  "learningObjectives": "Define terminology and fundamental laws of Atomic Structure and Chemical Bonding.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_chem_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Atomic Structure and Chemical Bonding.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_chem_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Atomic Structure and Chemical Bonding.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_chem_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_chem_ch3",
+              "name": "Stoichiometry and the Mole Concept",
+              "topic": "Chemistry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sg_sec_chem_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Stoichiometry and the Mole Concept.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Stoichiometry and the Mole Concept.",
+                "Solve standard curriculum problems and analyze worked exam questions for Stoichiometry and the Mole Concept."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_chem_ch3_fnd",
+                  "title": "Foundations & Principles of Stoichiometry and the Mole Concept",
+                  "description": "Core terminology, definitions, and foundational concepts of Stoichiometry and the Mole Concept.",
+                  "learningObjectives": "Define terminology and fundamental laws of Stoichiometry and the Mole Concept.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_chem_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Stoichiometry and the Mole Concept.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_chem_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Stoichiometry and the Mole Concept.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_chem_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_chem_ch4",
+              "name": "Chemical Energetics and Reaction Kinetics",
+              "topic": "Chemistry",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_chem_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Energetics and Reaction Kinetics.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Energetics and Reaction Kinetics.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Energetics and Reaction Kinetics."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_chem_ch4_fnd",
+                  "title": "Foundations & Principles of Chemical Energetics and Reaction Kinetics",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Energetics and Reaction Kinetics.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Energetics and Reaction Kinetics.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_chem_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Energetics and Reaction Kinetics.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_chem_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Energetics and Reaction Kinetics.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_chem_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_chem_ch5",
+              "name": "Chemical Equilibria and Redox Reactions",
+              "topic": "Chemistry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sg_sec_chem_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Equilibria and Redox Reactions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Equilibria and Redox Reactions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Equilibria and Redox Reactions."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_chem_ch5_fnd",
+                  "title": "Foundations & Principles of Chemical Equilibria and Redox Reactions",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Equilibria and Redox Reactions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Equilibria and Redox Reactions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_chem_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Equilibria and Redox Reactions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_chem_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Equilibria and Redox Reactions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_chem_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_chem_ch6",
+              "name": "Acids, Bases, and Salts",
+              "topic": "Chemistry",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_chem_ch2"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Acids, Bases, and Salts.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Acids, Bases, and Salts.",
+                "Solve standard curriculum problems and analyze worked exam questions for Acids, Bases, and Salts."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_chem_ch6_fnd",
+                  "title": "Foundations & Principles of Acids, Bases, and Salts",
+                  "description": "Core terminology, definitions, and foundational concepts of Acids, Bases, and Salts.",
+                  "learningObjectives": "Define terminology and fundamental laws of Acids, Bases, and Salts.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_chem_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Acids, Bases, and Salts.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_chem_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Acids, Bases, and Salts.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_chem_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_chem_ch7",
+              "name": "The Periodic Table and Periodic Trends",
+              "topic": "Chemistry",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_chem_ch2"
+              ],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of The Periodic Table and Periodic Trends.",
+                "Apply mathematical relationships, governing laws, and scientific equations of The Periodic Table and Periodic Trends.",
+                "Solve standard curriculum problems and analyze worked exam questions for The Periodic Table and Periodic Trends."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_chem_ch7_fnd",
+                  "title": "Foundations & Principles of The Periodic Table and Periodic Trends",
+                  "description": "Core terminology, definitions, and foundational concepts of The Periodic Table and Periodic Trends.",
+                  "learningObjectives": "Define terminology and fundamental laws of The Periodic Table and Periodic Trends.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_chem_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for The Periodic Table and Periodic Trends.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_chem_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for The Periodic Table and Periodic Trends.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_chem_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_chem_ch8",
+              "name": "Metals and Reactivity Series",
+              "topic": "Chemistry",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "sg_sec_chem_ch7"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Metals and Reactivity Series.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Metals and Reactivity Series.",
+                "Solve standard curriculum problems and analyze worked exam questions for Metals and Reactivity Series."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_chem_ch8_fnd",
+                  "title": "Foundations & Principles of Metals and Reactivity Series",
+                  "description": "Core terminology, definitions, and foundational concepts of Metals and Reactivity Series.",
+                  "learningObjectives": "Define terminology and fundamental laws of Metals and Reactivity Series.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_chem_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Metals and Reactivity Series.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_chem_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Metals and Reactivity Series.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_chem_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_chem_ch9",
+              "name": "Organic Chemistry: Hydrocarbons, Alcohols & Polymers",
+              "topic": "Chemistry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "sg_sec_chem_ch2"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.seab.gov.sg",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Organic Chemistry: Hydrocarbons, Alcohols & Polymers.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Organic Chemistry: Hydrocarbons, Alcohols & Polymers.",
+                "Solve standard curriculum problems and analyze worked exam questions for Organic Chemistry: Hydrocarbons, Alcohols & Polymers."
+              ],
+              "topics": [
+                {
+                  "id": "sg_sec_chem_ch9_fnd",
+                  "title": "Foundations & Principles of Organic Chemistry: Hydrocarbons, Alcohols & Polymers",
+                  "description": "Core terminology, definitions, and foundational concepts of Organic Chemistry: Hydrocarbons, Alcohols & Polymers.",
+                  "learningObjectives": "Define terminology and fundamental laws of Organic Chemistry: Hydrocarbons, Alcohols & Polymers.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "sg_sec_chem_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Organic Chemistry: Hydrocarbons, Alcohols & Polymers.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "sg_sec_chem_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Organic Chemistry: Hydrocarbons, Alcohols & Polymers.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "sg_sec_chem_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Sec 3",
+            "Sec 4"
+          ]
+        },
+        {
+          "id": "sg_sec_english",
+          "name": "English Language (1184 / G1–G3)",
+          "code": "SEAB-1184",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Sec 1-2",
+            "Sec 3",
+            "Sec 4"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Compulsory Singapore-Cambridge English: Editing, Situational & Continuous Writing, Visual Text & Comprehension.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_eng_1",
+              "name": "Editing, Situational Writing, Discursive Essays & Comprehension (Sec 1–4)",
+              "topic": "English",
+              "gradeIds": [
+                "Sec 1-2",
+                "Sec 3",
+                "Sec 4"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze writer's craft/tone in narrative & expository texts and write formal arguments."
+              ],
+              "topics": [
+                "Grammar Editing & Visual Text",
+                "Situational & Continuous Writing",
+                "Inferential & Summary Comprehension"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_sec_emath",
+          "name": "Mathematics / Elementary Mathematics (4052 / G1–G3)",
+          "code": "SEAB-4052",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Sec 1-2",
+            "Sec 3",
+            "Sec 4"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Compulsory Singapore Secondary Math: Number & Algebra, Geometry & Measurement, Statistics & Probability.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_emath_12",
+              "name": "Lower Secondary Algebra, Linear Graphs, Ratio, Congruency & Mensuration (Sec 1–2)",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Sec 1-2"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Expand/factorise quadratics, solve simultaneous linear equations, and apply Pythagoras."
+              ],
+              "topics": [
+                "Algebraic Expansion & Factorisation",
+                "Linear Equations & Coordinate Geometry",
+                "Congruence, Similarity & Mensuration"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_emath_34",
+              "name": "Upper Secondary Quadratics, Circle Theorems, Vectors, Matrices & Probability (Sec 3–4)",
+              "topic": "Elementary Math",
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Apply sine/cosine rules, bearings, circle properties, 2D vectors, and cumulative frequency."
+              ],
+              "topics": [
+                "Quadratic Functions & Inequalities",
+                "Trigonometry, Bearings & Circle Theorems",
+                "Vectors, Matrices & Standard Deviation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_sec_lower_sci",
+          "name": "Lower Secondary Science (G1 / G2 / G3)",
+          "code": "MOE-SCI-LS",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Sec 1-2"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.moe.gov.sg",
+          "description": "Integrated Lower Secondary Science: Scientific Endeavour, Matter, Chemical Changes, Ray Optics, Electricity & Human Systems.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_lsci_1",
+              "name": "Scientific Method, Density, Elements/Compounds, Cells, Optics & Circuits (Sec 1–2)",
+              "topic": "Lower Sec Science",
+              "gradeIds": [
+                "Sec 1-2"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Separate mixtures, calculate density/power, draw ray diagrams, and explain transport in living things."
+              ],
+              "topics": [
+                "Physical Properties & Separation",
+                "Atomic Structure & Chemical Changes",
+                "Cells, Digestion, Optics & Electrical Systems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_sec_bio",
+          "name": "Pure Biology (6093 / G3)",
+          "code": "SEAB-6093",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Sec 3",
+            "Sec 4"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Singapore-Cambridge GCE O-Level Pure Biology: Cells, Biological Molecules, Nutrition, Transport, Nervous System & Molecular Genetics.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_bio_1",
+              "name": "Cell Structure, Biological Molecules, Enzymes, Nutrition & Transport",
+              "topic": "Biology",
+              "gradeIds": [
+                "Sec 3"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Explain enzyme lock-and-key, leaf photosynthesis, heart cardiac cycle, and transpiration."
+              ],
+              "topics": [
+                "Cell Ultrastructure & Movement of Substances",
+                "Enzymes & Human/Plant Nutrition",
+                "Transport in Humans & Plants"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_bio_2",
+              "name": "Respiration, Excretion, Homeostasis, Eye/Nervous System & Molecular Genetics",
+              "topic": "Biology",
+              "gradeIds": [
+                "Sec 4"
+              ],
+              "difficulty": 0.6,
+              "number": 2,
+              "learningObjectives": [
+                "Explain ultrafiltration/ADH, pupil reflex, mitosis/meiosis, DNA replication, and inheritance."
+              ],
+              "topics": [
+                "Respiration, Excretion & Homeostasis",
+                "Nervous System, Eye & Hormones",
+                "Cell Division, DNA & Molecular Genetics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_sec_comb_sci",
+          "name": "Combined Science (Physics/Chemistry & Chemistry/Biology 5086/5088)",
+          "code": "SEAB-5086",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Sec 3",
+            "Sec 4"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "G2/G3 Combined Science pairing Physics/Chemistry or Chemistry/Biology.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_csci_1",
+              "name": "Combined Science Core Physics, Chemistry & Biology Modules",
+              "topic": "Combined Science",
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Apply kinematics, mole concept, acids/bases, and cellular physiology."
+              ],
+              "topics": [
+                "Kinematics, Electricity & Waves",
+                "Atomic Structure, Mole & Acids/Bases",
+                "Cells, Enzymes & Ecology"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_sec_humanities",
+          "name": "Humanities: Social Studies, History, Geography & Literature in English",
+          "code": "SEAB-2260",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Sec 1-2",
+            "Sec 3",
+            "Sec 4"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Compulsory Social Studies + Elective/Full History (Source-Based Case Studies), Geography & Literature.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_ss_1",
+              "name": "Social Studies: Citizenship, Governance, Diverse Society & Globalisation",
+              "topic": "Social Studies",
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate source-based reliability/utility and Singapore public policy issues."
+              ],
+              "topics": [
+                "Exploring Citizenship & Governance",
+                "Living in a Diverse Society",
+                "Being Part of a Globalised World"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_hist_1",
+              "name": "History: European Colonialism, WWI/WWII, Cold War & Decolonisation",
+              "topic": "History",
+              "gradeIds": [
+                "Sec 1-2",
+                "Sec 3",
+                "Sec 4"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze SBCS sources on Versailles, Stalin/Hitler, WWII in Asia-Pacific, and Cold War."
+              ],
+              "topics": [
+                "WWI, League of Nations & Authoritarian Regimes",
+                "WWII in Europe & Asia-Pacific",
+                "Cold War & Decolonisation in Southeast Asia"
+              ]
+            },
+            {
+              "conceptId": "sg_sec_geog_1",
+              "name": "Geography: Tectonics, Weather & Climate, Tourism, Food & Sustainable Cities",
+              "topic": "Geography",
+              "gradeIds": [
+                "Sec 1-2",
+                "Sec 3",
+                "Sec 4"
+              ],
+              "difficulty": 0.5,
+              "number": 3,
+              "learningObjectives": [
+                "Analyze plate boundaries, monsoon climates, geographical investigation, and sustainability."
+              ],
+              "topics": [
+                "Geography in Everyday Life & Fieldwork",
+                "Tectonics & Climate Change",
+                "Tourism, Singapore & Sustainable Development"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_sec_poa",
+          "name": "Principles of Accounts (7087 / G2–G3)",
+          "code": "SEAB-7087",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Sec 3",
+            "Sec 4"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Double-entry bookkeeping, trial balance, balance-day adjustments, financial statements & ratio analysis.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_poa_1",
+              "name": "Double-Entry Accounting, Accruals/Prepayments, Inventory & Financial Statements",
+              "topic": "Accounting",
+              "gradeIds": [
+                "Sec 3",
+                "Sec 4"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare adjusted Income Statements and Statements of Financial Position with ratios."
+              ],
+              "topics": [
+                "Accounting Equation & Double Entry",
+                "Cash Book, Trade Receivables & Inventory",
+                "Adjustments, Financial Statements & Ratios"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_sec_comp",
+          "name": "Computing (7155) & Mother Tongue Languages",
+          "code": "SEAB-7155",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Sec 1-2",
+            "Sec 3",
+            "Sec 4"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Python programming, algorithms, data structures, logic gates, networking & Mother Tongue Languages.",
+          "chapters": [
+            {
+              "conceptId": "sg_sec_comp_1",
+              "name": "Data Representation, Logic Gates, Networking & Python Algorithms",
+              "topic": "Computing",
+              "gradeIds": [
+                "Sec 1-2",
+                "Sec 3",
+                "Sec 4"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Write validated Python programs with lists/dictionaries, binary conversion, and logic circuits."
+              ],
+              "topics": [
+                "Binary, Hex & Logic Gates",
+                "Python Data Structures & Validation",
+                "Searching, Sorting & Networking"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "Sec 1-2",
+          "label": "Secondary 1–2 (Lower Secondary Full SBB)",
+          "shortLabel": "Sec 1–2",
+          "stageName": "Lower Secondary",
+          "sortOrder": 7
+        },
+        {
+          "id": "Sec 3",
+          "label": "Secondary 3 (Upper Secondary / G1–G3)",
+          "shortLabel": "Sec 3",
+          "stageName": "Upper Secondary",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "Sec 4",
+          "label": "Secondary 4 (O-Level / SEC Exam Year)",
+          "shortLabel": "Sec 4",
+          "stageName": "Upper Secondary",
+          "numericGrade": 10,
+          "sortOrder": 10
+        }
+      ]
+    },
+    {
+      "id": "sg_jc",
+      "countryCode": "SG",
+      "name": "Singapore Junior College (GCE A-Level H1 / H2)",
+      "shortName": "Singapore A-Level (JC)",
+      "slug": "singapore-jc-alevel",
+      "authorityType": "qualification_pathway",
+      "description": "Singapore-Cambridge GCE A-Level curriculum for JC1 & JC2 across H1 General Paper and H2 STEM/Humanities subjects.",
+      "officialUrl": "https://www.seab.gov.sg/home/examinations/gce-a-level",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-SG"
+      ],
+      "regionalConventions": {
+        "locale": "en-SG",
+        "spellingVariant": "en-SG",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "S$",
+        "currencyCode": "SGD",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Rigorous analytical problem-solving and structured O-Level papers."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Pre-University",
+        "gradeLabel": "JC Year",
+        "subjectLabel": "H1 / H2 Subject",
+        "chapterLabel": "Topic",
+        "lessonLabel": "Sub-topic"
+      },
+      "grades": [
+        {
+          "id": "JC1",
+          "label": "JC1 (Year 1)",
+          "shortLabel": "JC1",
+          "stageName": "Pre-University",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "JC2",
+          "label": "JC2 (A-Level Exam Year)",
+          "shortLabel": "JC2",
+          "stageName": "Pre-University",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ],
+      "subjects": [
+        {
+          "id": "sg_jc_gp",
+          "name": "H1 General Paper (8881)",
+          "code": "SEAB-8881",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "JC1",
+            "JC2"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Compulsory H1 General Paper: Global/Singapore Issue Essays, Comprehension & Application Question (AQ).",
+          "chapters": [
+            {
+              "conceptId": "sg_jc_gp_1",
+              "name": "Discursive Essay Argumentation, Summary & Application Question (AQ)",
+              "topic": "General Paper",
+              "gradeIds": [
+                "JC1",
+                "JC2"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate global science, governance, media, and cultural issues in essays and AQ responses."
+              ],
+              "topics": [
+                "Essay Deconstruction & Counterarguments",
+                "Paraphrasing & Summary Skills",
+                "Application Question (Singapore Context)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_jc_h2_math",
+          "name": "H2 Mathematics (9758)",
+          "code": "SEAB-9758",
+          "category": "mathematics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "JC1",
+            "JC2"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Functions, Graphs, Sequences/Series, Vectors, Complex Numbers, Calculus, Differential Equations & Probability/Hypothesis Testing.",
+          "chapters": [
+            {
+              "conceptId": "sg_jc_math_pure",
+              "name": "Functions, Vectors, Complex Numbers, Maclaurin Series & Differential Equations",
+              "topic": "Pure Math",
+              "gradeIds": [
+                "JC1",
+                "JC2"
+              ],
+              "difficulty": 0.75,
+              "number": 1,
+              "learningObjectives": [
+                "Apply 3D vector planes/lines, Argand loci, integration by parts, and separable ODEs."
+              ],
+              "topics": [
+                "Functions, Inequalities & Graphing",
+                "3D Vectors & Complex Numbers",
+                "Calculus, Maclaurin Series & ODEs"
+              ]
+            },
+            {
+              "conceptId": "sg_jc_math_stat",
+              "name": "Permutations, Discrete/Normal Distributions, Hypothesis Testing & Correlation",
+              "topic": "Statistics",
+              "gradeIds": [
+                "JC1",
+                "JC2"
+              ],
+              "difficulty": 0.7,
+              "number": 2,
+              "learningObjectives": [
+                "Conduct z-tests, t-tests, p-value decisions, and linear regression analyses."
+              ],
+              "topics": [
+                "Permutations, Combinations & Probability",
+                "Binomial & Normal Distributions",
+                "Sampling, Hypothesis Testing & Regression"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_jc_h2_phys",
+          "name": "H2 Physics (9749)",
+          "code": "SEAB-9749",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "JC1",
+            "JC2"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Mechanics, Thermal Physics, Oscillations & Waves, Gravitational/Electric/Magnetic Fields, EMI, Quantum & Nuclear Physics.",
+          "chapters": [
+            {
+              "conceptId": "sg_jc_phys_1",
+              "name": "Mechanics, Superposition, Fields, Electromagnetism & Quantum Physics",
+              "topic": "Physics",
+              "gradeIds": [
+                "JC1",
+                "JC2"
+              ],
+              "difficulty": 0.75,
+              "number": 1,
+              "learningObjectives": [
+                "Solve circular/SHM equations, combined G/E/B fields, alternating current, and de Broglie/photoelectric problems."
+              ],
+              "topics": [
+                "Kinematics, Dynamics & SHM",
+                "Gravitational, Electric & Magnetic Fields",
+                "Wave Superposition, Quantum & Nuclear Physics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_jc_h2_chem",
+          "name": "H2 Chemistry (9729)",
+          "code": "SEAB-9729",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "JC1",
+            "JC2"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Atomic Structure, Chemical Energetics, Kinetics, Equilibria, Electrochemistry, Transition Elements & Organic Mechanisms.",
+          "chapters": [
+            {
+              "conceptId": "sg_jc_chem_1",
+              "name": "Energetics, Kinetics, Acid-Base/Solubility Equilibria & Organic Mechanisms",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "JC1",
+                "JC2"
+              ],
+              "difficulty": 0.75,
+              "number": 1,
+              "learningObjectives": [
+                "Construct Born-Haber cycles, Kp/Ka/Ksp expressions, and nucleophilic/electrophilic mechanisms."
+              ],
+              "topics": [
+                "Energetics, Kinetics & Equilibria",
+                "Periodicity & Transition Elements",
+                "Organic Reaction Mechanisms & Elucidation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_jc_h2_bio",
+          "name": "H2 Biology (9744)",
+          "code": "SEAB-9744",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "JC1",
+            "JC2"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Organelles, Biomolecules, Genetics & Inheritance, Molecular Biology, Infectious Diseases, Evolution & Climate Change.",
+          "chapters": [
+            {
+              "conceptId": "sg_jc_bio_1",
+              "name": "Molecular Genetics, Gene Regulation, Cellular Respiration, Immunity & Evolution",
+              "topic": "Biology",
+              "gradeIds": [
+                "JC1",
+                "JC2"
+              ],
+              "difficulty": 0.7,
+              "number": 1,
+              "learningObjectives": [
+                "Explain eukaryotic operon/epigenetic control, cell signalling, and adaptive immunity."
+              ],
+              "topics": [
+                "Biomolecules, Organelles & Enzymes",
+                "DNA, Gene Regulation & Cell Signalling",
+                "Bioenergetics, Immunity & Evolution"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_jc_h2_econ",
+          "name": "H2 Economics (9570)",
+          "code": "SEAB-9570",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "JC1",
+            "JC2"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Price Mechanism, Market Failure, Firms & Market Structures, Singapore Macroeconomic Policy & Globalisation.",
+          "chapters": [
+            {
+              "conceptId": "sg_jc_econ_1",
+              "name": "Microeconomic Market Failure & Singapore Exchange-Rate Centered Macro Policy",
+              "topic": "Economics",
+              "gradeIds": [
+                "JC1",
+                "JC2"
+              ],
+              "difficulty": 0.7,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze MAS S$NEER monetary policy, supply-side measures, oligopoly, and externalities."
+              ],
+              "topics": [
+                "Demand, Supply & Market Failure",
+                "Firms, Oligopoly & Pricing",
+                "Singapore Macroeconomic Policy & Globalisation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sg_jc_h2_comp",
+          "name": "H2 Computing (9569)",
+          "code": "SEAB-9569",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "JC1",
+            "JC2"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.seab.gov.sg",
+          "description": "Algorithms & Data Structures, Object-Oriented Programming, SQL/NoSQL Databases & Web Applications.",
+          "chapters": [
+            {
+              "conceptId": "sg_jc_comp_1",
+              "name": "Data Structures (Trees/Hash Tables), OOP, Recursion & Web/Database Apps",
+              "topic": "Computing",
+              "gradeIds": [
+                "JC1",
+                "JC2"
+              ],
+              "difficulty": 0.7,
+              "number": 1,
+              "learningObjectives": [
+                "Implement BSTs, OOP polymorphism, sorting algorithms, and Flask/SQLite web apps."
+              ],
+              "topics": [
+                "Algorithms, Recursion & Sorting",
+                "Linked Lists, Stacks, Queues & BSTs",
+                "Databases, Networking & Web Apps"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

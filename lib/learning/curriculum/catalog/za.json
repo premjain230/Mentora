@@ -1,0 +1,2113 @@
+{
+  "countryCode": "ZA",
+  "countryName": "South Africa",
+  "tracks": [
+    {
+      "id": "za_caps",
+      "countryCode": "ZA",
+      "name": "South Africa DBE CAPS (FET Phase Grades 10–12)",
+      "shortName": "CAPS / NSC Matric",
+      "slug": "caps-matric",
+      "authorityType": "national_curriculum",
+      "description": "Curriculum and Assessment Policy Statement (CAPS) leading to the National Senior Certificate (NSC).",
+      "officialUrl": "https://www.education.gov.za",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-ZA",
+        "af-ZA"
+      ],
+      "regionalConventions": {
+        "locale": "en-ZA",
+        "spellingVariant": "en-ZA",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "R",
+        "currencyCode": "ZAR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "NSC examination taxonomy across cognitive levels 1 to 4."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Phase",
+        "gradeLabel": "Grade",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Topic / Module",
+        "lessonLabel": "Unit"
+      },
+      "subjects": [
+        {
+          "id": "za_caps_phys",
+          "name": "Physical Sciences (Physics & Chemistry)",
+          "code": "ZA-CAPS-PHYS",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "Department of Basic Education South Africa Grade 12 CAPS Physical Sciences.",
+          "chapters": [
+            {
+              "conceptId": "za_caps_phys_ch1",
+              "name": "Momentum and Impulse",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Momentum and Impulse.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Momentum and Impulse.",
+                "Solve standard curriculum problems and analyze worked exam questions for Momentum and Impulse."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Momentum and Impulse",
+                  "description": "Core terminology, definitions, and foundational concepts of Momentum and Impulse.",
+                  "learningObjectives": "Define terminology and fundamental laws of Momentum and Impulse.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Momentum and Impulse.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Momentum and Impulse.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch2",
+              "name": "Vertical Projectile Motion in One Dimension",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "za_caps_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Vertical Projectile Motion in One Dimension.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Vertical Projectile Motion in One Dimension.",
+                "Solve standard curriculum problems and analyze worked exam questions for Vertical Projectile Motion in One Dimension."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Vertical Projectile Motion in One Dimension",
+                  "description": "Core terminology, definitions, and foundational concepts of Vertical Projectile Motion in One Dimension.",
+                  "learningObjectives": "Define terminology and fundamental laws of Vertical Projectile Motion in One Dimension.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Vertical Projectile Motion in One Dimension.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Vertical Projectile Motion in One Dimension.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch3",
+              "name": "Work, Energy, and Power",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "za_caps_phys_ch1"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Work, Energy, and Power.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Work, Energy, and Power.",
+                "Solve standard curriculum problems and analyze worked exam questions for Work, Energy, and Power."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Work, Energy, and Power",
+                  "description": "Core terminology, definitions, and foundational concepts of Work, Energy, and Power.",
+                  "learningObjectives": "Define terminology and fundamental laws of Work, Energy, and Power.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Work, Energy, and Power.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Work, Energy, and Power.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch4",
+              "name": "Doppler Effect (Sound and Light)",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Doppler Effect (Sound and Light).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Doppler Effect (Sound and Light).",
+                "Solve standard curriculum problems and analyze worked exam questions for Doppler Effect (Sound and Light)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Doppler Effect (Sound and Light)",
+                  "description": "Core terminology, definitions, and foundational concepts of Doppler Effect (Sound and Light).",
+                  "learningObjectives": "Define terminology and fundamental laws of Doppler Effect (Sound and Light).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Doppler Effect (Sound and Light).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Doppler Effect (Sound and Light).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch5",
+              "name": "Electrostatics (Coulomb's Law and Electric Fields)",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electrostatics (Coulomb's Law and Electric Fields).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electrostatics (Coulomb's Law and Electric Fields).",
+                "Solve standard curriculum problems and analyze worked exam questions for Electrostatics (Coulomb's Law and Electric Fields)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch5_fnd",
+                  "title": "Foundations & Principles of Electrostatics (Coulomb's Law and Electric Fields)",
+                  "description": "Core terminology, definitions, and foundational concepts of Electrostatics (Coulomb's Law and Electric Fields).",
+                  "learningObjectives": "Define terminology and fundamental laws of Electrostatics (Coulomb's Law and Electric Fields).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electrostatics (Coulomb's Law and Electric Fields).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electrostatics (Coulomb's Law and Electric Fields).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch6",
+              "name": "Electric Circuits (Internal Resistance & Resistor Networks)",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "za_caps_phys_ch5"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electric Circuits (Internal Resistance & Resistor Networks).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electric Circuits (Internal Resistance & Resistor Networks).",
+                "Solve standard curriculum problems and analyze worked exam questions for Electric Circuits (Internal Resistance & Resistor Networks)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch6_fnd",
+                  "title": "Foundations & Principles of Electric Circuits (Internal Resistance & Resistor Networks)",
+                  "description": "Core terminology, definitions, and foundational concepts of Electric Circuits (Internal Resistance & Resistor Networks).",
+                  "learningObjectives": "Define terminology and fundamental laws of Electric Circuits (Internal Resistance & Resistor Networks).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electric Circuits (Internal Resistance & Resistor Networks).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electric Circuits (Internal Resistance & Resistor Networks).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch7",
+              "name": "Electrodynamics (Generators, Motors, and Alternating Current)",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "za_caps_phys_ch6"
+              ],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electrodynamics (Generators, Motors, and Alternating Current).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electrodynamics (Generators, Motors, and Alternating Current).",
+                "Solve standard curriculum problems and analyze worked exam questions for Electrodynamics (Generators, Motors, and Alternating Current)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch7_fnd",
+                  "title": "Foundations & Principles of Electrodynamics (Generators, Motors, and Alternating Current)",
+                  "description": "Core terminology, definitions, and foundational concepts of Electrodynamics (Generators, Motors, and Alternating Current).",
+                  "learningObjectives": "Define terminology and fundamental laws of Electrodynamics (Generators, Motors, and Alternating Current).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electrodynamics (Generators, Motors, and Alternating Current).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electrodynamics (Generators, Motors, and Alternating Current).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch8",
+              "name": "Optical Phenomena and Properties of Materials (Photoelectric Effect)",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Optical Phenomena and Properties of Materials (Photoelectric Effect).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Optical Phenomena and Properties of Materials (Photoelectric Effect).",
+                "Solve standard curriculum problems and analyze worked exam questions for Optical Phenomena and Properties of Materials (Photoelectric Effect)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch8_fnd",
+                  "title": "Foundations & Principles of Optical Phenomena and Properties of Materials (Photoelectric Effect)",
+                  "description": "Core terminology, definitions, and foundational concepts of Optical Phenomena and Properties of Materials (Photoelectric Effect).",
+                  "learningObjectives": "Define terminology and fundamental laws of Optical Phenomena and Properties of Materials (Photoelectric Effect).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Optical Phenomena and Properties of Materials (Photoelectric Effect).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Optical Phenomena and Properties of Materials (Photoelectric Effect).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch9",
+              "name": "Organic Molecules: Nomenclature, Functional Groups & Properties",
+              "topic": "Chemistry",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Organic Molecules: Nomenclature, Functional Groups & Properties.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Organic Molecules: Nomenclature, Functional Groups & Properties.",
+                "Solve standard curriculum problems and analyze worked exam questions for Organic Molecules: Nomenclature, Functional Groups & Properties."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch9_fnd",
+                  "title": "Foundations & Principles of Organic Molecules: Nomenclature, Functional Groups & Properties",
+                  "description": "Core terminology, definitions, and foundational concepts of Organic Molecules: Nomenclature, Functional Groups & Properties.",
+                  "learningObjectives": "Define terminology and fundamental laws of Organic Molecules: Nomenclature, Functional Groups & Properties.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Organic Molecules: Nomenclature, Functional Groups & Properties.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Organic Molecules: Nomenclature, Functional Groups & Properties.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch10",
+              "name": "Organic Reactions and Polymerization",
+              "topic": "Chemistry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "za_caps_phys_ch9"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Organic Reactions and Polymerization.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Organic Reactions and Polymerization.",
+                "Solve standard curriculum problems and analyze worked exam questions for Organic Reactions and Polymerization."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch10_fnd",
+                  "title": "Foundations & Principles of Organic Reactions and Polymerization",
+                  "description": "Core terminology, definitions, and foundational concepts of Organic Reactions and Polymerization.",
+                  "learningObjectives": "Define terminology and fundamental laws of Organic Reactions and Polymerization.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Organic Reactions and Polymerization.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Organic Reactions and Polymerization.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch11",
+              "name": "Rate and Extent of Reaction",
+              "topic": "Chemistry",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Rate and Extent of Reaction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Rate and Extent of Reaction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Rate and Extent of Reaction."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch11_fnd",
+                  "title": "Foundations & Principles of Rate and Extent of Reaction",
+                  "description": "Core terminology, definitions, and foundational concepts of Rate and Extent of Reaction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Rate and Extent of Reaction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Rate and Extent of Reaction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Rate and Extent of Reaction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch12",
+              "name": "Chemical Equilibrium and Kc Calculations",
+              "topic": "Chemistry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "za_caps_phys_ch11"
+              ],
+              "number": 12,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Chemical Equilibrium and Kc Calculations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Chemical Equilibrium and Kc Calculations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Chemical Equilibrium and Kc Calculations."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch12_fnd",
+                  "title": "Foundations & Principles of Chemical Equilibrium and Kc Calculations",
+                  "description": "Core terminology, definitions, and foundational concepts of Chemical Equilibrium and Kc Calculations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Chemical Equilibrium and Kc Calculations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch12_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Chemical Equilibrium and Kc Calculations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch12_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Chemical Equilibrium and Kc Calculations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch12_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch13",
+              "name": "Acids and Bases (Titrations, pH, and Ionization)",
+              "topic": "Chemistry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "za_caps_phys_ch12"
+              ],
+              "number": 13,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Acids and Bases (Titrations, pH, and Ionization).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Acids and Bases (Titrations, pH, and Ionization).",
+                "Solve standard curriculum problems and analyze worked exam questions for Acids and Bases (Titrations, pH, and Ionization)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch13_fnd",
+                  "title": "Foundations & Principles of Acids and Bases (Titrations, pH, and Ionization)",
+                  "description": "Core terminology, definitions, and foundational concepts of Acids and Bases (Titrations, pH, and Ionization).",
+                  "learningObjectives": "Define terminology and fundamental laws of Acids and Bases (Titrations, pH, and Ionization).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch13_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Acids and Bases (Titrations, pH, and Ionization).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch13_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Acids and Bases (Titrations, pH, and Ionization).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch13_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_phys_ch14",
+              "name": "Electrochemical Reactions (Galvanic and Electrolytic Cells)",
+              "topic": "Chemistry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "za_caps_phys_ch13"
+              ],
+              "number": 14,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electrochemical Reactions (Galvanic and Electrolytic Cells).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electrochemical Reactions (Galvanic and Electrolytic Cells).",
+                "Solve standard curriculum problems and analyze worked exam questions for Electrochemical Reactions (Galvanic and Electrolytic Cells)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_phys_ch14_fnd",
+                  "title": "Foundations & Principles of Electrochemical Reactions (Galvanic and Electrolytic Cells)",
+                  "description": "Core terminology, definitions, and foundational concepts of Electrochemical Reactions (Galvanic and Electrolytic Cells).",
+                  "learningObjectives": "Define terminology and fundamental laws of Electrochemical Reactions (Galvanic and Electrolytic Cells).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_phys_ch14_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electrochemical Reactions (Galvanic and Electrolytic Cells).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_phys_ch14_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electrochemical Reactions (Galvanic and Electrolytic Cells).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_phys_ch14_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ]
+        },
+        {
+          "id": "za_caps_math",
+          "name": "Mathematics (Grade 12 CAPS)",
+          "code": "ZA-CAPS-MATH",
+          "category": "stem",
+          "requirement": "mandatory",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "Department of Basic Education South Africa Grade 12 CAPS Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "za_caps_math_ch1",
+              "name": "Patterns, Sequences, and Series (Arithmetic and Geometric)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Patterns, Sequences, and Series (Arithmetic and Geometric).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Patterns, Sequences, and Series (Arithmetic and Geometric).",
+                "Solve standard curriculum problems and analyze worked exam questions for Patterns, Sequences, and Series (Arithmetic and Geometric)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch1_fnd",
+                  "title": "Foundations & Principles of Patterns, Sequences, and Series (Arithmetic and Geometric)",
+                  "description": "Core terminology, definitions, and foundational concepts of Patterns, Sequences, and Series (Arithmetic and Geometric).",
+                  "learningObjectives": "Define terminology and fundamental laws of Patterns, Sequences, and Series (Arithmetic and Geometric).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Patterns, Sequences, and Series (Arithmetic and Geometric).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Patterns, Sequences, and Series (Arithmetic and Geometric).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch2",
+              "name": "Functions and Inverse Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "za_caps_math_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Functions and Inverse Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Functions and Inverse Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Functions and Inverse Functions."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch2_fnd",
+                  "title": "Foundations & Principles of Functions and Inverse Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Functions and Inverse Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Functions and Inverse Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Functions and Inverse Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Functions and Inverse Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch3",
+              "name": "Exponential and Logarithmic Functions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "za_caps_math_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Exponential and Logarithmic Functions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Exponential and Logarithmic Functions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Exponential and Logarithmic Functions."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch3_fnd",
+                  "title": "Foundations & Principles of Exponential and Logarithmic Functions",
+                  "description": "Core terminology, definitions, and foundational concepts of Exponential and Logarithmic Functions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Exponential and Logarithmic Functions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Exponential and Logarithmic Functions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Exponential and Logarithmic Functions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch4",
+              "name": "Finance, Growth, and Decay (Annuities and Sinking Funds)",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "za_caps_math_ch1"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Finance, Growth, and Decay (Annuities and Sinking Funds).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Finance, Growth, and Decay (Annuities and Sinking Funds).",
+                "Solve standard curriculum problems and analyze worked exam questions for Finance, Growth, and Decay (Annuities and Sinking Funds)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch4_fnd",
+                  "title": "Foundations & Principles of Finance, Growth, and Decay (Annuities and Sinking Funds)",
+                  "description": "Core terminology, definitions, and foundational concepts of Finance, Growth, and Decay (Annuities and Sinking Funds).",
+                  "learningObjectives": "Define terminology and fundamental laws of Finance, Growth, and Decay (Annuities and Sinking Funds).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Finance, Growth, and Decay (Annuities and Sinking Funds).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Finance, Growth, and Decay (Annuities and Sinking Funds).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch5",
+              "name": "Differential Calculus (First Principles and Differentiation Rules)",
+              "topic": "Calculus",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "za_caps_math_ch2"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Differential Calculus (First Principles and Differentiation Rules).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Differential Calculus (First Principles and Differentiation Rules).",
+                "Solve standard curriculum problems and analyze worked exam questions for Differential Calculus (First Principles and Differentiation Rules)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch5_fnd",
+                  "title": "Foundations & Principles of Differential Calculus (First Principles and Differentiation Rules)",
+                  "description": "Core terminology, definitions, and foundational concepts of Differential Calculus (First Principles and Differentiation Rules).",
+                  "learningObjectives": "Define terminology and fundamental laws of Differential Calculus (First Principles and Differentiation Rules).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Differential Calculus (First Principles and Differentiation Rules).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Differential Calculus (First Principles and Differentiation Rules).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch6",
+              "name": "Applications of Calculus (Cubic Polynomials, Tangents & Optimization)",
+              "topic": "Calculus",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "za_caps_math_ch5"
+              ],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Applications of Calculus (Cubic Polynomials, Tangents & Optimization).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Applications of Calculus (Cubic Polynomials, Tangents & Optimization).",
+                "Solve standard curriculum problems and analyze worked exam questions for Applications of Calculus (Cubic Polynomials, Tangents & Optimization)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch6_fnd",
+                  "title": "Foundations & Principles of Applications of Calculus (Cubic Polynomials, Tangents & Optimization)",
+                  "description": "Core terminology, definitions, and foundational concepts of Applications of Calculus (Cubic Polynomials, Tangents & Optimization).",
+                  "learningObjectives": "Define terminology and fundamental laws of Applications of Calculus (Cubic Polynomials, Tangents & Optimization).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Applications of Calculus (Cubic Polynomials, Tangents & Optimization).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Applications of Calculus (Cubic Polynomials, Tangents & Optimization).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch7",
+              "name": "Probability and the Fundamental Counting Principle",
+              "topic": "Probability",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Probability and the Fundamental Counting Principle.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Probability and the Fundamental Counting Principle.",
+                "Solve standard curriculum problems and analyze worked exam questions for Probability and the Fundamental Counting Principle."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch7_fnd",
+                  "title": "Foundations & Principles of Probability and the Fundamental Counting Principle",
+                  "description": "Core terminology, definitions, and foundational concepts of Probability and the Fundamental Counting Principle.",
+                  "learningObjectives": "Define terminology and fundamental laws of Probability and the Fundamental Counting Principle.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Probability and the Fundamental Counting Principle.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Probability and the Fundamental Counting Principle.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch8",
+              "name": "Euclidean Geometry (Proportionality and Similarity Theorems)",
+              "topic": "Geometry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Euclidean Geometry (Proportionality and Similarity Theorems).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Euclidean Geometry (Proportionality and Similarity Theorems).",
+                "Solve standard curriculum problems and analyze worked exam questions for Euclidean Geometry (Proportionality and Similarity Theorems)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch8_fnd",
+                  "title": "Foundations & Principles of Euclidean Geometry (Proportionality and Similarity Theorems)",
+                  "description": "Core terminology, definitions, and foundational concepts of Euclidean Geometry (Proportionality and Similarity Theorems).",
+                  "learningObjectives": "Define terminology and fundamental laws of Euclidean Geometry (Proportionality and Similarity Theorems).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Euclidean Geometry (Proportionality and Similarity Theorems).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Euclidean Geometry (Proportionality and Similarity Theorems).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch9",
+              "name": "Analytical Geometry (Circles, Tangents, and Equations)",
+              "topic": "Geometry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Analytical Geometry (Circles, Tangents, and Equations).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Analytical Geometry (Circles, Tangents, and Equations).",
+                "Solve standard curriculum problems and analyze worked exam questions for Analytical Geometry (Circles, Tangents, and Equations)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch9_fnd",
+                  "title": "Foundations & Principles of Analytical Geometry (Circles, Tangents, and Equations)",
+                  "description": "Core terminology, definitions, and foundational concepts of Analytical Geometry (Circles, Tangents, and Equations).",
+                  "learningObjectives": "Define terminology and fundamental laws of Analytical Geometry (Circles, Tangents, and Equations).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Analytical Geometry (Circles, Tangents, and Equations).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Analytical Geometry (Circles, Tangents, and Equations).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch10",
+              "name": "Trigonometry (Compound Angles and Double Angle Formulas)",
+              "topic": "Trigonometry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometry (Compound Angles and Double Angle Formulas).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometry (Compound Angles and Double Angle Formulas).",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometry (Compound Angles and Double Angle Formulas)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch10_fnd",
+                  "title": "Foundations & Principles of Trigonometry (Compound Angles and Double Angle Formulas)",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometry (Compound Angles and Double Angle Formulas).",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometry (Compound Angles and Double Angle Formulas).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometry (Compound Angles and Double Angle Formulas).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometry (Compound Angles and Double Angle Formulas).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            },
+            {
+              "conceptId": "za_caps_math_ch11",
+              "name": "Statistics (Regression, Correlation, and Scatter Plots)",
+              "topic": "Statistics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.education.gov.za",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Statistics (Regression, Correlation, and Scatter Plots).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Statistics (Regression, Correlation, and Scatter Plots).",
+                "Solve standard curriculum problems and analyze worked exam questions for Statistics (Regression, Correlation, and Scatter Plots)."
+              ],
+              "topics": [
+                {
+                  "id": "za_caps_math_ch11_fnd",
+                  "title": "Foundations & Principles of Statistics (Regression, Correlation, and Scatter Plots)",
+                  "description": "Core terminology, definitions, and foundational concepts of Statistics (Regression, Correlation, and Scatter Plots).",
+                  "learningObjectives": "Define terminology and fundamental laws of Statistics (Regression, Correlation, and Scatter Plots).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "za_caps_math_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Statistics (Regression, Correlation, and Scatter Plots).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "za_caps_math_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Statistics (Regression, Correlation, and Scatter Plots).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "za_caps_math_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ]
+        },
+        {
+          "id": "za_caps_get_core",
+          "name": "GET Phase Core (English, Math, Natural Sciences, Social Sciences & EMS — Grades 4–9)",
+          "code": "CAPS-GET",
+          "category": "stem",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grades 4-6",
+            "Grades 7-9"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "CAPS Intermediate & Senior Phase core subjects including Natural Sciences, Technology, and Economic & Management Sciences (EMS).",
+          "chapters": [
+            {
+              "conceptId": "za_caps_get_math_ns",
+              "name": "GET Mathematics, Natural Sciences & Technology (Grades 4–9)",
+              "topic": "Math & Science",
+              "gradeIds": [
+                "Grades 4-6",
+                "Grades 7-9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Apply integers, algebraic equations, matter/energy, cells, and mechanical systems."
+              ],
+              "topics": [
+                "Numbers, Fractions & Algebra (GET)",
+                "Life & Living / Matter & Materials",
+                "Energy, Change & Earth Beyond"
+              ]
+            },
+            {
+              "conceptId": "za_caps_get_hum_ems",
+              "name": "GET English, Social Sciences & Economic Management Sciences (EMS)",
+              "topic": "Social & EMS",
+              "gradeIds": [
+                "Grades 4-6",
+                "Grades 7-9"
+              ],
+              "difficulty": 0.35,
+              "number": 2,
+              "learningObjectives": [
+                "Explain SA history/geography, entrepreneurship, and basic accounting equation (A = O + L)."
+              ],
+              "topics": [
+                "English Literacy & Grammar",
+                "South African History & Geography",
+                "EMS: Economy, Entrepreneurship & Financial Literacy"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "za_caps_english",
+          "name": "English Home Language & First Additional Language (Grades 10–12)",
+          "code": "CAPS-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "Compulsory NSC English Paper 1 (Comprehension & Language), Paper 2 (Literature), and Paper 3 (Writing).",
+          "chapters": [
+            {
+              "conceptId": "za_caps_eng_1",
+              "name": "Paper 1 Language, Visual Literacy, Summary & Transactional Writing (FET)",
+              "topic": "English",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze advertisements/cartoons, edit grammar, summarize texts, and write formal essays."
+              ],
+              "topics": [
+                "Comprehension, Summary & Visual Literacy",
+                "Language Structures & Editing",
+                "Essays & Transactional Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "za_caps_fal",
+          "name": "First Additional Language (Afrikaans / isiZulu — Grades 10–12)",
+          "code": "CAPS-FAL",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "Compulsory second official South African language for NSC Matric.",
+          "chapters": [
+            {
+              "conceptId": "za_caps_fal_1",
+              "name": "Begrip, Taalstrukture & Opstelle / isiZulu Grammar & Literature",
+              "topic": "Additional Language",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Apply Afrikaans STOMPI word order / isiZulu noun classes and comprehension."
+              ],
+              "topics": [
+                "Afrikaans: Taalstrukture & STOMPI",
+                "isiZulu: Izabizwana & Izinkondlo",
+                "Comprehension & Transactional Texts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "za_caps_math_lit",
+          "name": "Mathematical Literacy (Grades 10–12)",
+          "code": "CAPS-MLIT",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "CAPS Mathematical Literacy: Finance (Tax, Interest, Tariffs), Measurement, Maps/Plans, Probability & Data Handling.",
+          "chapters": [
+            {
+              "conceptId": "za_caps_mlit_1",
+              "name": "Finance (Income Tax, UIF, Tariffs), Measurement, Maps & Data Handling",
+              "topic": "Math Literacy",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Calculate SARS tax tables, break-even, scale maps, BMI/volume, and quartiles."
+              ],
+              "topics": [
+                "Finance: Budgets, Tax & Banking",
+                "Measurement, Perimeter, Area & Volume",
+                "Maps, Plans, Scale & Data Handling"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "za_caps_life_sci",
+          "name": "Life Sciences (Biology — Grades 10–12)",
+          "code": "CAPS-LSCI",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "CAPS Life Sciences: DNA/Meiosis, Genetics & Inheritance, Human Reproduction, Nervous/Endocrine Systems, Homeostasis & Evolution.",
+          "chapters": [
+            {
+              "conceptId": "za_caps_lsci_10_11",
+              "name": "Cells, Photosynthesis, Respiration, Biodiversity & Population Ecology (Grades 10–11)",
+              "topic": "Life Sciences",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Explain cellular respiration, photosynthesis, gaseous exchange, and human excretion."
+              ],
+              "topics": [
+                "Cells, Mitosis & Plant/Animal Tissues",
+                "Photosynthesis & Cellular Respiration",
+                "Gaseous Exchange, Excretion & Ecology"
+              ]
+            },
+            {
+              "conceptId": "za_caps_lsci_12",
+              "name": "Grade 12 Matric Life Sciences: DNA, Meiosis, Genetics, Nervous System & Evolution",
+              "topic": "Life Sciences",
+              "gradeIds": [
+                "Grade 12"
+              ],
+              "difficulty": 0.6,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze protein synthesis, dihybrid crosses, human eye/ear/brain, and Darwinian/human evolution."
+              ],
+              "topics": [
+                "DNA, RNA & Protein Synthesis",
+                "Meiosis, Reproduction & Genetics",
+                "Human Nervous/Endocrine Systems & Evolution"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "za_caps_life_orient",
+          "name": "Life Orientation (Compulsory NSC — Grades 10–12)",
+          "code": "CAPS-LO",
+          "category": "health_pe",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "Compulsory NSC Life Orientation: Self-development, Democracy & Human Rights, Careers, Study Skills & Physical Education.",
+          "chapters": [
+            {
+              "conceptId": "za_caps_lo_1",
+              "name": "Constitutional Rights, Career Choices, Study Strategies & Physical Wellness",
+              "topic": "Life Orientation",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Apply South African Bill of Rights, stress management, APS career planning, and fitness."
+              ],
+              "topics": [
+                "Study Skills & Stress Management",
+                "Democracy, Human Rights & Citizenship",
+                "Careers, Social Responsibility & Fitness"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "za_caps_accounting",
+          "name": "Accounting (Grades 10–12)",
+          "code": "CAPS-ACC",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "CAPS Accounting: Partnerships, Companies (Income Statement/Balance Sheet/Cash Flow), VAT, Budgets, Inventory & Cost Accounting.",
+          "chapters": [
+            {
+              "conceptId": "za_caps_acc_1",
+              "name": "Companies, Cash Flow Statements, Financial Ratios, Manufacturing & VAT",
+              "topic": "Accounting",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare Company Financial Statements, Cash Flow Statements, Debtors Age Analysis & Manufacturing accounts."
+              ],
+              "topics": [
+                "Journals, Ledgers & Reconciliations",
+                "Company Statements & Cash Flow",
+                "Audit Reports, Manufacturing & Budgets"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "za_caps_bus_econ",
+          "name": "Business Studies & Economics (Grades 10–12)",
+          "code": "CAPS-BUS-ECON",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "CAPS Business Environments, Legislation (BCEA/EEA/BBBEE), Business Operations, Circular Flow, Business Cycles & Market Dynamics.",
+          "chapters": [
+            {
+              "conceptId": "za_caps_bus_1",
+              "name": "Business Environments, Legislation, HR, Ethics & Corporate Social Responsibility",
+              "topic": "Business Studies",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze SA labour laws, Porter's Five Forces, investment strategies, and CSR/CSI."
+              ],
+              "topics": [
+                "Micro, Market & Macro Environments",
+                "South African Business Legislation",
+                "Human Resources, Ethics & Investment"
+              ]
+            },
+            {
+              "conceptId": "za_caps_econ_1",
+              "name": "Macroeconomics (Circular Flow, Cycles, Public Sector) & Contemporary Economic Issues",
+              "topic": "Economics",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Explain Keynesian multiplier, SARB monetary policy, perfect/imperfect markets, and inflation."
+              ],
+              "topics": [
+                "Circular Flow, Multiplier & Business Cycles",
+                "Market Structures & Market Failure",
+                "Inflation, Tourism & Environmental Sustainability"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "za_caps_hist_geog",
+          "name": "History & Geography (Grades 10–12)",
+          "code": "CAPS-HIST-GEOG",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "Cold War, Independent Africa, Apartheid & Democracy in South Africa (1960–1994), Climate/Geomorphology & GIS.",
+          "chapters": [
+            {
+              "conceptId": "za_caps_hist_1",
+              "name": "Cold War, Civil Resistance in South Africa (1970s–1994) & Coming of Democracy",
+              "topic": "History",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate source-based evidence on Apartheid resistance, Black Consciousness, and 1994 transition."
+              ],
+              "topics": [
+                "Cold War & Independent Africa",
+                "Civil Resistance in SA (1970s–1980s)",
+                "Negotiated Settlement & 1994 Democracy"
+              ]
+            },
+            {
+              "conceptId": "za_caps_geog_1",
+              "name": "Mid-Latitude/Tropical Cyclones, Fluvial Geomorphology, Settlement & GIS",
+              "topic": "Geography",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Interpret synoptic weather maps, drainage basins, topographic maps, and GIS layers."
+              ],
+              "topics": [
+                "Climate & Weather (Cyclones & Microclimates)",
+                "Fluvial Geomorphology",
+                "Rural/Urban Settlement, Economy & GIS"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "za_caps_it_cat",
+          "name": "Information Technology (IT) & Computer Applications Technology (CAT)",
+          "code": "CAPS-IT-CAT",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.education.gov.za",
+          "description": "CAPS IT (Delphi/Java OOP, SQL, Networks, Hardware) and CAT (Spreadsheets, Databases, HTML, Digital Literacy).",
+          "chapters": [
+            {
+              "conceptId": "za_caps_it_1",
+              "name": "OOP Programming, SQL Databases, Networking & Office/Web Applications",
+              "topic": "IT & CAT",
+              "gradeIds": [
+                "Grade 10",
+                "Grade 11",
+                "Grade 12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Design normalized databases, write OOP methods/arrays, and analyze network security."
+              ],
+              "topics": [
+                "Systems Technologies & Networks",
+                "OOP Programming & Problem Solving",
+                "SQL Databases, Spreadsheets & Web (HTML)"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "Grades 4-6",
+          "label": "Intermediate Phase (Grades 4–6)",
+          "shortLabel": "Grades 4–6",
+          "stageName": "Intermediate",
+          "sortOrder": 4
+        },
+        {
+          "id": "Grades 7-9",
+          "label": "Senior Phase (Grades 7–9)",
+          "shortLabel": "Grades 7–9",
+          "stageName": "Senior Phase",
+          "sortOrder": 7
+        },
+        {
+          "id": "Grade 10",
+          "label": "Grade 10 (FET Phase)",
+          "shortLabel": "Grade 10",
+          "stageName": "FET",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "Grade 11",
+          "label": "Grade 11 (FET Phase)",
+          "shortLabel": "Grade 11",
+          "stageName": "FET",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "Grade 12",
+          "label": "Grade 12 (NSC Matric)",
+          "shortLabel": "Grade 12 (Matric)",
+          "stageName": "FET Matric",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

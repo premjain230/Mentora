@@ -288,6 +288,8 @@ class _PlannerScreenState extends State<PlannerScreen> with SingleTickerProvider
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: LACard(
+              backgroundColor: done ? c.cardMintBg : c.surface,
+              borderColor: done ? c.cardMintBorder : c.border,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
@@ -334,9 +336,19 @@ class _PlannerScreenState extends State<PlannerScreen> with SingleTickerProvider
       itemBuilder: (_, i) {
         final w = weekly[i] as Map;
         final subs = (w['subjects'] as List<dynamic>?) ?? [];
+        final weekPalette = [
+          (c.cardSkyBg, c.cardSkyBorder),
+          (c.cardLavenderBg, c.cardLavenderBorder),
+          (c.cardMintBg, c.cardMintBorder),
+          (c.cardAmberBg, c.cardAmberBorder),
+          (c.cardPeachBg, c.cardPeachBorder),
+        ];
+        final (wBg, wBd) = weekPalette[i % weekPalette.length];
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: LACard(
+            backgroundColor: wBg,
+            borderColor: wBd,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

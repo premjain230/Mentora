@@ -1,0 +1,1832 @@
+{
+  "countryCode": "NG",
+  "countryName": "Nigeria",
+  "tracks": [
+    {
+      "id": "ng_waec_nerdc",
+      "countryCode": "NG",
+      "name": "Nigeria NERDC & WAEC (WASSCE / JAMB UTME)",
+      "shortName": "WAEC WASSCE & JAMB",
+      "slug": "waec-jamb-nigeria",
+      "authorityType": "awarding_body_exam_board",
+      "description": "NERDC Senior Secondary Curriculum (SS1–SS3) evaluated by WAEC WASSCE and JAMB UTME.",
+      "officialUrl": "https://www.waecdirect.org",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-NG"
+      ],
+      "regionalConventions": {
+        "locale": "en-NG",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "₦",
+        "currencyCode": "NGN",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "WASSCE Essay & Objective questions and JAMB computer-based test formats."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Level",
+        "gradeLabel": "Senior Secondary (SS1–SS3)",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Theme / Unit",
+        "lessonLabel": "Topic"
+      },
+      "subjects": [
+        {
+          "id": "ng_waec_phys",
+          "name": "Physics (WASSCE Syllabus)",
+          "code": "WAEC-PHYS",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.waecdirect.org",
+          "description": "WAEC WASSCE Senior Secondary Physics syllabus.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_phys_ch1",
+              "name": "Units, Dimensions, and Measurement",
+              "topic": "Physics",
+              "difficulty": 0.35,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Units, Dimensions, and Measurement.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Units, Dimensions, and Measurement.",
+                "Solve standard curriculum problems and analyze worked exam questions for Units, Dimensions, and Measurement."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Units, Dimensions, and Measurement",
+                  "description": "Core terminology, definitions, and foundational concepts of Units, Dimensions, and Measurement.",
+                  "learningObjectives": "Define terminology and fundamental laws of Units, Dimensions, and Measurement.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Units, Dimensions, and Measurement.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Units, Dimensions, and Measurement.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch2",
+              "name": "Position, Distance, Displacement, and Vectors",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ng_waec_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Position, Distance, Displacement, and Vectors.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Position, Distance, Displacement, and Vectors.",
+                "Solve standard curriculum problems and analyze worked exam questions for Position, Distance, Displacement, and Vectors."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Position, Distance, Displacement, and Vectors",
+                  "description": "Core terminology, definitions, and foundational concepts of Position, Distance, Displacement, and Vectors.",
+                  "learningObjectives": "Define terminology and fundamental laws of Position, Distance, Displacement, and Vectors.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Position, Distance, Displacement, and Vectors.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Position, Distance, Displacement, and Vectors.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch3",
+              "name": "Motion: Speed, Velocity, Acceleration, and Projectiles",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ng_waec_phys_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Motion: Speed, Velocity, Acceleration, and Projectiles.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Motion: Speed, Velocity, Acceleration, and Projectiles.",
+                "Solve standard curriculum problems and analyze worked exam questions for Motion: Speed, Velocity, Acceleration, and Projectiles."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Motion: Speed, Velocity, Acceleration, and Projectiles",
+                  "description": "Core terminology, definitions, and foundational concepts of Motion: Speed, Velocity, Acceleration, and Projectiles.",
+                  "learningObjectives": "Define terminology and fundamental laws of Motion: Speed, Velocity, Acceleration, and Projectiles.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Motion: Speed, Velocity, Acceleration, and Projectiles.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Motion: Speed, Velocity, Acceleration, and Projectiles.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch4",
+              "name": "Dynamics: Newton's Laws of Motion, Momentum, and Friction",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ng_waec_phys_ch3"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Dynamics: Newton's Laws of Motion, Momentum, and Friction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Dynamics: Newton's Laws of Motion, Momentum, and Friction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Dynamics: Newton's Laws of Motion, Momentum, and Friction."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Dynamics: Newton's Laws of Motion, Momentum, and Friction",
+                  "description": "Core terminology, definitions, and foundational concepts of Dynamics: Newton's Laws of Motion, Momentum, and Friction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Dynamics: Newton's Laws of Motion, Momentum, and Friction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Dynamics: Newton's Laws of Motion, Momentum, and Friction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Dynamics: Newton's Laws of Motion, Momentum, and Friction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch5",
+              "name": "Work, Energy, Power, and Simple Machines",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ng_waec_phys_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Work, Energy, Power, and Simple Machines.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Work, Energy, Power, and Simple Machines.",
+                "Solve standard curriculum problems and analyze worked exam questions for Work, Energy, Power, and Simple Machines."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch5_fnd",
+                  "title": "Foundations & Principles of Work, Energy, Power, and Simple Machines",
+                  "description": "Core terminology, definitions, and foundational concepts of Work, Energy, Power, and Simple Machines.",
+                  "learningObjectives": "Define terminology and fundamental laws of Work, Energy, Power, and Simple Machines.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Work, Energy, Power, and Simple Machines.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Work, Energy, Power, and Simple Machines.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch6",
+              "name": "Thermal Energy: Temperature, Heat Capacity, and Gas Laws",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Thermal Energy: Temperature, Heat Capacity, and Gas Laws.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Thermal Energy: Temperature, Heat Capacity, and Gas Laws.",
+                "Solve standard curriculum problems and analyze worked exam questions for Thermal Energy: Temperature, Heat Capacity, and Gas Laws."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch6_fnd",
+                  "title": "Foundations & Principles of Thermal Energy: Temperature, Heat Capacity, and Gas Laws",
+                  "description": "Core terminology, definitions, and foundational concepts of Thermal Energy: Temperature, Heat Capacity, and Gas Laws.",
+                  "learningObjectives": "Define terminology and fundamental laws of Thermal Energy: Temperature, Heat Capacity, and Gas Laws.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Thermal Energy: Temperature, Heat Capacity, and Gas Laws.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Thermal Energy: Temperature, Heat Capacity, and Gas Laws.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch7",
+              "name": "Waves: Properties, Sound Waves, and Optical Systems",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Waves: Properties, Sound Waves, and Optical Systems.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Waves: Properties, Sound Waves, and Optical Systems.",
+                "Solve standard curriculum problems and analyze worked exam questions for Waves: Properties, Sound Waves, and Optical Systems."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch7_fnd",
+                  "title": "Foundations & Principles of Waves: Properties, Sound Waves, and Optical Systems",
+                  "description": "Core terminology, definitions, and foundational concepts of Waves: Properties, Sound Waves, and Optical Systems.",
+                  "learningObjectives": "Define terminology and fundamental laws of Waves: Properties, Sound Waves, and Optical Systems.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Waves: Properties, Sound Waves, and Optical Systems.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Waves: Properties, Sound Waves, and Optical Systems.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch8",
+              "name": "Fields: Gravitational, Electrostatic, and Magnetic Fields",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Fields: Gravitational, Electrostatic, and Magnetic Fields.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Fields: Gravitational, Electrostatic, and Magnetic Fields.",
+                "Solve standard curriculum problems and analyze worked exam questions for Fields: Gravitational, Electrostatic, and Magnetic Fields."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch8_fnd",
+                  "title": "Foundations & Principles of Fields: Gravitational, Electrostatic, and Magnetic Fields",
+                  "description": "Core terminology, definitions, and foundational concepts of Fields: Gravitational, Electrostatic, and Magnetic Fields.",
+                  "learningObjectives": "Define terminology and fundamental laws of Fields: Gravitational, Electrostatic, and Magnetic Fields.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Fields: Gravitational, Electrostatic, and Magnetic Fields.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Fields: Gravitational, Electrostatic, and Magnetic Fields.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch9",
+              "name": "Current Electricity: Ohm's Law, Resistance, and Electric Energy",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ng_waec_phys_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Current Electricity: Ohm's Law, Resistance, and Electric Energy.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Current Electricity: Ohm's Law, Resistance, and Electric Energy.",
+                "Solve standard curriculum problems and analyze worked exam questions for Current Electricity: Ohm's Law, Resistance, and Electric Energy."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch9_fnd",
+                  "title": "Foundations & Principles of Current Electricity: Ohm's Law, Resistance, and Electric Energy",
+                  "description": "Core terminology, definitions, and foundational concepts of Current Electricity: Ohm's Law, Resistance, and Electric Energy.",
+                  "learningObjectives": "Define terminology and fundamental laws of Current Electricity: Ohm's Law, Resistance, and Electric Energy.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Current Electricity: Ohm's Law, Resistance, and Electric Energy.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Current Electricity: Ohm's Law, Resistance, and Electric Energy.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch10",
+              "name": "Electromagnetism and Electromagnetic Induction",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ng_waec_phys_ch9"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Electromagnetism and Electromagnetic Induction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Electromagnetism and Electromagnetic Induction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Electromagnetism and Electromagnetic Induction."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch10_fnd",
+                  "title": "Foundations & Principles of Electromagnetism and Electromagnetic Induction",
+                  "description": "Core terminology, definitions, and foundational concepts of Electromagnetism and Electromagnetic Induction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Electromagnetism and Electromagnetic Induction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Electromagnetism and Electromagnetic Induction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Electromagnetism and Electromagnetic Induction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_phys_ch11",
+              "name": "Modern Physics: Structure of Atom, Energy Quantization & Radioactivity",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Modern Physics: Structure of Atom, Energy Quantization & Radioactivity.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Modern Physics: Structure of Atom, Energy Quantization & Radioactivity.",
+                "Solve standard curriculum problems and analyze worked exam questions for Modern Physics: Structure of Atom, Energy Quantization & Radioactivity."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_phys_ch11_fnd",
+                  "title": "Foundations & Principles of Modern Physics: Structure of Atom, Energy Quantization & Radioactivity",
+                  "description": "Core terminology, definitions, and foundational concepts of Modern Physics: Structure of Atom, Energy Quantization & Radioactivity.",
+                  "learningObjectives": "Define terminology and fundamental laws of Modern Physics: Structure of Atom, Energy Quantization & Radioactivity.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_phys_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Modern Physics: Structure of Atom, Energy Quantization & Radioactivity.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_phys_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Modern Physics: Structure of Atom, Energy Quantization & Radioactivity.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_phys_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ]
+        },
+        {
+          "id": "ng_waec_math",
+          "name": "General Mathematics (WASSCE Syllabus)",
+          "code": "WAEC-MATH",
+          "category": "stem",
+          "requirement": "mandatory",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.waecdirect.org",
+          "description": "WAEC WASSCE Senior Secondary General Mathematics syllabus.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_math_ch1",
+              "name": "Number and Numeration (Fractions, Surds, Number Bases & Logarithms)",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Number and Numeration (Fractions, Surds, Number Bases & Logarithms).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Number and Numeration (Fractions, Surds, Number Bases & Logarithms).",
+                "Solve standard curriculum problems and analyze worked exam questions for Number and Numeration (Fractions, Surds, Number Bases & Logarithms)."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_math_ch1_fnd",
+                  "title": "Foundations & Principles of Number and Numeration (Fractions, Surds, Number Bases & Logarithms)",
+                  "description": "Core terminology, definitions, and foundational concepts of Number and Numeration (Fractions, Surds, Number Bases & Logarithms).",
+                  "learningObjectives": "Define terminology and fundamental laws of Number and Numeration (Fractions, Surds, Number Bases & Logarithms).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_math_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Number and Numeration (Fractions, Surds, Number Bases & Logarithms).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_math_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Number and Numeration (Fractions, Surds, Number Bases & Logarithms).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_math_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_math_ch2",
+              "name": "Algebraic Processes (Factorization & Simultaneous Equations)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ng_waec_math_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Algebraic Processes (Factorization & Simultaneous Equations).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Algebraic Processes (Factorization & Simultaneous Equations).",
+                "Solve standard curriculum problems and analyze worked exam questions for Algebraic Processes (Factorization & Simultaneous Equations)."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_math_ch2_fnd",
+                  "title": "Foundations & Principles of Algebraic Processes (Factorization & Simultaneous Equations)",
+                  "description": "Core terminology, definitions, and foundational concepts of Algebraic Processes (Factorization & Simultaneous Equations).",
+                  "learningObjectives": "Define terminology and fundamental laws of Algebraic Processes (Factorization & Simultaneous Equations).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_math_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Algebraic Processes (Factorization & Simultaneous Equations).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_math_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Algebraic Processes (Factorization & Simultaneous Equations).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_math_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_math_ch3",
+              "name": "Sets, Logic, and Linear Inequalities",
+              "topic": "Mathematics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 40,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Sets, Logic, and Linear Inequalities.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Sets, Logic, and Linear Inequalities.",
+                "Solve standard curriculum problems and analyze worked exam questions for Sets, Logic, and Linear Inequalities."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_math_ch3_fnd",
+                  "title": "Foundations & Principles of Sets, Logic, and Linear Inequalities",
+                  "description": "Core terminology, definitions, and foundational concepts of Sets, Logic, and Linear Inequalities.",
+                  "learningObjectives": "Define terminology and fundamental laws of Sets, Logic, and Linear Inequalities.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_math_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Sets, Logic, and Linear Inequalities.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_math_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Sets, Logic, and Linear Inequalities.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_math_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_math_ch4",
+              "name": "Mensuration (Surface Area & Volume of Solids)",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Mensuration (Surface Area & Volume of Solids).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Mensuration (Surface Area & Volume of Solids).",
+                "Solve standard curriculum problems and analyze worked exam questions for Mensuration (Surface Area & Volume of Solids)."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_math_ch4_fnd",
+                  "title": "Foundations & Principles of Mensuration (Surface Area & Volume of Solids)",
+                  "description": "Core terminology, definitions, and foundational concepts of Mensuration (Surface Area & Volume of Solids).",
+                  "learningObjectives": "Define terminology and fundamental laws of Mensuration (Surface Area & Volume of Solids).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_math_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Mensuration (Surface Area & Volume of Solids).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_math_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Mensuration (Surface Area & Volume of Solids).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_math_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_math_ch5",
+              "name": "Plane Geometry and Circle Theorems",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Plane Geometry and Circle Theorems.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Plane Geometry and Circle Theorems.",
+                "Solve standard curriculum problems and analyze worked exam questions for Plane Geometry and Circle Theorems."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_math_ch5_fnd",
+                  "title": "Foundations & Principles of Plane Geometry and Circle Theorems",
+                  "description": "Core terminology, definitions, and foundational concepts of Plane Geometry and Circle Theorems.",
+                  "learningObjectives": "Define terminology and fundamental laws of Plane Geometry and Circle Theorems.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_math_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Plane Geometry and Circle Theorems.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_math_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Plane Geometry and Circle Theorems.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_math_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_math_ch6",
+              "name": "Trigonometry (Ratios, Elevation/Depression, Sine and Cosine Rules)",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometry (Ratios, Elevation/Depression, Sine and Cosine Rules).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometry (Ratios, Elevation/Depression, Sine and Cosine Rules).",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometry (Ratios, Elevation/Depression, Sine and Cosine Rules)."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_math_ch6_fnd",
+                  "title": "Foundations & Principles of Trigonometry (Ratios, Elevation/Depression, Sine and Cosine Rules)",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometry (Ratios, Elevation/Depression, Sine and Cosine Rules).",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometry (Ratios, Elevation/Depression, Sine and Cosine Rules).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_math_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometry (Ratios, Elevation/Depression, Sine and Cosine Rules).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_math_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometry (Ratios, Elevation/Depression, Sine and Cosine Rules).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_math_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_math_ch7",
+              "name": "Statistics and Probability (Frequency Tables & Measures of Dispersion)",
+              "topic": "Statistics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Statistics and Probability (Frequency Tables & Measures of Dispersion).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Statistics and Probability (Frequency Tables & Measures of Dispersion).",
+                "Solve standard curriculum problems and analyze worked exam questions for Statistics and Probability (Frequency Tables & Measures of Dispersion)."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_math_ch7_fnd",
+                  "title": "Foundations & Principles of Statistics and Probability (Frequency Tables & Measures of Dispersion)",
+                  "description": "Core terminology, definitions, and foundational concepts of Statistics and Probability (Frequency Tables & Measures of Dispersion).",
+                  "learningObjectives": "Define terminology and fundamental laws of Statistics and Probability (Frequency Tables & Measures of Dispersion).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_math_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Statistics and Probability (Frequency Tables & Measures of Dispersion).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_math_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Statistics and Probability (Frequency Tables & Measures of Dispersion).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_math_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_math_ch8",
+              "name": "Matrices and Determinants",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ng_waec_math_ch2"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Matrices and Determinants.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Matrices and Determinants.",
+                "Solve standard curriculum problems and analyze worked exam questions for Matrices and Determinants."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_math_ch8_fnd",
+                  "title": "Foundations & Principles of Matrices and Determinants",
+                  "description": "Core terminology, definitions, and foundational concepts of Matrices and Determinants.",
+                  "learningObjectives": "Define terminology and fundamental laws of Matrices and Determinants.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_math_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Matrices and Determinants.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_math_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Matrices and Determinants.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_math_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_math_ch9",
+              "name": "Introductory Differential and Integral Calculus",
+              "topic": "Calculus",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ng_waec_math_ch2"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.waecdirect.org",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Introductory Differential and Integral Calculus.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Introductory Differential and Integral Calculus.",
+                "Solve standard curriculum problems and analyze worked exam questions for Introductory Differential and Integral Calculus."
+              ],
+              "topics": [
+                {
+                  "id": "ng_waec_math_ch9_fnd",
+                  "title": "Foundations & Principles of Introductory Differential and Integral Calculus",
+                  "description": "Core terminology, definitions, and foundational concepts of Introductory Differential and Integral Calculus.",
+                  "learningObjectives": "Define terminology and fundamental laws of Introductory Differential and Integral Calculus.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ng_waec_math_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Introductory Differential and Integral Calculus.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ng_waec_math_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Introductory Differential and Integral Calculus.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ng_waec_math_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ]
+        },
+        {
+          "id": "ng_jss_core",
+          "name": "Junior Secondary Core (English, Math, Basic Science, Tech & Social Studies — JSS 1–3)",
+          "code": "NERDC-JSS",
+          "category": "stem",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "JSS 1-3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nerdc.gov.ng",
+          "description": "NERDC Junior Secondary (BECE) foundation across English Studies, Math, Basic Science, Basic Technology, Business & Civic Education.",
+          "chapters": [
+            {
+              "conceptId": "ng_jss_math_sci",
+              "name": "JSS Mathematics, Basic Science & Basic Technology (JSS 1–3)",
+              "topic": "JSS STEM",
+              "gradeIds": [
+                "JSS 1-3"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Solve algebraic equations, mensuration, matter/energy, and technical drawing basics."
+              ],
+              "topics": [
+                "Number Bases, Algebra & Geometry",
+                "Living Things, Matter & Energy",
+                "Basic Technology & ICT"
+              ]
+            },
+            {
+              "conceptId": "ng_jss_hum_bus",
+              "name": "JSS English Studies, Civic Education & Business Studies (JSS 1–3)",
+              "topic": "JSS Humanities",
+              "gradeIds": [
+                "JSS 1-3"
+              ],
+              "difficulty": 0.35,
+              "number": 2,
+              "learningObjectives": [
+                "Develop grammar/comprehension, civic rights, and introductory bookkeeping/commerce."
+              ],
+              "topics": [
+                "English Grammar & Comprehension",
+                "Civic & Social Studies",
+                "Business Studies & Bookkeeping"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ng_waec_english",
+          "name": "English Language (Compulsory — WASSCE & JAMB)",
+          "code": "WAEC-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.waecdirect.org",
+          "description": "Compulsory Senior Secondary English: Essay & Letter Writing, Comprehension, Summary, Lexis & Structure, and Oral English.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_eng_1",
+              "name": "Lexis & Structure, Comprehension, Summary & Oral English (Phonetics)",
+              "topic": "English Language",
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Master concord, idioms, stress/vowel sounds, summary writing, and WAEC essays."
+              ],
+              "topics": [
+                "Essay, Formal Letter & Speech Writing",
+                "Comprehension & Summary Skills",
+                "Lexis, Structure & Oral English (Vowels/Consonants/Stress)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ng_waec_civic",
+          "name": "Civic Education / Citizenship & Heritage Studies (Compulsory)",
+          "code": "WAEC-CIV",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nerdc.gov.ng",
+          "description": "Compulsory Nigerian Senior Secondary Civic Education: Citizenship, Human Rights, Democracy, Rule of Law & National Values.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_civ_1",
+              "name": "Values, Citizenship, Human Rights, Democracy & Rule of Law",
+              "topic": "Civic Education",
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Explain fundamental human rights, arms of government, civic duties, and anti-corruption."
+              ],
+              "topics": [
+                "National Values & Citizenship",
+                "Human Rights & Rule of Law",
+                "Representative Democracy & Public Service"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ng_waec_chem",
+          "name": "Chemistry (WASSCE & JAMB UTME)",
+          "code": "WAEC-CHEM",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": "Science",
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.waecdirect.org",
+          "description": "Particulate Nature, Stoichiometry, Gas Laws, Chemical Bonding, Kinetics, Equilibrium, Electrochemistry & Organic Chemistry.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_chem_1",
+              "name": "Stoichiometry, Gas Laws, Atomic Structure, Bonding & Acids/Bases",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "SS 1",
+                "SS 2"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Apply Boyle/Charles/Ideal Gas laws, Faraday's laws, and volumetric titration calculations."
+              ],
+              "topics": [
+                "Separating Techniques & Stoichiometry",
+                "Gas Laws & Chemical Bonding",
+                "Acids, Bases, Salts & Volumetric Analysis"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_chem_2",
+              "name": "Electrochemistry, Kinetics, Equilibrium, Metals & Organic Chemistry",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.6,
+              "number": 2,
+              "learningObjectives": [
+                "Balance redox reactions, calculate Kc/pH, and classify alkanes, alkenes, alkanols & alkanoates."
+              ],
+              "topics": [
+                "Redox & Electrolysis (Faraday's Laws)",
+                "Chemical Equilibrium & Rates",
+                "Hydrocarbons, Alkanols & Esters"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ng_waec_bio",
+          "name": "Biology (WASSCE & JAMB UTME)",
+          "code": "WAEC-BIO",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": "Science",
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.waecdirect.org",
+          "description": "Classification, Cell Structure, Plant/Animal Nutrition, Transport, Respiration, Homeostasis, Ecology & Genetics.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_bio_1",
+              "name": "Cell Organisation, Nutrition, Transport, Respiration & Ecology",
+              "topic": "Biology",
+              "gradeIds": [
+                "SS 1",
+                "SS 2"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Explain osmosis/diffusion, photosynthesis, mammalian heart, and ecological pyramids."
+              ],
+              "topics": [
+                "Classification & Cell Biology",
+                "Plant & Animal Physiology",
+                "Ecological Concepts & Nutrient Cycles"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_bio_2",
+              "name": "Coordination, Reproduction, Genetics, Variation & Evolution",
+              "topic": "Biology",
+              "gradeIds": [
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Solve Mendelian/sex-linked inheritance crosses and explain nervous/hormonal regulation."
+              ],
+              "topics": [
+                "Nervous & Endocrine Coordination",
+                "Genetics & Heredity",
+                "Adaptation & Evolution"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ng_waec_further_math",
+          "name": "Further Mathematics (WASSCE)",
+          "code": "WAEC-FMATH",
+          "category": "mathematics",
+          "requirement": "elective",
+          "stream": "Science",
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.waecdirect.org",
+          "description": "Indices/Logarithms, Polynomials, Matrices, Calculus, Mechanics (Dynamics/Statics) & Probability Distributions.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_fmath_1",
+              "name": "Polynomials, Matrices, Differentiation, Integration, Mechanics & Probability",
+              "topic": "Further Math",
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Apply calculus to kinematics, binomial/Poisson distributions, and vector mechanics."
+              ],
+              "topics": [
+                "Quadratics, Polynomials & Matrices",
+                "Calculus & Coordinate Geometry",
+                "Vectors, Mechanics & Probability"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ng_waec_econ",
+          "name": "Economics (WASSCE & JAMB)",
+          "code": "WAEC-ECON",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Business & Humanities",
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.waecdirect.org",
+          "description": "Tools of Economic Analysis, Demand/Supply, Production, Market Structures, National Income, Money, Banking & International Trade.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_econ_1",
+              "name": "Demand/Supply, Elasticity, Production, Cost Curves & Market Structures",
+              "topic": "Economics",
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Calculate elasticity coefficients, marginal product, and compare perfect vs monopoly firms."
+              ],
+              "topics": [
+                "Basic Economic Concepts & Tools",
+                "Demand, Supply & Elasticity",
+                "Production, Revenue & Market Structures"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_econ_2",
+              "name": "National Income, Money & Banking, Public Finance & ECOWAS/Trade",
+              "topic": "Economics",
+              "gradeIds": [
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze inflation, CBN monetary policy, balance of payments, and West African trade."
+              ],
+              "topics": [
+                "National Income Accounting",
+                "Money, Inflation & Central Banking",
+                "International Trade & Economic Development"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ng_waec_acct_comm",
+          "name": "Financial Accounting & Commerce (WASSCE)",
+          "code": "WAEC-ACC-COM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Business",
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.waecdirect.org",
+          "description": "Double Entry, Cash Book, Trial Balance, Final Accounts, Partnerships, Company Accounts, Trade & Banking.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_acc_1",
+              "name": "Final Accounts, Control Accounts, Partnerships, NPO & Company Accounts",
+              "topic": "Financial Accounting",
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare adjusted trading/profit & loss accounts, control accounts, and partnership appropriations."
+              ],
+              "topics": [
+                "Double Entry, Cash Book & BRS",
+                "Adjustments, Depreciation & Final Accounts",
+                "Partnerships, NPO & Company Accounts"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_com_1",
+              "name": "Home & Foreign Trade, Banking, Insurance, Transport & Communication",
+              "topic": "Commerce",
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Explain channels of distribution, documents in foreign trade, and commercial banking."
+              ],
+              "topics": [
+                "Occupation, Production & Trade",
+                "Business Units & Stock Exchange",
+                "Banking, Insurance & Consumer Protection"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ng_waec_gov_lit",
+          "name": "Government, Literature-in-English, History & Geography",
+          "code": "WAEC-HUM",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": "Humanities",
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.waecdirect.org",
+          "description": "Political Concepts, Nigerian Constitutional Development, African/Non-African Prose, Drama & Poetry, and Geography.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_gov_1",
+              "name": "Political Concepts, Federalism, Nigerian Constitutional History & ECOWAS/AU",
+              "topic": "Government",
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Trace pre-colonial administration, Clifford-to-1999 Constitutions, and ECOWAS/AU/UN roles."
+              ],
+              "topics": [
+                "Basic Concepts & Systems of Government",
+                "Nigerian Constitutional Development",
+                "Public Administration & Foreign Policy"
+              ]
+            },
+            {
+              "conceptId": "ng_waec_lit_1",
+              "name": "Literary Appreciation, African & Non-African Drama, Prose and Poetry",
+              "topic": "Literature-in-English",
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze dramatic irony, themes, characterization, and poetic devices across set texts."
+              ],
+              "topics": [
+                "Literary Terms & Unseen Appreciation",
+                "African & Non-African Prose & Drama",
+                "African & Non-African Poetry"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ng_waec_cs_agric",
+          "name": "Computer Studies / Digital Technologies & Agricultural Science",
+          "code": "WAEC-CS-AGR",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "SS 1",
+            "SS 2",
+            "SS 3"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://nerdc.gov.ng",
+          "description": "Computer Hardware, Logic Gates, Networking, BASIC/Python Programming, Databases & Agricultural Science.",
+          "chapters": [
+            {
+              "conceptId": "ng_waec_cs_1",
+              "name": "Computer Architecture, Logic Gates, Networking, Programming & Databases",
+              "topic": "Computer Studies",
+              "gradeIds": [
+                "SS 1",
+                "SS 2",
+                "SS 3"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Trace logic gates, explain OSI networking, and write structured programs & SQL."
+              ],
+              "topics": [
+                "Hardware, Logic Gates & Memory",
+                "Networking, Internet & Security",
+                "Programming, Databases & Agrotech"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "JSS 1-3",
+          "label": "Junior Secondary (JSS 1–3 / BECE)",
+          "shortLabel": "JSS 1–3",
+          "stageName": "Junior Secondary",
+          "sortOrder": 7
+        },
+        {
+          "id": "SS 1",
+          "label": "Senior Secondary 1 (SS 1)",
+          "shortLabel": "SS 1",
+          "stageName": "Senior Secondary",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "SS 2",
+          "label": "Senior Secondary 2 (SS 2)",
+          "shortLabel": "SS 2",
+          "stageName": "Senior Secondary",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "SS 3",
+          "label": "Senior Secondary 3 (WASSCE & JAMB UTME)",
+          "shortLabel": "SS 3 (WAEC)",
+          "stageName": "Senior Secondary",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

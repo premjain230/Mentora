@@ -1,0 +1,2337 @@
+{
+  "countryCode": "IE",
+  "countryName": "Ireland",
+  "tracks": [
+    {
+      "id": "ie_ncca_primary_jc",
+      "countryCode": "IE",
+      "name": "Ireland NCCA Primary & Junior Cycle (1st–3rd Year)",
+      "shortName": "NCCA Primary & Junior Cycle",
+      "slug": "ireland-ncca-junior-cycle",
+      "authorityType": "national_curriculum",
+      "description": "Irish Primary Curriculum and NCCA Junior Cycle (1st–3rd Year) across compulsory English, Gaeilge, Mathematics, History, Geography, Science & options.",
+      "officialUrl": "https://curriculumonline.ie",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-IE",
+        "ga-IE"
+      ],
+      "regionalConventions": {
+        "locale": "en-IE",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "€",
+        "currencyCode": "EUR",
+        "mathTerminology": {
+          "divisionOfOperations": "BIMDAS",
+          "slope": "slope",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Higher & Ordinary Level SEC examination papers with graded marking schemes (H1–H8 / O1–O8)."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Cycle",
+        "gradeLabel": "Year",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Strand",
+        "lessonLabel": "Learning Outcome"
+      },
+      "grades": [
+        {
+          "id": "Primary (1st-6th Class)",
+          "label": "Primary School (1st–6th Class)",
+          "shortLabel": "Primary",
+          "stageName": "Primary",
+          "sortOrder": 1
+        },
+        {
+          "id": "Junior Cycle (1st-3rd Year)",
+          "label": "Junior Cycle (1st–3rd Year)",
+          "shortLabel": "Junior Cycle",
+          "stageName": "Junior Cycle",
+          "sortOrder": 7
+        }
+      ],
+      "subjects": [
+        {
+          "id": "ie_jc_eng",
+          "name": "English (Primary & Junior Cycle)",
+          "code": "NCCA-JC-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Primary (1st-6th Class)",
+            "Junior Cycle (1st-3rd Year)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Oral language, reading comprehension, literary analysis (novel, drama, poetry) & writing.",
+          "chapters": [
+            {
+              "conceptId": "ie_jc_eng_1",
+              "name": "Reading, Literary Genres, Media Literacy & Writing Skills",
+              "topic": "English",
+              "gradeIds": [
+                "Primary (1st-6th Class)",
+                "Junior Cycle (1st-3rd Year)"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze Shakespearean/modern drama, poetry, and compose narrative/argumentative pieces."
+              ],
+              "topics": [
+                "Grammar & Comprehension",
+                "Novel, Drama & Poetry",
+                "Persuasive & Creative Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_jc_gaeilge",
+          "name": "Gaeilge (Irish — Compulsory T1 / T2)",
+          "code": "NCCA-JC-GAE",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Primary (1st-6th Class)",
+            "Junior Cycle (1st-3rd Year)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Compulsory Irish language: Gramadach, Léamhthuiscint, Cluastuiscint & Litríocht.",
+          "chapters": [
+            {
+              "conceptId": "ie_jc_gae_1",
+              "name": "Gramadach, Briathra, Léamhthuiscint & Scríbhneoireacht (Gaeilge)",
+              "topic": "Gaeilge",
+              "gradeIds": [
+                "Primary (1st-6th Class)",
+                "Junior Cycle (1st-3rd Year)"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Conjugate aimsir chaite/láithreach/fháistineach verbs and analyze prose/poetry."
+              ],
+              "topics": [
+                "Aimsir Chaite, Láithreach & Fháistineach",
+                "Tuiseal Ginideach & Réamhfhocail",
+                "Léamhthuiscint & Litríocht"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_jc_math",
+          "name": "Mathematics (Primary & Junior Cycle)",
+          "code": "NCCA-JC-MATH",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Primary (1st-6th Class)",
+            "Junior Cycle (1st-3rd Year)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Unifying Strand, Number (BIMDAS), Geometry & Trigonometry, Algebra & Functions, Statistics & Probability.",
+          "chapters": [
+            {
+              "conceptId": "ie_jc_math_1",
+              "name": "Number, Algebra, Coordinate Geometry, Trigonometry & Statistics",
+              "topic": "Mathematics",
+              "gradeIds": [
+                "Primary (1st-6th Class)",
+                "Junior Cycle (1st-3rd Year)"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Solve linear/quadratic equations, Pythagoras/SOHCAHTOA, and probability experiments."
+              ],
+              "topics": [
+                "BIMDAS, Fractions & Sets",
+                "Algebra, Linear & Quadratic Graphs",
+                "Geometry, Trigonometry & Probability"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_jc_science",
+          "name": "Science (Nature of Science, Physical, Chemical, Biological & Earth/Space)",
+          "code": "NCCA-JC-SCI",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Primary (1st-6th Class)",
+            "Junior Cycle (1st-3rd Year)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Junior Cycle Science across all 5 NCCA strands.",
+          "chapters": [
+            {
+              "conceptId": "ie_jc_sci_1",
+              "name": "Earth & Space, Chemical World, Physical World & Biological World",
+              "topic": "Science",
+              "gradeIds": [
+                "Primary (1st-6th Class)",
+                "Junior Cycle (1st-3rd Year)"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Investigate cells, atomic structure, acids/bases, density/circuits, and solar/carbon cycles."
+              ],
+              "topics": [
+                "Biological World: Cells, Ecology & Genetics",
+                "Chemical World: Atoms, Reactions & pH",
+                "Physical World & Earth/Space"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_jc_hist_geog",
+          "name": "History & Geography (Compulsory Junior Cycle)",
+          "code": "NCCA-JC-HG",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "Primary (1st-6th Class)",
+            "Junior Cycle (1st-3rd Year)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Nature of History, Irish & European/Wider World History, Physical/Human Geography & Sustainability.",
+          "chapters": [
+            {
+              "conceptId": "ie_jc_hist_1",
+              "name": "Irish History (1912–Present), European Revolutions & WWII/Cold War",
+              "topic": "History",
+              "gradeIds": [
+                "Primary (1st-6th Class)",
+                "Junior Cycle (1st-3rd Year)"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze primary sources from 1916 Rising, Independence, Renaissance, and 20th-century Europe."
+              ],
+              "topics": [
+                "Historian's Craft & Ancient/Medieval Ireland",
+                "1916 Rising, War of Independence & Modern Ireland",
+                "European Revolutions & Cold War"
+              ]
+            },
+            {
+              "conceptId": "ie_jc_geog_1",
+              "name": "Plate Tectonics, Rivers, Glaciation, OS Maps & Urbanisation",
+              "topic": "Geography",
+              "gradeIds": [
+                "Primary (1st-6th Class)",
+                "Junior Cycle (1st-3rd Year)"
+              ],
+              "difficulty": 0.4,
+              "number": 2,
+              "learningObjectives": [
+                "Read Irish Discovery Series OS maps and explain fluvial, glacial, and tectonic landforms."
+              ],
+              "topics": [
+                "Tectonics, Rocks & Karst/Burren",
+                "Rivers, Coasts & Glaciation",
+                "OS Maps, Population & Climate"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_jc_bus_mfl",
+          "name": "Business Studies, Modern Languages (French/Spanish/German) & Wellbeing",
+          "code": "NCCA-JC-OPT",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "Junior Cycle (1st-3rd Year)"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Personal Finance, Enterprise, Final Accounts, French/Spanish/German & CSPE/SPHE Wellbeing.",
+          "chapters": [
+            {
+              "conceptId": "ie_jc_bus_1",
+              "name": "Personal Finance, Analysed Cash Books, Final Accounts & Enterprise",
+              "topic": "Business Studies",
+              "gradeIds": [
+                "Junior Cycle (1st-3rd Year)"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare household budgets, analysed cash books, and income/balance statements."
+              ],
+              "topics": [
+                "Personal Finance & Consumer Rights",
+                "Enterprise & Marketing",
+                "Bookkeeping & Final Accounts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ie_leaving_cert",
+      "countryCode": "IE",
+      "name": "Ireland NCCA & SEC Leaving Certificate",
+      "shortName": "Leaving Certificate",
+      "slug": "leaving-certificate-ireland",
+      "authorityType": "qualification_pathway",
+      "description": "Senior Cycle curriculum by NCCA and State Examinations Commission (SEC) Leaving Certificate examination.",
+      "officialUrl": "https://curriculumonline.ie",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-IE",
+        "ga-IE"
+      ],
+      "regionalConventions": {
+        "locale": "en-IE",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "€",
+        "currencyCode": "EUR",
+        "mathTerminology": {
+          "divisionOfOperations": "BIMDAS",
+          "slope": "slope",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Higher & Ordinary Level SEC examination papers with graded marking schemes (H1–H8 / O1–O8)."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Cycle",
+        "gradeLabel": "Year (5th & 6th Year)",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Strand / Unit",
+        "lessonLabel": "Learning Outcome"
+      },
+      "subjects": [
+        {
+          "id": "ie_lc_phys",
+          "name": "Physics (Leaving Certificate)",
+          "code": "IE-LC-PHYS",
+          "category": "stem",
+          "requirement": "elective",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.curriculumonline.ie",
+          "description": "State Examinations Commission Leaving Certificate Higher Level Physics.",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_phys_ch1",
+              "name": "Linear Motion, Velocity, Acceleration, and Momentum",
+              "topic": "Physics",
+              "difficulty": 0.4,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Linear Motion, Velocity, Acceleration, and Momentum.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Linear Motion, Velocity, Acceleration, and Momentum.",
+                "Solve standard curriculum problems and analyze worked exam questions for Linear Motion, Velocity, Acceleration, and Momentum."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch1_fnd",
+                  "title": "Foundations & Principles of Linear Motion, Velocity, Acceleration, and Momentum",
+                  "description": "Core terminology, definitions, and foundational concepts of Linear Motion, Velocity, Acceleration, and Momentum.",
+                  "learningObjectives": "Define terminology and fundamental laws of Linear Motion, Velocity, Acceleration, and Momentum.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Linear Motion, Velocity, Acceleration, and Momentum.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Linear Motion, Velocity, Acceleration, and Momentum.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch2",
+              "name": "Forces, Newton's Laws, Gravity, and Friction",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ie_lc_phys_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Forces, Newton's Laws, Gravity, and Friction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Forces, Newton's Laws, Gravity, and Friction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Forces, Newton's Laws, Gravity, and Friction."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch2_fnd",
+                  "title": "Foundations & Principles of Forces, Newton's Laws, Gravity, and Friction",
+                  "description": "Core terminology, definitions, and foundational concepts of Forces, Newton's Laws, Gravity, and Friction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Forces, Newton's Laws, Gravity, and Friction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Forces, Newton's Laws, Gravity, and Friction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Forces, Newton's Laws, Gravity, and Friction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch3",
+              "name": "Work, Energy, Power, and Conservation of Energy",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ie_lc_phys_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Work, Energy, Power, and Conservation of Energy.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Work, Energy, Power, and Conservation of Energy.",
+                "Solve standard curriculum problems and analyze worked exam questions for Work, Energy, Power, and Conservation of Energy."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch3_fnd",
+                  "title": "Foundations & Principles of Work, Energy, Power, and Conservation of Energy",
+                  "description": "Core terminology, definitions, and foundational concepts of Work, Energy, Power, and Conservation of Energy.",
+                  "learningObjectives": "Define terminology and fundamental laws of Work, Energy, Power, and Conservation of Energy.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Work, Energy, Power, and Conservation of Energy.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Work, Energy, Power, and Conservation of Energy.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch4",
+              "name": "Circular Motion, Centripetal Force, and Gravitation",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ie_lc_phys_ch2"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Circular Motion, Centripetal Force, and Gravitation.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Circular Motion, Centripetal Force, and Gravitation.",
+                "Solve standard curriculum problems and analyze worked exam questions for Circular Motion, Centripetal Force, and Gravitation."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch4_fnd",
+                  "title": "Foundations & Principles of Circular Motion, Centripetal Force, and Gravitation",
+                  "description": "Core terminology, definitions, and foundational concepts of Circular Motion, Centripetal Force, and Gravitation.",
+                  "learningObjectives": "Define terminology and fundamental laws of Circular Motion, Centripetal Force, and Gravitation.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Circular Motion, Centripetal Force, and Gravitation.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Circular Motion, Centripetal Force, and Gravitation.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch5",
+              "name": "Temperature, Heat Capacity, Latent Heat, and Heat Transfer",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Temperature, Heat Capacity, Latent Heat, and Heat Transfer.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Temperature, Heat Capacity, Latent Heat, and Heat Transfer.",
+                "Solve standard curriculum problems and analyze worked exam questions for Temperature, Heat Capacity, Latent Heat, and Heat Transfer."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch5_fnd",
+                  "title": "Foundations & Principles of Temperature, Heat Capacity, Latent Heat, and Heat Transfer",
+                  "description": "Core terminology, definitions, and foundational concepts of Temperature, Heat Capacity, Latent Heat, and Heat Transfer.",
+                  "learningObjectives": "Define terminology and fundamental laws of Temperature, Heat Capacity, Latent Heat, and Heat Transfer.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Temperature, Heat Capacity, Latent Heat, and Heat Transfer.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Temperature, Heat Capacity, Latent Heat, and Heat Transfer.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch6",
+              "name": "Wave Motion, Vibrations, Resonance, and Sound",
+              "topic": "Physics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Wave Motion, Vibrations, Resonance, and Sound.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Wave Motion, Vibrations, Resonance, and Sound.",
+                "Solve standard curriculum problems and analyze worked exam questions for Wave Motion, Vibrations, Resonance, and Sound."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch6_fnd",
+                  "title": "Foundations & Principles of Wave Motion, Vibrations, Resonance, and Sound",
+                  "description": "Core terminology, definitions, and foundational concepts of Wave Motion, Vibrations, Resonance, and Sound.",
+                  "learningObjectives": "Define terminology and fundamental laws of Wave Motion, Vibrations, Resonance, and Sound.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Wave Motion, Vibrations, Resonance, and Sound.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Wave Motion, Vibrations, Resonance, and Sound.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch7",
+              "name": "Light: Reflection, Refraction, Lenses, and Optical Instruments",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ie_lc_phys_ch6"
+              ],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Light: Reflection, Refraction, Lenses, and Optical Instruments.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Light: Reflection, Refraction, Lenses, and Optical Instruments.",
+                "Solve standard curriculum problems and analyze worked exam questions for Light: Reflection, Refraction, Lenses, and Optical Instruments."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch7_fnd",
+                  "title": "Foundations & Principles of Light: Reflection, Refraction, Lenses, and Optical Instruments",
+                  "description": "Core terminology, definitions, and foundational concepts of Light: Reflection, Refraction, Lenses, and Optical Instruments.",
+                  "learningObjectives": "Define terminology and fundamental laws of Light: Reflection, Refraction, Lenses, and Optical Instruments.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Light: Reflection, Refraction, Lenses, and Optical Instruments.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Light: Reflection, Refraction, Lenses, and Optical Instruments.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch8",
+              "name": "Wave Nature of Light: Interference, Diffraction, and Polarization",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ie_lc_phys_ch7"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Wave Nature of Light: Interference, Diffraction, and Polarization.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Wave Nature of Light: Interference, Diffraction, and Polarization.",
+                "Solve standard curriculum problems and analyze worked exam questions for Wave Nature of Light: Interference, Diffraction, and Polarization."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch8_fnd",
+                  "title": "Foundations & Principles of Wave Nature of Light: Interference, Diffraction, and Polarization",
+                  "description": "Core terminology, definitions, and foundational concepts of Wave Nature of Light: Interference, Diffraction, and Polarization.",
+                  "learningObjectives": "Define terminology and fundamental laws of Wave Nature of Light: Interference, Diffraction, and Polarization.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Wave Nature of Light: Interference, Diffraction, and Polarization.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Wave Nature of Light: Interference, Diffraction, and Polarization.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch9",
+              "name": "Static Electricity, Coulomb's Law, and Electric Fields",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Static Electricity, Coulomb's Law, and Electric Fields.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Static Electricity, Coulomb's Law, and Electric Fields.",
+                "Solve standard curriculum problems and analyze worked exam questions for Static Electricity, Coulomb's Law, and Electric Fields."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch9_fnd",
+                  "title": "Foundations & Principles of Static Electricity, Coulomb's Law, and Electric Fields",
+                  "description": "Core terminology, definitions, and foundational concepts of Static Electricity, Coulomb's Law, and Electric Fields.",
+                  "learningObjectives": "Define terminology and fundamental laws of Static Electricity, Coulomb's Law, and Electric Fields.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Static Electricity, Coulomb's Law, and Electric Fields.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Static Electricity, Coulomb's Law, and Electric Fields.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch10",
+              "name": "Current Electricity, Potential Difference, Resistance, and DC Circuits",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ie_lc_phys_ch9"
+              ],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Current Electricity, Potential Difference, Resistance, and DC Circuits.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Current Electricity, Potential Difference, Resistance, and DC Circuits.",
+                "Solve standard curriculum problems and analyze worked exam questions for Current Electricity, Potential Difference, Resistance, and DC Circuits."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch10_fnd",
+                  "title": "Foundations & Principles of Current Electricity, Potential Difference, Resistance, and DC Circuits",
+                  "description": "Core terminology, definitions, and foundational concepts of Current Electricity, Potential Difference, Resistance, and DC Circuits.",
+                  "learningObjectives": "Define terminology and fundamental laws of Current Electricity, Potential Difference, Resistance, and DC Circuits.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Current Electricity, Potential Difference, Resistance, and DC Circuits.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Current Electricity, Potential Difference, Resistance, and DC Circuits.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch11",
+              "name": "Semiconductors and Semiconductor Devices",
+              "topic": "Physics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ie_lc_phys_ch10"
+              ],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Semiconductors and Semiconductor Devices.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Semiconductors and Semiconductor Devices.",
+                "Solve standard curriculum problems and analyze worked exam questions for Semiconductors and Semiconductor Devices."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch11_fnd",
+                  "title": "Foundations & Principles of Semiconductors and Semiconductor Devices",
+                  "description": "Core terminology, definitions, and foundational concepts of Semiconductors and Semiconductor Devices.",
+                  "learningObjectives": "Define terminology and fundamental laws of Semiconductors and Semiconductor Devices.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Semiconductors and Semiconductor Devices.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Semiconductors and Semiconductor Devices.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch12",
+              "name": "Magnetic Fields, Electromagnetic Induction, and AC",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ie_lc_phys_ch10"
+              ],
+              "number": 12,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Magnetic Fields, Electromagnetic Induction, and AC.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Magnetic Fields, Electromagnetic Induction, and AC.",
+                "Solve standard curriculum problems and analyze worked exam questions for Magnetic Fields, Electromagnetic Induction, and AC."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch12_fnd",
+                  "title": "Foundations & Principles of Magnetic Fields, Electromagnetic Induction, and AC",
+                  "description": "Core terminology, definitions, and foundational concepts of Magnetic Fields, Electromagnetic Induction, and AC.",
+                  "learningObjectives": "Define terminology and fundamental laws of Magnetic Fields, Electromagnetic Induction, and AC.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch12_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Magnetic Fields, Electromagnetic Induction, and AC.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch12_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Magnetic Fields, Electromagnetic Induction, and AC.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch12_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch13",
+              "name": "The Electron, Thermionic Emission, and Photoelectric Effect",
+              "topic": "Physics",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ie_lc_phys_ch8"
+              ],
+              "number": 13,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of The Electron, Thermionic Emission, and Photoelectric Effect.",
+                "Apply mathematical relationships, governing laws, and scientific equations of The Electron, Thermionic Emission, and Photoelectric Effect.",
+                "Solve standard curriculum problems and analyze worked exam questions for The Electron, Thermionic Emission, and Photoelectric Effect."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch13_fnd",
+                  "title": "Foundations & Principles of The Electron, Thermionic Emission, and Photoelectric Effect",
+                  "description": "Core terminology, definitions, and foundational concepts of The Electron, Thermionic Emission, and Photoelectric Effect.",
+                  "learningObjectives": "Define terminology and fundamental laws of The Electron, Thermionic Emission, and Photoelectric Effect.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch13_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for The Electron, Thermionic Emission, and Photoelectric Effect.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch13_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for The Electron, Thermionic Emission, and Photoelectric Effect.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch13_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch14",
+              "name": "X-Rays, Radioactivity, Half-Life, and Nuclear Energy",
+              "topic": "Physics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ie_lc_phys_ch13"
+              ],
+              "number": 14,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of X-Rays, Radioactivity, Half-Life, and Nuclear Energy.",
+                "Apply mathematical relationships, governing laws, and scientific equations of X-Rays, Radioactivity, Half-Life, and Nuclear Energy.",
+                "Solve standard curriculum problems and analyze worked exam questions for X-Rays, Radioactivity, Half-Life, and Nuclear Energy."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch14_fnd",
+                  "title": "Foundations & Principles of X-Rays, Radioactivity, Half-Life, and Nuclear Energy",
+                  "description": "Core terminology, definitions, and foundational concepts of X-Rays, Radioactivity, Half-Life, and Nuclear Energy.",
+                  "learningObjectives": "Define terminology and fundamental laws of X-Rays, Radioactivity, Half-Life, and Nuclear Energy.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch14_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for X-Rays, Radioactivity, Half-Life, and Nuclear Energy.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch14_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for X-Rays, Radioactivity, Half-Life, and Nuclear Energy.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch14_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_phys_ch15",
+              "name": "Particle Physics (Fundamental Particles, Quarks, Leptons & Accelerators)",
+              "topic": "Physics",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ie_lc_phys_ch14"
+              ],
+              "number": 15,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Particle Physics (Fundamental Particles, Quarks, Leptons & Accelerators).",
+                "Apply mathematical relationships, governing laws, and scientific equations of Particle Physics (Fundamental Particles, Quarks, Leptons & Accelerators).",
+                "Solve standard curriculum problems and analyze worked exam questions for Particle Physics (Fundamental Particles, Quarks, Leptons & Accelerators)."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_phys_ch15_fnd",
+                  "title": "Foundations & Principles of Particle Physics (Fundamental Particles, Quarks, Leptons & Accelerators)",
+                  "description": "Core terminology, definitions, and foundational concepts of Particle Physics (Fundamental Particles, Quarks, Leptons & Accelerators).",
+                  "learningObjectives": "Define terminology and fundamental laws of Particle Physics (Fundamental Particles, Quarks, Leptons & Accelerators).",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_phys_ch15_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Particle Physics (Fundamental Particles, Quarks, Leptons & Accelerators).",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_phys_ch15_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Particle Physics (Fundamental Particles, Quarks, Leptons & Accelerators).",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_phys_ch15_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ]
+        },
+        {
+          "id": "ie_lc_math",
+          "name": "Mathematics (Leaving Certificate Higher Level)",
+          "code": "IE-LC-MATH",
+          "category": "stem",
+          "requirement": "mandatory",
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://www.curriculumonline.ie",
+          "description": "State Examinations Commission Leaving Certificate Higher Level Mathematics.",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_math_ch1",
+              "name": "Number Systems, Indices, Surds, and Complex Numbers",
+              "topic": "Mathematics",
+              "difficulty": 0.45,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 1,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Number Systems, Indices, Surds, and Complex Numbers.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Number Systems, Indices, Surds, and Complex Numbers.",
+                "Solve standard curriculum problems and analyze worked exam questions for Number Systems, Indices, Surds, and Complex Numbers."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch1_fnd",
+                  "title": "Foundations & Principles of Number Systems, Indices, Surds, and Complex Numbers",
+                  "description": "Core terminology, definitions, and foundational concepts of Number Systems, Indices, Surds, and Complex Numbers.",
+                  "learningObjectives": "Define terminology and fundamental laws of Number Systems, Indices, Surds, and Complex Numbers.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch1_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Number Systems, Indices, Surds, and Complex Numbers.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch1_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Number Systems, Indices, Surds, and Complex Numbers.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch1_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch2",
+              "name": "Algebra: Polynomials, Equations, Inequalities & Partial Fractions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ie_lc_math_ch1"
+              ],
+              "number": 2,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Algebra: Polynomials, Equations, Inequalities & Partial Fractions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Algebra: Polynomials, Equations, Inequalities & Partial Fractions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Algebra: Polynomials, Equations, Inequalities & Partial Fractions."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch2_fnd",
+                  "title": "Foundations & Principles of Algebra: Polynomials, Equations, Inequalities & Partial Fractions",
+                  "description": "Core terminology, definitions, and foundational concepts of Algebra: Polynomials, Equations, Inequalities & Partial Fractions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Algebra: Polynomials, Equations, Inequalities & Partial Fractions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch2_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Algebra: Polynomials, Equations, Inequalities & Partial Fractions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch2_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Algebra: Polynomials, Equations, Inequalities & Partial Fractions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch2_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch3",
+              "name": "Functions, Graphs, and Transformations",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ie_lc_math_ch2"
+              ],
+              "number": 3,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Functions, Graphs, and Transformations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Functions, Graphs, and Transformations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Functions, Graphs, and Transformations."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch3_fnd",
+                  "title": "Foundations & Principles of Functions, Graphs, and Transformations",
+                  "description": "Core terminology, definitions, and foundational concepts of Functions, Graphs, and Transformations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Functions, Graphs, and Transformations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch3_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Functions, Graphs, and Transformations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch3_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Functions, Graphs, and Transformations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch3_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch4",
+              "name": "Sequences, Series, and Mathematical Induction",
+              "topic": "Mathematics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ie_lc_math_ch1"
+              ],
+              "number": 4,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Sequences, Series, and Mathematical Induction.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Sequences, Series, and Mathematical Induction.",
+                "Solve standard curriculum problems and analyze worked exam questions for Sequences, Series, and Mathematical Induction."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch4_fnd",
+                  "title": "Foundations & Principles of Sequences, Series, and Mathematical Induction",
+                  "description": "Core terminology, definitions, and foundational concepts of Sequences, Series, and Mathematical Induction.",
+                  "learningObjectives": "Define terminology and fundamental laws of Sequences, Series, and Mathematical Induction.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch4_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Sequences, Series, and Mathematical Induction.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch4_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Sequences, Series, and Mathematical Induction.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch4_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch5",
+              "name": "Financial Mathematics: Compound Interest, Amortization & Pensions",
+              "topic": "Mathematics",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [
+                "ie_lc_math_ch4"
+              ],
+              "number": 5,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 45,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Financial Mathematics: Compound Interest, Amortization & Pensions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Financial Mathematics: Compound Interest, Amortization & Pensions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Financial Mathematics: Compound Interest, Amortization & Pensions."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch5_fnd",
+                  "title": "Foundations & Principles of Financial Mathematics: Compound Interest, Amortization & Pensions",
+                  "description": "Core terminology, definitions, and foundational concepts of Financial Mathematics: Compound Interest, Amortization & Pensions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Financial Mathematics: Compound Interest, Amortization & Pensions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch5_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Financial Mathematics: Compound Interest, Amortization & Pensions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch5_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Financial Mathematics: Compound Interest, Amortization & Pensions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch5_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch6",
+              "name": "Trigonometry: Functions, Identities, and Equations",
+              "topic": "Trigonometry",
+              "difficulty": 0.6,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 6,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 55,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Trigonometry: Functions, Identities, and Equations.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Trigonometry: Functions, Identities, and Equations.",
+                "Solve standard curriculum problems and analyze worked exam questions for Trigonometry: Functions, Identities, and Equations."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch6_fnd",
+                  "title": "Foundations & Principles of Trigonometry: Functions, Identities, and Equations",
+                  "description": "Core terminology, definitions, and foundational concepts of Trigonometry: Functions, Identities, and Equations.",
+                  "learningObjectives": "Define terminology and fundamental laws of Trigonometry: Functions, Identities, and Equations.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch6_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Trigonometry: Functions, Identities, and Equations.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch6_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Trigonometry: Functions, Identities, and Equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch6_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch7",
+              "name": "Coordinate Geometry of the Line and the Circle",
+              "topic": "Geometry",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [],
+              "number": 7,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Coordinate Geometry of the Line and the Circle.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Coordinate Geometry of the Line and the Circle.",
+                "Solve standard curriculum problems and analyze worked exam questions for Coordinate Geometry of the Line and the Circle."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch7_fnd",
+                  "title": "Foundations & Principles of Coordinate Geometry of the Line and the Circle",
+                  "description": "Core terminology, definitions, and foundational concepts of Coordinate Geometry of the Line and the Circle.",
+                  "learningObjectives": "Define terminology and fundamental laws of Coordinate Geometry of the Line and the Circle.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch7_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Coordinate Geometry of the Line and the Circle.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch7_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Coordinate Geometry of the Line and the Circle.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch7_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch8",
+              "name": "Differential Calculus: Limits, Derivatives, and Applications",
+              "topic": "Calculus",
+              "difficulty": 0.65,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ie_lc_math_ch3"
+              ],
+              "number": 8,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Differential Calculus: Limits, Derivatives, and Applications.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Differential Calculus: Limits, Derivatives, and Applications.",
+                "Solve standard curriculum problems and analyze worked exam questions for Differential Calculus: Limits, Derivatives, and Applications."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch8_fnd",
+                  "title": "Foundations & Principles of Differential Calculus: Limits, Derivatives, and Applications",
+                  "description": "Core terminology, definitions, and foundational concepts of Differential Calculus: Limits, Derivatives, and Applications.",
+                  "learningObjectives": "Define terminology and fundamental laws of Differential Calculus: Limits, Derivatives, and Applications.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch8_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Differential Calculus: Limits, Derivatives, and Applications.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch8_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Differential Calculus: Limits, Derivatives, and Applications.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch8_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch9",
+              "name": "Integral Calculus: Fundamental Theorem, Techniques, and Areas",
+              "topic": "Calculus",
+              "difficulty": 0.7,
+              "difficultyLabel": "Challenging",
+              "prerequisites": [
+                "ie_lc_math_ch8"
+              ],
+              "number": 9,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 60,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Integral Calculus: Fundamental Theorem, Techniques, and Areas.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Integral Calculus: Fundamental Theorem, Techniques, and Areas.",
+                "Solve standard curriculum problems and analyze worked exam questions for Integral Calculus: Fundamental Theorem, Techniques, and Areas."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch9_fnd",
+                  "title": "Foundations & Principles of Integral Calculus: Fundamental Theorem, Techniques, and Areas",
+                  "description": "Core terminology, definitions, and foundational concepts of Integral Calculus: Fundamental Theorem, Techniques, and Areas.",
+                  "learningObjectives": "Define terminology and fundamental laws of Integral Calculus: Fundamental Theorem, Techniques, and Areas.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch9_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Integral Calculus: Fundamental Theorem, Techniques, and Areas.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch9_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Integral Calculus: Fundamental Theorem, Techniques, and Areas.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch9_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch10",
+              "name": "Probability: Counting Principles, Binomial, and Normal Distributions",
+              "topic": "Probability",
+              "difficulty": 0.5,
+              "difficultyLabel": "Intermediate",
+              "prerequisites": [],
+              "number": 10,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Probability: Counting Principles, Binomial, and Normal Distributions.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Probability: Counting Principles, Binomial, and Normal Distributions.",
+                "Solve standard curriculum problems and analyze worked exam questions for Probability: Counting Principles, Binomial, and Normal Distributions."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch10_fnd",
+                  "title": "Foundations & Principles of Probability: Counting Principles, Binomial, and Normal Distributions",
+                  "description": "Core terminology, definitions, and foundational concepts of Probability: Counting Principles, Binomial, and Normal Distributions.",
+                  "learningObjectives": "Define terminology and fundamental laws of Probability: Counting Principles, Binomial, and Normal Distributions.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch10_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Probability: Counting Principles, Binomial, and Normal Distributions.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch10_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Probability: Counting Principles, Binomial, and Normal Distributions.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch10_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_math_ch11",
+              "name": "Statistics: Sampling, Hypothesis Testing, and Confidence Intervals",
+              "topic": "Statistics",
+              "difficulty": 0.55,
+              "difficultyLabel": "Advanced",
+              "prerequisites": [
+                "ie_lc_math_ch10"
+              ],
+              "number": 11,
+              "verificationStatus": "officially_verified",
+              "officialSource": "https://www.curriculumonline.ie",
+              "estimatedMinutes": 50,
+              "learningObjectives": [
+                "Master core conceptual principles and definitions of Statistics: Sampling, Hypothesis Testing, and Confidence Intervals.",
+                "Apply mathematical relationships, governing laws, and scientific equations of Statistics: Sampling, Hypothesis Testing, and Confidence Intervals.",
+                "Solve standard curriculum problems and analyze worked exam questions for Statistics: Sampling, Hypothesis Testing, and Confidence Intervals."
+              ],
+              "topics": [
+                {
+                  "id": "ie_lc_math_ch11_fnd",
+                  "title": "Foundations & Principles of Statistics: Sampling, Hypothesis Testing, and Confidence Intervals",
+                  "description": "Core terminology, definitions, and foundational concepts of Statistics: Sampling, Hypothesis Testing, and Confidence Intervals.",
+                  "learningObjectives": "Define terminology and fundamental laws of Statistics: Sampling, Hypothesis Testing, and Confidence Intervals.",
+                  "estimatedMinutes": 12,
+                  "visualType": "diagram",
+                  "practiceType": "conceptual"
+                },
+                {
+                  "id": "ie_lc_math_ch11_gov",
+                  "title": "Governing Laws and Formulations",
+                  "description": "Mathematical formulas, derivations, and underlying mechanisms for Statistics: Sampling, Hypothesis Testing, and Confidence Intervals.",
+                  "learningObjectives": "Apply governing formulas and calculate with standard equations.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "numerical"
+                },
+                {
+                  "id": "ie_lc_math_ch11_prb",
+                  "title": "Worked Problem Solving & Analysis",
+                  "description": "Step-by-step worked examples, exam scenarios, and calculation methods.",
+                  "learningObjectives": "Solve standard multi-step curriculum problems for Statistics: Sampling, Hypothesis Testing, and Confidence Intervals.",
+                  "estimatedMinutes": 14,
+                  "visualType": "diagram",
+                  "practiceType": "problem_solving"
+                },
+                {
+                  "id": "ie_lc_math_ch11_app",
+                  "title": "Applications, Synthesis & Review",
+                  "description": "Real-world practical context, engineering connections, and memory consolidation.",
+                  "learningObjectives": "Analyze real-world scenarios and review key takeaways.",
+                  "estimatedMinutes": 10,
+                  "visualType": "diagram",
+                  "practiceType": "application"
+                }
+              ],
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ]
+            }
+          ],
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ]
+        },
+        {
+          "id": "ie_lc_english",
+          "name": "English (Leaving Certificate Higher & Ordinary Level)",
+          "code": "SEC-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Compulsory SEC Leaving Cert Paper 1 (Composing & Comprehending) and Paper 2 (Single Text Shakespeare, Comparative Study & Prescribed Poetry).",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_eng_1",
+              "name": "Paper 1 Language Genres & Paper 2 Shakespeare, Comparative & Poetry",
+              "topic": "English",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze Macbeth/King Lear, compare 3 texts across cultural context/theme, and write essays."
+              ],
+              "topics": [
+                "Language Genres (Argument, Persuasion, Aesthetic)",
+                "Shakespearean Single Text & Comparative Study",
+                "Prescribed & Unseen Poetry"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_lc_gaeilge",
+          "name": "Gaeilge (Irish — Leaving Certificate Compulsory)",
+          "code": "SEC-GAE",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Compulsory Irish: Scrúdú Cainte (Oral), Cluastuiscint, Ceapadóireacht, Prós, Filíocht & An Triail.",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_gae_1",
+              "name": "Aiste, Léamhthuiscint, Prós, Filíocht & Sraith Pictiúr",
+              "topic": "Gaeilge",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Write essays on contemporary Irish issues and analyze prescribed prose and poetry."
+              ],
+              "topics": [
+                "Ceapadóireacht (Aiste / Díospóireacht)",
+                "Prós & Filíocht Ainmnithe",
+                "Gramadach & Sraith Pictiúr"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_lc_chem",
+          "name": "Chemistry (Leaving Certificate)",
+          "code": "SEC-CHEM",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Atomic Theory, Stoichiometry, Volumetric Analysis, Organic Chemistry, Thermochemistry, Chemical Equilibrium & pH.",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_chem_1",
+              "name": "Atomic Theory, Bonding, Volumetric Titrations & Organic Families",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.65,
+              "number": 1,
+              "learningObjectives": [
+                "Perform mandatory titration stoichiometry calculations and trace organic reaction schemes."
+              ],
+              "topics": [
+                "Atomic Structure, Radioactivity & Bonding",
+                "Stoichiometry & Volumetric Analysis",
+                "Fuels, Heats of Reaction & Organic Synthesis"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_chem_2",
+              "name": "Rates, Chemical Equilibrium, Acids/Bases, pH & Water Chemistry",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Calculate Kc, pH of weak acids/bases, BOD/water hardness, and electrochemistry."
+              ],
+              "topics": [
+                "Rates of Reaction & Equilibrium (Kc)",
+                "pH, Indicators & Buffer Calculations",
+                "Electrochemistry & Water Analysis"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_lc_bio",
+          "name": "Biology (Leaving Certificate)",
+          "code": "SEC-BIO",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Scientific Method & Ecology, Cell Biology & Enzymes, Photosynthesis/Respiration, Genetics, Human Physiology & Plant Biology.",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_bio_1",
+              "name": "Ecology, Cell Structure, Enzymes, Photosynthesis & Cellular Respiration",
+              "topic": "Biology",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Explain ATP/NADPH pathways, enzyme immobilization, and ecosystem nutrient cycles."
+              ],
+              "topics": [
+                "Food, Ecology & Conservation",
+                "Cell Ultrastructure, Mitosis & Enzymes",
+                "Photosynthesis & Cellular Respiration"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_bio_2",
+              "name": "DNA, Genetics, Microorganisms, Human Anatomy & Flowering Plants",
+              "topic": "Biology",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.6,
+              "number": 2,
+              "learningObjectives": [
+                "Solve genetic crosses, explain nephron/nervous/immune systems, and plant reproduction."
+              ],
+              "topics": [
+                "DNA, Protein Synthesis & Genetic Engineering",
+                "Human Circulation, Immunity, Nervous & Excretion",
+                "Plant Structure, Transport & Reproduction"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_lc_applied_math",
+          "name": "Applied Mathematics (Leaving Certificate)",
+          "code": "SEC-AMATH",
+          "category": "mathematics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Mathematical Modelling, Kinematics, Projectiles, Newton's Laws, Collisions, Circular Motion, Differential Equations & Graph Algorithms.",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_amath_1",
+              "name": "Projectiles, Relative Velocity, Connected Particles, Impacts & Differential Equations",
+              "topic": "Applied Math",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.7,
+              "number": 1,
+              "learningObjectives": [
+                "Model inclined projectiles, impulse/restitution, Dijkstra/Prim algorithms, and 1st/2nd order ODEs."
+              ],
+              "topics": [
+                "Vectors, Relative Velocity & Projectiles",
+                "Connected Particles, Work-Energy & Impacts",
+                "Circular Motion, Differential Equations & Networks"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_lc_cs",
+          "name": "Computer Science (Leaving Certificate)",
+          "code": "SEC-CS",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Python & JavaScript programming, Data Representation, Algorithms, Computer Systems, Databases, HTML/CSS & Analytics.",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_cs_1",
+              "name": "Python/JS Programming, Algorithms, Logic Gates, Systems & Data Analytics",
+              "topic": "Computer Science",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Implement sorting/searching in Python, model embedded systems, and analyze datasets."
+              ],
+              "topics": [
+                "Computational Thinking & Python/JS",
+                "CPU, Memory, Logic & Networks",
+                "Modelling, Simulation & Web/Analytics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_lc_bus_acc_econ",
+          "name": "Accounting, Business & Economics (Leaving Certificate)",
+          "code": "SEC-COM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Company/Club/Manufacturing Accounts, Costing & Ratios; Irish/EU Business & Enterprise; Micro & Macroeconomics.",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_acc_1",
+              "name": "Published/Final Accounts, Cash Flow, Interpretation of Ratios & Costing",
+              "topic": "Accounting",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Prepare Company Final Accounts, Tabular Statements, Marginal/Absorption Costing & Budgets."
+              ],
+              "topics": [
+                "Company Final & Published Accounts",
+                "Cash Flow, Control & Incomplete Records",
+                "Ratio Analysis & Management Accounting"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_bus_econ",
+              "name": "Business Enterprise, EU Policy, Microeconomic Markets & Macroeconomics",
+              "topic": "Business & Economics",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze stakeholder conflict, EU institutions, market failure, fiscal/ECB monetary policy."
+              ],
+              "topics": [
+                "Enterprise, Management & Industrial Relations",
+                "Market Structures & Market Failure",
+                "National Income, ECB Policy & International Trade"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ie_lc_hum_lang",
+          "name": "History, Geography, Politics & Society and Modern Languages (French/German/Spanish)",
+          "code": "SEC-HUM",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "5th Year",
+            "6th Year"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://curriculumonline.ie",
+          "description": "Modern Irish & European History (1870–1993), Tectonics/Fluvial/Biome/Economic Geography, Politics & Society, and MFL.",
+          "chapters": [
+            {
+              "conceptId": "ie_lc_hist_1",
+              "name": "Modern Ireland (Sovereignty & Partition / Northern Ireland) & Europe/US (1945–1989)",
+              "topic": "History",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.6,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate primary documents and essays on 20th-century Irish, European, and US history."
+              ],
+              "topics": [
+                "Sovereignty & Partition (1912–1949)",
+                "Politics & Society in Northern Ireland",
+                "Dictatorship, Democracy & US/World (1945–1989)"
+              ]
+            },
+            {
+              "conceptId": "ie_lc_geog_1",
+              "name": "Tectonic/Surface Processes, Regional Geography & Human/Economic Elective",
+              "topic": "Geography",
+              "gradeIds": [
+                "5th Year",
+                "6th Year"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze plate boundaries, fluvial landforms, Irish/European/Continental regions, and biomes."
+              ],
+              "topics": [
+                "Physical Geography: Tectonics & Landforms",
+                "Regional Geography (Ireland, EU & Sub-continental)",
+                "Economic/Human Geography & Geoecology"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "5th Year",
+          "label": "5th Year (Senior Cycle Year 1)",
+          "shortLabel": "5th Year",
+          "stageName": "Senior Cycle",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "6th Year",
+          "label": "6th Year (Leaving Certificate Exam Year)",
+          "shortLabel": "6th Year",
+          "stageName": "Leaving Cert",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    }
+  ]
+}

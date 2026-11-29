@@ -4,7 +4,11 @@ const nextConfig = {
   poweredByHeader: false,
   experimental: {
     outputFileTracingIncludes: {
-      "/api/tutor": ["./js/learning/curriculum-data.js"],
+      "/api/tutor": [
+        "./js/learning/curriculum-data.js",
+        "./lib/learning/curriculum/catalog/**",
+        "./lib/learning/curriculum/global-curriculum.json",
+      ],
     },
   },
   async redirects() {

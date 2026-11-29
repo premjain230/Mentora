@@ -291,15 +291,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       final selected = _personality == id;
                       return LACard(
                         onTap: () => _selectPersonality(id),
-                        backgroundColor: selected ? c.accentSoft : c.surface,
-                        borderColor: selected ? c.accent : c.border,
+                        backgroundColor: selected ? c.cardLavenderBg : c.surface,
+                        borderColor: selected ? c.lavender : c.border,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         child: Row(
                           children: [
                             Icon(
                               p['icon'] as IconData,
                               size: 18,
-                              color: selected ? c.accent : c.textSecondary,
+                              color: selected ? c.lavender : c.textSecondary,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -339,6 +339,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SectionHeader(icon: Icons.mail_outline_rounded, title: 'Letter from Future Me'),
                   const SizedBox(height: 8),
                   LACard(
+                    backgroundColor: c.cardPeachBg,
+                    borderColor: c.cardPeachBorder,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

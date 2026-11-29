@@ -1,0 +1,2843 @@
+{
+  "countryCode": "IN",
+  "countryName": "India",
+  "tracks": [
+    {
+      "id": "in_cbse",
+      "countryCode": "IN",
+      "name": "Central Board of Secondary Education (CBSE)",
+      "shortName": "CBSE",
+      "slug": "cbse",
+      "authorityType": "national_curriculum",
+      "description": "National syllabus adhering to NCERT 2026–27 rationalized framework for Classes 9–12.",
+      "officialUrl": "https://cbseacademic.nic.in",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-IN",
+        "hi-IN"
+      ],
+      "regionalConventions": {
+        "locale": "en-IN",
+        "spellingVariant": "en-IN",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "₹",
+        "currencyCode": "INR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "CBSE competency-based, assertion-reason, and case-study questions."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Education Stage",
+        "gradeLabel": "Class",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Chapter",
+        "lessonLabel": "Topic & Concept"
+      },
+      "subjects": [
+        {
+          "id": "in_cbse_eng_9_10",
+          "name": "English (Language & Literature)",
+          "code": "CBSE-184",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 9–10 English Beehive/Moments and First Flight/Footprints Without Feet, Grammar & Writing.",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_9_eng_1",
+              "name": "Class 9 Reading, Grammar & Beehive/Moments Literature",
+              "topic": "English",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze prose/poetry from Beehive & Moments and master reported speech and tenses."
+              ],
+              "topics": [
+                "Determiners, Tenses & Modals",
+                "Subject-Verb Concord & Reported Speech",
+                "Beehive Prose & Poetry",
+                "Moments Supplementary Reader"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_10_eng_1",
+              "name": "Class 10 First Flight, Footprints Without Feet & Analytical Writing",
+              "topic": "English",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Write formal letters and analytical paragraphs; analyze First Flight & Footprints texts."
+              ],
+              "topics": [
+                "Analytical Paragraph & Formal Letters",
+                "First Flight Prose & Poetry",
+                "Footprints Without Feet",
+                "Integrated Grammar Editing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cbse_hin_9_10",
+          "name": "Hindi (Course A / Course B)",
+          "code": "CBSE-002",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 9–10 Hindi Kshitij/Kritika & Sparsh/Sanchayan with Vyakaran.",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_9_hin_1",
+              "name": "Class 9 Hindi Vyakaran, Gadya & Kavya Khand",
+              "topic": "Hindi",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Apply Upasarga, Pratyaya, Samas, Alankar, and analyze Kshitij/Sparsh texts."
+              ],
+              "topics": [
+                "Upasarga, Pratyaya & Samas",
+                "Arth ke Aadhar par Vakya Bhed",
+                "Alankar & Sahitya Pathan"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_10_hin_1",
+              "name": "Class 10 Hindi Rachna, Padbandh & Board Literature",
+              "topic": "Hindi",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Identify Vakya Bhed, Vachya, Pad Parichay, Ras/Alankar, and write Anuchhed/Patra."
+              ],
+              "topics": [
+                "Rachna ke Aadhar par Vakya",
+                "Vachya & Pad Parichay",
+                "Kshitij / Sparsh Board Texts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cbse_sst_9",
+          "name": "Social Science",
+          "code": "CBSE-087",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 9 History, Geography, Political Science (Democratic Politics), and Economics.",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_9_sst_1",
+              "name": "The French Revolution & Socialism in Europe",
+              "topic": "History",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Trace causes of 1789 French Revolution and rise of European socialism."
+              ],
+              "topics": [
+                "French Society & 1789 Revolution",
+                "Russian Revolution & 1917",
+                "Nazism and Rise of Hitler"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_9_sst_2",
+              "name": "India: Size, Location, Physical Features & Drainage",
+              "topic": "Geography",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 2,
+              "learningObjectives": [
+                "Locate physiographic divisions, Himalayan/Peninsular rivers, and monsoon climate."
+              ],
+              "topics": [
+                "India Size & Location",
+                "Physical Features of India",
+                "Drainage, Climate & Population"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_9_sst_3",
+              "name": "Constitutional Design, Electoral Politics & Democratic Rights",
+              "topic": "Political Science",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 3,
+              "learningObjectives": [
+                "Explain democratic institutions, elections, and fundamental rights."
+              ],
+              "topics": [
+                "What is Democracy? Why Democracy?",
+                "Constitutional Design & Electoral Politics",
+                "Working of Institutions & Rights"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_9_sst_4",
+              "name": "People as Resource, Poverty & Food Security in India",
+              "topic": "Economics",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 4,
+              "learningObjectives": [
+                "Analyze human capital, poverty metrics, and Public Distribution System."
+              ],
+              "topics": [
+                "The Story of Village Palampur",
+                "People as Resource",
+                "Poverty as a Challenge & Food Security"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cbse_ca_9_10",
+          "name": "Computer Applications / Information Technology",
+          "code": "CBSE-165",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 9–10 Skill/Elective Computing: Cyber Ethics, HTML, CSS, Office Tools & Python basics.",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_9_ca_1",
+              "name": "Computer Systems, Office Tools & Cyber Safety (Class 9)",
+              "topic": "Computer Applications",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.35,
+              "number": 1,
+              "learningObjectives": [
+                "Understand OS, networking, word processing, spreadsheets, and cyber safety."
+              ],
+              "topics": [
+                "Basics of Information Technology",
+                "Cyber-safety & Privacy",
+                "Office Productivity Tools"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_10_ca_1",
+              "name": "Networking, HTML/CSS & Cyber Ethics (Class 10)",
+              "topic": "Computer Applications",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Build structured web pages in HTML/CSS and explain internet protocols."
+              ],
+              "topics": [
+                "Internet Protocols & Web Services",
+                "HTML Tables, Forms & Links",
+                "CSS Styling & Cyber Ethics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cbse_eng_12",
+          "name": "English Core",
+          "code": "CBSE-301",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 12 English Core (Flamingo, Vistas, Reading & Creative Writing).",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_12_eng_1",
+              "name": "Flamingo Prose & Poetry Analysis",
+              "topic": "English Core",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze themes, tone, and literary devices in Flamingo prose and poetry."
+              ],
+              "topics": [
+                "The Last Lesson & Lost Spring",
+                "Deep Water & The Rattrap",
+                "My Mother at Sixty-Six & Keeping Quiet"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_12_eng_2",
+              "name": "Vistas Supplementary & Board Writing Skills",
+              "topic": "English Core",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Write notices, formal invitations, job applications, reports, and analyze Vistas."
+              ],
+              "topics": [
+                "The Third Level & The Tiger King",
+                "On the Face of It",
+                "Notices, Invitations, Reports & Letters"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cbse_econ_12",
+          "name": "Economics",
+          "code": "CBSE-030",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 12 Introductory Macroeconomics & Indian Economic Development.",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_12_econ_1",
+              "name": "National Income and Related Aggregates",
+              "topic": "Macroeconomics",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 1,
+              "learningObjectives": [
+                "Calculate GDP, GNP, NNP by Value Added, Income, and Expenditure methods."
+              ],
+              "topics": [
+                "Circular Flow of Income",
+                "GDP & Welfare",
+                "Three Methods of National Income"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_12_econ_2",
+              "name": "Money, Banking & Determination of Income and Employment",
+              "topic": "Macroeconomics",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze credit creation, RBI monetary tools, AD-AS equilibrium, and investment multiplier."
+              ],
+              "topics": [
+                "Money Supply & Credit Creation",
+                "RBI Monetary Policy Tools",
+                "AD-AS & Investment Multiplier"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_12_econ_3",
+              "name": "Government Budget & Balance of Payments",
+              "topic": "Macroeconomics",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 3,
+              "learningObjectives": [
+                "Classify revenue/capital receipts & deficits and analyze foreign exchange rates."
+              ],
+              "topics": [
+                "Revenue vs Capital Budget",
+                "Fiscal & Primary Deficit",
+                "Balance of Payments & Forex"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_12_econ_4",
+              "name": "Indian Economic Development (1947–Present)",
+              "topic": "Indian Economy",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 4,
+              "learningObjectives": [
+                "Evaluate 1991 LPG reforms, human capital, rural development, and sustainable growth."
+              ],
+              "topics": [
+                "1950–1990 Planning & 1991 Reforms",
+                "Human Capital & Rural Development",
+                "Comparative Development: India, China, Pakistan"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cbse_hist_12",
+          "name": "History (Themes in Indian History I–III)",
+          "code": "CBSE-027",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 12 Ancient, Medieval, and Modern Indian History.",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_12_hist_1",
+              "name": "Bricks, Beads and Bones: The Harappan Civilisation",
+              "topic": "Ancient History",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Examine Harappan town planning, craft production, trade, and seals."
+              ],
+              "topics": [
+                "Harappan Urban Planning",
+                "Subsistence & Craft Production",
+                "Decline & Archaeological Discoveries"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_12_hist_2",
+              "name": "Kings, Farmers, Kinship & Bhakti-Sufi Traditions",
+              "topic": "Ancient & Medieval",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze Mauryan inscriptions, Gupta polity, and Bhakti-Sufi movements."
+              ],
+              "topics": [
+                "Mauryan Empire & Ashokan Edicts",
+                "Bhakti & Sufi Saints",
+                "Vijayanagara Empire & Mughal Agrarian Society"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_12_hist_3",
+              "name": "Colonialism, 1857 Revolt, Mahatma Gandhi & Framing the Constitution",
+              "topic": "Modern History",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 3,
+              "learningObjectives": [
+                "Trace 1857 rebellion, Gandhian mass movements, and Constituent Assembly debates."
+              ],
+              "topics": [
+                "Rebels and the Raj (1857)",
+                "Mahatma Gandhi & Nationalist Movement",
+                "Framing the Indian Constitution"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cbse_pol_12",
+          "name": "Political Science",
+          "code": "CBSE-028",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 12 Contemporary World Politics & Politics in India Since Independence.",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_12_pol_1",
+              "name": "End of Bipolarity, Alternative Centres of Power & UN",
+              "topic": "World Politics",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze USSR disintegration, EU/ASEAN/China rise, and UN reform."
+              ],
+              "topics": [
+                "Disintegration of Soviet Union",
+                "ASEAN, EU & China",
+                "UN & Contemporary Security"
+              ]
+            },
+            {
+              "conceptId": "in_cbse_12_pol_2",
+              "name": "Nation Building, Planned Development & Democratic Resurgence in India",
+              "topic": "Indian Politics",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Evaluate integration of princely states, 1975 Emergency, and coalition politics."
+              ],
+              "topics": [
+                "Challenges of Nation Building",
+                "Crisis of Democratic Order",
+                "Regional Aspirations & Coalition Era"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cbse_pe_12",
+          "name": "Physical Education",
+          "code": "CBSE-048",
+          "category": "health_pe",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 12 Management of Sporting Events, Yoga, Biomechanics, Psychology & Training.",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_12_pe_1",
+              "name": "Management of Sporting Events, Children & Women in Sports",
+              "topic": "Physical Education",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Design knockout/league fixtures and address postural/nutritional health."
+              ],
+              "topics": [
+                "Knockout & League Fixtures",
+                "Yoga & Lifestyle Disease Prevention",
+                "Biomechanics, Kinesiology & Sports Training"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cbse_art_11_12",
+          "name": "Fine Arts / Painting",
+          "code": "CBSE-049",
+          "category": "arts",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cbseacademic.nic.in",
+          "description": "CBSE Class 11–12 Miniature Schools, Pahari, Mughal, Deccan & Modern Indian Art.",
+          "chapters": [
+            {
+              "conceptId": "in_cbse_12_art_1",
+              "name": "Rajasthani, Pahari, Mughal & Bengal School of Painting",
+              "topic": "Fine Arts",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze Indian art traditions from Ajanta/Miniature schools to Modern Indian artists."
+              ],
+              "topics": [
+                "Prehistoric & Ajanta Art",
+                "Rajasthani, Pahari & Mughal Schools",
+                "Bengal School & National Flag Evolution"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "9",
+          "label": "Class 9 (Secondary)",
+          "shortLabel": "Class 9",
+          "stageName": "Secondary",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "10",
+          "label": "Class 10 (Board Exam)",
+          "shortLabel": "Class 10",
+          "stageName": "Secondary",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "11",
+          "label": "Class 11 (Senior Secondary)",
+          "shortLabel": "Class 11",
+          "stageName": "Senior Secondary",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "12",
+          "label": "Class 12 (Board Exam)",
+          "shortLabel": "Class 12",
+          "stageName": "Senior Secondary",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "id": "in_ncert_primary_middle",
+      "countryCode": "IN",
+      "name": "NCERT / CBSE Primary & Middle Stage (Classes 1–8)",
+      "shortName": "CBSE / NCERT (Classes 1–8)",
+      "slug": "cbse-ncert-classes-1-8",
+      "authorityType": "national_curriculum",
+      "description": "NEP 2020 / NCF-SE 2023 NCERT curriculum for Foundational (1–2), Preparatory (3–5), and Middle (6–8) stages.",
+      "officialUrl": "https://ncert.nic.in",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-IN",
+        "hi-IN"
+      ],
+      "regionalConventions": {
+        "locale": "en-IN",
+        "spellingVariant": "en-IN",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "₹",
+        "currencyCode": "INR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "CBSE competency-based, assertion-reason, and case-study questions."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "School Stage",
+        "gradeLabel": "Class",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Chapter",
+        "lessonLabel": "Topic"
+      },
+      "grades": [
+        {
+          "id": "1",
+          "label": "Class 1 (Foundational)",
+          "shortLabel": "Class 1",
+          "stageName": "Foundational",
+          "numericGrade": 1,
+          "sortOrder": 1
+        },
+        {
+          "id": "2",
+          "label": "Class 2 (Foundational)",
+          "shortLabel": "Class 2",
+          "stageName": "Foundational",
+          "numericGrade": 2,
+          "sortOrder": 2
+        },
+        {
+          "id": "3",
+          "label": "Class 3 (Preparatory)",
+          "shortLabel": "Class 3",
+          "stageName": "Preparatory",
+          "numericGrade": 3,
+          "sortOrder": 3
+        },
+        {
+          "id": "4",
+          "label": "Class 4 (Preparatory)",
+          "shortLabel": "Class 4",
+          "stageName": "Preparatory",
+          "numericGrade": 4,
+          "sortOrder": 4
+        },
+        {
+          "id": "5",
+          "label": "Class 5 (Preparatory)",
+          "shortLabel": "Class 5",
+          "stageName": "Preparatory",
+          "numericGrade": 5,
+          "sortOrder": 5
+        },
+        {
+          "id": "6",
+          "label": "Class 6 (Middle)",
+          "shortLabel": "Class 6",
+          "stageName": "Middle",
+          "numericGrade": 6,
+          "sortOrder": 6
+        },
+        {
+          "id": "7",
+          "label": "Class 7 (Middle)",
+          "shortLabel": "Class 7",
+          "stageName": "Middle",
+          "numericGrade": 7,
+          "sortOrder": 7
+        },
+        {
+          "id": "8",
+          "label": "Class 8 (Middle)",
+          "shortLabel": "Class 8",
+          "stageName": "Middle",
+          "numericGrade": 8,
+          "sortOrder": 8
+        }
+      ],
+      "subjects": [
+        {
+          "id": "in_ncert_pm_english",
+          "name": "English (Mridang / Santoor / Poorvi)",
+          "code": "NCERT-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://ncert.nic.in/textbook.php",
+          "description": "NCERT English reading, phonics, grammar, and comprehension for Classes 1–8.",
+          "chapters": [
+            {
+              "conceptId": "in_ncert_pm_eng_1",
+              "name": "Foundational Reading, Phonics & Picture Stories (Classes 1–2)",
+              "topic": "English",
+              "gradeIds": [
+                "1",
+                "2"
+              ],
+              "difficulty": 0.25,
+              "number": 1,
+              "learningObjectives": [
+                "Develop phonemic awareness and early sentence reading."
+              ],
+              "topics": [
+                "Letter Sounds & Sight Words",
+                "Short Stories & Poems",
+                "Everyday Vocabulary"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_eng_2",
+              "name": "Grammar, Comprehension & Creative Writing (Classes 3–5)",
+              "topic": "English",
+              "gradeIds": [
+                "3",
+                "4",
+                "5"
+              ],
+              "difficulty": 0.35,
+              "number": 2,
+              "learningObjectives": [
+                "Build paragraph writing, parts of speech, and reading comprehension."
+              ],
+              "topics": [
+                "Nouns, Pronouns & Verbs",
+                "Tenses & Sentence Types",
+                "Guided Paragraph Writing"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_eng_3",
+              "name": "Prose, Poetry & Literature Analysis (Classes 6–8)",
+              "topic": "English",
+              "gradeIds": [
+                "6",
+                "7",
+                "8"
+              ],
+              "difficulty": 0.45,
+              "number": 3,
+              "learningObjectives": [
+                "Analyze literary themes, active/passive voice, and formal writing."
+              ],
+              "topics": [
+                "Reading Comprehension & Inference",
+                "Clauses, Modals & Voice",
+                "Essays, Letters & Notices"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_ncert_pm_hindi",
+          "name": "Hindi (Sarangi / Veena / Malhar)",
+          "code": "NCERT-HIN",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://ncert.nic.in/textbook.php",
+          "description": "NCERT Hindi language, grammar (Vyakaran), and literature for Classes 1–8.",
+          "chapters": [
+            {
+              "conceptId": "in_ncert_pm_hin_1",
+              "name": "Swar, Vyanjan & Matra Foundations (Classes 1–2)",
+              "topic": "Hindi",
+              "gradeIds": [
+                "1",
+                "2"
+              ],
+              "difficulty": 0.25,
+              "number": 1,
+              "learningObjectives": [
+                "Read and write Devanagari script with matras."
+              ],
+              "topics": [
+                "Varnamala & Matras",
+                "Simple Words & Rhymes"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_hin_2",
+              "name": "Hindi Vyakaran & Pathan (Classes 3–5)",
+              "topic": "Hindi",
+              "gradeIds": [
+                "3",
+                "4",
+                "5"
+              ],
+              "difficulty": 0.35,
+              "number": 2,
+              "learningObjectives": [
+                "Understand Sangya, Sarvanam, Visheshan, and short compositions."
+              ],
+              "topics": [
+                "Sangya & Sarvanam",
+                "Kriya & Kaal",
+                "Anuchhed Lekhan"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_hin_3",
+              "name": "Gadya, Padya & Rachnatmak Lekhan (Classes 6–8)",
+              "topic": "Hindi",
+              "gradeIds": [
+                "6",
+                "7",
+                "8"
+              ],
+              "difficulty": 0.45,
+              "number": 3,
+              "learningObjectives": [
+                "Analyze prose/poetry and compose formal letters and essays."
+              ],
+              "topics": [
+                "Samas, Sandhi & Upasarga",
+                "Patra & Nibandh Lekhan",
+                "Sahitya Pathan"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_ncert_pm_math",
+          "name": "Mathematics (Joyful / Ganita Prakash)",
+          "code": "NCERT-MATH",
+          "category": "mathematics",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://ncert.nic.in/textbook.php",
+          "description": "NCERT Mathematics from number sense (Classes 1–5) to algebra, geometry, and mensuration (Classes 6–8).",
+          "chapters": [
+            {
+              "conceptId": "in_ncert_pm_math_1",
+              "name": "Numbers, Place Value & Basic Operations (Classes 1–2)",
+              "topic": "Arithmetic",
+              "gradeIds": [
+                "1",
+                "2"
+              ],
+              "difficulty": 0.25,
+              "number": 1,
+              "learningObjectives": [
+                "Count, compare, add, and subtract two-digit numbers."
+              ],
+              "topics": [
+                "Counting & Place Value",
+                "Addition & Subtraction",
+                "Basic Shapes & Patterns"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_math_2",
+              "name": "Multiplication, Division, Fractions & Measurement (Classes 3–5)",
+              "topic": "Arithmetic",
+              "gradeIds": [
+                "3",
+                "4",
+                "5"
+              ],
+              "difficulty": 0.35,
+              "number": 2,
+              "learningObjectives": [
+                "Multiply, divide, work with fractions, decimals, area, and perimeter."
+              ],
+              "topics": [
+                "Factors & Multiples",
+                "Fractions & Decimals",
+                "Area, Perimeter & Time"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_math_3",
+              "name": "Integers, Ratios & Whole Numbers (Class 6)",
+              "topic": "Number System",
+              "gradeIds": [
+                "6"
+              ],
+              "difficulty": 0.4,
+              "number": 3,
+              "learningObjectives": [
+                "Operate on integers, fractions, decimals, and ratios."
+              ],
+              "topics": [
+                "Patterns in Mathematics",
+                "Integers & Number Line",
+                "Ratio & Proportion"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_math_4",
+              "name": "Simple Equations, Lines, Angles & Triangles (Class 7)",
+              "topic": "Algebra & Geometry",
+              "gradeIds": [
+                "7"
+              ],
+              "difficulty": 0.45,
+              "number": 4,
+              "learningObjectives": [
+                "Solve linear equations and apply triangle angle properties."
+              ],
+              "topics": [
+                "Algebraic Expressions",
+                "Lines, Angles & Parallelism",
+                "Congruence & Percentage"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_math_5",
+              "name": "Rational Numbers, Linear Equations & Mensuration (Class 8)",
+              "topic": "Algebra & Mensuration",
+              "gradeIds": [
+                "8"
+              ],
+              "difficulty": 0.5,
+              "number": 5,
+              "learningObjectives": [
+                "Solve linear equations in one variable, factorise expressions, and find surface areas."
+              ],
+              "topics": [
+                "Linear Equations in One Variable",
+                "Understanding Quadrilaterals",
+                "Exponents, Powers & Mensuration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_ncert_pm_evs",
+          "name": "The World Around Us / Environmental Studies (EVS)",
+          "code": "NCERT-EVS",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "3",
+            "4",
+            "5"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://ncert.nic.in/textbook.php",
+          "description": "NCERT Preparatory Stage EVS connecting family, nature, water, food, and community.",
+          "chapters": [
+            {
+              "conceptId": "in_ncert_pm_evs_1",
+              "name": "Plants, Animals & Habitats",
+              "topic": "EVS",
+              "gradeIds": [
+                "3",
+                "4",
+                "5"
+              ],
+              "difficulty": 0.3,
+              "number": 1,
+              "learningObjectives": [
+                "Observe plant adaptations, animal senses, and ecosystems."
+              ],
+              "topics": [
+                "Plants & Seed Dispersal",
+                "Animal Senses & Shelters"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_evs_2",
+              "name": "Water, Food, Shelter & Travel",
+              "topic": "EVS",
+              "gradeIds": [
+                "3",
+                "4",
+                "5"
+              ],
+              "difficulty": 0.3,
+              "number": 2,
+              "learningObjectives": [
+                "Understand water conservation, nutrition, and maps."
+              ],
+              "topics": [
+                "Water Cycle & Conservation",
+                "Food Preservation & Nutrition",
+                "Maps & Landmarks"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_ncert_pm_science",
+          "name": "Science (Curiosity)",
+          "code": "NCERT-SCI",
+          "category": "sciences",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "6",
+            "7",
+            "8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://ncert.nic.in/textbook.php",
+          "description": "NCERT Middle Stage integrated Science covering Physics, Chemistry, and Biology foundations.",
+          "chapters": [
+            {
+              "conceptId": "in_ncert_pm_sci_6",
+              "name": "Diversity in Living World, Magnets, Measurement & States of Water (Class 6)",
+              "topic": "General Science",
+              "gradeIds": [
+                "6"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Classify living things, measure length/motion, and test magnetic properties."
+              ],
+              "topics": [
+                "Components of Food & Living Diversity",
+                "Exploring Magnets",
+                "Measurement of Length & Motion",
+                "States of Water & Separation Methods"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_sci_7",
+              "name": "Nutrition, Heat, Acids & Bases, Motion & Light (Class 7)",
+              "topic": "General Science",
+              "gradeIds": [
+                "7"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Understand heat transfer, indicators, electric circuits, and lenses/mirrors."
+              ],
+              "topics": [
+                "Nutrition in Plants & Animals",
+                "Heat & Temperature",
+                "Acids, Bases and Salts",
+                "Electric Current & Light"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_sci_8",
+              "name": "Crop Production, Microorganisms, Force, Pressure, Sound & Light (Class 8)",
+              "topic": "General Science",
+              "gradeIds": [
+                "8"
+              ],
+              "difficulty": 0.5,
+              "number": 3,
+              "learningObjectives": [
+                "Analyze force and pressure, combustion, cell/reproduction, and refraction/reflection."
+              ],
+              "topics": [
+                "Microorganisms: Friend & Foe",
+                "Combustion & Flame",
+                "Force, Pressure & Friction",
+                "Sound, Chemical Effects & Light"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_ncert_pm_sst",
+          "name": "Social Science (Exploring Society: India & Beyond)",
+          "code": "NCERT-SST",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "6",
+            "7",
+            "8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://ncert.nic.in/textbook.php",
+          "description": "NCERT Middle Stage History, Geography, Civics, and Economic Life.",
+          "chapters": [
+            {
+              "conceptId": "in_ncert_pm_sst_6",
+              "name": "India's Past, Landforms, Governance & Economic Activities (Class 6)",
+              "topic": "Social Science",
+              "gradeIds": [
+                "6"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Locate continents/oceans, trace early civilizations, and understand local panchayats."
+              ],
+              "topics": [
+                "Locating Places on Earth",
+                "Early Civilizations & India's Cultural Roots",
+                "Grassroots Democracy & Governance"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_sst_7",
+              "name": "Medieval India, Environment, Equality & Markets (Class 7)",
+              "topic": "Social Science",
+              "gradeIds": [
+                "7"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze medieval kingdoms, atmosphere/hydrosphere, and state government."
+              ],
+              "topics": [
+                "Medieval Empires & Cultural Synthesis",
+                "Interior of Earth & Atmosphere",
+                "State Government & Markets"
+              ]
+            },
+            {
+              "conceptId": "in_ncert_pm_sst_8",
+              "name": "Modern Indian History, Resources, Constitution & Judiciary (Class 8)",
+              "topic": "Social Science",
+              "gradeIds": [
+                "8"
+              ],
+              "difficulty": 0.5,
+              "number": 3,
+              "learningObjectives": [
+                "Evaluate colonial impact, 1857 uprising, natural resources, and Indian Constitution."
+              ],
+              "topics": [
+                "Colonialism & 1857 Revolt",
+                "Resources, Agriculture & Industries",
+                "The Indian Constitution & Judiciary"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_ncert_pm_sanskrit",
+          "name": "Sanskrit (Deepakam / Ruchira)",
+          "code": "NCERT-SKT",
+          "category": "languages",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "6",
+            "7",
+            "8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://ncert.nic.in/textbook.php",
+          "description": "NCERT Third Language Sanskrit grammar, shlokas, and prose for Classes 6–8.",
+          "chapters": [
+            {
+              "conceptId": "in_ncert_pm_skt_1",
+              "name": "Shabdaroop, Dhaturoop & Subhashitani (Classes 6–8)",
+              "topic": "Sanskrit",
+              "gradeIds": [
+                "6",
+                "7",
+                "8"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Decline nouns, conjugate verbs, and translate simple Sanskrit prose."
+              ],
+              "topics": [
+                "Vibhakti & Shabdaroop",
+                "Lakaar & Dhaturoop",
+                "Subhashitani & Comprehension"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_ncert_pm_ict",
+          "name": "Computer & Coding Foundations (ICT)",
+          "code": "NCERT-ICT",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "6",
+            "7",
+            "8"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://ncert.nic.in",
+          "description": "Digital literacy, algorithmic thinking, spreadsheets, and block/Python coding for Middle School.",
+          "chapters": [
+            {
+              "conceptId": "in_ncert_pm_ict_1",
+              "name": "Algorithms, Logic & Python / Scratch Basics (Classes 6–8)",
+              "topic": "Computing",
+              "gradeIds": [
+                "6",
+                "7",
+                "8"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Design flowcharts, loops, and basic Python scripts safely."
+              ],
+              "topics": [
+                "Digital Safety & Spreadsheets",
+                "Flowcharts & Conditionals",
+                "Loops & Introduction to Python"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in_maharashtra",
+      "countryCode": "IN",
+      "name": "Maharashtra State Board (MSBSHSE / Balbharati)",
+      "shortName": "Maharashtra State Board",
+      "slug": "maharashtra-board",
+      "authorityType": "state_provincial_curriculum",
+      "description": "State curriculum by MSBSHSE and Balbharati for Secondary (Std. 9–10) and Higher Secondary (Std. 11–12).",
+      "officialUrl": "https://mahahsscboard.in",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-IN",
+        "mr-IN"
+      ],
+      "regionalConventions": {
+        "locale": "en-IN",
+        "spellingVariant": "en-IN",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "₹",
+        "currencyCode": "INR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "slope",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "State board textbook exercises, activity-based questions, and board exam patterns."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Stage",
+        "gradeLabel": "Standard",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Chapter",
+        "lessonLabel": "Concept"
+      },
+      "subjects": [
+        {
+          "id": "in_mh_eng_9_10",
+          "name": "English (Kumarbharati)",
+          "code": "MSBSHSE-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra State Board Std 9–10 English prose, poetry, grammar, and writing skills.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_9_eng_1",
+              "name": "Std 9 Kumarbharati Prose, Poetry & Language Study",
+              "topic": "English",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Master appreciation of poems, unseen passages, and grammar transformations."
+              ],
+              "topics": [
+                "Prose Comprehension & Appreciation",
+                "Figures of Speech & Grammar",
+                "Letter, Dialogue & Report Writing"
+              ]
+            },
+            {
+              "conceptId": "in_mh_10_eng_1",
+              "name": "Std 10 SSC Kumarbharati Board Reading & Writing",
+              "topic": "English",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze SSC texts, draft speeches, news reports, and expansion of ideas."
+              ],
+              "topics": [
+                "Language Study & Grammar",
+                "Poetry Appreciation",
+                "Expansion of Idea & Speech Writing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_mar_9_10",
+          "name": "Marathi (Aksharbharati / Kumarbharati)",
+          "code": "MSBSHSE-MAR",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra State Board Std 9–10 Marathi Gadya, Padya, Sthoolvachan & Vyakaran.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_9_mar_1",
+              "name": "Std 9 Marathi Vyakaran, Gadya & Padya",
+              "topic": "Marathi",
+              "gradeIds": [
+                "9"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Apply Vakprachar, Samas, Vritta, and write Patra/Saransh."
+              ],
+              "topics": [
+                "Vakya Prakar & Samas",
+                "Padya Rasagrahan",
+                "Patra & Nibandh Lekhan"
+              ]
+            },
+            {
+              "conceptId": "in_mh_10_mar_1",
+              "name": "Std 10 SSC Marathi Aksharbharati",
+              "topic": "Marathi",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze SSC Gadya/Padya/Sthoolvachan and Upayojit Lekhan."
+              ],
+              "topics": [
+                "Vyakaran & Bhashabhyas",
+                "Sthoolvachan",
+                "Upayojit Lekhan (Batmi, Jahirat, Katha)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_hin_9_10",
+          "name": "Hindi (Lokbharati / Lokvani)",
+          "code": "MSBSHSE-HIN",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra State Board Std 9–10 Hindi Lokbharati prose, poetry, and Vyakaran.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_9_10_hin_1",
+              "name": "Std 9–10 Hindi Lokbharati Vyakaran & Rachna",
+              "topic": "Hindi",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze Hindi lessons and compose Patra, Gadyakalan, and Vrittant Lekhan."
+              ],
+              "topics": [
+                "Sandhi, Kaal & Avyay",
+                "Muhavare & Vakya Shuddhikaran",
+                "Upayojit Lekhan"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_eng_11_12",
+          "name": "English (Yuvakbharati)",
+          "code": "MSBSHSE-HSC-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC Std 11–12 Compulsory English Yuvakbharati including Novel genre.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_eng_1",
+              "name": "Std 11 Yuvakbharati Prose, Poetry & Drama",
+              "topic": "English",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze HSC Std 11 prose, poetry, and history of English drama."
+              ],
+              "topics": [
+                "Prose & Unseen Summary",
+                "Poetry Appreciation",
+                "History of English Drama & E-mail/Blog Writing"
+              ]
+            },
+            {
+              "conceptId": "in_mh_12_eng_1",
+              "name": "Std 12 HSC Yuvakbharati Prose, Poetry & Novel",
+              "topic": "English",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze HSC Board prose, mind-mapping, and Section IV Literary Genre (Novel)."
+              ],
+              "topics": [
+                "Board Prose & Mind Mapping",
+                "Poetic Devices & Appreciation",
+                "History of Novel & To Sir With Love"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_bk_11_12",
+          "name": "Book-Keeping and Accountancy",
+          "code": "MSBSHSE-BK",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Commerce",
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC Commerce Book-Keeping & Accountancy (Std 11–12).",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_bk_1",
+              "name": "Journal, Ledger, Subsidiary Books & Final Accounts (Std 11)",
+              "topic": "Accountancy",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Record double-entry transactions, BRS, and sole proprietor final accounts."
+              ],
+              "topics": [
+                "Double Entry & Journal",
+                "Ledger, Cash Book & BRS",
+                "Depreciation & Final Accounts"
+              ]
+            },
+            {
+              "conceptId": "in_mh_12_bk_1",
+              "name": "Partnership Final Accounts, NPO, Admission/Retirement & Dissolution (Std 12)",
+              "topic": "Accountancy",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Prepare Partnership Final Accounts, NPO accounts, Bills of Exchange & Company Accounts."
+              ],
+              "topics": [
+                "Partnership Final Accounts & NPO",
+                "Admission, Retirement & Death of Partner",
+                "Dissolution, Bills of Exchange & Issue of Shares"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_ocm_11_12",
+          "name": "Organisation of Commerce and Management (OCM)",
+          "code": "MSBSHSE-OCM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Commerce",
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC Commerce business organisations, management principles, and marketing.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_ocm_1",
+              "name": "Forms of Business Organisation & Trade (Std 11)",
+              "topic": "Commerce",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.4,
+              "number": 1,
+              "learningObjectives": [
+                "Compare sole proprietorship, partnership, joint stock company, and internal/external trade."
+              ],
+              "topics": [
+                "Business, Profession & Employment",
+                "Forms of Business Organisation",
+                "Internal & International Trade"
+              ]
+            },
+            {
+              "conceptId": "in_mh_12_ocm_1",
+              "name": "Principles & Functions of Management, Entrepreneurship & Marketing (Std 12)",
+              "topic": "Management",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Apply Fayol's principles, POSDCORB, consumer protection, and 7Ps of marketing."
+              ],
+              "topics": [
+                "Principles & Functions of Management",
+                "Business Services & Emerging Modes",
+                "Consumer Protection & Marketing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_econ_11_12",
+          "name": "Economics",
+          "code": "MSBSHSE-ECON",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Commerce & Humanities",
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC Std 11 Indian Economy & Std 12 Micro and Macroeconomics.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_econ_1",
+              "name": "Basic Concepts, Money, Partition Values & Indian Economy (Std 11)",
+              "topic": "Economics",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Analyze quartiles/deciles, rural development, and economic planning in India."
+              ],
+              "topics": [
+                "Basic Economic Concepts & Money",
+                "Partition Values (Quartiles/Percentiles)",
+                "Maharashtra & Indian Economic Policy"
+              ]
+            },
+            {
+              "conceptId": "in_mh_12_econ_1",
+              "name": "Microeconomics: Utility, Demand, Elasticity, Supply & Market Forms (Std 12)",
+              "topic": "Microeconomics",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze Diminishing Marginal Utility, Elasticity of Demand, and Perfect/Monopoly markets."
+              ],
+              "topics": [
+                "Law of DMU & Demand Analysis",
+                "Elasticity of Demand & Supply",
+                "Index Numbers, National Income & Public Finance"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_sp_11_12",
+          "name": "Secretarial Practice (SP)",
+          "code": "MSBSHSE-SP",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": "Commerce",
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC corporate law, company secretary duties, shares, debentures, and correspondence.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_sp_1",
+              "name": "Company Formation, Documents & Correspondence (Std 11)",
+              "topic": "Secretarial Practice",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Draft Memorandum/Articles of Association and company director correspondence."
+              ],
+              "topics": [
+                "Role of Company Secretary",
+                "Memorandum & Articles of Association",
+                "Meetings & Correspondence"
+              ]
+            },
+            {
+              "conceptId": "in_mh_12_sp_1",
+              "name": "Corporate Finance, Issue of Shares, Debentures & Depository System (Std 12)",
+              "topic": "Corporate Finance",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Explain share capital, allotment, dividend/interest, and stock exchange procedures."
+              ],
+              "topics": [
+                "Sources of Corporate Finance",
+                "Issue of Shares & Debentures",
+                "Depository System & Financial Markets"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_it_11_12",
+          "name": "Information Technology (IT)",
+          "code": "MSBSHSE-IT",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC IT for Science, Commerce & Arts: HTML5, CSS, JavaScript, DBMS, ERP & Tally.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_it_1",
+              "name": "HTML5, Client-Side Scripting, DBMS & Cyber Law (Std 11)",
+              "topic": "IT",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Build HTML5 forms, relational tables in SQL/LibreOffice Base, and understand cyber laws."
+              ],
+              "topics": [
+                "Basics of IT & Linux/DBMS",
+                "Impressive Web Designing (HTML5)",
+                "Cyber Law & Ethics"
+              ]
+            },
+            {
+              "conceptId": "in_mh_12_it_1",
+              "name": "Advanced Web Designing, SEO, E-Commerce, JavaScript & PHP (Std 12)",
+              "topic": "IT",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Implement CSS3, JavaScript DOM validation, SEO audits, and server-side PHP."
+              ],
+              "topics": [
+                "Advanced Web Designing & CSS",
+                "SEO & E-Commerce Governance",
+                "JavaScript & Server-Side Scripting (PHP)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_hist_11_12",
+          "name": "History",
+          "code": "MSBSHSE-HIST",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": "Arts & Humanities",
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC History (Std 11 Ancient/Medieval Maharashtra & Std 12 Renaissance to Decolonization).",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_hist_1",
+              "name": "Ancient & Medieval India and Maharashtra (Std 11)",
+              "topic": "History",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Study Janapadas, Satavahanas, Rashtrakutas, and Maratha administration."
+              ],
+              "topics": [
+                "First Farmers & Harappan Cities",
+                "Vedic to Mauryan & Satavahana Era",
+                "Chhatrapati Shivaji Maharaj & Swarajya"
+              ]
+            },
+            {
+              "conceptId": "in_mh_12_hist_1",
+              "name": "Renaissance, Colonialism, Social Reform & World Wars (Std 12)",
+              "topic": "History",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Trace European colonialism in India, Maharashtra social reformers, and Cold War."
+              ],
+              "topics": [
+                "European Renaissance & Colonialism",
+                "India's Freedom Struggle & Social Reform",
+                "World Wars, Decolonization & Cold War"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_pol_11_12",
+          "name": "Political Science",
+          "code": "MSBSHSE-POL",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": "Arts & Humanities",
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC Political Science: State, Liberty, Constitution, and Global Governance.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_pol_1",
+              "name": "The State, Liberty, Equality, Constitution & Executive (Std 11)",
+              "topic": "Political Science",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Define state sovereignty, justice, Indian judiciary, and public administration."
+              ],
+              "topics": [
+                "State, Nation & Liberty",
+                "Indian Constitution & Legislature",
+                "Executive, Judiciary & Public Administration"
+              ]
+            },
+            {
+              "conceptId": "in_mh_12_pol_1",
+              "name": "World After 1991, Globalization, India & World Peace (Std 12)",
+              "topic": "Political Science",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze post-Cold War multipolarity, national integration, and India's foreign policy."
+              ],
+              "topics": [
+                "World Since 1991 & Globalization",
+                "Contemporary Challenges & National Integration",
+                "India and the World"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_geog_11_12",
+          "name": "Geography",
+          "code": "MSBSHSE-GEOG",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": "Arts & Science",
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC Physical Geography (Std 11) and Human & Economic Geography (Std 12).",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_geog_1",
+              "name": "Earth Movements, Weathering, Climate & Biomes (Std 11)",
+              "topic": "Geography",
+              "gradeIds": [
+                "11"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Explain plate tectonics, agents of erosion, global winds, and ocean currents."
+              ],
+              "topics": [
+                "Earth Movements & Weathering",
+                "Climatic Regions & Biomes",
+                "Ocean Resources & Disaster Management"
+              ]
+            },
+            {
+              "conceptId": "in_mh_12_geog_1",
+              "name": "Population, Land Use, Primary/Secondary/Tertiary Activities & Trade (Std 12)",
+              "topic": "Geography",
+              "gradeIds": [
+                "12"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze demographic transition, agriculture, industrial location, and global trade."
+              ],
+              "topics": [
+                "Population & Human Settlements",
+                "Primary, Secondary & Tertiary Activities",
+                "Transport, Trade & Regional Geography"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_mh_psych_11_12",
+          "name": "Psychology",
+          "code": "MSBSHSE-PSY",
+          "category": "humanities",
+          "requirement": "elective",
+          "stream": "Arts & Humanities",
+          "gradeIds": [
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://mahahsscboard.in",
+          "description": "Maharashtra HSC Psychology: Brain, Memory, Intelligence, Personality & Mental Health.",
+          "chapters": [
+            {
+              "conceptId": "in_mh_11_12_psych_1",
+              "name": "Foundations of Psychology, Intelligence, Personality & Stress (Std 11–12)",
+              "topic": "Psychology",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Explain research methods, memory models, IQ testing, Big Five, and psychological disorders."
+              ],
+              "topics": [
+                "Story of Psychology & Brain Behavior",
+                "Intelligence & Personality",
+                "Emotions, Stress Management & Psychological Disorders"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "9",
+          "label": "Standard 9",
+          "shortLabel": "Std 9",
+          "stageName": "Secondary",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "10",
+          "label": "Standard 10 (SSC Board)",
+          "shortLabel": "Std 10",
+          "stageName": "Secondary",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "11",
+          "label": "Standard 11 (FYJC)",
+          "shortLabel": "Std 11",
+          "stageName": "Higher Secondary",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "12",
+          "label": "Standard 12 (HSC Board)",
+          "shortLabel": "Std 12",
+          "stageName": "Higher Secondary",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "id": "in_cisce",
+      "countryCode": "IN",
+      "name": "Council for the Indian School Certificate Examinations (CISCE)",
+      "shortName": "ICSE / ISC",
+      "slug": "icse-isc",
+      "authorityType": "awarding_body_exam_board",
+      "description": "ICSE (Classes 9–10) and ISC (Classes 11–12) comprehensive syllabus with extensive English and Science focus.",
+      "officialUrl": "https://cisce.org",
+      "academicYear": "2026-2027",
+      "verificationStatus": "partially_verified",
+      "supportedLocales": [
+        "en-IN"
+      ],
+      "regionalConventions": {
+        "locale": "en-IN",
+        "spellingVariant": "en-GB",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "₹",
+        "currencyCode": "INR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "CISCE structured questions with step-marking and application scenarios."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Cycle",
+        "gradeLabel": "Class",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Chapter",
+        "lessonLabel": "Topic"
+      },
+      "subjects": [
+        {
+          "id": "in_cisce_english",
+          "name": "English (Language & Literature)",
+          "code": "CISCE-ENG",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cisce.org",
+          "description": "CISCE compulsory English Paper 1 (Language) & Paper 2 (Literature: Shakespeare, Prose, Poetry).",
+          "chapters": [
+            {
+              "conceptId": "in_icse_eng_1",
+              "name": "ICSE English Language: Essays, Letters, Precis & Grammar (Classes 9–10)",
+              "topic": "English",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Compose narrative/argumentative essays, formal/informal letters, and transformation of sentences."
+              ],
+              "topics": [
+                "Composition & Directed Writing",
+                "Comprehension & Summary",
+                "Functional Grammar"
+              ]
+            },
+            {
+              "conceptId": "in_icse_eng_2",
+              "name": "ICSE Literature in English: Julius Caesar & Treasure Chest (Classes 9–10)",
+              "topic": "Literature",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze Shakespearean drama, short stories, and poems for ICSE."
+              ],
+              "topics": [
+                "Julius Caesar (Acts I–V)",
+                "Treasure Chest Short Stories",
+                "Treasure Chest Poems"
+              ]
+            },
+            {
+              "conceptId": "in_isc_eng_1",
+              "name": "ISC English Language & Literature: Macbeth & Prism/Rhapsody (Classes 11–12)",
+              "topic": "English",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 3,
+              "learningObjectives": [
+                "Analyze Macbeth, ISC short stories, and directed/proposal writing."
+              ],
+              "topics": [
+                "Proposal Writing & Directed Writing",
+                "Macbeth Drama Analysis",
+                "Prism Stories & Rhapsody Poetry"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cisce_hindi",
+          "name": "Hindi (Second Language)",
+          "code": "CISCE-HIN",
+          "category": "languages",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cisce.org",
+          "description": "ICSE compulsory Second Language Hindi (Sahitya Sagar / Ekanki Sanchay & Vyakaran).",
+          "chapters": [
+            {
+              "conceptId": "in_icse_hin_1",
+              "name": "ICSE Hindi Vyakaran, Sahitya Sagar & Ekanki Sanchay (Classes 9–10)",
+              "topic": "Hindi",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Write Nibandh/Patra, apply Vyakaran, and analyze Sahitya Sagar texts."
+              ],
+              "topics": [
+                "Nibandh & Patra Lekhan",
+                "Vyakaran & Muhavare",
+                "Sahitya Sagar & Ekanki Sanchay"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cisce_chem",
+          "name": "Chemistry",
+          "code": "CISCE-CHEM",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cisce.org",
+          "description": "ICSE Chemistry (Classes 9–10) & ISC Chemistry (Classes 11–12).",
+          "chapters": [
+            {
+              "conceptId": "in_icse_chem_1",
+              "name": "Periodic Table, Chemical Bonding, Acids, Bases & Salts (Classes 9–10)",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Explain periodic trends, ionic/covalent bonding, and salt preparation."
+              ],
+              "topics": [
+                "Periodic Properties",
+                "Chemical Bonding",
+                "Acids, Bases and Salts"
+              ]
+            },
+            {
+              "conceptId": "in_icse_chem_2",
+              "name": "Mole Concept, Electrolysis, Metallurgy & Organic Chemistry (Class 10)",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "10"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Solve stoichiometry problems, electrolysis equations, and IUPAC nomenclature."
+              ],
+              "topics": [
+                "Mole Concept & Stoichiometry",
+                "Electrolysis & Metallurgy",
+                "Study of Compounds (HCl, NH3, HNO3, H2SO4) & Organic Chemistry"
+              ]
+            },
+            {
+              "conceptId": "in_isc_chem_1",
+              "name": "Solutions, Electrochemistry, Chemical Kinetics, d/f-Block & Biomolecules (Classes 11–12)",
+              "topic": "Chemistry",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.65,
+              "number": 3,
+              "learningObjectives": [
+                "Apply Raoult's Law, Nernst equation, rate laws, and organic reaction mechanisms."
+              ],
+              "topics": [
+                "Solutions & Colligative Properties",
+                "Electrochemistry & Kinetics",
+                "Coordination Compounds & Organic Synthesis"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cisce_bio",
+          "name": "Biology",
+          "code": "CISCE-BIO",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cisce.org",
+          "description": "ICSE Biology (Classes 9–10) & ISC Biology (Classes 11–12).",
+          "chapters": [
+            {
+              "conceptId": "in_icse_bio_1",
+              "name": "Cell Division, Genetics, Plant Physiology & Human Anatomy (Classes 9–10)",
+              "topic": "Biology",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Explain mitosis/meiosis, Mendel's laws, transpiration, photosynthesis, and nervous/endocrine systems."
+              ],
+              "topics": [
+                "Cell Cycle & Genetics",
+                "Absorption, Transpiration & Photosynthesis",
+                "Circulatory, Excretory, Nervous & Reproductive Systems"
+              ]
+            },
+            {
+              "conceptId": "in_isc_bio_1",
+              "name": "Reproduction, Molecular Inheritance, Biotechnology & Ecology (Classes 11–12)",
+              "topic": "Biology",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.6,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze DNA replication, recombinant DNA technology, and ecosystem dynamics."
+              ],
+              "topics": [
+                "Reproduction & Human Genetics",
+                "Molecular Basis of Inheritance",
+                "Biotechnology & Ecology"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cisce_hist_civ",
+          "name": "History & Civics / Political Science",
+          "code": "CISCE-HC",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cisce.org",
+          "description": "ICSE Compulsory History & Civics (9–10) and ISC History / Political Science (11–12).",
+          "chapters": [
+            {
+              "conceptId": "in_icse_hc_1",
+              "name": "The Union Parliament, Executive & Judiciary (Classes 9–10)",
+              "topic": "Civics",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Explain Lok Sabha/Rajya Sabha powers, President, Prime Minister, and Supreme Court."
+              ],
+              "topics": [
+                "The Union Parliament",
+                "The Union Executive",
+                "The Supreme Court & High Courts"
+              ]
+            },
+            {
+              "conceptId": "in_icse_hc_2",
+              "name": "First War of Independence 1857, Indian National Movement & Contemporary World (Classes 9–10)",
+              "topic": "History",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.5,
+              "number": 2,
+              "learningObjectives": [
+                "Trace 1857 to 1947 freedom movement, WWI/WWII, and UN."
+              ],
+              "topics": [
+                "1857 Revolt & Gandhian Era",
+                "World Wars & Rise of Dictatorships",
+                "United Nations & Non-Aligned Movement"
+              ]
+            },
+            {
+              "conceptId": "in_isc_hist_1",
+              "name": "ISC Modern Indian & World History (Classes 11–12)",
+              "topic": "History",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 3,
+              "learningObjectives": [
+                "Analyze decolonization, Cold War, and post-independence India."
+              ],
+              "topics": [
+                "Indian Independence & Consolidation",
+                "World War II & Cold War",
+                "Decolonization in Asia & Africa"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cisce_geog",
+          "name": "Geography",
+          "code": "CISCE-GEOG",
+          "category": "humanities",
+          "requirement": "mandatory",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cisce.org",
+          "description": "ICSE Compulsory Geography (Topographical Maps, Climate, Soil, Industries) & ISC Geography.",
+          "chapters": [
+            {
+              "conceptId": "in_icse_geog_1",
+              "name": "Topographical Maps, Climate of India, Soils, Natural Vegetation & Water Resources",
+              "topic": "Geography",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Read 4-figure/6-figure grid references and analyze Indian monsoons and soil types."
+              ],
+              "topics": [
+                "Interpretation of Topographical Maps",
+                "Climate & Soils of India",
+                "Natural Vegetation, Water, Minerals & Industries"
+              ]
+            },
+            {
+              "conceptId": "in_isc_geog_1",
+              "name": "ISC Physical & Regional Economic Geography of India (Classes 11–12)",
+              "topic": "Geography",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 2,
+              "learningObjectives": [
+                "Analyze Indian physiography, agriculture, infrastructure, and planning regions."
+              ],
+              "topics": [
+                "Physiography & Demographic Structure",
+                "Resources, Transport & Regional Development"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cisce_cs",
+          "name": "Computer Applications / Computer Science",
+          "code": "CISCE-CS",
+          "category": "computing",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cisce.org",
+          "description": "ICSE Java OOP (Classes 9–10) & ISC Data Structures, Boolean Algebra & Java Recursion (Classes 11–12).",
+          "chapters": [
+            {
+              "conceptId": "in_icse_cs_1",
+              "name": "Object-Oriented Programming in Java, Classes, Arrays & Strings (Classes 9–10)",
+              "topic": "Computer Applications",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.5,
+              "number": 1,
+              "learningObjectives": [
+                "Write Java programs using constructors, method overloading, arrays, and string manipulation."
+              ],
+              "topics": [
+                "Introduction to OOP & Java",
+                "Conditional & Iterative Constructs",
+                "User-Defined Methods, Constructors, Arrays & Strings"
+              ]
+            },
+            {
+              "conceptId": "in_isc_cs_1",
+              "name": "Boolean Algebra, Propositional Logic, Recursion & Data Structures (Classes 11–12)",
+              "topic": "Computer Science",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.65,
+              "number": 2,
+              "learningObjectives": [
+                "Simplify K-maps, write recursive Java methods, and implement stacks, queues & trees."
+              ],
+              "topics": [
+                "Boolean Algebra & K-Maps",
+                "Recursion & Complexity",
+                "Stacks, Queues, Linked Lists & Binary Trees"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cisce_comm",
+          "name": "Economics, Commercial Studies & Accounts",
+          "code": "CISCE-COM",
+          "category": "business_economics",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cisce.org",
+          "description": "ICSE Economics/Commercial Studies (9–10) and ISC Accountancy, Commerce & Economics (11–12).",
+          "chapters": [
+            {
+              "conceptId": "in_icse_comm_1",
+              "name": "ICSE Commercial Studies & Elementary Economics (Classes 9–10)",
+              "topic": "Commerce",
+              "gradeIds": [
+                "9",
+                "10"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Explain demand/supply, banking, final accounts, and consumer awareness."
+              ],
+              "topics": [
+                "Stakeholders, Marketing & Advertising",
+                "Banking, Capital Markets & Final Accounts",
+                "Demand, Supply & Inflation"
+              ]
+            },
+            {
+              "conceptId": "in_isc_acc_1",
+              "name": "ISC Accountancy: Partnership, Company Accounts & Cash Flow Statement (Classes 11–12)",
+              "topic": "Accountancy",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.6,
+              "number": 2,
+              "learningObjectives": [
+                "Prepare partnership reconstitution, share/debenture accounts, financial ratios, and cash flows."
+              ],
+              "topics": [
+                "Partnership & Goodwill Valuation",
+                "Company Issue of Shares & Debentures",
+                "Financial Statement Analysis & Cash Flow"
+              ]
+            },
+            {
+              "conceptId": "in_isc_econ_1",
+              "name": "ISC Microeconomics, Macroeconomics, Money & National Income (Classes 11–12)",
+              "topic": "Economics",
+              "gradeIds": [
+                "11",
+                "12"
+              ],
+              "difficulty": 0.55,
+              "number": 3,
+              "learningObjectives": [
+                "Analyze indifference curves, market structures, fiscal policy, and national income."
+              ],
+              "topics": [
+                "Theory of Consumer Behaviour & Cost",
+                "Market Forms & Factor Pricing",
+                "Money, Banking, Fiscal Policy & National Income"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in_cisce_evs",
+          "name": "Environmental Science",
+          "code": "CISCE-EVS",
+          "category": "sciences",
+          "requirement": "elective",
+          "stream": null,
+          "gradeIds": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "verificationStatus": "officially_verified",
+          "academicYear": "2026-2027",
+          "sourceUrl": "https://cisce.org",
+          "description": "ICSE & ISC Environmental Science: biodiversity, pollution control, sustainable agriculture & energy.",
+          "chapters": [
+            {
+              "conceptId": "in_cisce_evs_1",
+              "name": "Biodiversity Conservation, Pollution Control & Sustainable Development",
+              "topic": "Environmental Science",
+              "gradeIds": [
+                "9",
+                "10",
+                "11",
+                "12"
+              ],
+              "difficulty": 0.45,
+              "number": 1,
+              "learningObjectives": [
+                "Evaluate air/water/soil pollution mitigation, EIA, and renewable energy."
+              ],
+              "topics": [
+                "Biodiversity & Conservation",
+                "Air, Water & Waste Management",
+                "Sustainable Agriculture & Energy"
+              ]
+            }
+          ]
+        }
+      ],
+      "grades": [
+        {
+          "id": "9",
+          "label": "Class 9 (ICSE)",
+          "shortLabel": "Class 9",
+          "stageName": "ICSE",
+          "numericGrade": 9,
+          "sortOrder": 9
+        },
+        {
+          "id": "10",
+          "label": "Class 10 (ICSE Board)",
+          "shortLabel": "Class 10",
+          "stageName": "ICSE",
+          "numericGrade": 10,
+          "sortOrder": 10
+        },
+        {
+          "id": "11",
+          "label": "Class 11 (ISC)",
+          "shortLabel": "Class 11",
+          "stageName": "ISC",
+          "numericGrade": 11,
+          "sortOrder": 11
+        },
+        {
+          "id": "12",
+          "label": "Class 12 (ISC Board)",
+          "shortLabel": "Class 12",
+          "stageName": "ISC",
+          "numericGrade": 12,
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "id": "in_jee_main",
+      "countryCode": "IN",
+      "name": "Joint Entrance Examination (JEE Main)",
+      "shortName": "JEE Main",
+      "slug": "jee-main",
+      "authorityType": "competitive_entrance_exam",
+      "description": "NTA competitive engineering entrance syllabus covering Physics, Chemistry, and Mathematics.",
+      "officialUrl": "https://jeemain.nta.nic.in",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-IN",
+        "hi-IN"
+      ],
+      "regionalConventions": {
+        "locale": "en-IN",
+        "spellingVariant": "en-IN",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "₹",
+        "currencyCode": "INR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "slope",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Single-correct MCQs and numerical value questions with negative marking."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Exam Track",
+        "gradeLabel": "Foundation / Advanced Track",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Chapter",
+        "lessonLabel": "Topic"
+      },
+      "grades": [],
+      "subjects": []
+    },
+    {
+      "id": "in_jee_advanced",
+      "countryCode": "IN",
+      "name": "Joint Entrance Examination Advanced (JEE Advanced)",
+      "shortName": "JEE Advanced",
+      "slug": "jee-advanced",
+      "authorityType": "competitive_entrance_exam",
+      "description": "IIT engineering entrance test syllabus with multi-concept analytical depth and variable marking schemes.",
+      "officialUrl": "https://jeeadv.ac.in",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-IN"
+      ],
+      "regionalConventions": {
+        "locale": "en-IN",
+        "spellingVariant": "en-IN",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "₹",
+        "currencyCode": "INR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "slope",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Multi-correct MCQs, paragraph comprehension, match matrix, and integer type."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Advanced Exam",
+        "gradeLabel": "Target Year",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Chapter",
+        "lessonLabel": "Topic"
+      },
+      "grades": [],
+      "subjects": []
+    },
+    {
+      "id": "in_neet",
+      "countryCode": "IN",
+      "name": "National Eligibility cum Entrance Test (NEET-UG)",
+      "shortName": "NEET-UG",
+      "slug": "neet-ug",
+      "authorityType": "competitive_entrance_exam",
+      "description": "NMC / NTA medical entrance syllabus covering Physics, Chemistry, Botany, and Zoology.",
+      "officialUrl": "https://neet.nta.nic.in",
+      "academicYear": "2026-2027",
+      "verificationStatus": "officially_verified",
+      "supportedLocales": [
+        "en-IN",
+        "hi-IN"
+      ],
+      "regionalConventions": {
+        "locale": "en-IN",
+        "spellingVariant": "en-IN",
+        "primaryMeasurementSystem": "metric",
+        "currencySymbol": "₹",
+        "currencyCode": "INR",
+        "mathTerminology": {
+          "divisionOfOperations": "BODMAS",
+          "slope": "gradient",
+          "trapezoid": "trapezium",
+          "radicals": "surds",
+          "reviewTerm": "revise",
+          "gradingTerm": "marks"
+        },
+        "examQuestionStyle": "Section A & B standard NCERT-aligned MCQs with +4/-1 marking."
+      },
+      "hierarchyTerminology": {
+        "stageLabel": "Medical Entrance",
+        "gradeLabel": "Track",
+        "subjectLabel": "Subject",
+        "chapterLabel": "Chapter",
+        "lessonLabel": "Concept"
+      },
+      "grades": [],
+      "subjects": []
+    }
+  ]
+}

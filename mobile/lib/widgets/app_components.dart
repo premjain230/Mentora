@@ -552,6 +552,8 @@ class StatTile extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color? color;
+  final Color? backgroundColor;
+  final Color? borderColor;
   final VoidCallback? onTap;
 
   const StatTile({
@@ -560,6 +562,8 @@ class StatTile extends StatelessWidget {
     required this.value,
     required this.icon,
     this.color,
+    this.backgroundColor,
+    this.borderColor,
     this.onTap,
   });
 
@@ -568,6 +572,8 @@ class StatTile extends StatelessWidget {
     final c = LAColors.of(context);
     return LACard(
       onTap: onTap,
+      backgroundColor: backgroundColor,
+      borderColor: borderColor,
       padding: const EdgeInsets.symmetric(horizontal: LATokens.space3, vertical: LATokens.space3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

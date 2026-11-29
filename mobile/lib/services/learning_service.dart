@@ -22,18 +22,22 @@ class LearningService {
     String? countryCode,
     String? track,
     int? classNum,
+    String? gradeId,
     String? subject,
     String? query,
     bool globalSearch = false,
+    bool allCountries = false,
   }) {
     return api.post('/api/tutor', {
       'action': 'catalog',
       if (countryCode != null) 'countryCode': countryCode,
       if (track != null) 'track': track,
       if (classNum != null) 'classNum': classNum,
+      if (gradeId != null && gradeId.isNotEmpty) 'gradeId': gradeId,
       if (subject != null) 'subject': subject,
       if (query != null && query.isNotEmpty) 'query': query,
-      if (globalSearch) 'globalSearch': true,
+      if (globalSearch) 'globalSearch': query ?? true,
+      if (allCountries) 'allCountries': true,
     });
   }
 
@@ -59,8 +63,10 @@ class LearningService {
 
   Future<Map<String, dynamic>> fetchLesson({
     required String conceptId,
+    String? countryCode,
     String? track,
     int? classNum,
+    String? gradeId,
     String? subject,
     String mode = 'start',
     int? stageIndex,
@@ -70,8 +76,10 @@ class LearningService {
     return api.post('/api/tutor', {
       'action': 'lesson',
       'conceptId': conceptId,
+      if (countryCode != null) 'countryCode': countryCode,
       if (track != null) 'track': track,
       if (classNum != null) 'classNum': classNum,
+      if (gradeId != null && gradeId.isNotEmpty) 'gradeId': gradeId,
       if (subject != null) 'subject': subject,
       'mode': mode,
       if (stageIndex != null) 'stageIndex': stageIndex,

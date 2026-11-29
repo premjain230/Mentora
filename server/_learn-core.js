@@ -1923,12 +1923,15 @@ function resolveTopic(body = {}) {
   const track = getTrack(b.track || b.trackId);
   const concept = b.conceptId ? getConcept(b.conceptId) : null;
   if (concept) {
-    const derivedTrack = getTrack(concept.conceptId.split(".")[0] === "jee" ? `jee_${concept.conceptId.split(".")[1] === "advanced" ? "advanced" : "main"}` : concept.conceptId.split(".")[0]);
+    const firstPart = concept.conceptId.split(".")[0];
+    const derivedTrack =
+      getTrack(firstPart === "jee" ? `jee_${concept.conceptId.split(".")[1] === "advanced" ? "advanced" : "main"}` : firstPart) ||
+      (Array.isArray(concept.tags) && concept.tags[0] ? getTrack(concept.tags[0]) : null);
     const derivedClass = Number.parseInt(String(concept.conceptId.split(".")[1] || ""), 10);
     return {
       concept,
       trackId: track ? track.id : derivedTrack ? derivedTrack.id : null,
-      classNum: Number(body.classNum) || (Number.isFinite(derivedClass) ? derivedClass : null),
+      classNum: b.gradeId || Number(body.classNum) || (Number.isFinite(derivedClass) ? derivedClass : null),
       subject: concept.subject,
     };
   }
@@ -1940,7 +1943,7 @@ function resolveTopic(body = {}) {
   return {
     concept: matched,
     trackId: track ? track.id : null,
-    classNum: Number(body.classNum) || null,
+    classNum: b.gradeId || Number(body.classNum) || null,
     subject: matched ? matched.subject : body.subject || null,
   };
 }
@@ -2793,22 +2796,24 @@ async function catalogAction(params = {}) {
   const body = params.body || params || {};
   const state = params.state || (await loadStudentState(uid));
   const requestedTrack = body.track || null;
-  const classNum = Number(body.classNum) || null;
+  const classNum = body.classNum ? (Number(body.classNum) || String(body.classNum)) : null;
+  const gradeId = body.gradeId ? String(body.gradeId) : null;
   const requestedSubject = body.subject || null;
   const query = clip(body.query, 80);
   const countryCode = body.countryCode ? String(body.countryCode).toUpperCase().trim() : null;
   const step = body.step || null;
 
   if (body.globalSearch || step === "search") {
-    const searchQ = clip(body.globalSearch || body.query || "", 80);
-    const searchResults = searchCurriculum({ query: searchQ, countryCode, limit: 30 });
+    const searchQ = clip(typeof body.globalSearch === "string" ? body.globalSearch : body.query || "", 80);
+    const searchCountry = countryCode === "ALL" || body.allCountries ? null : countryCode;
+    const searchResults = searchCurriculum({ query: searchQ, countryCode: searchCountry, limit: 35 });
     return {
       status: "ok",
       searchResults,
       catalog: { step: "search", query: searchQ, searchResults },
       hub: { last: (state && state.hub && state.hub.last) || null },
       activeTrack: requestedTrack,
-      activeClass: classNum,
+      activeClass: gradeId || classNum,
       activeSubject: requestedSubject,
     };
   }
@@ -2817,6 +2822,7 @@ async function catalogAction(params = {}) {
     countryCode,
     trackId: requestedTrack,
     classNum,
+    gradeId,
     subject: requestedSubject,
     query,
     step,
