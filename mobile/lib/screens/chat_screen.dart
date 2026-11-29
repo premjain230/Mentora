@@ -515,7 +515,7 @@ class _ChatScreenState extends State<ChatScreen> {
               LATokens.space3,
               LATokens.space2,
               LATokens.space3,
-              LATokens.space2 + MediaQuery.of(context).viewPadding.bottom,
+              LATokens.space2 + MediaQuery.paddingOf(context).bottom,
             ),
             decoration: BoxDecoration(
               color: c.surface,

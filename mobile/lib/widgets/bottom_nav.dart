@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import '../theme/design_tokens.dart';
 
@@ -36,9 +38,9 @@ const learningAlliedNavItems = [
   ),
 ];
 
-/// Floating dark-pill navigation bar inspired by the supplied reference:
-/// deep charcoal pill (#141518) with a crisp white active pill (#FFFFFF).
-class LearningAlliedBottomNav extends StatelessWidget {
+/// Floating Liquid Glass navigation bar with real backdrop blur, specular
+/// rim highlights, and a sliding refractive glass droplet indicator.
+class LearningAlliedBottomNav extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
@@ -49,79 +51,218 @@ class LearningAlliedBottomNav extends StatelessWidget {
   });
 
   @override
+  State<LearningAlliedBottomNav> createState() =>
+      _LearningAlliedBottomNavState();
+}
+
+class _LearningAlliedBottomNavState extends State<LearningAlliedBottomNav> {
+  int? _pressedIndex;
+
+  @override
   Widget build(BuildContext context) {
     final c = LAColors.of(context);
+    final count = learningAlliedNavItems.length;
+    final activeIndex = widget.currentIndex.clamp(0, count - 1);
+
     return SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-        child: Container(
-          height: 62,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        child: DecoratedBox(
           decoration: BoxDecoration(
-            color: c.navBg,
             borderRadius: BorderRadius.circular(LATokens.radiusFull),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x28141518),
-                blurRadius: 20,
-                offset: Offset(0, 8),
+                color: Color(0x1F0F172A),
+                blurRadius: 28,
+                offset: Offset(0, 12),
+              ),
+              BoxShadow(
+                color: Color(0x140A7FF5),
+                blurRadius: 14,
+                offset: Offset(0, 4),
               ),
             ],
           ),
-          child: Row(
-            children: List.generate(learningAlliedNavItems.length, (i) {
-              final item = learningAlliedNavItems[i];
-              final active = currentIndex == i;
-              return Expanded(
-                child: Semantics(
-                  selected: active,
-                  button: true,
-                  label: item.label,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(LATokens.radiusFull),
-                      onTap: () => onTap(i),
-                      child: AnimatedContainer(
-                        duration: LATokens.durFast,
-                        curve: Curves.easeOut,
-                        height: double.infinity,
-                        decoration: BoxDecoration(
-                          color: active ? c.navActive : Colors.transparent,
-                          borderRadius: BorderRadius.circular(LATokens.radiusFull),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              active ? item.activeIcon : item.icon,
-                              size: 20,
-                              color: active ? c.navActiveInk : c.navMuted,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(LATokens.radiusFull),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              child: Container(
+                height: 64,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(LATokens.radiusFull),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.74),
+                      const Color(0xFFF1F7FF).withValues(alpha: 0.60),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.88),
+                    width: 1.2,
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    // Specular top glass highlight sheen
+                    Positioned(
+                      top: 0,
+                      left: 18,
+                      right: 18,
+                      height: 18,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(LATokens.radiusFull),
                             ),
-                            if (active) ...[
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: LATokens.fsXs,
-                                    fontWeight: FontWeight.w700,
-                                    color: c.navActiveInk,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.white.withValues(alpha: 0.58),
+                                Colors.white.withValues(alpha: 0.0),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final slotWidth = constraints.maxWidth / count;
+                          return Stack(
+                            children: [
+                              // Sliding liquid-glass droplet lens
+                              AnimatedPositioned(
+                                duration: const Duration(milliseconds: 260),
+                                curve: Curves.easeOutCubic,
+                                left: activeIndex * slotWidth,
+                                top: 0,
+                                bottom: 0,
+                                width: slotWidth,
+                                child: AnimatedScale(
+                                  duration: const Duration(milliseconds: 140),
+                                  scale: _pressedIndex == activeIndex
+                                      ? 0.96
+                                      : 1.0,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                        LATokens.radiusFull,
+                                      ),
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Colors.white.withValues(alpha: 0.94),
+                                          const Color(0xFFEAF3FF)
+                                              .withValues(alpha: 0.86),
+                                        ],
+                                      ),
+                                      border: Border.all(
+                                        color:
+                                            Colors.white.withValues(alpha: 0.95),
+                                        width: 1.1,
+                                      ),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x1A0A7FF5),
+                                          blurRadius: 12,
+                                          offset: Offset(0, 3),
+                                        ),
+                                        BoxShadow(
+                                          color: Color(0x100F172A),
+                                          blurRadius: 5,
+                                          offset: Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              // Tab items
+                              Row(
+                                children: List.generate(count, (i) {
+                                  final item = learningAlliedNavItems[i];
+                                  final active = activeIndex == i;
+                                  final pressed = _pressedIndex == i;
+
+                                  return Expanded(
+                                    child: Semantics(
+                                      selected: active,
+                                      button: true,
+                                      label: item.label,
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTapDown: (_) =>
+                                            setState(() => _pressedIndex = i),
+                                        onTapCancel: () =>
+                                            setState(() => _pressedIndex = null),
+                                        onTapUp: (_) =>
+                                            setState(() => _pressedIndex = null),
+                                        onTap: () => widget.onTap(i),
+                                        child: AnimatedScale(
+                                          duration:
+                                              const Duration(milliseconds: 120),
+                                          scale: pressed ? 0.93 : 1.0,
+                                          child: SizedBox(
+                                            height: double.infinity,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  active
+                                                      ? item.activeIcon
+                                                      : item.icon,
+                                                  size: 20,
+                                                  color: active
+                                                      ? c.accent
+                                                      : const Color(0xFF475569),
+                                                ),
+                                                if (active) ...[
+                                                  const SizedBox(width: 6),
+                                                  Flexible(
+                                                    child: Text(
+                                                      item.label,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: LATokens.fsXs,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        letterSpacing: -0.1,
+                                                        color: c.text,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              );
-            }),
+              ),
+            ),
           ),
         ),
       ),

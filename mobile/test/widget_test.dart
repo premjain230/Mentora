@@ -104,13 +104,14 @@ void main() {
     expect(canBattle(ch2, computed), isTrue);
   });
 
-  testWidgets('Floating pill bottom nav renders 4 tabs and switches active pill', (tester) async {
+  testWidgets('Liquid glass bottom nav renders 4 tabs with BackdropFilter and switches active pill', (tester) async {
     int current = 0;
     await tester.pumpWidget(
       MaterialApp(
         theme: unifiedMobileTheme,
         home: StatefulBuilder(
           builder: (ctx, setState) => Scaffold(
+            extendBody: true,
             bottomNavigationBar: LearningAlliedBottomNav(
               currentIndex: current,
               onTap: (i) => setState(() => current = i),
@@ -120,9 +121,10 @@ void main() {
       ),
     );
 
+    expect(find.byType(BackdropFilter), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.chat_bubble_outline_rounded));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(current, 2);
     expect(find.text('Tutor'), findsOneWidget);
   });

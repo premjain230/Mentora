@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'screens/arena_landing_screen.dart';
@@ -135,66 +137,90 @@ class _LearningAlliedShellState extends State<LearningAlliedShell> {
         }
       },
       child: Scaffold(
+        extendBody: !isWide,
         body: isWide
             ? Row(
                 children: [
-                  NavigationRail(
-                    backgroundColor: c.navBg,
-                    selectedIndex: _index,
-                    onDestinationSelected: _setTab,
-                    labelType: NavigationRailLabelType.all,
-                    useIndicator: true,
-                    indicatorColor: c.navActive,
-                    indicatorShape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(LATokens.radiusFull),
-                      side: BorderSide(color: c.navBorder, width: 1),
-                    ),
-                    selectedIconTheme: IconThemeData(color: c.navActiveInk, size: 22),
-                    unselectedIconTheme: IconThemeData(color: c.navMuted, size: 21),
-                    selectedLabelTextStyle: TextStyle(
-                      fontSize: LATokens.fsXs,
-                      fontWeight: FontWeight.w600,
-                      color: c.navActiveInk,
-                    ),
-                    unselectedLabelTextStyle: TextStyle(
-                      fontSize: LATokens.fsXs,
-                      fontWeight: FontWeight.w500,
-                      color: c.navSecondary,
-                    ),
-                    leading: const Padding(
-                      padding: EdgeInsets.only(top: 12, bottom: 16),
-                      child: Tooltip(
-                        message: 'Learning Allied',
-                        child: LearningAlliedLogo(size: 26),
-                      ),
-                    ),
-                    destinations: learningAlliedNavItems
-                        .map(
-                          (item) => NavigationRailDestination(
-                            icon: Icon(item.icon),
-                            selectedIcon: Icon(item.activeIcon),
-                            label: Text(item.label),
+                  ClipRect(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white.withValues(alpha: 0.82),
+                              const Color(0xFFF1F7FF).withValues(alpha: 0.72),
+                            ],
                           ),
-                        )
-                        .toList(),
-                    trailing: Expanded(
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: IconButton(
-                            tooltip: 'Profile & Settings',
-                            icon: Icon(Icons.person_outline_rounded, color: c.navSecondary),
-                            onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                          border: Border(
+                            right: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              width: 1,
+                            ),
+                          ),
+                        ),
+                        child: NavigationRail(
+                          backgroundColor: Colors.transparent,
+                          selectedIndex: _index,
+                          onDestinationSelected: _setTab,
+                          labelType: NavigationRailLabelType.all,
+                          useIndicator: true,
+                          indicatorColor: Colors.white.withValues(alpha: 0.94),
+                          indicatorShape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(LATokens.radiusFull),
+                            side: BorderSide(color: c.border, width: 1),
+                          ),
+                          selectedIconTheme: IconThemeData(color: c.accent, size: 22),
+                          unselectedIconTheme: const IconThemeData(color: Color(0xFF475569), size: 21),
+                          selectedLabelTextStyle: TextStyle(
+                            fontSize: LATokens.fsXs,
+                            fontWeight: FontWeight.w700,
+                            color: c.text,
+                          ),
+                          unselectedLabelTextStyle: const TextStyle(
+                            fontSize: LATokens.fsXs,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF475569),
+                          ),
+                          leading: const Padding(
+                            padding: EdgeInsets.only(top: 12, bottom: 16),
+                            child: Tooltip(
+                              message: 'Learning Allied',
+                              child: LearningAlliedLogo(size: 26),
+                            ),
+                          ),
+                          destinations: learningAlliedNavItems
+                              .map(
+                                (item) => NavigationRailDestination(
+                                  icon: Icon(item.icon),
+                                  selectedIcon: Icon(item.activeIcon),
+                                  label: Text(item.label),
+                                ),
+                              )
+                              .toList(),
+                          trailing: Expanded(
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: IconButton(
+                                  tooltip: 'Profile & Settings',
+                                  icon: const Icon(Icons.person_outline_rounded, color: Color(0xFF475569)),
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  VerticalDivider(width: 1, color: c.navBorder),
+                  VerticalDivider(width: 1, color: c.border),
                   Expanded(child: IndexedStack(index: _index, children: pages)),
                 ],
               )

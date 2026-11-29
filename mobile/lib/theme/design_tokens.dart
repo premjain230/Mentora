@@ -27,6 +27,20 @@ class LATokens {
   static const Color green = Color(0xFF22C58B);
   static const Color amber = Color(0xFFF59E0B);
   static const Color red = Color(0xFFEF4444);
+  static const Color lavender = Color(0xFF7C5DFA);
+  static const Color peach = Color(0xFFEA6A47);
+
+  // Soft-tinted semantic card surfaces (Dreamscape pastel palette)
+  static const Color cardSkyBg = Color(0xFFEAF3FF);
+  static const Color cardSkyBorder = Color(0xFFCDE2FE);
+  static const Color cardMintBg = Color(0xFFEAF8F1);
+  static const Color cardMintBorder = Color(0xFFC4EBD7);
+  static const Color cardLavenderBg = Color(0xFFF3F0FC);
+  static const Color cardLavenderBorder = Color(0xFFDFD6F7);
+  static const Color cardPeachBg = Color(0xFFFFF2EC);
+  static const Color cardPeachBorder = Color(0xFFFCD9CA);
+  static const Color cardAmberBg = Color(0xFFFFF8E8);
+  static const Color cardAmberBorder = Color(0xFFF7E4B4);
 
   // Unified surfaces
   static const Color bg = Color(0xFFF6F8FB);
@@ -106,7 +120,8 @@ class LALayout {
   static EdgeInsets pagePadding(BuildContext context,
       {double top = 16, double bottom = 28}) {
     final h = horizontalMargin(context);
-    return EdgeInsets.fromLTRB(h, top, h, bottom);
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return EdgeInsets.fromLTRB(h, top, h, bottom + bottomInset);
   }
 }
 
@@ -260,6 +275,20 @@ class LAColors extends ThemeExtension<LAColors> {
   Color get navMuted => LATokens.navPillInactiveInk;
   Color get navSecondary => LATokens.navPillInactiveInk;
   Color get navActiveInk => LATokens.navPillBg;
+
+  // Soft-tinted semantic card helpers
+  Color get lavender => LATokens.lavender;
+  Color get peach => LATokens.peach;
+  Color get cardSkyBg => LATokens.cardSkyBg;
+  Color get cardSkyBorder => LATokens.cardSkyBorder;
+  Color get cardMintBg => LATokens.cardMintBg;
+  Color get cardMintBorder => LATokens.cardMintBorder;
+  Color get cardLavenderBg => LATokens.cardLavenderBg;
+  Color get cardLavenderBorder => LATokens.cardLavenderBorder;
+  Color get cardPeachBg => LATokens.cardPeachBg;
+  Color get cardPeachBorder => LATokens.cardPeachBorder;
+  Color get cardAmberBg => LATokens.cardAmberBg;
+  Color get cardAmberBorder => LATokens.cardAmberBorder;
 
   @override
   LAColors copyWith({
