@@ -223,7 +223,7 @@ function renderList(container, reviews, ctx) {
     easyBtn.textContent = "🟢 Mastered (7d)";
 
     const tutorBtn = document.createElement("a");
-    tutorBtn.href = `/chat?topic=${encodeURIComponent(formatConceptTitle(review.conceptId))}`;
+    tutorBtn.href = `/study/tutor?topic=${encodeURIComponent(formatConceptTitle(review.conceptId))}`;
     tutorBtn.className = "recall-btn";
     tutorBtn.style.color = "var(--accent, #3b82f6)";
     tutorBtn.textContent = "Ask Tutor →";

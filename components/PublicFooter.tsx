@@ -13,9 +13,9 @@ export function PublicFooter() {
               <span>Learning Allied</span>
             </div>
             <p className="footer-blurb">
-              Global AI study partner for students across international curricula,
-              school boards, university courses, and competitive exams with Socratic
-              cognitive scaffolding and spaced retention.
+              Universal AI learning, research, and productivity workspace for researchers,
+              professionals, founders, and lifelong learners — alongside Learning Allied Study
+              for structured exam preparation.
             </p>
           </div>
 
@@ -56,9 +56,10 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="footer-col-title">Account &amp; Legal</h4>
+            <h4 className="footer-col-title">Account &amp; Platform</h4>
             <ul className="footer-links">
-              <li><Link href="/login">Student login</Link></li>
+              <li><Link href="/study-overview">Learning Allied Study</Link></li>
+              <li><Link href="/login">Log in</Link></li>
               <li><Link href="/signup">Create free account</Link></li>
               <li><Link href="/privacy-policy">Privacy Policy (DPDP)</Link></li>
               <li><Link href="/terms-of-use">Terms of Use</Link></li>
@@ -68,7 +69,7 @@ export function PublicFooter() {
         </div>
 
         <div className="footer-bottom">
-          <div>© 2026 Learning Allied. Built by Prem Jain for ambitious students.</div>
+          <div>© 2026 Learning Allied. Universal AI Learning, Research &amp; Productivity Workspace.</div>
           <div className="footer-legal-links">
             <Link href="/privacy-policy">Privacy Policy</Link>
             <span aria-hidden="true">·</span>

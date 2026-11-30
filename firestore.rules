@@ -116,7 +116,13 @@ service cloud.firestore {
         && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 100))
         && (!('photoURL' in request.resource.data) || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 500))
         && (!('exam' in request.resource.data) || (request.resource.data.exam is string && request.resource.data.exam.size() <= 100))
-        && (!('studentName' in request.resource.data) || (request.resource.data.studentName is string && request.resource.data.studentName.size() <= 100));
+        && (!('studentName' in request.resource.data) || (request.resource.data.studentName is string && request.resource.data.studentName.size() <= 100))
+        && (!('headline' in request.resource.data) || (request.resource.data.headline is string && request.resource.data.headline.size() <= 160))
+        && (!('occupationRole' in request.resource.data) || (request.resource.data.occupationRole is string && request.resource.data.occupationRole.size() <= 100))
+        && (!('primaryGoal' in request.resource.data) || (request.resource.data.primaryGoal is string && request.resource.data.primaryGoal.size() <= 200))
+        && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 1000))
+        && (!('themePreference' in request.resource.data) || request.resource.data.themePreference in ['light', 'dark'])
+        && (!('defaultWorkspace' in request.resource.data) || request.resource.data.defaultWorkspace in ['dashboard', 'research', 'planning', 'chat', 'library', 'study']);
 
       allow delete: if isOwner(userId);
 
@@ -317,6 +323,191 @@ service cloud.firestore {
       match /arenaEvents/{eventId} {
         allow read: if isOwner(userId);
         allow create, update, delete: if false;
+      }
+
+      /* ── Universal AI Workspace Collections (Owner-isolated) ── */
+
+      match /preferences/{prefId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && (!('theme' in request.resource.data) || request.resource.data.theme in ['light', 'dark'])
+          && (!('defaultWorkspace' in request.resource.data) || request.resource.data.defaultWorkspace in ['dashboard', 'research', 'planning', 'chat', 'library', 'study']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /researchProjects/{projectId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 200
+          && request.resource.data.status in ['active', 'paused', 'completed', 'archived'];
+        allow update: if isOwner(userId)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 200
+          && request.resource.data.status in ['active', 'paused', 'completed', 'archived'];
+        allow delete: if isOwner(userId);
+
+        match /sources/{sourceId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 300;
+          allow delete: if isOwner(userId);
+        }
+
+        match /notes/{noteId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 300
+            && request.resource.data.content is string
+            && request.resource.data.content.size() <= 50000;
+          allow delete: if isOwner(userId);
+        }
+
+        match /documents/{docId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 300;
+          allow delete: if isOwner(userId);
+        }
+
+        match /findings/{findingId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid;
+          allow delete: if isOwner(userId);
+        }
+
+        match /messages/{messageId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.role in ['user', 'assistant']
+            && request.resource.data.content is string
+            && request.resource.data.content.size() > 0
+            && request.resource.data.content.size() <= 48000;
+          allow update, delete: if false;
+        }
+      }
+
+      match /planningProjects/{planId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 200
+          && request.resource.data.status in ['active', 'paused', 'completed', 'archived'];
+        allow update: if isOwner(userId)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 200
+          && request.resource.data.status in ['active', 'paused', 'completed', 'archived'];
+        allow delete: if isOwner(userId);
+
+        match /phases/{phaseId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 240;
+          allow delete: if isOwner(userId);
+        }
+
+        match /milestones/{milestoneId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 240;
+          allow delete: if isOwner(userId);
+        }
+
+        match /tasks/{taskId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 300
+            && request.resource.data.status in ['todo', 'in_progress', 'completed', 'blocked']
+            && request.resource.data.priority in ['low', 'medium', 'high', 'urgent'];
+          allow delete: if isOwner(userId);
+        }
+
+        match /messages/{messageId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.role in ['user', 'assistant'];
+          allow delete: if false;
+        }
+
+        match /history/{historyId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid;
+          allow update, delete: if false;
+        }
+      }
+
+      match /workspaceChats/{chatId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 200;
+        allow update: if isOwner(userId)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 200;
+        allow delete: if isOwner(userId);
+
+        match /messages/{messageId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.role in ['user', 'assistant']
+            && request.resource.data.content is string
+            && request.resource.data.content.size() > 0
+            && request.resource.data.content.size() <= 48000;
+          allow update, delete: if false;
+        }
+      }
+
+      match /libraryResources/{resourceId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.title.size() <= 300
+          && (!('sizeBytes' in request.resource.data) || (request.resource.data.sizeBytes is number && request.resource.data.sizeBytes >= 0 && request.resource.data.sizeBytes <= 10485760))
+          && (!('storagePath' in request.resource.data) || request.resource.data.storagePath == null || (request.resource.data.storagePath is string && request.resource.data.storagePath.matches('^users/' + userId + '/library/.*')));
+        allow update: if isOwner(userId)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.title.size() <= 300
+          && (!('sizeBytes' in request.resource.data) || (request.resource.data.sizeBytes is number && request.resource.data.sizeBytes >= 0 && request.resource.data.sizeBytes <= 10485760))
+          && (!('storagePath' in request.resource.data) || request.resource.data.storagePath == null || (request.resource.data.storagePath is string && request.resource.data.storagePath.matches('^users/' + userId + '/library/.*')));
+        allow delete: if isOwner(userId);
+      }
+
+      match /workspaceActivity/{activityId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if false;
       }
     }
 

@@ -8,6 +8,10 @@ export async function GET(req: NextRequest) {
   return runNodeHandler(handler, req);
 }
 
+export async function POST(req: NextRequest) {
+  return runNodeHandler(handler, req);
+}
+
 export async function OPTIONS(req: NextRequest) {
   return runNodeHandler(handler, req);
 }

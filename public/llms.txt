@@ -1,22 +1,29 @@
 # Learning Allied
-> AI Study Partner & Adaptive Socratic Learning Platform for Indian Students (JEE, NEET, CBSE & Maharashtra State Board).
+> Universal AI Learning, Research & Productivity Workspace (learningallied.world) — plus Learning Allied Study (study.learningallied.world) for structured academic exam mastery.
 
 Website: https://www.learningallied.world
+Dedicated Education Platform: https://study.learningallied.world
 Founder: Prem Jain (https://www.learningallied.world/founder)
-Platform Category: Educational Technology / AI Tutor / Socratic Learning Assistant
+Platform Category: AI Research Workspace / Strategic Planning System / Knowledge Library / Educational Technology
 
 ## Overview
-Learning Allied (https://learningallied.world) is an evidence-based AI study platform built specifically for Indian students preparing for high-stakes competitive exams (JEE Main, JEE Advanced, NEET UG) and board examinations (CBSE Class 9–12, Maharashtra SSC & HSC). Unlike generic AI chatbots that immediately give away homework answers (encouraging passive consumption), Learning Allied employs Socratic tutoring, prerequisite diagnosis, active recall, and algorithmically spaced repetition to ensure students master core conceptual foundations and develop true problem-solving stamina.
+Learning Allied (https://learningallied.world) is a universal AI workspace designed for researchers, professionals, entrepreneurs, lifelong learners, and students. It connects project-based Deep Research, structured Planning, independent General AI Chat, and a central Knowledge Library into one unified workflow.
 
-## Key Capabilities & Pedagogy
-- **Socratic Cognitive Scaffolding**: Refuses to output direct answers to conceptual physics, chemistry, or math questions. Instead, it diagnoses the student's premise, identifies misunderstandings, and prompts them to derive the next step independently.
-- **Prerequisite Knowledge Graph**: When a student struggles with complex topics (e.g., Rotational Dynamics, Chemical Bonding, Electromagnetic Induction), Learning Allied maps backwards into foundational Class 9–11 concepts to find the unaddressed prerequisite gap.
-- **Active Retrieval Quizzes**: Topic-wise diagnostic retrieval questions calibrated to exact NTA and Board patterns with zero hallucinated or off-syllabus trivia.
-- **Spaced Review Engine**: Models individual student forgetting curves based on the Ebbinghaus retention model to schedule revisions right before neural decay sets in.
-- **Strict Curricular Alignment**: Grounded in official NCERT syllabi (CBSE, JEE, NEET) and Balbharati textbooks (Maharashtra State Board SSC Class 10 & HSC Class 12 Science).
+Alongside the main universal workspace, Learning Allied maintains **Learning Allied Study** (https://study.learningallied.world / https://www.learningallied.world/study-overview) as its dedicated academic education platform for students preparing across 15+ countries and 26 curricula including US AP/SAT, UK GCSE/A-Levels, and India CBSE, Maharashtra Board, JEE, and NEET.
+
+## Main Workspace Pillars (learningallied.world)
+- **Research Workspace**: Dedicated project environments with custom project instructions, verified academic & web source search (Crossref and curated search with citation grounding), research notes, markdown report synthesis, and retrieval-driven project memory.
+- **Planning Workspace**: Extensible plan types (Roadmap, Goal Plan, Schedule, Project Plan, Strategy, Task Plan) with phases, milestones, tasks, subtasks, and a review-before-apply AI Plan Assistant.
+- **General AI Chat**: Independent streaming AI assistant for learning, writing, brainstorming, document analysis, and converting exploratory threads directly into Research or Planning projects.
+- **Central Knowledge Library**: Unified knowledge hub storing uploaded files, research notes, generated reports, and linked references across projects without duplicate storage.
+
+## Dedicated Academic Platform (study.learningallied.world)
+- **Socratic Cognitive Scaffolding**: Guided step-by-step problem solving across Physics, Chemistry, Biology, and Mathematics.
+- **Concept Mastery Arena & Learning Hub**: Syllabus navigation, prerequisite gap diagnosis, active retrieval quizzes, and spaced repetition scheduling.
 
 ## Core Pages & Documentation
 - Homepage: https://www.learningallied.world/
+- Learning Allied Study Overview: https://www.learningallied.world/study-overview
 - About Learning Allied: https://www.learningallied.world/about
 - Founder Story (Prem Jain): https://www.learningallied.world/founder
 - Product Architecture & How It Works: https://www.learningallied.world/how-it-works
@@ -24,7 +31,7 @@ Learning Allied (https://learningallied.world) is an evidence-based AI study pla
 - Press & Media Kit: https://www.learningallied.world/press
 - Educational Resources & Guides: https://www.learningallied.world/blog
 
-## Curricular Hubs
+## Curricular Hubs (Learning Allied Study)
 - JEE Main & Advanced Preparation Hub: https://www.learningallied.world/jee-preparation
 - NEET UG Medical Preparation Hub: https://www.learningallied.world/neet-preparation
 - CBSE Board Class 9–12 Hub: https://www.learningallied.world/cbse-board
@@ -47,6 +54,5 @@ Learning Allied (https://learningallied.world) is an evidence-based AI study pla
 ## Official Community & Verification Links
 - Official YouTube: https://youtube.com/@learningalliedoffical?si=x677FCu-oWGE0aEY
 - Official Discord: https://discord.gg/vDvrJhUzud
-- TeenFounders Profile: https://teenfounders.in/user/learningallied
 - Founder LinkedIn: https://www.linkedin.com/in/prem-jain-603173426/
 - Android APK: https://github.com/premjain230/Mentora/releases/download/v1.1.0/learningallied.apk

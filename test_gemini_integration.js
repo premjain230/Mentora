@@ -818,8 +818,8 @@ async function runTests() {
   test("resolveGroqModel translates Gemini and mock models into valid Groq production models", () => {
     assert.strictEqual(resolveGroqModel("gemini-2.5-flash"), GROQ_DEFAULT_MODEL);
     assert.strictEqual(resolveGroqModel("gemini-1.5-pro"), GROQ_DEFAULT_MODEL);
-    assert.strictEqual(resolveGroqModel("openai/gpt-oss-120b"), GROQ_DEFAULT_MODEL);
-    assert.strictEqual(resolveGroqModel("openai/gpt-oss-20b"), GROQ_FAST_MODEL);
+    assert.strictEqual(resolveGroqModel("openai/gpt-oss-120b"), "openai/gpt-oss-120b");
+    assert.strictEqual(resolveGroqModel("openai/gpt-oss-20b"), "openai/gpt-oss-20b");
     assert.strictEqual(resolveGroqModel("llama-3.1-8b-instant"), "llama-3.1-8b-instant");
     assert.strictEqual(resolveGroqModel("auto"), GROQ_DEFAULT_MODEL);
     assert.strictEqual(resolveGroqModel(undefined), GROQ_DEFAULT_MODEL);

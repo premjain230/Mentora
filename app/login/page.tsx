@@ -23,7 +23,7 @@ async function syncGoogleUser(user: any) {
       doc(db, "users", user.uid),
       {
         uid: user.uid,
-        displayName: user.displayName || "Student",
+        displayName: user.displayName || "Member",
         email: user.email,
         updatedAt: serverTimestamp(),
       },
@@ -178,12 +178,15 @@ export default function LoginPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [infoMsg, setInfoMsg] = useState("");
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem("learning-allied-theme");
-      setTheme(stored === "light" ? "light" : "dark");
+      const isDark =
+        stored === "dark" ||
+        (stored !== "light" && !document.documentElement.classList.contains("light-mode"));
+      setTheme(isDark ? "dark" : "light");
     } catch {
       /* Theme persistence is optional. */
     }
@@ -194,6 +197,7 @@ export default function LoginPage() {
     setTheme(nextTheme);
     try {
       localStorage.setItem("learning-allied-theme", nextTheme);
+      localStorage.setItem("aquila-theme", nextTheme);
       document.documentElement.classList.toggle("light-mode", nextTheme === "light");
     } catch {
       /* Ignore storage failures (private mode). */
@@ -344,15 +348,15 @@ export default function LoginPage() {
           <BrandMark />
 
           <div className="auth-brand-copy">
-            <p className="auth-eyebrow">Your study desk</p>
+            <p className="auth-eyebrow">Your AI workspace</p>
             <h1 className="auth-headline">
               Pick up exactly
               <br />
               where you left off.
             </h1>
             <p className="auth-subhead">
-              Your plan, progress and AI tutor are waiting. Sign in to continue
-              preparing for JEE, NEET and your board exams.
+              Your research projects, strategic plans, knowledge library, and AI tools
+              are waiting. Sign in to continue your work or open Study.
             </p>
 
             <ul className="auth-points">
@@ -368,7 +372,7 @@ export default function LoginPage() {
                     />
                   </svg>
                 </span>
-                Adaptive AI tutor for every topic
+                Project-based Research with verified sources
               </li>
               <li>
                 <span className="auth-check" aria-hidden="true">
@@ -382,7 +386,7 @@ export default function LoginPage() {
                     />
                   </svg>
                 </span>
-                Daily plans, spaced review and practice
+                Structured Roadmaps, Schedules &amp; Strategy Plans
               </li>
               <li>
                 <span className="auth-check" aria-hidden="true">
@@ -396,13 +400,13 @@ export default function LoginPage() {
                     />
                   </svg>
                 </span>
-                Progress that stays in sync across devices
+                Central Knowledge Library synced across projects
               </li>
             </ul>
           </div>
 
           <p className="auth-legal">
-            Private by default. Your study data is never sold.
+            Private by default. Your workspace data is never sold.
           </p>
         </aside>
 

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { initFirebase } from "../../lib/firebase";
+import { getStudyPath } from "../../lib/workspace/host";
 import {
   COUNTRY_OPTIONS,
   GOAL_OPTIONS,
@@ -194,7 +195,12 @@ export default function OnboardingPage() {
         localStorage.setItem("learning-allied-personality", personality);
       } catch (_) {}
 
-      router.push("/home");
+      router.push(
+        getStudyPath(
+          "/study",
+          typeof window !== "undefined" ? window.location.host : ""
+        )
+      );
     } catch (err) {
       console.error("Onboarding completion error:", err);
       setSubmitting(false);

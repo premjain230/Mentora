@@ -44,10 +44,10 @@ export function PublicNavbar() {
           </Link>
 
           <nav className="nav-links" aria-label="Primary">
+            <Link href="/#workspace" className="nav-link">Workspace</Link>
+            <Link href="/study-overview" className="nav-link" aria-current={pathname === "/study-overview" ? "page" : undefined}>Study</Link>
             <Link href="/#curricula" className="nav-link">Curricula</Link>
             <Link href="/how-it-works" className="nav-link" aria-current={pathname === "/how-it-works" ? "page" : undefined}>How It Works</Link>
-            <Link href="/best-ai-study-tools" className="nav-link" aria-current={pathname === "/best-ai-study-tools" ? "page" : undefined}>AI Tools</Link>
-            <Link href="/for-parents" className="nav-link" aria-current={pathname === "/for-parents" ? "page" : undefined}>For Parents</Link>
             <Link href="/blog" className="nav-link" aria-current={pathname?.startsWith("/blog") ? "page" : undefined}>Blog</Link>
             <Link href="/about" className="nav-link" aria-current={pathname === "/about" ? "page" : undefined}>About</Link>
           </nav>
@@ -97,18 +97,19 @@ export function PublicNavbar() {
           </button>
         </div>
         <nav className="mnav-links">
-          <div className="mnav-label">Global Curricula</div>
+          <div className="mnav-label">Workspace</div>
+          <Link href="/#workspace" onClick={() => setMobileMenuOpen(false)}>AI Research, Planning &amp; Chat</Link>
+          <Link href="/study-overview" onClick={() => setMobileMenuOpen(false)}>Learning Allied Study</Link>
           <Link href="/#curricula" onClick={() => setMobileMenuOpen(false)}>All Curricula (15+ Countries)</Link>
-          <Link href="/for-parents" onClick={() => setMobileMenuOpen(false)}>For Parents &amp; Guardians</Link>
-          <div className="mnav-label">AI Study Guides</div>
-          <Link href="/best-ai-study-tools" onClick={() => setMobileMenuOpen(false)}>Best AI Study Tools</Link>
-          <Link href="/learning-allied-vs-chatgpt" onClick={() => setMobileMenuOpen(false)}>Learning Allied vs ChatGPT</Link>
+          <div className="mnav-label">Resources</div>
           <Link href="/how-it-works" onClick={() => setMobileMenuOpen(false)}>How It Works</Link>
-          <div className="mnav-label">Company &amp; Resources</div>
-          <Link href="/blog" onClick={() => setMobileMenuOpen(false)}>Educational Blog</Link>
+          <Link href="/best-ai-study-tools" onClick={() => setMobileMenuOpen(false)}>Best AI Study Tools</Link>
+          <Link href="/for-parents" onClick={() => setMobileMenuOpen(false)}>For Parents &amp; Guardians</Link>
+          <div className="mnav-label">Company</div>
+          <Link href="/blog" onClick={() => setMobileMenuOpen(false)}>Blog &amp; Guides</Link>
           <Link href="/about" onClick={() => setMobileMenuOpen(false)}>About Us</Link>
           <Link href="/founder" onClick={() => setMobileMenuOpen(false)}>Founder Story</Link>
-          <Link href="/signup" className="mnav-cta" onClick={() => setMobileMenuOpen(false)}>Start learning free</Link>
+          <Link href="/signup" className="mnav-cta" onClick={() => setMobileMenuOpen(false)}>Start free</Link>
           <Link href="/login" className="mnav-ghost" onClick={() => setMobileMenuOpen(false)}>Log in</Link>
         </nav>
       </aside>

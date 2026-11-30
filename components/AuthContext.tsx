@@ -73,7 +73,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               userDocUnsub = onSnapshot(
                 doc(db, "users", currentUser.uid),
                 (snap) => {
-                  setUserData(snap.exists() ? (snap.data() as UserPlanData) : null);
+                  const data = snap.exists() ? (snap.data() as UserPlanData) : null;
+                  setUserData(data);
+                  if (data?.themePreference === "dark" || data?.themePreference === "light") {
+                    try {
+                      const stored = localStorage.getItem("learning-allied-theme");
+                      if (!stored) {
+                        localStorage.setItem("learning-allied-theme", data.themePreference);
+                        document.documentElement.classList.toggle(
+                          "light-mode",
+                          data.themePreference === "light"
+                        );
+                      }
+                    } catch {}
+                  }
                   setLoading(false);
                 },
                 (err) => {

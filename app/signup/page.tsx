@@ -72,13 +72,21 @@ export default function SignupPage() {
 
       await updateProfile(user, { displayName: fullName });
 
+      const isStudyChoice =
+        role.startsWith("Student") ||
+        goal.includes("Learning Allied Study") ||
+        (typeof window !== "undefined" &&
+          (window.location.hostname.toLowerCase().startsWith("study.") ||
+            new URLSearchParams(window.location.search).get("product") === "study"));
+
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         displayName: fullName,
         email: user.email,
-        role,
-        goal,
-        exam: role.includes("JEE") ? "JEE" : role.includes("NEET") ? "NEET" : "Board",
+        occupationRole: role || "Independent Learner",
+        primaryGoal: goal || "Learn & organize knowledge",
+        goal: goal || "Learn & organize knowledge",
+        defaultWorkspace: isStudyChoice ? "study" : "dashboard",
         plan: "free",
         createdAt: serverTimestamp(),
       });
@@ -117,18 +125,23 @@ export default function SignupPage() {
       const user = result.user;
 
       if (user) {
+        const isStudyFlow =
+          typeof window !== "undefined" &&
+          (window.location.hostname.toLowerCase().startsWith("study.") ||
+            new URLSearchParams(window.location.search).get("product") === "study");
+
         await setDoc(
           doc(db, "users", user.uid),
           {
             uid: user.uid,
-            displayName: user.displayName || "Student",
+            displayName: user.displayName || "Member",
             email: user.email,
             updatedAt: serverTimestamp(),
           },
           { merge: true }
         );
 
-        router.push("/onboarding");
+        router.push(isStudyFlow ? "/onboarding" : "/home");
       }
     } catch (err: any) {
       console.error("Google signup error:", err);
@@ -208,7 +221,7 @@ export default function SignupPage() {
               Create your account
             </h1>
             <p style={{ fontSize: 14, color: "var(--la-muted, #a1a1aa)", marginBottom: 24 }}>
-              Master rigorous science and engineering curricula.
+              Set up your AI workspace for research, planning, chat, and learning.
             </p>
 
             <div className="auth-row-2">
@@ -353,15 +366,15 @@ export default function SignupPage() {
         ) : (
           <form onSubmit={handleCreateAccount} noValidate>
             <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 8, color: "var(--la-text, #fff)" }}>
-              Tell us about you
+              Tell us how you work
             </h1>
             <p style={{ fontSize: 14, color: "var(--la-muted, #a1a1aa)", marginBottom: 24 }}>
-              We&apos;ll personalise Learning Allied around your targets.
+              We&apos;ll tailor your Research, Planning, and Chat workspace defaults. You can change this anytime.
             </p>
 
             <div style={{ marginBottom: 18 }}>
               <label style={{ display: "block", fontSize: 13, fontWeight: 500, marginBottom: 6, color: "var(--la-muted, #a1a1aa)" }}>
-                I am a…
+                What best describes you?
               </label>
               <select
                 value={role}
@@ -378,17 +391,20 @@ export default function SignupPage() {
                 }}
               >
                 <option value="">Select an option</option>
-                <option value="JEE / Engineering aspirant">JEE / Engineering aspirant</option>
-                <option value="NEET / Medical aspirant">NEET / Medical aspirant</option>
-                <option value="High school student">High school student (Class 9–12)</option>
-                <option value="Undergraduate student">Undergraduate student</option>
-                <option value="Self-learner">Self-learner</option>
+                <option value="Researcher / Scientist">Researcher / Scientist</option>
+                <option value="Professional / Knowledge Worker">Professional / Knowledge Worker</option>
+                <option value="Founder / Business Owner">Founder / Business Owner</option>
+                <option value="Student / Academic">Student / Academic</option>
+                <option value="Independent Learner">Independent Learner</option>
+                <option value="Creator / Writer">Creator / Writer</option>
+                <option value="Educator / Mentor">Educator / Mentor</option>
+                <option value="Other">Other</option>
               </select>
             </div>
 
             <div style={{ marginBottom: 18 }}>
               <label style={{ display: "block", fontSize: 13, fontWeight: 500, marginBottom: 6, color: "var(--la-muted, #a1a1aa)" }}>
-                My main goal is to…
+                My primary focus is…
               </label>
               <select
                 value={goal}
@@ -405,11 +421,12 @@ export default function SignupPage() {
                 }}
               >
                 <option value="">Select an option</option>
-                <option value="Crack JEE / NEET">Crack JEE / NEET</option>
-                <option value="Score better in board exams">Score 90%+ in board exams</option>
-                <option value="Learn a subject deeply">Learn subjects deeply</option>
-                <option value="Build a daily study habit">Build a daily study habit</option>
-                <option value="Revise faster before exams">Revise faster before exams</option>
+                <option value="Conduct deep research & synthesize sources">Conduct deep research &amp; synthesize sources</option>
+                <option value="Build structured roadmaps, schedules & strategies">Build structured roadmaps, schedules &amp; strategies</option>
+                <option value="Learn new subjects & explore ideas deeply">Learn new subjects &amp; explore ideas deeply</option>
+                <option value="Organize projects, notes & knowledge library">Organize projects, notes &amp; knowledge library</option>
+                <option value="Prepare for academic exams (Learning Allied Study)">Prepare for academic exams (Learning Allied Study)</option>
+                <option value="Write, brainstorm & solve everyday problems">Write, brainstorm &amp; solve everyday problems</option>
               </select>
             </div>
 

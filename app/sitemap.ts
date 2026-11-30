@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/ai-study-assistant`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/best-ai-learning-platforms`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/learn-smarter-with-ai`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${baseUrl}/study-overview`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/learning-hub`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/arena`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/chat`, lastModified: now, changeFrequency: "daily", priority: 0.85 },

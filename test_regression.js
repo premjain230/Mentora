@@ -122,9 +122,9 @@ test("sidebar.html: uses clean clean URLs (no .html suffixes on nav items)", () 
   assert(!sidebarHtml.includes('href="chat.html"'), 'Found legacy chat.html href');
 });
 
-test("sidebar.html: logo height is styled cleanly in sidebar.css (34px)", () => {
+test("sidebar.html: logo height is styled cleanly in sidebar.css (28px)", () => {
   const sidebarCss = fs.readFileSync(path.join(ROOT, "css/sidebar.css"), "utf8");
-  assert(sidebarCss.includes(".logo-img { height: 34px;"), "Logo img height not 34px in sidebar.css");
+  assert(sidebarCss.includes(".logo-img { height: 28px;"), "Logo img height not 28px in sidebar.css");
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -692,7 +692,7 @@ test("arena client: uses server sessions and never scores locally", () => {
 console.log("\n[Suite 3D] Chat page vanilla architecture");
 
 const chatRouteSource = fs.readFileSync(
-  path.join(ROOT, "app/(dashboard)/chat/page.tsx"),
+  path.join(ROOT, "app/(dashboard)/study/tutor/page.tsx"),
   "utf8"
 );
 const chatControllerSource = fs.readFileSync(

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { VanillaPage } from "@/components/vanilla/VanillaPage";
-import { ProfileMarkup } from "@/components/pages/profile/ProfileMarkup";
-import "@/css/pages/profile.css";
+import { ProfileView } from "@/components/workspace/ProfileView";
 
 export const metadata: Metadata = {
-  title: "Profile",
+  title: "Profile — Learning Allied",
   robots: { index: false, follow: true },
   alternates: {
     canonical: "https://www.learningallied.world/profile",
@@ -12,9 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProfilePage() {
-  return (
-    <VanillaPage page="profile">
-      <ProfileMarkup />
-    </VanillaPage>
-  );
+  return <ProfileView />;
 }

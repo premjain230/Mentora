@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { VanillaPage } from "@/components/vanilla/VanillaPage";
-import { SettingsMarkup } from "@/components/pages/settings/SettingsMarkup";
-import "@/css/pages/settings.css";
+import { SettingsView } from "@/components/workspace/SettingsView";
 
 export const metadata: Metadata = {
-  title: "Settings",
+  title: "Settings — Learning Allied",
   robots: { index: false, follow: true },
   alternates: {
     canonical: "https://www.learningallied.world/settings",
@@ -12,9 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function SettingsPage() {
-  return (
-    <VanillaPage page="settings">
-      <SettingsMarkup />
-    </VanillaPage>
-  );
+  return <SettingsView />;
 }

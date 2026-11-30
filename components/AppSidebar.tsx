@@ -4,12 +4,30 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "./AuthContext";
+import {
+  getStudyPath,
+  getWorkspacePath,
+  isStudyHost,
+  isStudyRoute,
+} from "@/lib/workspace/host";
+
+function isActivePath(pathname: string | null, href: string): boolean {
+  if (!pathname) return false;
+  if (href === "/home") {
+    return pathname === "/home" || pathname === "/dashboard";
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, userData, isPro, isAdmin, loading, signOut } = useAuth();
-  const [imgFailed, setImgFailed] = useState(false);
+  const { user, userData, isPro, loading, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [host, setHost] = useState<string>("");
+
+  useEffect(() => {
+    setHost(window.location.host);
+  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -24,16 +42,20 @@ export function AppSidebar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const navKey = pathname?.split("/").filter(Boolean).pop() || "home";
+  const inStudyDomain = isStudyHost(host);
+  const inStudyContext = inStudyDomain || isStudyRoute(pathname);
 
   const displayName =
     userData?.displayName ||
     user?.displayName ||
-    (user?.email ? user.email.split("@")[0] : "Student");
+    (user?.email ? user.email.split("@")[0] : "Member");
 
-  const avatarInitial = (displayName.charAt(0) || "U").toUpperCase();
+  const avatarInitial = (displayName.charAt(0) || "M").toUpperCase();
   const planLabel = loading ? "" : isPro ? "Pro Member" : "Free Plan";
-  const photoURL = user?.photoURL || (userData as any)?.photoURL || null;
+
+  const studyHomeHref = getStudyPath("/study", host);
+  const studyTutorHref = getStudyPath("/study/tutor", host);
+  const workspaceHomeHref = getWorkspacePath("/home", host);
 
   return (
     <>
@@ -71,7 +93,7 @@ export function AppSidebar() {
         aria-label="Main navigation"
       >
         <div className="logo-area">
-          <Link href="/" className="logo">
+          <Link href={inStudyContext ? studyHomeHref : "/home"} className="logo">
             <img
               src="/learningallied-white.svg"
               alt="Learning Allied"
@@ -86,7 +108,9 @@ export function AppSidebar() {
               width={28}
               height={28}
             />
-            <span className="logo-text">Learning Allied</span>
+            <span className="logo-text">
+              {inStudyContext ? "Learning Allied Study" : "Learning Allied"}
+            </span>
           </Link>
           <button
             className="sidebar-close"
@@ -120,160 +144,269 @@ export function AppSidebar() {
             aria-label="Search and quick commands (Cmd+K)"
           >
             <span className="sidebar-search-left">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.35-4.35" />
               </svg>
-              <span>Search &amp; Jump...</span>
+              <span>Search &amp; Jump…</span>
             </span>
             <kbd className="sidebar-search-kbd">⌘K</kbd>
           </button>
         </div>
 
         <nav className="nav-section" id="navSection">
-          <div className="nav-label">
-            <span>Study</span>
-          </div>
+          {!inStudyContext ? (
+            <>
+              <div className="nav-label">
+                <span>Workspace</span>
+              </div>
 
-          <Link
-            href="/home"
-            data-nav="home"
-            className={`nav-item ${navKey === "home" ? "active" : ""}`}
-          >
-            <span className="nav-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+              <Link
+                href="/home"
+                data-nav="home"
+                className={`nav-item ${isActivePath(pathname, "/home") ? "active" : ""}`}
               >
-                <path d="M3 10.5 12 3l9 7.5" />
-                <path d="M5 9v10.5a1.5 1.5 0 0 0 1.5 1.5H10v-6h4v6h3.5a1.5 1.5 0 0 0 1.5-1.5V9" />
-              </svg>
-            </span>
-            <span className="nav-text">Home</span>
-            <span className="nav-badge" id="reviewBadge" />
-          </Link>
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                    <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                    <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                  </svg>
+                </span>
+                <span className="nav-text">Dashboard</span>
+              </Link>
 
-          <Link
-            href="/chat"
-            data-nav="chat"
-            className={`nav-item ${navKey === "chat" ? "active" : ""}`}
-          >
-            <span className="nav-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+              <Link
+                href="/research"
+                data-nav="research"
+                className={`nav-item ${isActivePath(pathname, "/research") ? "active" : ""}`}
               >
-                <path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.3A8.5 8.5 0 1 1 20.5 12z" />
-                <path d="M8.5 12h.01M12 12h.01M15.5 12h.01" strokeWidth="2.4" />
-              </svg>
-            </span>
-            <span className="nav-text">Chat</span>
-          </Link>
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                    <path d="M11 8v6M8 11h6" />
+                  </svg>
+                </span>
+                <span className="nav-text">Research</span>
+              </Link>
 
-          <Link
-            href="/study-session"
-            data-nav="study-session"
-            className={`nav-item ${navKey === "study-session" ? "active" : ""}`}
-          >
-            <span className="nav-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+              <Link
+                href="/planning"
+                data-nav="planning"
+                className={`nav-item ${isActivePath(pathname, "/planning") ? "active" : ""}`}
               >
-                <circle cx="12" cy="13.5" r="7.5" />
-                <path d="M12 9.5v4l2.6 1.6" />
-                <path d="M9.5 2.5h5M12 2.5v3.5" />
-              </svg>
-            </span>
-            <span className="nav-text">Study Session</span>
-            <span className="nav-badge">New</span>
-          </Link>
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3.5" y="4.5" width="17" height="16" rx="2.5" />
+                    <path d="M3.5 9.5h17M8 2.5v4M16 2.5v4" />
+                    <path d="m9 15 2 2 4-4" />
+                  </svg>
+                </span>
+                <span className="nav-text">Planning</span>
+              </Link>
 
-          <Link
-            href="/planner"
-            data-nav="planner"
-            className={`nav-item ${navKey === "planner" ? "active" : ""}`}
-          >
-            <span className="nav-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+              <Link
+                href="/chat"
+                data-nav="chat"
+                className={`nav-item ${isActivePath(pathname, "/chat") ? "active" : ""}`}
               >
-                <rect x="3.5" y="4.5" width="17" height="16" rx="3.5" />
-                <path d="M3.5 9.5h17M8 2.5v4M16 2.5v4" />
-                <path d="m9 15 2 2 4-4" />
-              </svg>
-            </span>
-            <span className="nav-text">Study Planner</span>
-          </Link>
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.3A8.5 8.5 0 1 1 20.5 12z" />
+                    <path d="M8.5 12h.01M12 12h.01M15.5 12h.01" strokeWidth="2.4" />
+                  </svg>
+                </span>
+                <span className="nav-text">Chat</span>
+              </Link>
 
-          <Link
-            href="/learning-hub"
-            data-nav="learning-hub"
-            className={`nav-item ${navKey === "learning-hub" ? "active" : ""}`}
-            aria-label="AI Learning Hub — learn a topic and explain it back"
-          >
-            <span className="nav-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+              <Link
+                href="/library"
+                data-nav="library"
+                className={`nav-item ${isActivePath(pathname, "/library") ? "active" : ""}`}
               >
-                <path d="M2 9.5 12 5l10 4.5L12 14 2 9.5z" />
-                <path d="M6 11.7V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.3" />
-                <path d="M22 9.5V15" />
-              </svg>
-            </span>
-            <span className="nav-text">Learning Hub</span>
-            <span className="nav-badge">New</span>
-          </Link>
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  </svg>
+                </span>
+                <span className="nav-text">Library</span>
+              </Link>
 
-          <Link
-            href="/arena"
-            data-nav="arena"
-            className={`nav-item ${navKey === "arena" ? "active" : ""}`}
-            aria-label="Arena — Conquer your syllabus"
-          >
-            <span className="nav-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+              <div className="nav-label">
+                <span>Products</span>
+              </div>
+
+              <Link href={studyHomeHref} data-nav="study" className="nav-item">
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 9.5 12 5l10 4.5L12 14 2 9.5z" />
+                    <path d="M6 11.7V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.3" />
+                  </svg>
+                </span>
+                <span className="nav-text">Learning Allied Study</span>
+                <span className="nav-badge">Study</span>
+              </Link>
+            </>
+          ) : (
+            <>
+              <div className="nav-label">
+                <span>Study Platform</span>
+              </div>
+
+              <Link
+                href={studyHomeHref}
+                data-nav="study-home"
+                className={`nav-item ${pathname === "/study" ? "active" : ""}`}
               >
-                <path d="M4 4l11 11M12.5 17.5l5-5M16 16l3.5 3.5" />
-                <path d="M20 4 9 15M11.5 17.5l-5-5M8 16l-3.5 3.5" />
-              </svg>
-            </span>
-            <span className="nav-text">Arena</span>
-          </Link>
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 10.5 12 3l9 7.5" />
+                    <path d="M5 9v10.5a1.5 1.5 0 0 0 1.5 1.5H10v-6h4v6h3.5a1.5 1.5 0 0 0 1.5-1.5V9" />
+                  </svg>
+                </span>
+                <span className="nav-text">Study Home</span>
+              </Link>
+
+              <Link
+                href={studyTutorHref}
+                data-nav="study-tutor"
+                className={`nav-item ${isActivePath(pathname, "/study/tutor") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.3A8.5 8.5 0 1 1 20.5 12z" />
+                    <path d="M8.5 12h.01M12 12h.01M15.5 12h.01" strokeWidth="2.4" />
+                  </svg>
+                </span>
+                <span className="nav-text">AI Socratic Tutor</span>
+              </Link>
+
+              <Link
+                href="/learning-hub"
+                data-nav="learning-hub"
+                className={`nav-item ${isActivePath(pathname, "/learning-hub") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 9.5 12 5l10 4.5L12 14 2 9.5z" />
+                    <path d="M6 11.7V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.3" />
+                    <path d="M22 9.5V15" />
+                  </svg>
+                </span>
+                <span className="nav-text">Learning Hub</span>
+              </Link>
+
+              <Link
+                href="/arena"
+                data-nav="arena"
+                className={`nav-item ${isActivePath(pathname, "/arena") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 4l11 11M12.5 17.5l5-5M16 16l3.5 3.5" />
+                    <path d="M20 4 9 15M11.5 17.5l-5-5M8 16l-3.5 3.5" />
+                  </svg>
+                </span>
+                <span className="nav-text">Arena</span>
+              </Link>
+
+              <Link
+                href="/study-session"
+                data-nav="study-session"
+                className={`nav-item ${isActivePath(pathname, "/study-session") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="13.5" r="7.5" />
+                    <path d="M12 9.5v4l2.6 1.6" />
+                    <path d="M9.5 2.5h5M12 2.5v3.5" />
+                  </svg>
+                </span>
+                <span className="nav-text">Study Session</span>
+              </Link>
+
+              <Link
+                href="/planner"
+                data-nav="planner"
+                className={`nav-item ${isActivePath(pathname, "/planner") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3.5" y="4.5" width="17" height="16" rx="3.5" />
+                    <path d="M3.5 9.5h17M8 2.5v4M16 2.5v4" />
+                    <path d="m9 15 2 2 4-4" />
+                  </svg>
+                </span>
+                <span className="nav-text">Study Planner</span>
+              </Link>
+
+              <Link
+                href="/quiz"
+                data-nav="quiz"
+                className={`nav-item ${isActivePath(pathname, "/quiz") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 11l3 3L22 4" />
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                  </svg>
+                </span>
+                <span className="nav-text">Adaptive Quiz</span>
+              </Link>
+
+              <Link
+                href="/review"
+                data-nav="review"
+                className={`nav-item ${isActivePath(pathname, "/review") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                </span>
+                <span className="nav-text">Spaced Review</span>
+                <span className="nav-badge" id="reviewBadge" />
+              </Link>
+
+              <div className="nav-label">
+                <span>Main Platform</span>
+              </div>
+
+              {inStudyDomain ? (
+                <a href={workspaceHomeHref} className="nav-item">
+                  <span className="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                  </span>
+                  <span className="nav-text">Back to Workspace</span>
+                </a>
+              ) : (
+                <Link href="/home" className="nav-item">
+                  <span className="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                  </span>
+                  <span className="nav-text">Back to Workspace</span>
+                </Link>
+              )}
+            </>
+          )}
 
           <div className="nav-label">
             <span>Account</span>
@@ -282,18 +415,10 @@ export function AppSidebar() {
           <Link
             href="/profile"
             data-nav="profile"
-            className={`nav-item ${navKey === "profile" ? "active" : ""}`}
+            className={`nav-item ${isActivePath(pathname, "/profile") ? "active" : ""}`}
           >
             <span className="nav-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
               </svg>
@@ -304,18 +429,10 @@ export function AppSidebar() {
           <Link
             href="/settings"
             data-nav="settings"
-            className={`nav-item ${navKey === "settings" ? "active" : ""}`}
+            className={`nav-item ${isActivePath(pathname, "/settings") ? "active" : ""}`}
           >
             <span className="nav-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20" />
                 <circle cx="15" cy="7" r="2.5" />
                 <circle cx="9" cy="17" r="2.5" />
@@ -327,18 +444,10 @@ export function AppSidebar() {
           <Link
             href="/subscription"
             data-nav="subscription"
-            className={`upgrade-nav-btn ${navKey === "subscription" ? "active" : ""}`}
+            className={`upgrade-nav-btn ${isActivePath(pathname, "/subscription") ? "active" : ""}`}
           >
             <span className="nav-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 8.5 7.6 12 12 5l4.4 7L21 8.5 19.2 19H4.8L3 8.5z" />
               </svg>
             </span>
@@ -359,7 +468,7 @@ export function AppSidebar() {
               style={
                 isPro
                   ? {
-                      boxShadow: "0 0 0 2px var(--accent), 0 0 12px var(--accent-soft)",
+                      boxShadow: "0 0 0 2px var(--accent)",
                     }
                   : undefined
               }
@@ -405,6 +514,77 @@ export function AppSidebar() {
           </div>
         </div>
       </aside>
+
+      {/* Mobile-native bottom navigation bar */}
+      <nav className="ws-mobile-nav" aria-label="Mobile quick navigation">
+        {!inStudyContext ? (
+          <>
+            <Link
+              href="/home"
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/home") ? "active" : ""}`}
+            >
+              <span>Dashboard</span>
+            </Link>
+            <Link
+              href="/research"
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/research") ? "active" : ""}`}
+            >
+              <span>Research</span>
+            </Link>
+            <Link
+              href="/planning"
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/planning") ? "active" : ""}`}
+            >
+              <span>Planning</span>
+            </Link>
+            <Link
+              href="/chat"
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/chat") ? "active" : ""}`}
+            >
+              <span>Chat</span>
+            </Link>
+            <Link
+              href="/library"
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/library") ? "active" : ""}`}
+            >
+              <span>Library</span>
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link
+              href={studyHomeHref}
+              className={`ws-mobile-nav-item ${pathname === "/study" ? "active" : ""}`}
+            >
+              <span>Study</span>
+            </Link>
+            <Link
+              href={studyTutorHref}
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/study/tutor") ? "active" : ""}`}
+            >
+              <span>Tutor</span>
+            </Link>
+            <Link
+              href="/learning-hub"
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/learning-hub") ? "active" : ""}`}
+            >
+              <span>Hub</span>
+            </Link>
+            <Link
+              href="/arena"
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/arena") ? "active" : ""}`}
+            >
+              <span>Arena</span>
+            </Link>
+            <Link
+              href="/planner"
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/planner") ? "active" : ""}`}
+            >
+              <span>Planner</span>
+            </Link>
+          </>
+        )}
+      </nav>
     </>
   );
 }

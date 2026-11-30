@@ -7,7 +7,7 @@ interface CommandItem {
   id: string;
   title: string;
   desc?: string;
-  category: "Navigation" | "Action" | "Curriculum";
+  category: "Workspace" | "Action" | "Study";
   badge?: string;
   action: () => void;
 }
@@ -20,147 +20,155 @@ export function CommandPalette() {
   const router = useRouter();
 
   const toggleTheme = () => {
-    const isLight = document.body.classList.contains("light-mode");
-    if (isLight) {
-      document.body.classList.remove("light-mode");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.body.classList.add("light-mode");
-      localStorage.setItem("theme", "light");
-    }
+    const isLight = document.documentElement.classList.contains("light-mode");
+    const next = isLight ? "dark" : "light";
+    document.documentElement.classList.toggle("light-mode", next === "light");
+    try {
+      localStorage.setItem("learning-allied-theme", next);
+      localStorage.setItem("aquila-theme", next);
+      localStorage.setItem("mentora-theme", next);
+    } catch {}
   };
 
   const commands: CommandItem[] = [
-    // Navigation
+    // Main Workspace
     {
-      id: "nav-home",
-      title: "Home Dashboard",
-      desc: "Daily overview, active streaks, and cognitive metrics",
-      category: "Navigation",
+      id: "ws-dashboard",
+      title: "Workspace Dashboard",
+      desc: "Central workspace overview, active projects, and quick launch",
+      category: "Workspace",
       badge: "Dashboard",
       action: () => router.push("/home"),
     },
     {
-      id: "nav-chat",
-      title: "AI Socratic Tutor",
-      desc: "First-principles tutoring, doubt clearance, and derivations",
-      category: "Navigation",
-      badge: "Study",
+      id: "ws-research",
+      title: "Research Workspace",
+      desc: "Project-based research, web & academic sources, notes, and reports",
+      category: "Workspace",
+      badge: "Research",
+      action: () => router.push("/research"),
+    },
+    {
+      id: "ws-planning",
+      title: "Planning Workspace",
+      desc: "Roadmaps, goal plans, schedules, strategies, and task execution",
+      category: "Workspace",
+      badge: "Planning",
+      action: () => router.push("/planning"),
+    },
+    {
+      id: "ws-chat",
+      title: "General AI Chat",
+      desc: "Universal AI assistant for writing, brainstorming, and analysis",
+      category: "Workspace",
+      badge: "Chat",
       action: () => router.push("/chat"),
     },
     {
-      id: "nav-hub",
-      title: "Learning Hub (Understand)",
-      desc: "15-country interactive concept roadmaps & visual lessons",
-      category: "Navigation",
-      badge: "Curriculum",
-      action: () => router.push("/learning-hub"),
+      id: "ws-library",
+      title: "Knowledge Library",
+      desc: "Uploaded files, research documents, notes, and saved references",
+      category: "Workspace",
+      badge: "Library",
+      action: () => router.push("/library"),
     },
     {
-      id: "nav-arena",
-      title: "Learning Arena",
-      desc: "Gamified syllabus conquest, boss battles & chapter maps",
-      category: "Navigation",
-      badge: "Mastery",
-      action: () => router.push("/arena"),
-    },
-    {
-      id: "nav-study-session",
-      title: "Study Session (Focus Desk)",
-      desc: "Pomodoro timer, goal tracking & synthesized focus audio",
-      category: "Navigation",
-      badge: "Timer",
-      action: () => router.push("/study-session"),
-    },
-    {
-      id: "nav-planner",
-      title: "Study Planner",
-      desc: "AI study calendar, exam milestones and daily task list",
-      category: "Navigation",
-      badge: "Schedule",
-      action: () => router.push("/planner"),
-    },
-    {
-      id: "nav-quiz",
-      title: "Adaptive Practice Quiz",
-      desc: "Curriculum-grounded active recall tests with AI adaptation",
-      category: "Navigation",
-      badge: "Quiz",
-      action: () => router.push("/quiz"),
-    },
-    {
-      id: "nav-review",
-      title: "Spaced Review Queue",
-      desc: "Ebbinghaus memory decay tracker & retention refreshers",
-      category: "Navigation",
-      badge: "Memory",
-      action: () => router.push("/review"),
-    },
-    {
-      id: "nav-profile",
-      title: "Profile & Cognitive Identity",
-      desc: "Your learning persona, AI personality and streak records",
-      category: "Navigation",
+      id: "ws-profile",
+      title: "Profile",
+      desc: "Workspace profile, role, goals, and identity",
+      category: "Workspace",
       badge: "Account",
       action: () => router.push("/profile"),
     },
     {
-      id: "nav-settings",
+      id: "ws-settings",
       title: "Settings & Preferences",
-      desc: "Account details, theme, privacy and notification controls",
-      category: "Navigation",
+      desc: "Theme selection, AI preferences, memory, and security",
+      category: "Workspace",
       badge: "Settings",
       action: () => router.push("/settings"),
     },
     // Quick Actions
     {
+      id: "action-new-research",
+      title: "New Research Project",
+      desc: "Start a structured investigation with project instructions and sources",
+      category: "Action",
+      badge: "Create",
+      action: () => router.push("/research?new=1"),
+    },
+    {
+      id: "action-new-plan",
+      title: "New Plan / Roadmap",
+      desc: "Create a Roadmap, Goal Plan, Schedule, Project Plan, Strategy, or Task Plan",
+      category: "Action",
+      badge: "Create",
+      action: () => router.push("/planning?new=1"),
+    },
+    {
       id: "action-theme",
       title: "Toggle Light / Dark Theme",
-      desc: "Switch between true black and clean Apple light theme",
+      desc: "Switch between obsidian dark and clean white workspace themes",
       category: "Action",
       badge: "Theme",
       action: () => toggleTheme(),
     },
+    // Dedicated Study Product
     {
-      id: "action-start-session",
-      title: "Quick 25-Minute Focus Block",
-      desc: "Instantly launch a focused study sprint with ambient sound",
-      category: "Action",
-      badge: "Focus",
-      action: () => router.push("/study-session"),
+      id: "study-home",
+      title: "Learning Allied Study",
+      desc: "Open the dedicated curriculum & exam preparation platform",
+      category: "Study",
+      badge: "Product",
+      action: () => router.push("/study"),
     },
     {
-      id: "action-quick-quiz",
-      title: "Test Active Recall (Quick Quiz)",
-      desc: "Start a 5-question diagnostic to benchmark topic mastery",
-      category: "Action",
-      badge: "Practice",
+      id: "study-tutor",
+      title: "AI Socratic Tutor (Study)",
+      desc: "Curriculum-grounded Socratic tutoring and derivations",
+      category: "Study",
+      badge: "Tutor",
+      action: () => router.push("/study/tutor"),
+    },
+    {
+      id: "study-hub",
+      title: "Learning Hub",
+      desc: "15-country interactive concept roadmaps & visual lessons",
+      category: "Study",
+      badge: "Curriculum",
+      action: () => router.push("/learning-hub"),
+    },
+    {
+      id: "study-arena",
+      title: "Study Arena",
+      desc: "Syllabus conquest, chapter battles & timed quizzes",
+      category: "Study",
+      badge: "Mastery",
+      action: () => router.push("/arena"),
+    },
+    {
+      id: "study-planner",
+      title: "Study Planner",
+      desc: "Exam milestones, daily schedules & catch-up replanning",
+      category: "Study",
+      badge: "Schedule",
+      action: () => router.push("/planner"),
+    },
+    {
+      id: "study-quiz",
+      title: "Adaptive Practice Quiz",
+      desc: "Active recall diagnostics calibrated to your syllabus",
+      category: "Study",
+      badge: "Quiz",
       action: () => router.push("/quiz"),
     },
-    // Curricula & Learning Tracks
     {
-      id: "exam-global",
-      title: "Global Curriculum Directory",
-      desc: "US AP & SAT, UK GCSE / A-Levels, Canada, Australia, Singapore, India & more",
-      category: "Curriculum",
-      badge: "15 Countries",
-      action: () => router.push("/learning-hub"),
-    },
-    {
-      id: "exam-us-uk",
-      title: "AP, SAT, GCSE & A-Levels",
-      desc: "Adaptive chapter mastery and practice tailored to your selected track",
-      category: "Curriculum",
-      badge: "International",
-      action: () => router.push("/learning-hub"),
-    },
-    {
-      id: "exam-arena",
-      title: "Curriculum Quiz Arena",
-      desc: "Timed chapter battles calibrated to your active curriculum and grade",
-      category: "Curriculum",
-      badge: "Practice",
-      action: () => router.push("/arena"),
+      id: "study-review",
+      title: "Spaced Review Queue",
+      desc: "Ebbinghaus retention review queue",
+      category: "Study",
+      badge: "Memory",
+      action: () => router.push("/review"),
     },
   ];
 
@@ -177,7 +185,6 @@ export function CommandPalette() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Cmd+K or Ctrl+K or / when not typing in an input
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         setIsOpen((prev) => !prev);
@@ -205,7 +212,6 @@ export function CommandPalette() {
     }
   }, [isOpen]);
 
-  // Handle arrows in search
   const handleInputKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -256,7 +262,7 @@ export function CommandPalette() {
             ref={inputRef}
             type="text"
             className="cmd-palette-input"
-            placeholder="Type a command, subject, or feature..."
+            placeholder="Jump to workspace, project tool, or Study…"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -270,7 +276,7 @@ export function CommandPalette() {
         <div className="cmd-palette-body">
           {filtered.length === 0 ? (
             <div style={{ padding: "28px 16px", textAlign: "center", color: "var(--text-muted)" }}>
-              No commands or subjects found for &ldquo;{query}&rdquo;
+              No commands found for &ldquo;{query}&rdquo;
             </div>
           ) : (
             filtered.map((item, idx) => (
@@ -296,16 +302,18 @@ export function CommandPalette() {
                       strokeLinejoin="round"
                       aria-hidden="true"
                     >
-                      {item.category === "Navigation" && (
+                      {item.category === "Workspace" && (
                         <>
-                          <circle cx="12" cy="12" r="10" />
-                          <polygon points="12 8 8 12 12 16 12 8" />
+                          <rect x="3" y="3" width="7" height="9" rx="1" />
+                          <rect x="14" y="3" width="7" height="5" rx="1" />
+                          <rect x="14" y="12" width="7" height="9" rx="1" />
+                          <rect x="3" y="16" width="7" height="5" rx="1" />
                         </>
                       )}
                       {item.category === "Action" && (
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                       )}
-                      {item.category === "Curriculum" && (
+                      {item.category === "Study" && (
                         <>
                           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
@@ -334,7 +342,7 @@ export function CommandPalette() {
               <span className="cmd-palette-kbd">↵</span> Select
             </span>
           </div>
-          <span>Learning Allied AI OS</span>
+          <span>Learning Allied Workspace</span>
         </div>
       </div>
     </div>

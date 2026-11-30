@@ -7,9 +7,9 @@ import { HeroProductDeck } from "../components/landing/HeroProductDeck";
 import { ProductShowcase } from "../components/landing/ProductShowcase";
 
 export const metadata = constructMetadata({
-  title: "Learning Allied — Global AI Study Partner for Every Curriculum",
+  title: "Learning Allied — Universal AI Learning, Research & Productivity Workspace",
   description:
-    "Learning Allied is a global AI study partner for students worldwide. Socratic tutoring, visual concept models, misconception diagnosis, adaptive practice, and spaced revision.",
+    "Learning Allied is a universal AI workspace for project-based deep research, structured planning, general AI chat, and personal knowledge management — plus Learning Allied Study for structured academic exams.",
   path: "/",
 });
 
@@ -168,7 +168,7 @@ const JSON_LD = {
       "@type": "WebPage",
       "@id": `${SITE_URL}/#webpage`,
       url: `${SITE_URL}/`,
-      name: "Learning Allied — Global AI Study Partner for Every Curriculum",
+      name: "Learning Allied — Universal AI Learning, Research & Productivity Workspace",
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en",
@@ -217,9 +217,9 @@ export default function HomePage() {
           <div className="landing-wrap">
             <div className="land-hero-header">
               <h1 id="hero-heading" className="land-hero-title">
-                Understand every concept.
+                Research deeper. Plan smarter.
                 <br />
-                Remember it when it counts.
+                Master what matters.
               </h1>
             </div>
 
@@ -229,26 +229,33 @@ export default function HomePage() {
             {/* Supporting Value & Pill CTAs */}
             <div className="land-hero-sub-wrap">
               <p className="land-hero-lede">
-                A Socratic AI study partner calibrated to your curriculum. Build real intuition,
-                visualize difficult ideas, diagnose misconceptions, and revise before memory fades.
+                A universal AI workspace where project-based research, structured roadmaps and
+                strategies, general AI chat, and your knowledge library work together — alongside{" "}
+                <Link href="/study-overview" style={{ color: "inherit", textDecoration: "underline" }}>
+                  Learning Allied Study
+                </Link>{" "}
+                for academic exams.
               </p>
 
               <div className="land-hero-actions">
                 <Link href="/signup" className="land-btn land-btn-primary">
-                  <span>Start Learning Free</span>
+                  <span>Start Free Workspace</span>
                   <ArrowIcon />
                 </Link>
                 <a href="#workspace" className="land-btn land-btn-secondary">
-                  <span>Explore the Platform</span>
+                  <span>Explore Workspace</span>
                 </a>
+                <Link href="/study-overview" className="land-btn land-btn-secondary">
+                  <span>Open Study Platform</span>
+                </Link>
               </div>
 
               <div className="land-hero-meta">
-                <span>Free to start</span>
+                <span>Research, Planning, Chat &amp; Library</span>
                 <i className="dot-sep" aria-hidden="true" />
-                <span>No credit card required</span>
+                <span>Free to start • No credit card</span>
                 <i className="dot-sep" aria-hidden="true" />
-                <span>15 countries &amp; 26 curricula</span>
+                <span>Dedicated Study mode (15+ countries)</span>
                 <i className="dot-sep" aria-hidden="true" />
                 <span>
                   Also on <a href={APK_URL}>Android</a>
@@ -260,6 +267,57 @@ export default function HomePage() {
 
         {/* ── UNIFIED INTERACTIVE PRODUCT WORKBENCH ─────────────────────────────── */}
         <ProductShowcase />
+
+        {/* ── CORE WORKSPACE PILLARS & DEDICATED STUDY ─────────────────────────── */}
+        <section id="platform-pillars" className="land-section" aria-labelledby="pillars-heading">
+          <div className="landing-wrap">
+            <div className="land-section-head">
+              <div className="land-eyebrow">One Connected Workspace</div>
+              <h2 id="pillars-heading" className="land-heading">
+                Built for serious research, structured execution, and lifelong learning
+              </h2>
+              <p className="land-section-lede">
+                Every workflow in Learning Allied shares context cleanly — from investigating
+                primary sources to turning findings into actionable plans.
+              </p>
+            </div>
+
+            <div className="curr-grid">
+              <Link href="/research" className="curr-card">
+                <span className="curr-flag">01 · Research</span>
+                <h3>Project-Based Research</h3>
+                <p>
+                  Dedicated research environments with custom project instructions, verified
+                  academic &amp; web sources, structured notes, reports, and retrieval memory.
+                </p>
+              </Link>
+              <Link href="/planning" className="curr-card">
+                <span className="curr-flag">02 · Planning</span>
+                <h3>Structured Planning</h3>
+                <p>
+                  Roadmaps, Goal Plans, Schedules, Project Plans, and Strategies with phases,
+                  milestones, tasks, and review-before-apply AI plan updates.
+                </p>
+              </Link>
+              <Link href="/chat" className="curr-card">
+                <span className="curr-flag">03 · Chat &amp; Library</span>
+                <h3>General Chat &amp; Knowledge Library</h3>
+                <p>
+                  Independent AI conversations with document analysis and one-click conversion
+                  into full Research or Planning projects backed by your Library.
+                </p>
+              </Link>
+              <Link href="/study-overview" className="curr-card">
+                <span className="curr-flag">04 · Study Platform</span>
+                <h3>Learning Allied Study</h3>
+                <p>
+                  Our dedicated academic preparation product (study.learningallied.world) with
+                  Socratic AI tutoring, Concept Mastery Arena, and spaced revision.
+                </p>
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {/* ── WHY SOCRATIC LEARNING MATTERS ─────────────────────────────────────── */}
         <section id="compare" className="land-section" aria-labelledby="compare-heading">
@@ -476,20 +534,23 @@ export default function HomePage() {
             <div className="land-final-cta">
               <div className="land-eyebrow">Begin Today</div>
               <h2 id="cta-heading" className="land-final-title">
-                Start your first Socratic study session.
+                Start your first research, planning, or study project.
               </h2>
               <p className="land-final-lede">
-                Create a free account in under 30 seconds, bring your toughest concept, and
-                experience structured understanding.
+                Create a free account in under 30 seconds — explore project-based research,
+                structured plans, general AI chat, or open Learning Allied Study.
               </p>
 
               <div className="land-final-actions">
                 <Link href="/signup" className="land-btn land-btn-primary">
-                  <span>Start Learning Free</span>
+                  <span>Start Free Workspace</span>
                   <ArrowIcon />
                 </Link>
+                <Link href="/study-overview" className="land-btn land-btn-secondary">
+                  <span>Learning Allied Study</span>
+                </Link>
                 <Link href="/login" className="land-btn land-btn-secondary">
-                  <span>Student Login</span>
+                  <span>Log in</span>
                 </Link>
               </div>
 
