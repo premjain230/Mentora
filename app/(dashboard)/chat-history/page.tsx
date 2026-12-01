@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Chat History",
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "https://www.learningallied.world/chat-history",
+    canonical: "https://study.learningallied.world/chat-history",
   },
 };
 

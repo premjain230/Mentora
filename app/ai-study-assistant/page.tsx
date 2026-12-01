@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "AI Study Assistant: Socratic Learning, Active Recall & Knowledge Gap Detection",
   description:
     "Meet Learning Allied, your 24/7 Socratic AI study assistant. Diagnoses prerequisite misconceptions, enforces active retrieval, and schedules spaced review sessions.",

@@ -1,10 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import { constructMetadata, SITE_URL } from "../../lib/seo";
+import { constructStudyMetadata, STUDY_SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "JEE Main & Advanced Preparation — Free Study Hub | Learning Allied",
   description:
     "Prepare for JEE Main and JEE Advanced with free practice quizzes, AI tutoring, study plans and chapter-wise resources from Learning Allied. Designed for Class 11 and 12 aspirants.",
@@ -19,12 +19,12 @@ const JSON_LD = {
       "name": "JEE Main & Advanced Preparation — Learning Allied",
       "description":
         "Free JEE practice quizzes, AI tutoring, study plans and chapter-wise resources for Main and Advanced aspirants.",
-      "url": `${SITE_URL}/jee-preparation`,
+      "url": `${STUDY_SITE_URL}/jee-preparation`,
       "breadcrumb": {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
-          { "@type": "ListItem", "position": 2, "name": "JEE Preparation", "item": `${SITE_URL}/jee-preparation` },
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": `${STUDY_SITE_URL}/` },
+          { "@type": "ListItem", "position": 2, "name": "JEE Preparation", "item": `${STUDY_SITE_URL}/jee-preparation` },
         ],
       },
     },
@@ -33,11 +33,11 @@ const JSON_LD = {
       "name": "JEE Main & Advanced Preparation",
       "description":
         "Free JEE Main and JEE Advanced preparation with chapter-wise practice quizzes, AI tutoring, study plans and mastery tracking across Physics, Chemistry and Mathematics for Class 11 and 12 aspirants.",
-      "provider": { "@type": "Organization", "name": "Learning Allied", "url": `${SITE_URL}/` },
+      "provider": { "@type": "Organization", "name": "Learning Allied", "url": `${STUDY_SITE_URL}/` },
       "audience": { "@type": "EducationalAudience", "educationalLevel": "Senior Secondary" },
       "educationalLevel": "Class 11 & Class 12",
       "courseCode": "JEE-Main-Advanced",
-      "url": `${SITE_URL}/jee-preparation`,
+      "url": `${STUDY_SITE_URL}/jee-preparation`,
     },
   ],
 };

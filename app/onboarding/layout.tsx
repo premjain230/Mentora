@@ -4,7 +4,7 @@ export const metadata: Metadata = {
   title: "Onboarding",
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "https://www.learningallied.world/onboarding",
+    canonical: "https://study.learningallied.world/onboarding",
   },
 };
 

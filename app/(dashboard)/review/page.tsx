@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Today's Review",
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "https://www.learningallied.world/review",
+    canonical: "https://study.learningallied.world/review",
   },
 };
 

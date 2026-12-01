@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Study Tools for CBSE Students: Class 9 to 12 NCERT AI Learning Companion",
   description:
     "Discover the best study tools for CBSE students in Class 9, 10, 11, and 12. Master NCERT exemplars, board marking schemes, and Socratic AI tutoring with Learning Allied.",

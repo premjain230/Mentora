@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Best AI Study Tools for Students in 2026: Evidence-Based Comparison",
   description:
     "Discover the best AI study tools for students in 2026. Compare Socratic tutors, flashcard generators, and adaptive learning platforms for exam retention and deep understanding.",

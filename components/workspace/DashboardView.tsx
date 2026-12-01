@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthContext";
 import { workspaceRequest } from "@/lib/workspace/client";
-import { getStudyPath } from "@/lib/workspace/host";
+import { getStudyUrl } from "@/lib/workspace/host";
 import type {
   LibraryResource,
   PlanningProject,
@@ -99,7 +99,7 @@ export function DashboardView() {
     router.push(encoded ? `/planning?new=1&seed=${encoded}` : "/planning?new=1");
   };
 
-  const studyHref = getStudyPath("/study", host);
+  const studyHref = getStudyUrl("/home", host);
 
   return (
     <div className="ws-shell">
@@ -132,14 +132,14 @@ export function DashboardView() {
                     "Your connected workspace for research, structured planning, AI exploration, and knowledge management."}
                 </p>
               </div>
-              <Link
+              <a
                 href={studyHref}
                 className="ws-btn ws-btn-sm"
-                title="Open dedicated Learning Allied Study platform"
+                title="Open dedicated Learning Allied Study platform (study.learningallied.world)"
               >
                 <span>Open Study Platform</span>
-                <span aria-hidden="true">→</span>
-              </Link>
+                <span aria-hidden="true">↗</span>
+              </a>
             </div>
 
             <form
@@ -219,17 +219,17 @@ export function DashboardView() {
                 </p>
               </Link>
 
-              <Link href={studyHref} className="ws-panel-interactive">
+              <a href={studyHref} className="ws-panel-interactive">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                   <strong style={{ fontSize: 14 }}>Study</strong>
-                  <span className="ws-pill ws-pill-accent">Dedicated</span>
+                  <span className="ws-pill ws-pill-accent">Subdomain ↗</span>
                 </div>
                 <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
                   {data?.studySummary?.hasStudyProfile
                     ? `${data.studySummary.trackName || "Curriculum"} · Learning Hub, Arena & Tutor.`
-                    : "Structured education platform: Learning Hub, Arena, Quizzes & Tutor."}
+                    : "Dedicated education product at study.learningallied.world."}
                 </p>
-              </Link>
+              </a>
             </div>
           </section>
 

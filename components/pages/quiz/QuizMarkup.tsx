@@ -13,8 +13,8 @@ export function QuizMarkup() {
           </div>
         </div>
         <div className="topbar-right">
-          <a className="dash-btn ghost" href="/study">
-            ← Back to Study
+          <a className="dash-btn ghost" href="/home">
+            ← Back to Study Home
           </a>
         </div>
       </div>

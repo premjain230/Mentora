@@ -1,19 +1,18 @@
 /**
  * Domain & Product Separation Helpers
  *
- * Main universal workspace: https://learningallied.world
+ * Main universal workspace: https://learningallied.world (canonical: https://www.learningallied.world)
  * Dedicated Study platform: https://study.learningallied.world
  *
- * Inside the single Next.js deployment (and during local development), both
- * products share authentication and reusable components while keeping clean
- * navigation and host-aware URLs.
+ * Hostname-based routing ensures Learning Allied (Universal Workspace) and
+ * Learning Allied Study remain separate products on distinct origins, both in
+ * production and during local development (localhost vs study.localhost).
  */
 
 export const MAIN_WORKSPACE_ORIGIN = "https://www.learningallied.world";
 export const STUDY_PRODUCT_ORIGIN = "https://study.learningallied.world";
 
-const STUDY_PATH_PREFIXES = [
-  "/study",
+const STUDY_ONLY_PATHS = [
   "/learning-hub",
   "/arena",
   "/study-session",
@@ -21,7 +20,33 @@ const STUDY_PATH_PREFIXES = [
   "/planner-onboarding",
   "/quiz",
   "/review",
+  "/chat-history",
   "/onboarding",
+  "/tutor",
+  "/curriculum",
+  "/jee-preparation",
+  "/neet-preparation",
+  "/cbse-board",
+  "/maharashtra-board",
+  "/best-jee-preparation-tools",
+  "/best-neet-preparation-tools",
+  "/study-tools-cbse",
+  "/study-tools-maharashtra-board",
+  "/best-ai-study-tools",
+  "/best-study-tools",
+  "/best-ai-learning-platforms",
+  "/ai-study-tools-india",
+  "/ai-study-assistant",
+  "/learn-smarter-with-ai",
+  "/learning-allied-vs-chatgpt",
+  "/for-parents",
+  "/child-privacy",
+];
+
+const MAIN_ONLY_PATHS = [
+  "/research",
+  "/planning",
+  "/library",
 ];
 
 export function isStudyHost(host?: string | null): boolean {
@@ -29,12 +54,83 @@ export function isStudyHost(host?: string | null): boolean {
   return normalized === "study.learningallied.world" || normalized.startsWith("study.");
 }
 
-export function isStudyRoute(pathname?: string | null): boolean {
+export function isLocalHost(host?: string | null): boolean {
+  const hostname = String(host || "").toLowerCase().split(":")[0];
+  return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "[::1]" ||
+    hostname.endsWith(".localhost") ||
+    hostname.endsWith(".lvh.me")
+  );
+}
+
+/**
+ * Resolves the Study product base origin for links/redirects given the active host.
+ * Preserves local port (e.g. localhost:3000 -> http://study.localhost:3000) in local dev,
+ * and always returns https://study.learningallied.world in non-local environments.
+ */
+export function getStudyOrigin(currentHost?: string | null): string {
+  const raw = String(currentHost || "").trim();
+  if (raw && isLocalHost(raw)) {
+    const [, port] = raw.split(":");
+    const portSuffix = port ? `:${port}` : "";
+    const hostname = raw.toLowerCase().split(":")[0];
+    if (hostname.startsWith("study.")) {
+      return `http://${hostname}${portSuffix}`;
+    }
+    if (hostname.endsWith(".lvh.me")) {
+      return `http://study.lvh.me${portSuffix}`;
+    }
+    return `http://study.localhost${portSuffix}`;
+  }
+  return STUDY_PRODUCT_ORIGIN;
+}
+
+/**
+ * Resolves the Main Learning Allied base origin for cross-product links/redirects.
+ */
+export function getMainOrigin(currentHost?: string | null): string {
+  const raw = String(currentHost || "").trim();
+  if (raw && isLocalHost(raw)) {
+    const [, port] = raw.split(":");
+    const portSuffix = port ? `:${port}` : "";
+    const hostname = raw.toLowerCase().split(":")[0];
+    if (hostname.endsWith(".lvh.me")) {
+      return `http://lvh.me${portSuffix}`;
+    }
+    return `http://localhost${portSuffix}`;
+  }
+  return MAIN_WORKSPACE_ORIGIN;
+}
+
+export function isStudyOnlyPath(pathname?: string | null): boolean {
   const path = String(pathname || "");
-  if (path === "/study-overview") return true;
-  return STUDY_PATH_PREFIXES.some(
+  return STUDY_ONLY_PATHS.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`)
   );
+}
+
+export function isLegacyMainStudyAlias(pathname?: string | null): boolean {
+  const path = String(pathname || "");
+  return (
+    path === "/study" ||
+    path.startsWith("/study/") ||
+    path === "/study-overview" ||
+    path === "/study-host" ||
+    path.startsWith("/study-host/")
+  );
+}
+
+export function isMainOnlyPath(pathname?: string | null): boolean {
+  const path = String(pathname || "");
+  return MAIN_ONLY_PATHS.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+  );
+}
+
+export function isStudyRoute(pathname?: string | null): boolean {
+  return isStudyOnlyPath(pathname) || isLegacyMainStudyAlias(pathname);
 }
 
 export function isStudyContext(pathname?: string | null, host?: string | null): boolean {
@@ -43,27 +139,38 @@ export function isStudyContext(pathname?: string | null, host?: string | null): 
 }
 
 /**
- * Resolves a Study product path appropriately whether running on the
- * study.learningallied.world subdomain or within the unified Next.js app.
+ * Resolves a Study product URL:
+ * - On study.learningallied.world (or study.localhost), returns a relative Study path
+ *   (translating legacy /study -> /home and /study/tutor -> /tutor).
+ * - On any other host, returns the full Study subdomain URL so users never land on
+ *   learningallied.world/study.
  */
-export function getStudyPath(path: string, host?: string | null): string {
+export function getStudyUrl(path: string = "/", host?: string | null): string {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  let target = normalized;
+  if (target === "/study") target = "/home";
+  else if (target === "/study-overview") target = "/";
+  else if (target === "/study/tutor") target = "/tutor";
+  else if (target === "/study/profile") target = "/profile";
+
+  if (isStudyHost(host)) {
+    return target;
+  }
+  return `${getStudyOrigin(host)}${target}`;
+}
+
+/**
+ * Resolves a Main Workspace URL from anywhere:
+ * - On learningallied.world / localhost, returns relative path.
+ * - On study.learningallied.world / study.localhost, returns full Main Workspace origin URL.
+ */
+export function getWorkspaceUrl(path: string = "/home", host?: string | null): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
   if (isStudyHost(host)) {
-    if (normalized === "/study") return "/home";
-    if (normalized === "/study/tutor") return "/chat";
+    return `${getMainOrigin(host)}${normalized}`;
   }
   return normalized;
 }
 
-/**
- * Resolves a Main Workspace path when navigating from Study.
- * If currently hosted on study.learningallied.world, returns an absolute link
- * to learningallied.world; otherwise stays relative for seamless SPA navigation.
- */
-export function getWorkspacePath(path: string, host?: string | null): string {
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  if (isStudyHost(host)) {
-    return `${MAIN_WORKSPACE_ORIGIN}${normalized}`;
-  }
-  return normalized;
-}
+export const getStudyPath = getStudyUrl;
+export const getWorkspacePath = getWorkspaceUrl;

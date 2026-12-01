@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Study Session",
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "https://www.learningallied.world/study-session",
+    canonical: "https://study.learningallied.world/study-session",
   },
 };
 

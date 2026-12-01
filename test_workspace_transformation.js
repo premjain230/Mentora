@@ -231,29 +231,42 @@ async function main() {
       "app/(dashboard)/library/page.tsx",
       "app/(dashboard)/profile/page.tsx",
       "app/(dashboard)/settings/page.tsx",
-      "app/study-overview/page.tsx",
-      "app/(dashboard)/study/page.tsx",
-      "app/(dashboard)/study/tutor/page.tsx",
-      "app/(dashboard)/study/profile/page.tsx",
+      "app/study-host/page.tsx",
+      "app/(dashboard)/study-host/dashboard/page.tsx",
+      "app/(dashboard)/study-host/tutor/page.tsx",
+      "app/(dashboard)/study-host/profile/page.tsx",
       "app/(dashboard)/learning-hub/page.tsx",
       "app/(dashboard)/arena/page.tsx",
       "app/(dashboard)/planner/page.tsx",
       "components/workspace/DashboardView.tsx",
       "components/workspace/ProfileView.tsx",
       "components/workspace/SettingsView.tsx",
+      "components/study/StudyLandingInteractive.tsx",
+      "components/landing/WorkspaceShowcase.tsx",
     ];
     for (const rel of requiredFiles) {
       assert(fs.existsSync(path.join(ROOT, rel)), `Missing required file: ${rel}`);
     }
+    assert(
+      !fs.existsSync(path.join(ROOT, "app/(dashboard)/study/page.tsx")),
+      "Main-domain /study page must not exist"
+    );
+    assert(
+      !fs.existsSync(path.join(ROOT, "app/study-overview/page.tsx")),
+      "Main-domain /study-overview page must not exist"
+    );
   });
 
-  await test("host routing middleware isolates study.learningallied.world correctly", async () => {
+  await test("host routing middleware isolates study.learningallied.world cleanly from main domain", async () => {
     const mw = fs.readFileSync(path.join(ROOT, "middleware.ts"), "utf8");
-    assert(mw.includes('study.learningallied.world'), "Must detect study.learningallied.world");
-    assert(mw.includes('"/study-overview"'), "Must rewrite / on study host to /study-overview");
-    assert(mw.includes('"/study"'), "Must rewrite /home and /dashboard on study host to /study");
-    assert(mw.includes('"/study/tutor"'), "Must rewrite /chat on study host to /study/tutor");
-    assert(mw.includes('"/study/profile"'), "Must rewrite /profile on study host to /study/profile");
+    assert(mw.includes("isStudyHost"), "Must detect study host via isStudyHost");
+    assert(mw.includes('"/study-host"'), "Must rewrite / on study host to /study-host");
+    assert(mw.includes('"/study-host/dashboard"'), "Must rewrite /home and /dashboard on study host to /study-host/dashboard");
+    assert(mw.includes('"/study-host/tutor"'), "Must rewrite /tutor and /chat on study host to /study-host/tutor");
+    assert(mw.includes('"/study-host/profile"'), "Must rewrite /profile on study host to /study-host/profile");
+    assert(mw.includes("308"), "Must permanently redirect /study and Study routes off main host with 308");
+    const hostLib = fs.readFileSync(path.join(ROOT, "lib/workspace/host.ts"), "utf8");
+    assert(hostLib.includes("https://study.learningallied.world"), "STUDY_PRODUCT_ORIGIN must target study.learningallied.world");
   });
 
   await test("auth signup/login support non-student universal users cleanly", async () => {
@@ -794,10 +807,10 @@ async function main() {
     assert(updateClause.includes("storagePath"), "libraryResources update rule must guard storagePath prefix");
   });
 
-  await test("Study onboarding routes back to Study rather than workspace dashboard", async () => {
+  await test("Study onboarding routes back to Study Home on the Study subdomain", async () => {
     const onboardingSrc = fs.readFileSync(path.join(ROOT, "app/onboarding/page.tsx"), "utf8");
-    assert(onboardingSrc.includes('getStudyPath('), "Study onboarding completion should route via getStudyPath('/study', ...)");
-    assert(!onboardingSrc.includes('router.push("/home")'), "Study onboarding must not force students away from /study on main host");
+    assert(onboardingSrc.includes("getStudyUrl("), "Study onboarding completion should route via getStudyUrl('/home', ...)");
+    assert(!onboardingSrc.includes('"/study"'), "Study onboarding must never target deprecated /study route");
   });
 
   // Restore _admin cache cleanly

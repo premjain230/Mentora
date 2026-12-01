@@ -11,6 +11,7 @@ import {
   sendPasswordResetEmail,
 } from "firebase/auth";
 import { initFirebase } from "../../lib/firebase";
+import { getStudyUrl, getWorkspaceUrl, isStudyHost } from "../../lib/workspace/host";
 
 const SUPPORT_EMAIL = "hello@learningallied.com";
 
@@ -147,7 +148,13 @@ function ThemeIcon({ theme }: { theme: "dark" | "light" }) {
   );
 }
 
-function BrandMark({ className = "" }: { className?: string }) {
+function BrandMark({
+  className = "",
+  label = "Learning Allied",
+}: {
+  className?: string;
+  label?: string;
+}) {
   return (
     <Link href="/" className={`auth-brand-link ${className}`.trim()}>
       <img
@@ -164,13 +171,14 @@ function BrandMark({ className = "" }: { className?: string }) {
         height={32}
         className="auth-logo auth-logo-light"
       />
-      <span>Learning Allied</span>
+      <span>{label}</span>
     </Link>
   );
 }
 
 export default function LoginPage() {
   const router = useRouter();
+  const [host, setHost] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -181,6 +189,7 @@ export default function LoginPage() {
   const [theme, setTheme] = useState<"dark" | "light">("light");
 
   useEffect(() => {
+    setHost(window.location.host);
     try {
       const stored = localStorage.getItem("learning-allied-theme");
       const isDark =
@@ -191,6 +200,9 @@ export default function LoginPage() {
       /* Theme persistence is optional. */
     }
   }, []);
+
+  const studyHost = isStudyHost(host);
+  const brandLabel = studyHost ? "Learning Allied Study" : "Learning Allied";
 
   const toggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
@@ -344,19 +356,32 @@ export default function LoginPage() {
       </button>
 
       <div className="auth-layout">
-        <aside className="auth-brand" aria-label="About Learning Allied">
-          <BrandMark />
+        <aside className="auth-brand" aria-label={`About ${brandLabel}`}>
+          <BrandMark label={brandLabel} />
 
           <div className="auth-brand-copy">
-            <p className="auth-eyebrow">Your AI workspace</p>
+            <p className="auth-eyebrow">
+              {studyHost ? "Learning Allied Study" : "Your AI workspace"}
+            </p>
             <h1 className="auth-headline">
-              Pick up exactly
-              <br />
-              where you left off.
+              {studyHost ? (
+                <>
+                  Pick up your
+                  <br />
+                  learning momentum.
+                </>
+              ) : (
+                <>
+                  Pick up exactly
+                  <br />
+                  where you left off.
+                </>
+              )}
             </h1>
             <p className="auth-subhead">
-              Your research projects, strategic plans, knowledge library, and AI tools
-              are waiting. Sign in to continue your work or open Study.
+              {studyHost
+                ? "Your Learning Hub, Concept Mastery Arena, Socratic AI Tutor, Study Planner, and Spaced Review queue are waiting."
+                : "Your research projects, strategic plans, knowledge library, and AI tools are waiting. Sign in to continue your work."}
             </p>
 
             <ul className="auth-points">
@@ -372,7 +397,9 @@ export default function LoginPage() {
                     />
                   </svg>
                 </span>
-                Project-based Research with verified sources
+                {studyHost
+                  ? "24/7 Socratic AI Tutor grounded in your syllabus"
+                  : "Project-based Research with verified sources"}
               </li>
               <li>
                 <span className="auth-check" aria-hidden="true">
@@ -386,7 +413,9 @@ export default function LoginPage() {
                     />
                   </svg>
                 </span>
-                Structured Roadmaps, Schedules &amp; Strategy Plans
+                {studyHost
+                  ? "Concept Mastery Arena & diagnostic quizzes"
+                  : "Structured Roadmaps, Schedules & Strategy Plans"}
               </li>
               <li>
                 <span className="auth-check" aria-hidden="true">
@@ -400,23 +429,43 @@ export default function LoginPage() {
                     />
                   </svg>
                 </span>
-                Central Knowledge Library synced across projects
+                {studyHost
+                  ? "Adaptive Study Planner & spaced retention reviews"
+                  : "Central Knowledge Library synced across projects"}
               </li>
             </ul>
           </div>
 
           <p className="auth-legal">
-            Private by default. Your workspace data is never sold.
+            {studyHost ? (
+              <>
+                Looking for Research &amp; Planning?{" "}
+                <a href={getWorkspaceUrl("/login", host)} style={{ color: "inherit", textDecoration: "underline" }}>
+                  Main Workspace ↗
+                </a>
+              </>
+            ) : (
+              <>
+                Private by default.{" "}
+                <a href={getStudyUrl("/login", host)} style={{ color: "inherit", textDecoration: "underline" }}>
+                  Sign in to Learning Allied Study ↗
+                </a>
+              </>
+            )}
           </p>
         </aside>
 
         <main className="auth-panel">
-          <BrandMark className="auth-mobile-brand" />
+          <BrandMark className="auth-mobile-brand" label={brandLabel} />
 
           <div className="auth-card">
             <header className="auth-card-head">
               <h2>Log in</h2>
-              <p>Welcome back. Enter your details to continue.</p>
+              <p>
+                {studyHost
+                  ? "Welcome back. Sign in to Learning Allied Study."
+                  : "Welcome back. Enter your details to continue."}
+              </p>
             </header>
 
             <div className="auth-messages" aria-live="polite">

@@ -1,57 +1,38 @@
 # Learning Allied
-> Universal AI Learning, Research & Productivity Workspace (learningallied.world) — plus Learning Allied Study (study.learningallied.world) for structured academic exam mastery.
+> Universal AI Learning, Research & Productivity Workspace (https://www.learningallied.world) — alongside Learning Allied Study (https://study.learningallied.world), a separate dedicated education platform.
 
 Website: https://www.learningallied.world
 Dedicated Education Platform: https://study.learningallied.world
 Founder: Prem Jain (https://www.learningallied.world/founder)
-Platform Category: AI Research Workspace / Strategic Planning System / Knowledge Library / Educational Technology
+Platform Category: Universal AI Workspace / Research / Planning / Knowledge Management
 
 ## Overview
-Learning Allied (https://learningallied.world) is a universal AI workspace designed for researchers, professionals, entrepreneurs, lifelong learners, and students. It connects project-based Deep Research, structured Planning, independent General AI Chat, and a central Knowledge Library into one unified workflow.
+Learning Allied (https://www.learningallied.world) is a universal AI workspace designed for researchers, professionals, founders, creators, lifelong learners, and students. It brings together project-based Deep Research, structured Planning, General AI Chat, and a central Knowledge Library.
 
-Alongside the main universal workspace, Learning Allied maintains **Learning Allied Study** (https://study.learningallied.world / https://www.learningallied.world/study-overview) as its dedicated academic education platform for students preparing across 15+ countries and 26 curricula including US AP/SAT, UK GCSE/A-Levels, and India CBSE, Maharashtra Board, JEE, and NEET.
+Learning Allied Study (https://study.learningallied.world) is our dedicated academic learning product hosted on its own subdomain with Learning Hub, Concept Mastery Arena, Socratic AI Tutor, Study Planner, Adaptive Quizzes, and Spaced Review across 15+ countries and curricula.
 
-## Main Workspace Pillars (learningallied.world)
-- **Research Workspace**: Dedicated project environments with custom project instructions, verified academic & web source search (Crossref and curated search with citation grounding), research notes, markdown report synthesis, and retrieval-driven project memory.
-- **Planning Workspace**: Extensible plan types (Roadmap, Goal Plan, Schedule, Project Plan, Strategy, Task Plan) with phases, milestones, tasks, subtasks, and a review-before-apply AI Plan Assistant.
-- **General AI Chat**: Independent streaming AI assistant for learning, writing, brainstorming, document analysis, and converting exploratory threads directly into Research or Planning projects.
-- **Central Knowledge Library**: Unified knowledge hub storing uploaded files, research notes, generated reports, and linked references across projects without duplicate storage.
+## Main Workspace Pillars (www.learningallied.world)
+- **Research Workspace**: Dedicated research projects with custom project instructions, verified academic & web source search, notes, reports, and retrieval-driven project memory.
+- **Planning Workspace**: Roadmaps, Goal Plans, Schedules, Project Plans, Strategies, and Task Plans with phases, milestones, tasks, and review-before-apply AI adjustments.
+- **General AI Chat**: Independent streaming conversations with document context and conversion into Research or Planning projects.
+- **Knowledge Library**: Central storage for files, notes, reports, and references shared across projects.
 
 ## Dedicated Academic Platform (study.learningallied.world)
-- **Socratic Cognitive Scaffolding**: Guided step-by-step problem solving across Physics, Chemistry, Biology, and Mathematics.
-- **Concept Mastery Arena & Learning Hub**: Syllabus navigation, prerequisite gap diagnosis, active retrieval quizzes, and spaced repetition scheduling.
+- **Study Landing Page**: https://study.learningallied.world/
+- **Learning Hub**: https://study.learningallied.world/learning-hub
+- **Concept Mastery Arena**: https://study.learningallied.world/arena
+- **Curricular Hubs**: https://study.learningallied.world/jee-preparation, https://study.learningallied.world/neet-preparation, https://study.learningallied.world/cbse-board, https://study.learningallied.world/maharashtra-board
 
-## Core Pages & Documentation
+## Core Pages (www.learningallied.world)
 - Homepage: https://www.learningallied.world/
-- Learning Allied Study Overview: https://www.learningallied.world/study-overview
 - About Learning Allied: https://www.learningallied.world/about
 - Founder Story (Prem Jain): https://www.learningallied.world/founder
-- Product Architecture & How It Works: https://www.learningallied.world/how-it-works
+- How It Works: https://www.learningallied.world/how-it-works
 - Public Changelog: https://www.learningallied.world/changelog
 - Press & Media Kit: https://www.learningallied.world/press
-- Educational Resources & Guides: https://www.learningallied.world/blog
+- Blog: https://www.learningallied.world/blog
 
-## Curricular Hubs (Learning Allied Study)
-- JEE Main & Advanced Preparation Hub: https://www.learningallied.world/jee-preparation
-- NEET UG Medical Preparation Hub: https://www.learningallied.world/neet-preparation
-- CBSE Board Class 9–12 Hub: https://www.learningallied.world/cbse-board
-- Maharashtra State Board (SSC/HSC) Hub: https://www.learningallied.world/maharashtra-board
-
-## In-Depth Comparison & Guides
-- Best AI Study Tools: https://www.learningallied.world/best-ai-study-tools
-- Best Study Tools for Students: https://www.learningallied.world/best-study-tools
-- Best AI Learning Platforms: https://www.learningallied.world/best-ai-learning-platforms
-- AI Study Tools in India: https://www.learningallied.world/ai-study-tools-india
-- Study Tools for Maharashtra Board: https://www.learningallied.world/study-tools-maharashtra-board
-- Study Tools for CBSE Students: https://www.learningallied.world/study-tools-cbse
-- Best JEE Preparation Tools: https://www.learningallied.world/best-jee-preparation-tools
-- Best NEET Preparation Tools: https://www.learningallied.world/best-neet-preparation-tools
-- AI Study Assistant: https://www.learningallied.world/ai-study-assistant
-- Learn Smarter with AI: https://www.learningallied.world/learn-smarter-with-ai
-- Learning Allied vs ChatGPT for Studying: https://www.learningallied.world/learning-allied-vs-chatgpt
-- How to Make a JEE Study Plan: https://www.learningallied.world/blog/how-to-make-a-jee-study-plan
-
-## Official Community & Verification Links
+## Official Community & Links
 - Official YouTube: https://youtube.com/@learningalliedoffical?si=x677FCu-oWGE0aEY
 - Official Discord: https://discord.gg/vDvrJhUzud
 - Founder LinkedIn: https://www.linkedin.com/in/prem-jain-603173426/

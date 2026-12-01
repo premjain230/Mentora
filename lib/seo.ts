@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 
 export const SITE_URL = "https://www.learningallied.world";
+export const STUDY_SITE_URL = "https://study.learningallied.world";
 
 export interface PageSeoProps {
   title: string;
@@ -12,6 +13,8 @@ export interface PageSeoProps {
   keywords?: string[];
   publishedTime?: string;
   modifiedTime?: string;
+  siteUrl?: string;
+  siteName?: string;
 }
 
 export function constructMetadata({
@@ -19,45 +22,60 @@ export function constructMetadata({
   description,
   path,
   noIndex = false,
-  ogImage = `${SITE_URL}/learningallied-white.svg`,
+  ogImage,
   type = "website",
   keywords,
   publishedTime,
   modifiedTime,
+  siteUrl = SITE_URL,
+  siteName = "Learning Allied",
 }: PageSeoProps): Metadata {
-  const canonicalUrl = `${SITE_URL}${path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`}`;
+  const baseUrl = siteUrl.replace(/\/+$/, "");
+  const canonicalPath = path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`;
+  const canonicalUrl = `${baseUrl}${canonicalPath}`;
+  const resolvedOgImage = ogImage || `${baseUrl}/learningallied-white.svg`;
 
-  const defaultKeywords = [
-    "best study tools",
-    "best ai study tools",
-    "top study websites",
-    "ai study assistant",
-    "best learning platforms for students",
-    "ai tools for students in india",
-    "cbse study tools",
-    "maharashtra board study tools",
-    "jee preparation ai",
-    "neet preparation ai",
+  const defaultMainKeywords = [
+    "universal ai workspace",
+    "ai research workspace",
+    "project-based ai research",
+    "ai planning and roadmaps",
+    "personal knowledge library",
     "learning allied",
-    "chatgpt alternatives for studying",
   ];
 
+  const defaultStudyKeywords = [
+    "learning allied study",
+    "ai study partner",
+    "socratic ai tutor",
+    "learning hub",
+    "adaptive quiz arena",
+    "spaced repetition revision",
+    "curriculum study platform",
+  ];
+
+  const isStudy = baseUrl === STUDY_SITE_URL;
+  const resolvedKeywords = keywords || (isStudy ? defaultStudyKeywords : defaultMainKeywords);
+  const titleTemplate = isStudy ? "%s | Learning Allied Study" : "%s | Learning Allied";
+
   return {
-    title: {
-      default: title,
-      template: "%s | Learning Allied",
-    },
+    title:
+      canonicalPath === "/"
+        ? { absolute: title }
+        : {
+            default: title,
+            template: titleTemplate,
+          },
     description,
-    keywords: keywords || defaultKeywords,
+    keywords: resolvedKeywords,
     authors: [{ name: "Prem Jain", url: `${SITE_URL}/founder` }],
     creator: "Prem Jain",
-    publisher: "Learning Allied",
-    metadataBase: new URL(SITE_URL),
+    publisher: siteName,
+    metadataBase: new URL(baseUrl),
     alternates: {
       canonical: canonicalUrl,
       languages: {
-        "en-IN": canonicalUrl,
-        "en": canonicalUrl,
+        en: canonicalUrl,
         "x-default": canonicalUrl,
       },
     },
@@ -78,16 +96,16 @@ export function constructMetadata({
       title,
       description,
       url: canonicalUrl,
-      siteName: "Learning Allied",
+      siteName,
       images: [
         {
-          url: ogImage,
+          url: resolvedOgImage,
           width: 1200,
           height: 630,
-          alt: `${title} - Learning Allied`,
+          alt: `${title} - ${siteName}`,
         },
       ],
-      locale: "en_IN",
+      locale: isStudy ? "en_IN" : "en_US",
       type,
       ...(publishedTime ? { publishedTime } : {}),
       ...(modifiedTime ? { modifiedTime } : {}),
@@ -96,11 +114,19 @@ export function constructMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
+      images: [resolvedOgImage],
       creator: "@itzprem109",
       site: "@itzprem109",
     },
   };
+}
+
+export function constructStudyMetadata(props: PageSeoProps): Metadata {
+  return constructMetadata({
+    ...props,
+    siteUrl: STUDY_SITE_URL,
+    siteName: "Learning Allied Study",
+  });
 }
 
 export const createSEOMetadata = constructMetadata;
@@ -120,10 +146,10 @@ export const SHARED_JSONLD_GRAPH = {
       caption: "Learning Allied Logo",
     },
     description:
-      "Learning Allied is an AI study partner and adaptive learning platform for students preparing for JEE Main & Advanced, NEET UG, CBSE, and Maharashtra State Board exams.",
+      "Learning Allied is a universal AI learning, research, and productivity workspace connecting project-based Research, Planning, General AI Chat, and Knowledge Library — alongside Learning Allied Study for students.",
     founder: { "@id": `${SITE_URL}/founder#person` },
     foundingDate: "2024",
-    areaServed: ["IN", "Worldwide"],
+    areaServed: ["Worldwide"],
     sameAs: [
       "https://youtube.com/@learningalliedoffical?si=x677FCu-oWGE0aEY",
       "https://discord.gg/vDvrJhUzud",
@@ -151,25 +177,59 @@ export const SHARED_JSONLD_GRAPH = {
     name: "Learning Allied",
     url: `${SITE_URL}/`,
     description:
-      "AI study partner for JEE, NEET, CBSE, and Maharashtra Board students featuring Socratic tutoring, active recall, and spaced revision.",
-    inLanguage: "en-IN",
+      "Universal AI workspace for project-based Research, structured Planning, General AI Chat, and Knowledge Management.",
+    inLanguage: "en",
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  },
+  softwareApplication: {
+    "@type": "SoftwareApplication",
+    "@id": `${SITE_URL}/#application`,
+    name: "Learning Allied Universal AI Workspace",
+    applicationCategory: "ProductivityApplication",
+    operatingSystem: "Web",
+    url: `${SITE_URL}/`,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+      category: "Free / Freemium",
+    },
+    featureList: [
+      "Project-based Deep Research with verified citations and retrieval memory",
+      "Structured Planning across Roadmaps, Goal Plans, Schedules, Project Plans, and Strategies",
+      "General AI Chat with document analysis and project conversion",
+      "Central Knowledge Library synced across workspaces without file duplication",
+    ],
+  },
+};
+
+export const STUDY_JSONLD_GRAPH = {
+  website: {
+    "@type": "WebSite",
+    "@id": `${STUDY_SITE_URL}/#website`,
+    name: "Learning Allied Study",
+    url: `${STUDY_SITE_URL}/`,
+    description:
+      "An AI-powered personal learning platform that helps students understand, practise, improve, and master what they study.",
+    inLanguage: "en",
     publisher: { "@id": `${SITE_URL}/#organization` },
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/learning-hub?q={search_term_string}`,
+        urlTemplate: `${STUDY_SITE_URL}/learning-hub?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
   },
   softwareApplication: {
     "@type": "SoftwareApplication",
-    "@id": `${SITE_URL}/#application`,
-    name: "Learning Allied AI Study Assistant",
+    "@id": `${STUDY_SITE_URL}/#application`,
+    name: "Learning Allied Study",
     applicationCategory: "EducationalApplication",
     operatingSystem: "Web, Android",
-    url: `${SITE_URL}/`,
+    url: `${STUDY_SITE_URL}/`,
     publisher: { "@id": `${SITE_URL}/#organization` },
     offers: {
       "@type": "Offer",
@@ -178,11 +238,10 @@ export const SHARED_JSONLD_GRAPH = {
       category: "Free / Freemium",
     },
     featureList: [
-      "Socratic AI Tutoring (Guided derivations rather than answer dumps)",
-      "Prerequisite Knowledge Graph for diagnosing underlying conceptual gaps",
-      "Active Recall practice quizzes mapped to NCERT and State Board syllabus",
-      "Spaced Repetition retention engine calibrated to Ebbinghaus neural decay",
-      "JEE Main & Advanced, NEET UG, CBSE Class 9-12, Maharashtra SSC & HSC coverage",
+      "Socratic AI Tutor for guided step-by-step understanding",
+      "Learning Hub with interactive concept roadmaps across 15+ countries",
+      "Concept Mastery Arena with chapter battles and adaptive quizzes",
+      "Spaced Review Queue and adaptive Study Planner tracking retention",
     ],
   },
 };
@@ -190,14 +249,17 @@ export const SHARED_JSONLD_GRAPH = {
 /**
  * Generate BreadcrumbList Schema JSON-LD
  */
-export function createBreadcrumbsJsonLd(items: { name: string; path: string }[]) {
+export function createBreadcrumbsJsonLd(
+  items: { name: string; path: string }[],
+  baseUrl: string = SITE_URL
+) {
   return {
     "@type": "BreadcrumbList",
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.path.startsWith("http") ? item.path : `${SITE_URL}${item.path}`,
+      item: item.path.startsWith("http") ? item.path : `${baseUrl}${item.path}`,
     })),
   };
 }
@@ -231,6 +293,7 @@ export function createArticleJsonLd({
   ogImage = `${SITE_URL}/learningallied-white.svg`,
   authorName = "Prem Jain",
   authorUrl = `${SITE_URL}/founder`,
+  baseUrl = SITE_URL,
 }: {
   title: string;
   description: string;
@@ -240,8 +303,9 @@ export function createArticleJsonLd({
   ogImage?: string;
   authorName?: string;
   authorUrl?: string;
+  baseUrl?: string;
 }) {
-  const url = `${SITE_URL}${path}`;
+  const url = `${baseUrl}${path}`;
   return {
     "@type": "Article",
     "@id": `${url}#article`,
@@ -266,14 +330,14 @@ export function createArticleJsonLd({
 }
 
 /**
- * Generate Course Schema JSON-LD for Global Curricula
+ * Generate Course Schema JSON-LD for Global Curricula (Study Subdomain)
  */
 export function createCourseJsonLd({
   name,
   description,
   path,
   courseCode,
-  provider = "Learning Allied",
+  provider = "Learning Allied Study",
   educationalCredentialAwarded,
   academicYear = "2026-2027",
 }: {
@@ -285,7 +349,7 @@ export function createCourseJsonLd({
   educationalCredentialAwarded?: string;
   academicYear?: string;
 }) {
-  const url = `${SITE_URL}${path}`;
+  const url = `${STUDY_SITE_URL}${path}`;
   return {
     "@type": "Course",
     "@id": `${url}#course`,
@@ -296,7 +360,7 @@ export function createCourseJsonLd({
     provider: {
       "@type": "Organization",
       name: provider,
-      sameAs: SITE_URL,
+      sameAs: STUDY_SITE_URL,
     },
     educationalCredentialAwarded,
     timeRequired: "P3M",
@@ -308,7 +372,7 @@ export function createCourseJsonLd({
       courseWorkload: "PT2H",
       instructor: {
         "@type": "EducationalOrganization",
-        name: "Learning Allied AI Socratic Engine",
+        name: "Learning Allied Study AI Socratic Engine",
       },
       startDate: `${academicYear.split("-")[0]}-08-01`,
     },
@@ -316,7 +380,7 @@ export function createCourseJsonLd({
 }
 
 /**
- * Generate EducationalOccupationalProgram Schema JSON-LD
+ * Generate EducationalOccupationalProgram Schema JSON-LD (Study Subdomain)
  */
 export function createProgramJsonLd({
   name,
@@ -331,7 +395,7 @@ export function createProgramJsonLd({
   timeToComplete?: string;
   educationalCredentialAwarded?: string;
 }) {
-  const url = `${SITE_URL}${path}`;
+  const url = `${STUDY_SITE_URL}${path}`;
   return {
     "@type": "EducationalOccupationalProgram",
     "@id": `${url}#program`,

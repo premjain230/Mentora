@@ -73,41 +73,47 @@ publicPages.forEach(({ path: pagePath, route }) => {
   });
 });
 
-// 4. Verify Sitemap and Robots
-test('app/sitemap.ts contains canonical public URLs and excludes private routes', () => {
+// 4. Verify Sitemap and Robots (Separated Main vs Study Host SEO)
+test('app/sitemap.ts separates main workspace and study subdomain URLs cleanly', () => {
   const sitemapContent = fs.readFileSync(path.join(__dirname, 'app/sitemap.ts'), 'utf8');
-  const expectedRoutes = [
+  const expectedMainRoutes = [
     '${baseUrl}/',
     '${baseUrl}/about',
     '${baseUrl}/founder',
-    '${baseUrl}/jee-preparation',
-    '${baseUrl}/neet-preparation',
-    '${baseUrl}/cbse-board',
-    '${baseUrl}/maharashtra-board',
     '${baseUrl}/blog/how-to-make-a-jee-study-plan',
-    '${baseUrl}/learning-hub',
-    '${baseUrl}/arena',
-    '${baseUrl}/chat',
     '${baseUrl}/privacy-policy',
     '${baseUrl}/terms-of-use',
   ];
-  expectedRoutes.forEach((route) => {
-    assert(sitemapContent.includes(route), `Sitemap missing route: ${route}`);
+  const expectedStudyRoutes = [
+    '${studyBase}/',
+    '${studyBase}/learning-hub',
+    '${studyBase}/arena',
+    '${studyBase}/jee-preparation',
+    '${studyBase}/neet-preparation',
+    '${studyBase}/cbse-board',
+    '${studyBase}/maharashtra-board',
+  ];
+  expectedMainRoutes.forEach((route) => {
+    assert(sitemapContent.includes(route), `Main sitemap missing route: ${route}`);
+  });
+  expectedStudyRoutes.forEach((route) => {
+    assert(sitemapContent.includes(route), `Study sitemap missing route: ${route}`);
   });
   assert(!sitemapContent.includes('/admin'), 'Sitemap must not include /admin');
   assert(!sitemapContent.includes('/home'), 'Sitemap must not include /home');
   assert(!sitemapContent.includes('/api/'), 'Sitemap must not include /api/');
+  assert(!sitemapContent.includes('/study-overview'), 'Sitemap must not include deprecated /study-overview');
 });
 
-test('app/robots.ts disallows private and sensitive paths', () => {
+test('app/robots.ts isolates domain rules and disallows private paths', () => {
   const robotsContent = fs.readFileSync(path.join(__dirname, 'app/robots.ts'), 'utf8');
   assert(robotsContent.includes('/api/'), 'Robots must disallow /api/');
   assert(robotsContent.includes('/admin'), 'Robots must disallow /admin');
   assert(robotsContent.includes('/sidebar.html'), 'Robots must disallow /sidebar.html');
   assert(robotsContent.includes('sitemap.xml'), 'Robots must link to sitemap.xml');
-  assert(robotsContent.includes('/learning-hub'), 'Robots must allow /learning-hub');
-  assert(robotsContent.includes('/arena'), 'Robots must allow /arena');
-  assert(robotsContent.includes('/chat'), 'Robots must allow /chat');
+  assert(robotsContent.includes('/learning-hub'), 'Robots must cover /learning-hub rules');
+  assert(robotsContent.includes('/arena'), 'Robots must cover /arena rules');
+  assert(robotsContent.includes('STUDY_SITE_URL'), 'Robots must configure Study host directives');
 });
 
 // 5. Verify Authenticated and Private Pages have noindex robots directives or auth redirects

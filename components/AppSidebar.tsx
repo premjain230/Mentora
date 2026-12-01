@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "./AuthContext";
 import {
-  getStudyPath,
-  getWorkspacePath,
+  getStudyUrl,
+  getWorkspaceUrl,
   isStudyHost,
   isStudyRoute,
 } from "@/lib/workspace/host";
@@ -53,9 +53,15 @@ export function AppSidebar() {
   const avatarInitial = (displayName.charAt(0) || "M").toUpperCase();
   const planLabel = loading ? "" : isPro ? "Pro Member" : "Free Plan";
 
-  const studyHomeHref = getStudyPath("/study", host);
-  const studyTutorHref = getStudyPath("/study/tutor", host);
-  const workspaceHomeHref = getWorkspacePath("/home", host);
+  const studyHomeHref = getStudyUrl("/home", host);
+  const studyTutorHref = getStudyUrl("/tutor", host);
+  const workspaceHomeHref = getWorkspaceUrl("/home", host);
+  const isStudyDashboardActive =
+    isActivePath(pathname, "/home") || isActivePath(pathname, "/study-host/dashboard");
+  const isStudyTutorActive =
+    isActivePath(pathname, "/tutor") ||
+    isActivePath(pathname, "/chat") ||
+    isActivePath(pathname, "/study-host/tutor");
 
   return (
     <>
@@ -249,7 +255,7 @@ export function AppSidebar() {
                 <span>Products</span>
               </div>
 
-              <Link href={studyHomeHref} data-nav="study" className="nav-item">
+              <a href={studyHomeHref} data-nav="study" className="nav-item">
                 <span className="nav-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M2 9.5 12 5l10 4.5L12 14 2 9.5z" />
@@ -257,8 +263,8 @@ export function AppSidebar() {
                   </svg>
                 </span>
                 <span className="nav-text">Learning Allied Study</span>
-                <span className="nav-badge">Study</span>
-              </Link>
+                <span className="nav-badge">Study ↗</span>
+              </a>
             </>
           ) : (
             <>
@@ -269,7 +275,7 @@ export function AppSidebar() {
               <Link
                 href={studyHomeHref}
                 data-nav="study-home"
-                className={`nav-item ${pathname === "/study" ? "active" : ""}`}
+                className={`nav-item ${isStudyDashboardActive ? "active" : ""}`}
               >
                 <span className="nav-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -283,7 +289,7 @@ export function AppSidebar() {
               <Link
                 href={studyTutorHref}
                 data-nav="study-tutor"
-                className={`nav-item ${isActivePath(pathname, "/study/tutor") ? "active" : ""}`}
+                className={`nav-item ${isStudyTutorActive ? "active" : ""}`}
               >
                 <span className="nav-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -386,25 +392,14 @@ export function AppSidebar() {
                 <span>Main Platform</span>
               </div>
 
-              {inStudyDomain ? (
-                <a href={workspaceHomeHref} className="nav-item">
-                  <span className="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M15 18l-6-6 6-6" />
-                    </svg>
-                  </span>
-                  <span className="nav-text">Back to Workspace</span>
-                </a>
-              ) : (
-                <Link href="/home" className="nav-item">
-                  <span className="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M15 18l-6-6 6-6" />
-                    </svg>
-                  </span>
-                  <span className="nav-text">Back to Workspace</span>
-                </Link>
-              )}
+              <a href={workspaceHomeHref} className="nav-item">
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6" />
+                  </svg>
+                </span>
+                <span className="nav-text">Main AI Workspace ↗</span>
+              </a>
             </>
           )}
 
@@ -554,13 +549,13 @@ export function AppSidebar() {
           <>
             <Link
               href={studyHomeHref}
-              className={`ws-mobile-nav-item ${pathname === "/study" ? "active" : ""}`}
+              className={`ws-mobile-nav-item ${isStudyDashboardActive ? "active" : ""}`}
             >
               <span>Study</span>
             </Link>
             <Link
               href={studyTutorHref}
-              className={`ws-mobile-nav-item ${isActivePath(pathname, "/study/tutor") ? "active" : ""}`}
+              className={`ws-mobile-nav-item ${isStudyTutorActive ? "active" : ""}`}
             >
               <span>Tutor</span>
             </Link>

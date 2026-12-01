@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Learning Allied vs ChatGPT for Studying: Socratic AI vs Answer Dumps",
   description:
     "Compare Learning Allied vs ChatGPT for studying. Learn why immediate AI answer dumping hurts exam problem-solving stamina and how Socratic cognitive scaffolding builds true mastery.",

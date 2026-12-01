@@ -62,7 +62,7 @@ function renderSessions(list, sessions, ctx, lifecycle) {
     empty.appendChild(text);
 
     const cta = document.createElement("a");
-    cta.href = "/study/tutor";
+    cta.href = "/tutor";
     cta.className = "dash-btn primary";
     cta.textContent = "Start your first chat";
     empty.appendChild(cta);
@@ -72,7 +72,7 @@ function renderSessions(list, sessions, ctx, lifecycle) {
   }
 
   for (const session of sessions) {
-    const href = `/study/tutor?id=${encodeURIComponent(session.id)}`;
+    const href = `/tutor?id=${encodeURIComponent(session.id)}`;
     const item = document.createElement("a");
     item.className = "chat-history-item";
     item.href = href;

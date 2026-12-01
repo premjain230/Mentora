@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Adaptive Quiz",
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "https://www.learningallied.world/quiz",
+    canonical: "https://study.learningallied.world/quiz",
   },
 };
 

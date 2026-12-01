@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "How to Study Smarter Using AI: The Evidence-Based Student Blueprint",
   description:
     "Learn how to study smarter using AI without becoming dependent on instant answers. 7 cognitive rules, active recall prompts, and spaced repetition strategies.",

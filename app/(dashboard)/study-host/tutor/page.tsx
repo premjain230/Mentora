@@ -2,23 +2,23 @@ import type { Metadata } from "next";
 import "@/css/pages/chat.css";
 import { VanillaPage } from "@/components/vanilla/VanillaPage";
 import { ChatMarkup } from "@/components/pages/chat/ChatMarkup";
-import { constructMetadata, SITE_URL } from "@/lib/seo";
+import { constructStudyMetadata, STUDY_SITE_URL } from "@/lib/seo";
 
-export const metadata: Metadata = constructMetadata({
-  title: "Socratic AI Tutor — Learning Allied Study",
+export const metadata: Metadata = constructStudyMetadata({
+  title: "Socratic AI Tutor",
   description:
-    "Interactive 24/7 Socratic AI tutor for JEE, NEET, and Board exam preparation inside Learning Allied Study.",
-  path: "/study/tutor",
+    "Interactive 24/7 Socratic AI tutor grounded in your syllabus inside Learning Allied Study.",
+  path: "/tutor",
   noIndex: true,
 });
 
-export default function StudyTutorPage() {
+export default function StudyHostTutorPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: "Learning Allied Study — Socratic AI Tutor",
-    url: `${SITE_URL}/study/tutor`,
-    isPartOf: { "@id": `${SITE_URL}/#website` },
+    url: `${STUDY_SITE_URL}/tutor`,
+    isPartOf: { "@id": `${STUDY_SITE_URL}/#website` },
   };
 
   return (

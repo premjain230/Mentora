@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Best AI Learning Platforms for Students: Adaptive Cognitive Systems",
   description:
     "Evaluate the best AI learning platforms for students in 2026. Learn how Socratic cognitive scaffolding, prerequisite graphs, and active recall outperform standard chatbots.",

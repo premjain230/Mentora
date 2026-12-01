@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Best AI Tools for Students in India: NCERT, JEE, NEET & Board Exam Ready",
   description:
     "Explore the best AI tools for Indian students preparing for JEE, NEET, CBSE, and State Board exams. Discover how Learning Allied aligns strictly with NCERT and Balbharati syllabi.",

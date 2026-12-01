@@ -1,7 +1,113 @@
-import React from "react";
-import Link from "next/link";
+"use client";
 
-export function PublicFooter() {
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  getMainOrigin,
+  getStudyOrigin,
+  isStudyHost,
+} from "@/lib/workspace/host";
+
+export function PublicFooter({
+  variant,
+}: {
+  variant?: "main" | "study";
+}) {
+  const [clientHost, setClientHost] = useState<string>("");
+
+  useEffect(() => {
+    setClientHost(window.location.host);
+  }, []);
+
+  const isStudy = variant ? variant === "study" : isStudyHost(clientHost);
+  const studyOrigin = getStudyOrigin(clientHost);
+  const mainOrigin = getMainOrigin(clientHost);
+
+  if (isStudy) {
+    return (
+      <footer className="site-footer">
+        <div className="wrap">
+          <div className="footer-grid">
+            <div>
+              <div className="footer-brand-row">
+                <img src="/learningallied-white.svg" alt="Learning Allied Study" className="logo-for-dark" width={26} height={26} />
+                <img src="/learningallied-black.svg" alt="Learning Allied Study" className="logo-for-light" width={26} height={26} />
+                <span>Learning Allied Study</span>
+              </div>
+              <p className="footer-blurb">
+                An AI-powered personal learning platform helping students understand deeply,
+                practise intentionally, improve weak foundations, and master what they study.
+              </p>
+            </div>
+
+            <div>
+              <h4 className="footer-col-title">Study Experience</h4>
+              <ul className="footer-links">
+                <li><Link href="/learning-hub">Learning Hub</Link></li>
+                <li><Link href="/arena">Concept Mastery Arena</Link></li>
+                <li><Link href="/tutor">Socratic AI Tutor</Link></li>
+                <li><Link href="/planner">Study Planner</Link></li>
+                <li><Link href="/review">Spaced Review Queue</Link></li>
+                <li><Link href="/quiz">Adaptive Practice Quiz</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="footer-col-title">Curricula &amp; Exams</h4>
+              <ul className="footer-links">
+                <li><Link href="/curriculum/us/us_ap">US: AP &amp; SAT Pathways</Link></li>
+                <li><Link href="/curriculum/gb/gb_gcse">UK: GCSE &amp; A-Levels</Link></li>
+                <li><Link href="/jee-preparation">India: JEE Main &amp; Advanced</Link></li>
+                <li><Link href="/neet-preparation">India: NEET UG Medical</Link></li>
+                <li><Link href="/cbse-board">India: CBSE Class 9–12</Link></li>
+                <li><Link href="/maharashtra-board">India: Maharashtra Board</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="footer-col-title">Guides &amp; Trust</h4>
+              <ul className="footer-links">
+                <li><Link href="/best-ai-study-tools">Best AI Study Tools</Link></li>
+                <li><Link href="/learning-allied-vs-chatgpt">Learning Allied vs ChatGPT</Link></li>
+                <li><Link href="/for-parents">For Parents &amp; Guardians</Link></li>
+                <li><Link href="/child-privacy">Child Privacy Standards</Link></li>
+                <li><Link href="/about">About Learning Allied</Link></li>
+                <li><Link href="/founder">Founder Story</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="footer-col-title">Account &amp; Workspace</h4>
+              <ul className="footer-links">
+                <li><a href={mainOrigin}>Main AI Workspace ↗</a></li>
+                <li><Link href="/login">Student Log in</Link></li>
+                <li><Link href="/signup">Create free account</Link></li>
+                <li><Link href="/privacy-policy">Privacy Policy</Link></li>
+                <li><Link href="/terms-of-use">Terms of Use</Link></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <div>© 2026 Learning Allied Study. Dedicated Personal Education Platform.</div>
+            <div className="footer-legal-links">
+              <Link href="/privacy-policy">Privacy Policy</Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/terms-of-use">Terms of Use</Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/child-privacy">Child Privacy</Link>
+            </div>
+            <div className="footer-social">
+              <a href="https://youtube.com/@learningalliedoffical?si=x677FCu-oWGE0aEY" target="_blank" rel="noopener noreferrer">YouTube</a>
+              <a href="https://discord.gg/vDvrJhUzud" target="_blank" rel="noopener noreferrer">Discord</a>
+              <a href="https://www.linkedin.com/in/prem-jain-603173426/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -13,33 +119,29 @@ export function PublicFooter() {
               <span>Learning Allied</span>
             </div>
             <p className="footer-blurb">
-              Universal AI learning, research, and productivity workspace for researchers,
-              professionals, founders, and lifelong learners — alongside Learning Allied Study
-              for structured exam preparation.
+              Universal AI workspace for learning, project-based research, structured planning,
+              general AI chat, and personal knowledge management.
             </p>
           </div>
 
           <div>
-            <h4 className="footer-col-title">Global &amp; Regional Curricula</h4>
+            <h4 className="footer-col-title">Workspace</h4>
             <ul className="footer-links">
-              <li><Link href="/#curricula">All Global Curricula</Link></li>
-              <li><Link href="/for-parents">For Parents &amp; Families</Link></li>
-              <li><Link href="/jee-preparation">India: JEE Main &amp; Advanced</Link></li>
-              <li><Link href="/neet-preparation">India: NEET UG Medical</Link></li>
-              <li><Link href="/cbse-board">India: CBSE Class 9–12</Link></li>
-              <li><Link href="/maharashtra-board">India: Maharashtra Board</Link></li>
+              <li><Link href="/research">Project Research</Link></li>
+              <li><Link href="/planning">Structured Planning</Link></li>
+              <li><Link href="/chat">General AI Chat</Link></li>
+              <li><Link href="/library">Knowledge Library</Link></li>
+              <li><Link href="/home">Workspace Dashboard</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="footer-col-title">AI Study Guides</h4>
+            <h4 className="footer-col-title">Companion Product</h4>
             <ul className="footer-links">
-              <li><Link href="/best-ai-study-tools">Best AI Study Tools</Link></li>
-              <li><Link href="/best-study-tools">Top Study Platforms</Link></li>
-              <li><Link href="/learning-allied-vs-chatgpt">Learning Allied vs ChatGPT</Link></li>
-              <li><Link href="/ai-study-tools-india">AI Tools for India</Link></li>
-              <li><Link href="/learn-smarter-with-ai">Learn Smarter with AI</Link></li>
-              <li><Link href="/ai-study-assistant">AI Study Assistant</Link></li>
+              <li><a href={studyOrigin}>Learning Allied Study ↗</a></li>
+              <li><a href={`${studyOrigin}/learning-hub`}>Study Learning Hub ↗</a></li>
+              <li><a href={`${studyOrigin}/arena`}>Study Concept Arena ↗</a></li>
+              <li><a href={`${studyOrigin}/tutor`}>Study AI Tutor ↗</a></li>
             </ul>
           </div>
 
@@ -49,19 +151,18 @@ export function PublicFooter() {
               <li><Link href="/about">About us</Link></li>
               <li><Link href="/founder">Founder story</Link></li>
               <li><Link href="/how-it-works">How it works</Link></li>
-              <li><Link href="/blog">Educational blog</Link></li>
+              <li><Link href="/blog">Articles &amp; guides</Link></li>
               <li><Link href="/changelog">Public changelog</Link></li>
               <li><Link href="/press">Press &amp; media kit</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="footer-col-title">Account &amp; Platform</h4>
+            <h4 className="footer-col-title">Account &amp; Legal</h4>
             <ul className="footer-links">
-              <li><Link href="/study-overview">Learning Allied Study</Link></li>
               <li><Link href="/login">Log in</Link></li>
               <li><Link href="/signup">Create free account</Link></li>
-              <li><Link href="/privacy-policy">Privacy Policy (DPDP)</Link></li>
+              <li><Link href="/privacy-policy">Privacy Policy</Link></li>
               <li><Link href="/terms-of-use">Terms of Use</Link></li>
               <li><Link href="/llms.txt">LLMs.txt (Machine Manifest)</Link></li>
             </ul>

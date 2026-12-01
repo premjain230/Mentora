@@ -1,10 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import { constructMetadata, SITE_URL } from "../../lib/seo";
+import { constructStudyMetadata, STUDY_SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Maharashtra State Board (SSC & HSC) — Free Study Hub | Learning Allied",
   description:
     "Free Maharashtra Board study resources, practice quizzes and AI tutoring for Classes 9–12 across Science, Mathematics, Physics, Chemistry and Biology streams.",
@@ -19,12 +19,12 @@ const JSON_LD = {
       "name": "Maharashtra State Board — Learning Allied",
       "description":
         "Free Maharashtra Board study resources, practice quizzes and AI tutoring for Classes 9–12.",
-      "url": `${SITE_URL}/maharashtra-board`,
+      "url": `${STUDY_SITE_URL}/maharashtra-board`,
       "breadcrumb": {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
-          { "@type": "ListItem", "position": 2, "name": "Maharashtra Board", "item": `${SITE_URL}/maharashtra-board` },
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": `${STUDY_SITE_URL}/` },
+          { "@type": "ListItem", "position": 2, "name": "Maharashtra Board", "item": `${STUDY_SITE_URL}/maharashtra-board` },
         ],
       },
     },
@@ -33,11 +33,11 @@ const JSON_LD = {
       "name": "Maharashtra State Board (MSBSHSE)",
       "description":
         "Free Maharashtra State Board of Secondary and Higher Secondary Education study resources, practice quizzes and AI tutoring for Classes 9–12 across Science, Mathematics, Physics, Chemistry and Biology streams.",
-      "provider": { "@type": "Organization", "name": "Learning Allied", "url": `${SITE_URL}/` },
+      "provider": { "@type": "Organization", "name": "Learning Allied", "url": `${STUDY_SITE_URL}/` },
       "audience": { "@type": "EducationalAudience", "educationalLevel": "Secondary" },
       "educationalLevel": "Class 9 to Class 12",
       "courseCode": "MSBSHSE",
-      "url": `${SITE_URL}/maharashtra-board`,
+      "url": `${STUDY_SITE_URL}/maharashtra-board`,
     },
   ],
 };

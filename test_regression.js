@@ -692,7 +692,7 @@ test("arena client: uses server sessions and never scores locally", () => {
 console.log("\n[Suite 3D] Chat page vanilla architecture");
 
 const chatRouteSource = fs.readFileSync(
-  path.join(ROOT, "app/(dashboard)/study/tutor/page.tsx"),
+  path.join(ROOT, "app/(dashboard)/study-host/tutor/page.tsx"),
   "utf8"
 );
 const chatControllerSource = fs.readFileSync(

@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { constructMetadata, createBreadcrumbsJsonLd, createCourseJsonLd, createProgramJsonLd } from "@/lib/seo";
+import { constructStudyMetadata, STUDY_SITE_URL, createBreadcrumbsJsonLd, createCourseJsonLd, createProgramJsonLd } from "@/lib/seo";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
@@ -56,7 +56,7 @@ export function generateMetadata({ params }: PageProps) {
   );
 
   if (!track || !country) {
-    return constructMetadata({
+    return constructStudyMetadata({
       title: "Curriculum Track Not Found",
       description: "The requested curriculum track is not available in our verified catalog.",
       path: `/curriculum/${params.country}/${params.track}`,
@@ -75,7 +75,7 @@ export function generateMetadata({ params }: PageProps) {
   const pageTitle = `${track.name} Syllabus (${track.academicYear || "2026-2027"}) — Socratic AI Tutoring | ${country.name}`;
   const pageDesc = `Comprehensive ${track.name} curriculum standards for ${country.name}. Official syllabus specifications, authentic regional conventions, chapters, and Socratic AI study tutor.`;
 
-  return constructMetadata({
+  return constructStudyMetadata({
     title: pageTitle,
     description: pageDesc,
     path: `/curriculum/${country.code.toLowerCase()}/${track.id.toLowerCase()}`,
@@ -115,7 +115,7 @@ export default function CurriculumTrackPage({ params }: PageProps) {
     { name: "Learning Hub", path: "/learning-hub" },
     { name: country.name, path: `/learning-hub?country=${country.code}` },
     { name: track.name, path },
-  ]);
+  ], STUDY_SITE_URL);
 
   const courseJsonLd = createCourseJsonLd({
     name: `${track.name} (${track.academicYear || "2026-2027"})`,
@@ -178,19 +178,19 @@ export default function CurriculumTrackPage({ params }: PageProps) {
                 {track.name}
               </h1>
 
-              <p className="how-subtitle" style={{ fontSize: "1.1rem", color: "var(--text-secondary, #A3A3A3)", lineHeight: "1.6" }}>
-                Authority Type: <strong style={{ color: "var(--text-primary, #FFF)" }}>{track.authorityType?.replace(/_/g, " ")}</strong> · Academic Cycle: <strong style={{ color: "var(--text-primary, #FFF)" }}>{track.academicYear || "2026-2027"}</strong>
+              <p className="how-subtitle" style={{ fontSize: "1.1rem", color: "var(--text-secondary)", lineHeight: "1.6" }}>
+                Authority Type: <strong style={{ color: "var(--text-primary)" }}>{track.authorityType?.replace(/_/g, " ")}</strong> · Academic Cycle: <strong style={{ color: "var(--text-primary)" }}>{track.academicYear || "2026-2027"}</strong>
               </p>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", justifyContent: "center", marginTop: "20px" }}>
                 {track.regionalConventions?.mathTerminology && (
-                  <span style={{ fontSize: "0.82rem", padding: "4px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.06)", color: "var(--text-secondary, #A3A3A3)" }}>
-                    Math Acronym: <strong style={{ color: "#FFF" }}>{track.regionalConventions.mathTerminology.divisionOfOperations}</strong>
+                  <span style={{ fontSize: "0.82rem", padding: "4px 12px", borderRadius: "8px", background: "var(--bg-elevated)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
+                    Math Acronym: <strong style={{ color: "var(--text-primary)" }}>{track.regionalConventions.mathTerminology.divisionOfOperations}</strong>
                   </span>
                 )}
                 {track.regionalConventions && (
-                  <span style={{ fontSize: "0.82rem", padding: "4px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.06)", color: "var(--text-secondary, #A3A3A3)" }}>
-                    Spelling: <strong style={{ color: "#FFF" }}>{track.regionalConventions.spellingVariant}</strong>
+                  <span style={{ fontSize: "0.82rem", padding: "4px 12px", borderRadius: "8px", background: "var(--bg-elevated)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
+                    Spelling: <strong style={{ color: "var(--text-primary)" }}>{track.regionalConventions.spellingVariant}</strong>
                   </span>
                 )}
                 {track.officialUrl && (
@@ -220,7 +220,7 @@ export default function CurriculumTrackPage({ params }: PageProps) {
         {/* Subjects & Units */}
         <section className="ui-section" style={{ padding: "40px 0 60px" }}>
           <div className="wrap" style={{ maxWidth: "860px" }}>
-            <h2 style={{ fontSize: "1.85rem", color: "var(--text-primary, #FFF)", marginBottom: "24px" }}>
+            <h2 style={{ fontSize: "1.85rem", color: "var(--text-primary)", marginBottom: "24px" }}>
               Curriculum Subjects &amp; Syllabus Specifications
             </h2>
 
@@ -232,22 +232,22 @@ export default function CurriculumTrackPage({ params }: PageProps) {
                     style={{
                       padding: "28px",
                       borderRadius: "16px",
-                      background: "var(--bg-card, #0A0A0A)",
-                      border: "1px solid var(--border, rgba(255, 255, 255, 0.08))",
+                      background: "var(--bg-card)",
+                      border: "1px solid var(--border)",
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
-                      <h3 style={{ fontSize: "1.35rem", color: "var(--text-primary, #FFF)", margin: 0 }}>
+                      <h3 style={{ fontSize: "1.35rem", color: "var(--text-primary)", margin: 0 }}>
                         {sub.name}
                       </h3>
                       {sub.gradeLevel && (
-                        <span style={{ fontSize: "0.8rem", padding: "2px 8px", borderRadius: "6px", background: "rgba(255,255,255,0.08)", color: "#A3A3A3" }}>
+                        <span style={{ fontSize: "0.8rem", padding: "2px 8px", borderRadius: "6px", background: "var(--bg-elevated)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
                           Grade / Level {sub.gradeLevel}
                         </span>
                       )}
                     </div>
                     {sub.description && (
-                      <p style={{ fontSize: "0.92rem", color: "var(--text-secondary, #A3A3A3)", lineHeight: "1.5", margin: "0 0 16px" }}>
+                      <p style={{ fontSize: "0.92rem", color: "var(--text-secondary)", lineHeight: "1.5", margin: "0 0 16px" }}>
                         {sub.description}
                       </p>
                     )}
@@ -264,10 +264,10 @@ export default function CurriculumTrackPage({ params }: PageProps) {
                               style={{
                                 padding: "8px 12px",
                                 borderRadius: "8px",
-                                background: "var(--bg-elevated, rgba(255, 255, 255, 0.03))",
-                                border: "1px solid var(--border, rgba(255, 255, 255, 0.05))",
+                                background: "var(--bg-elevated)",
+                                border: "1px solid var(--border)",
                                 fontSize: "0.86rem",
-                                color: "var(--text-primary, #FFF)",
+                                color: "var(--text-primary)",
                               }}
                             >
                               {ch.title}

@@ -1,10 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "@/lib/seo";
+import { constructStudyMetadata, STUDY_SITE_URL, SHARED_JSONLD_GRAPH, STUDY_JSONLD_GRAPH } from "@/lib/seo";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "For Parents: Safe, Supervised, and Socratic Learning AI",
   description:
     "Discover how Learning Allied empowers parents with academic integrity, child-safe AI, transparent mastery tracking, and zero answers-for-free cheating shortcuts.",
@@ -15,15 +15,15 @@ const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     SHARED_JSONLD_GRAPH.organization,
-    SHARED_JSONLD_GRAPH.softwareApplication,
+    STUDY_JSONLD_GRAPH.softwareApplication,
     {
       "@type": "WebPage",
-      "@id": `${SITE_URL}/for-parents#webpage`,
-      url: `${SITE_URL}/for-parents`,
+      "@id": `${STUDY_SITE_URL}/for-parents#webpage`,
+      url: `${STUDY_SITE_URL}/for-parents`,
       name: "For Parents: Safe, Supervised, and Socratic Learning AI",
       description:
         "Information for parents regarding Learning Allied's safety standards, pedagogical principles, and privacy protections.",
-      isPartOf: { "@id": `${SITE_URL}/#website` },
+      isPartOf: { "@id": `${STUDY_SITE_URL}/#website` },
     },
   ],
 };

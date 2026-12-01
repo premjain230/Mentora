@@ -3,10 +3,24 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  getMainOrigin,
+  getStudyOrigin,
+  isStudyHost,
+} from "@/lib/workspace/host";
 
-export function PublicNavbar() {
+export function PublicNavbar({
+  variant,
+}: {
+  variant?: "main" | "study";
+}) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [clientHost, setClientHost] = useState<string>("");
+
+  useEffect(() => {
+    setClientHost(window.location.host);
+  }, []);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -21,6 +35,10 @@ export function PublicNavbar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
 
+  const isStudy = variant ? variant === "study" : isStudyHost(clientHost);
+  const studyOrigin = getStudyOrigin(clientHost);
+  const mainOrigin = getMainOrigin(clientHost);
+
   return (
     <>
       <header className="nav-wrap">
@@ -28,36 +46,49 @@ export function PublicNavbar() {
           <Link href="/" className="nav-brand">
             <img
               src="/learningallied-white.svg"
-              alt="Learning Allied logo"
+              alt={isStudy ? "Learning Allied Study logo" : "Learning Allied logo"}
               className="logo-for-dark"
               width={30}
               height={30}
             />
             <img
               src="/learningallied-black.svg"
-              alt="Learning Allied logo"
+              alt={isStudy ? "Learning Allied Study logo" : "Learning Allied logo"}
               className="logo-for-light"
               width={30}
               height={30}
             />
-            <span className="nav-brand-title">Learning Allied</span>
+            <span className="nav-brand-title">
+              {isStudy ? "Learning Allied Study" : "Learning Allied"}
+            </span>
           </Link>
 
-          <nav className="nav-links" aria-label="Primary">
-            <Link href="/#workspace" className="nav-link">Workspace</Link>
-            <Link href="/study-overview" className="nav-link" aria-current={pathname === "/study-overview" ? "page" : undefined}>Study</Link>
-            <Link href="/#curricula" className="nav-link">Curricula</Link>
-            <Link href="/how-it-works" className="nav-link" aria-current={pathname === "/how-it-works" ? "page" : undefined}>How It Works</Link>
-            <Link href="/blog" className="nav-link" aria-current={pathname?.startsWith("/blog") ? "page" : undefined}>Blog</Link>
-            <Link href="/about" className="nav-link" aria-current={pathname === "/about" ? "page" : undefined}>About</Link>
-          </nav>
+          {isStudy ? (
+            <nav className="nav-links" aria-label="Study navigation">
+              <Link href="/#learning-hub" className="nav-link">Learning Hub</Link>
+              <Link href="/#arena" className="nav-link">Arena</Link>
+              <Link href="/#ai-tutor" className="nav-link">AI Tutor</Link>
+              <Link href="/#curricula" className="nav-link">Curricula</Link>
+              <Link href="/#how-it-works" className="nav-link">How It Works</Link>
+              <a href={mainOrigin} className="nav-link">Workspace ↗</a>
+            </nav>
+          ) : (
+            <nav className="nav-links" aria-label="Primary">
+              <Link href="/#workspace" className="nav-link">Workspace</Link>
+              <Link href="/#audiences" className="nav-link">Who It&apos;s For</Link>
+              <Link href="/#workflow" className="nav-link">Workflow</Link>
+              <Link href="/how-it-works" className="nav-link" aria-current={pathname === "/how-it-works" ? "page" : undefined}>How It Works</Link>
+              <Link href="/about" className="nav-link" aria-current={pathname === "/about" ? "page" : undefined}>About</Link>
+              <a href={studyOrigin} className="nav-link">Study ↗</a>
+            </nav>
+          )}
 
           <div className="nav-actions">
             <Link href="/login" className="btn btn-secondary">
               Log in
             </Link>
             <Link href="/signup" className="btn btn-primary">
-              Start free
+              {isStudy ? "Start learning" : "Start free"}
             </Link>
             <button
               type="button"
@@ -83,7 +114,7 @@ export function PublicNavbar() {
           <Link href="/" className="mnav-brand" onClick={() => setMobileMenuOpen(false)}>
             <img src="/learningallied-white.svg" alt="" className="logo-for-dark" width={26} height={26} />
             <img src="/learningallied-black.svg" alt="" className="logo-for-light" width={26} height={26} />
-            <span>Learning Allied</span>
+            <span>{isStudy ? "Learning Allied Study" : "Learning Allied"}</span>
           </Link>
           <button
             type="button"
@@ -96,22 +127,39 @@ export function PublicNavbar() {
             </svg>
           </button>
         </div>
-        <nav className="mnav-links">
-          <div className="mnav-label">Workspace</div>
-          <Link href="/#workspace" onClick={() => setMobileMenuOpen(false)}>AI Research, Planning &amp; Chat</Link>
-          <Link href="/study-overview" onClick={() => setMobileMenuOpen(false)}>Learning Allied Study</Link>
-          <Link href="/#curricula" onClick={() => setMobileMenuOpen(false)}>All Curricula (15+ Countries)</Link>
-          <div className="mnav-label">Resources</div>
-          <Link href="/how-it-works" onClick={() => setMobileMenuOpen(false)}>How It Works</Link>
-          <Link href="/best-ai-study-tools" onClick={() => setMobileMenuOpen(false)}>Best AI Study Tools</Link>
-          <Link href="/for-parents" onClick={() => setMobileMenuOpen(false)}>For Parents &amp; Guardians</Link>
-          <div className="mnav-label">Company</div>
-          <Link href="/blog" onClick={() => setMobileMenuOpen(false)}>Blog &amp; Guides</Link>
-          <Link href="/about" onClick={() => setMobileMenuOpen(false)}>About Us</Link>
-          <Link href="/founder" onClick={() => setMobileMenuOpen(false)}>Founder Story</Link>
-          <Link href="/signup" className="mnav-cta" onClick={() => setMobileMenuOpen(false)}>Start free</Link>
-          <Link href="/login" className="mnav-ghost" onClick={() => setMobileMenuOpen(false)}>Log in</Link>
-        </nav>
+        {isStudy ? (
+          <nav className="mnav-links">
+            <div className="mnav-label">Learning Allied Study</div>
+            <Link href="/#learning-hub" onClick={() => setMobileMenuOpen(false)}>Learning Hub</Link>
+            <Link href="/#arena" onClick={() => setMobileMenuOpen(false)}>Arena &amp; Interactive Quizzes</Link>
+            <Link href="/#ai-tutor" onClick={() => setMobileMenuOpen(false)}>Socratic AI Tutor</Link>
+            <Link href="/#curricula" onClick={() => setMobileMenuOpen(false)}>Curriculum Discovery</Link>
+            <Link href="/#how-it-works" onClick={() => setMobileMenuOpen(false)}>How It Works</Link>
+            <div className="mnav-label">Study Guides &amp; Trust</div>
+            <Link href="/best-ai-study-tools" onClick={() => setMobileMenuOpen(false)}>Best AI Study Tools</Link>
+            <Link href="/for-parents" onClick={() => setMobileMenuOpen(false)}>For Parents &amp; Guardians</Link>
+            <div className="mnav-label">Ecosystem</div>
+            <a href={mainOrigin} onClick={() => setMobileMenuOpen(false)}>Main AI Workspace ↗</a>
+            <Link href="/signup" className="mnav-cta" onClick={() => setMobileMenuOpen(false)}>Start learning free</Link>
+            <Link href="/login" className="mnav-ghost" onClick={() => setMobileMenuOpen(false)}>Log in</Link>
+          </nav>
+        ) : (
+          <nav className="mnav-links">
+            <div className="mnav-label">Universal Workspace</div>
+            <Link href="/#workspace" onClick={() => setMobileMenuOpen(false)}>Research, Planning, Chat &amp; Library</Link>
+            <Link href="/#audiences" onClick={() => setMobileMenuOpen(false)}>Who Uses Learning Allied</Link>
+            <Link href="/#workflow" onClick={() => setMobileMenuOpen(false)}>Connected Workflow</Link>
+            <div className="mnav-label">Products</div>
+            <a href={studyOrigin} onClick={() => setMobileMenuOpen(false)}>Learning Allied Study ↗</a>
+            <div className="mnav-label">Company</div>
+            <Link href="/how-it-works" onClick={() => setMobileMenuOpen(false)}>How It Works</Link>
+            <Link href="/blog" onClick={() => setMobileMenuOpen(false)}>Blog &amp; Guides</Link>
+            <Link href="/about" onClick={() => setMobileMenuOpen(false)}>About Us</Link>
+            <Link href="/founder" onClick={() => setMobileMenuOpen(false)}>Founder Story</Link>
+            <Link href="/signup" className="mnav-cta" onClick={() => setMobileMenuOpen(false)}>Start free</Link>
+            <Link href="/login" className="mnav-ghost" onClick={() => setMobileMenuOpen(false)}>Log in</Link>
+          </nav>
+        )}
       </aside>
     </>
   );

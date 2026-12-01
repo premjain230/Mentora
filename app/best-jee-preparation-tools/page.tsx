@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Best JEE Preparation Tools 2026: Physics, Chemistry & Mathematics AI Study Partner",
   description:
     "Discover the best JEE preparation tools for Main & Advanced. Socratic multi-concept problem solving, prerequisite gap diagnosis, and spaced memory revision with Learning Allied.",

@@ -22,7 +22,7 @@ export function ReviewMarkup() {
       </div>
 
       <div className="page-content review-content">
-        <Link href="/study" className="review-back">
+        <Link href="/home" className="review-back">
           ← Back to Study Home
         </Link>
 

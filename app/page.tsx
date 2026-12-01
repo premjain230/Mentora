@@ -1,160 +1,103 @@
 import React from "react";
 import Link from "next/link";
 import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "../lib/seo";
+import { CrossOriginLink } from "../components/CrossOriginLink";
 import { PublicNavbar } from "../components/PublicNavbar";
 import { PublicFooter } from "../components/PublicFooter";
-import { HeroProductDeck } from "../components/landing/HeroProductDeck";
-import { ProductShowcase } from "../components/landing/ProductShowcase";
+import { WorkspaceShowcase } from "../components/landing/WorkspaceShowcase";
 
 export const metadata = constructMetadata({
   title: "Learning Allied — Universal AI Learning, Research & Productivity Workspace",
   description:
-    "Learning Allied is a universal AI workspace for project-based deep research, structured planning, general AI chat, and personal knowledge management — plus Learning Allied Study for structured academic exams.",
+    "A universal AI workspace for project-based deep research, structured planning, general AI chat, and personal knowledge management — for researchers, founders, professionals, creators, and lifelong learners.",
   path: "/",
 });
 
-const APK_URL =
-  "https://github.com/premjain230/Mentora/releases/download/v1.1.0/learningallied.apk";
-
-const CURRICULA_TRACKS = [
+const AUDIENCES = [
   {
-    region: "United States",
-    title: "AP, SAT & High School",
-    href: "/curriculum/us/us_ap",
-    linkLabel: "View AP curriculum track",
-    desc: "College Board AP Physics, Calculus, Chemistry, Digital SAT reasoning, and NGSS sciences.",
-    chips: ["AP Physics", "AP Calculus", "Digital SAT", "CCSS & NGSS"],
+    tag: "01 · Researchers & Analysts",
+    title: "Deep Research With Grounded Sources",
+    desc: "Define custom project instructions, search academic papers and open references, organize notes, and draft cited reports without losing track of where claims came from.",
+    href: "/research",
   },
   {
-    region: "United Kingdom",
-    title: "GCSE & GCE A-Levels",
-    href: "/curriculum/gb/gb_gcse",
-    linkLabel: "View GCSE curriculum track",
-    desc: "AQA, Edexcel, OCR, and Scotland SQA revision structured around mark-scheme reasoning.",
-    chips: ["GCSE Science & Maths", "A-Level Physics", "A-Level Chemistry", "SQA Highers"],
+    tag: "02 · Founders & Business Owners",
+    title: "Strategy, Roadmaps & Execution Plans",
+    desc: "Turn strategy discussions into structured phases, milestones, and tasks — and review AI-suggested revisions before any schedule changes take effect.",
+    href: "/planning",
   },
   {
-    region: "India",
-    title: "CBSE, State Boards, JEE & NEET",
-    href: "/jee-preparation",
-    linkLabel: "View JEE & Indian tracks",
-    desc: "NCERT-aligned CBSE (Classes 9–12), Maharashtra Board (Balbharati), JEE Main & Advanced, and NEET UG.",
-    chips: ["CBSE Class 9–12", "Maharashtra Board", "JEE Main & Adv", "NEET UG"],
+    tag: "03 · Professionals & Creators",
+    title: "Think, Draft & Connect Your Knowledge",
+    desc: "Use General Chat to work through complex decisions or documents, store reference files once in your Library, and promote threads into full projects.",
+    href: "/chat",
   },
   {
-    region: "Global & Commonwealth",
-    title: "Canada, Australia, Singapore & More",
-    href: "/curriculum/sg/sg_secondary",
-    linkLabel: "View Singapore & global tracks",
-    desc: "Ontario OSSD, BC, Australian VCE & ACARA, Singapore MOE O-Levels, New Zealand NCEA, Ireland, UAE, South Africa & Nigeria.",
-    chips: ["Singapore MOE", "Ontario OSSD", "Australia VCE", "NZ NCEA"],
+    tag: "04 · Independent Learners",
+    title: "Explore Any Subject Beyond Classrooms",
+    desc: "Master technical topics, policy frameworks, history, languages, or engineering systems at your own pace with persistent context across sessions.",
+    href: "/library",
   },
 ];
 
-const CHATBOT_LIMITS = [
+const WORKFLOW_STEPS = [
   {
-    title: "Dumps final answers immediately",
-    desc: "Creates an illusion of understanding that disappears during closed-book exams.",
+    step: "01",
+    title: "Start from a question, goal, or document",
+    desc: "Begin directly in Research, Planning, or an open Chat thread with your own files or topic prompt.",
   },
   {
-    title: "Ignores prerequisite gaps",
-    desc: "Skips over missing foundational concepts in vectors, algebra, or basic mechanics.",
+    step: "02",
+    title: "Gather verified context & take notes",
+    desc: "Search real sources, pin key evidence, and link documents from your central Knowledge Library without re-uploading duplicates.",
   },
   {
-    title: "Generic off-syllabus explanations",
-    desc: "Blends college-level notation with high school topics without curriculum boundaries.",
+    step: "03",
+    title: "Synthesize reports & reviewable action plans",
+    desc: "Generate cited Markdown reports or break strategies into milestones and tasks where you approve or discard AI edits.",
   },
   {
-    title: "No memory or revision schedule",
-    desc: "Treats every question as isolated with zero tracking of what you will forget next week.",
-  },
-];
-
-const ALLIED_APPROACH = [
-  {
-    title: "Socratic step-by-step scaffolding",
-    desc: "Prompts your reasoning from first principles so your brain builds durable recall.",
-  },
-  {
-    title: "Prerequisite knowledge mapping",
-    desc: "Detects whether a struggle in a hard chapter comes from an unmastered foundation.",
-  },
-  {
-    title: "Root-cause misconception diagnosis",
-    desc: "Separates quick calculation slips from conceptual misunderstandings and drills the gap.",
-  },
-  {
-    title: "Adaptive planner & spaced revision",
-    desc: "Schedules short active-recall reviews before memory decays toward exam day.",
+    step: "04",
+    title: "Resume anywhere with persistent memory",
+    desc: "Return to your Dashboard to continue active projects, recent conversations, and evolving plans seamlessly.",
   },
 ];
 
-const PLATFORM_STRENGTHS = [
+const TRUST_GUARANTEES = [
   {
-    title: "Guided understanding",
-    desc: "Walks through derivations step by step and adapts explanations to your current level.",
+    title: "Citation accountability in Research",
+    desc: "Generated research responses validate citations against retrieved sources so unverified references are flagged rather than invented.",
   },
   {
-    title: "Visual concept models",
-    desc: "Interactive 2D/3D scenes, vector diagrams, and step-by-step derivations.",
+    title: "Human approval on Planning updates",
+    desc: "AI planning suggestions appear as explicit diffs — add, edit, or reorder tasks only after you approve.",
   },
   {
-    title: "Curriculum-calibrated practice",
-    desc: "Timed questions and rubrics aligned to official board and entrance exam patterns.",
+    title: "Private, user-scoped workspaces",
+    desc: "Your research projects, uploaded documents, plans, and conversations are isolated to your account and never sold.",
   },
   {
-    title: "Scheduled memory retention",
-    desc: "Tracks topic strength and places fading concepts into your daily review queue.",
-  },
-];
-
-const HONEST_BOUNDARIES = [
-  {
-    title: "Does not replace human teachers",
-    desc: "Built as a calm 24/7 study partner between classes, not a substitute for school or faculty.",
-  },
-  {
-    title: "Refuses to spoon-feed homework",
-    desc: "Designed to prompt genuine thinking rather than letting you copy-paste finished answers.",
-  },
-  {
-    title: "Always verify with official textbooks",
-    desc: "Cross-check nuanced syllabus edge cases with your prescribed textbooks and board guides.",
-  },
-  {
-    title: "Stays within your syllabus scope",
-    desc: "Keeps explanations calibrated to your grade and curriculum rather than college trivia.",
+    title: "Multi-provider AI continuity",
+    desc: "Built-in provider resilience keeps your research and chat workflows responsive even if a primary model endpoint fails.",
   },
 ];
 
 const FAQ_ITEMS = [
   {
+    q: "Who is Learning Allied built for?",
+    a: "Learning Allied (learningallied.world) is built for anyone doing serious thinking, research, learning, or execution — including researchers, founders, analysts, professionals, creators, and lifelong learners.",
+  },
+  {
+    q: "How is Learning Allied different from a standard AI chat app?",
+    a: "Standard chat tools bury context in isolated threads. Learning Allied connects dedicated Research workspaces (sources, notes, custom instructions, cited reports), structured Planning (roadmaps, schedules, strategies, tasks), General Chat, and a central Knowledge Library.",
+  },
+  {
+    q: "What is Learning Allied Study (study.learningallied.world)?",
+    a: "Learning Allied Study is our separate dedicated education platform built specifically for students — featuring Learning Hub, Concept Mastery Arena, Socratic AI Tutor, Study Planner, and Spaced Review on study.learningallied.world.",
+  },
+  {
     q: "Is Learning Allied free to start?",
-    a: "Yes. You can create an account, ask questions, explore visual lessons, practice quizzes, and build a study schedule at zero cost with no credit card required.",
-  },
-  {
-    q: "How is Learning Allied different from ChatGPT or standard AI chatbots?",
-    a: "Standard chatbots act as answer-dumping machines: they hand over the final calculation immediately, robbing your brain of active recall. Learning Allied uses Socratic questioning, prerequisite mapping, misconception diagnosis, and spaced revision so you can solve unfamiliar problems on your own.",
-  },
-  {
-    q: "Does Learning Allied replace my teachers or school?",
-    a: "No. Learning Allied supports you during self-study hours between classes — answering late-night doubts, visualizing tough concepts, and keeping your revision organized alongside your classes and textbooks.",
-  },
-  {
-    q: "Which countries, boards, and exams are supported?",
-    a: "Learning Allied supports 15 countries and 26 curriculum pathways including US AP, SAT & NGSS, UK GCSE & A-Levels, Canada OSSD/BC, Australia VCE/ACARA, Singapore MOE, New Zealand NCEA, Ireland Leaving Cert, and India CBSE, Maharashtra Board, CISCE, JEE & NEET.",
-  },
-  {
-    q: "How does spaced revision and memory tracking work?",
-    a: "Based on forgetting-curve and retrieval-practice research, Learning Allied tracks how recently and accurately you practiced each concept. When retention begins to drop, the topic is automatically scheduled into your daily Review queue and Study Planner.",
-  },
-  {
-    q: "Is student data kept private?",
-    a: "Yes. Learning Allied never sells student data, runs no third-party ad trackers, and encrypts learning records in transit and at rest in alignment with DPDP Act 2023 privacy standards.",
-  },
-  {
-    q: "Can I use Learning Allied on mobile and Android?",
-    a: "Yes. Learning Allied works across desktop, tablet, and mobile browsers, and you can also install the dedicated Android APK.",
+    a: "Yes. You can create a free account with no credit card required to explore Research, Planning, Chat, and Library.",
   },
 ];
 
@@ -164,6 +107,7 @@ const JSON_LD = {
     SHARED_JSONLD_GRAPH.organization,
     SHARED_JSONLD_GRAPH.founder,
     SHARED_JSONLD_GRAPH.website,
+    SHARED_JSONLD_GRAPH.softwareApplication,
     {
       "@type": "WebPage",
       "@id": `${SITE_URL}/#webpage`,
@@ -209,32 +153,28 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
-      <PublicNavbar />
+      <PublicNavbar variant="main" />
 
       <main id="main" className="landing-root">
-        {/* ── GALLERY HERO ──────────────────────────────────────────────────────── */}
+        {/* ── UNIVERSAL HERO ─────────────────────────────────────────────────────── */}
         <section className="land-hero" aria-labelledby="hero-heading">
           <div className="landing-wrap">
             <div className="land-hero-header">
+              <div className="land-eyebrow" style={{ marginBottom: 16 }}>
+                Universal AI Workspace · learningallied.world
+              </div>
               <h1 id="hero-heading" className="land-hero-title">
                 Research deeper. Plan smarter.
                 <br />
-                Master what matters.
+                Think without limits.
               </h1>
             </div>
 
-            {/* Signature Interactive Product Deck */}
-            <HeroProductDeck />
-
-            {/* Supporting Value & Pill CTAs */}
-            <div className="land-hero-sub-wrap">
+            <div className="land-hero-sub-wrap" style={{ marginTop: 22 }}>
               <p className="land-hero-lede">
-                A universal AI workspace where project-based research, structured roadmaps and
-                strategies, general AI chat, and your knowledge library work together — alongside{" "}
-                <Link href="/study-overview" style={{ color: "inherit", textDecoration: "underline" }}>
-                  Learning Allied Study
-                </Link>{" "}
-                for academic exams.
+                A professional AI learning, research, and productivity workspace for researchers,
+                founders, professionals, and independent learners — uniting project-based Research,
+                structured Planning, General AI Chat, and your Knowledge Library.
               </p>
 
               <div className="land-hero-actions">
@@ -245,163 +185,49 @@ export default function HomePage() {
                 <a href="#workspace" className="land-btn land-btn-secondary">
                   <span>Explore Workspace</span>
                 </a>
-                <Link href="/study-overview" className="land-btn land-btn-secondary">
-                  <span>Open Study Platform</span>
+                <Link href="/login" className="land-btn land-btn-secondary">
+                  <span>Log in</span>
                 </Link>
               </div>
 
               <div className="land-hero-meta">
-                <span>Research, Planning, Chat &amp; Library</span>
+                <span>Research · Planning · Chat · Library</span>
                 <i className="dot-sep" aria-hidden="true" />
-                <span>Free to start • No credit card</span>
+                <span>Free to start · No card required</span>
                 <i className="dot-sep" aria-hidden="true" />
-                <span>Dedicated Study mode (15+ countries)</span>
-                <i className="dot-sep" aria-hidden="true" />
-                <span>
-                  Also on <a href={APK_URL}>Android</a>
-                </span>
+                <span>Light &amp; Dark Themes</span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ── UNIFIED INTERACTIVE PRODUCT WORKBENCH ─────────────────────────────── */}
-        <ProductShowcase />
+        {/* ── INTERACTIVE UNIVERSAL WORKSPACE SHOWCASE ───────────────────────────── */}
+        <WorkspaceShowcase />
 
-        {/* ── CORE WORKSPACE PILLARS & DEDICATED STUDY ─────────────────────────── */}
-        <section id="platform-pillars" className="land-section" aria-labelledby="pillars-heading">
+        {/* ── BUILT FOR EVERYONE (NOT STUDENT-ONLY) ──────────────────────────────── */}
+        <section id="audiences" className="land-section" aria-labelledby="audiences-heading">
           <div className="landing-wrap">
             <div className="land-section-head">
-              <div className="land-eyebrow">One Connected Workspace</div>
-              <h2 id="pillars-heading" className="land-heading">
-                Built for serious research, structured execution, and lifelong learning
+              <div className="land-eyebrow">Built For Serious Work</div>
+              <h2 id="audiences-heading" className="land-heading">
+                Designed for how real projects evolve.
               </h2>
-              <p className="land-section-lede">
-                Every workflow in Learning Allied shares context cleanly — from investigating
-                primary sources to turning findings into actionable plans.
+              <p className="land-lede">
+                Whether you are investigating scientific literature, planning a product launch, or
+                synthesizing complex documents, Learning Allied adapts to your workflow.
               </p>
             </div>
 
             <div className="curr-grid">
-              <Link href="/research" className="curr-card">
-                <span className="curr-flag">01 · Research</span>
-                <h3>Project-Based Research</h3>
-                <p>
-                  Dedicated research environments with custom project instructions, verified
-                  academic &amp; web sources, structured notes, reports, and retrieval memory.
-                </p>
-              </Link>
-              <Link href="/planning" className="curr-card">
-                <span className="curr-flag">02 · Planning</span>
-                <h3>Structured Planning</h3>
-                <p>
-                  Roadmaps, Goal Plans, Schedules, Project Plans, and Strategies with phases,
-                  milestones, tasks, and review-before-apply AI plan updates.
-                </p>
-              </Link>
-              <Link href="/chat" className="curr-card">
-                <span className="curr-flag">03 · Chat &amp; Library</span>
-                <h3>General Chat &amp; Knowledge Library</h3>
-                <p>
-                  Independent AI conversations with document analysis and one-click conversion
-                  into full Research or Planning projects backed by your Library.
-                </p>
-              </Link>
-              <Link href="/study-overview" className="curr-card">
-                <span className="curr-flag">04 · Study Platform</span>
-                <h3>Learning Allied Study</h3>
-                <p>
-                  Our dedicated academic preparation product (study.learningallied.world) with
-                  Socratic AI tutoring, Concept Mastery Arena, and spaced revision.
-                </p>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ── WHY SOCRATIC LEARNING MATTERS ─────────────────────────────────────── */}
-        <section id="compare" className="land-section" aria-labelledby="compare-heading">
-          <div className="landing-wrap">
-            <div className="land-section-head">
-              <div className="land-eyebrow">Built for Real Mastery</div>
-              <h2 id="compare-heading" className="land-heading">
-                More than an AI chatbot. A structured learning system.
-              </h2>
-              <p className="land-lede">
-                Generic AI tools optimize for finishing homework fast. Learning Allied is engineered
-                so you can solve unfamiliar problems independently under exam pressure.
-              </p>
-            </div>
-
-            <div className="compare-grid">
-              <div className="compare-card">
-                <div className="compare-head">
-                  <h3>Standard AI Chatbots</h3>
-                  <span className="compare-badge muted">Passive</span>
-                </div>
-                <ul className="compare-list">
-                  {CHATBOT_LIMITS.map((item) => (
-                    <li key={item.title}>
-                      <span className="compare-mark no" aria-hidden="true">✕</span>
-                      <div>
-                        <strong>{item.title}</strong> — {item.desc}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="compare-card allied">
-                <div className="compare-head">
-                  <h3>Learning Allied</h3>
-                  <span className="compare-badge accent">Active Mastery</span>
-                </div>
-                <ul className="compare-list">
-                  {ALLIED_APPROACH.map((item) => (
-                    <li key={item.title}>
-                      <span className="compare-mark yes" aria-hidden="true">✓</span>
-                      <div>
-                        <strong>{item.title}</strong> — {item.desc}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── GLOBAL CURRICULA & EXAM TRACKS ────────────────────────────────────── */}
-        <section id="curricula" className="land-section" aria-labelledby="curricula-heading">
-          <div className="landing-wrap">
-            <div className="land-section-head">
-              <div className="land-eyebrow">Curriculum Grounding</div>
-              <h2 id="curricula-heading" className="land-heading">
-                Calibrated to your board, syllabus, and exam pattern.
-              </h2>
-              <p className="land-lede">
-                Select your country and academic pathway during onboarding so explanations,
-                conventions, and practice questions match your exact syllabus.
-              </p>
-            </div>
-
-            <div className="curr-grid">
-              {CURRICULA_TRACKS.map((track) => (
-                <Link key={track.title} href={track.href} className="curr-card">
+              {AUDIENCES.map((item) => (
+                <Link key={item.title} href={item.href} className="curr-card">
                   <div>
-                    <span className="curr-region">{track.region}</span>
-                    <h3 className="curr-title">{track.title}</h3>
-                    <p className="curr-desc">{track.desc}</p>
-                    <div className="curr-chips">
-                      {track.chips.map((chip) => (
-                        <span key={chip} className="curr-chip">
-                          {chip}
-                        </span>
-                      ))}
-                    </div>
+                    <span className="curr-region">{item.tag}</span>
+                    <h3 className="curr-title">{item.title}</h3>
+                    <p className="curr-desc">{item.desc}</p>
                   </div>
                   <span className="curr-link-row">
-                    <span>{track.linkLabel}</span>
+                    <span>Open workspace</span>
                     <ArrowIcon />
                   </span>
                 </Link>
@@ -410,107 +236,83 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── HONEST TRANSPARENCY, PRIVACY & FOUNDER MISSION ───────────────────── */}
-        <section id="trust" className="land-section" aria-labelledby="trust-heading">
+        {/* ── CONNECTED WORKFLOW ─────────────────────────────────────────────────── */}
+        <section id="workflow" className="land-section" aria-labelledby="workflow-heading">
           <div className="landing-wrap">
             <div className="land-section-head">
-              <div className="land-eyebrow">Transparency &amp; Trust</div>
-              <h2 id="trust-heading" className="land-heading">
-                Clear boundaries, private by design.
+              <div className="land-eyebrow">Connected System</div>
+              <h2 id="workflow-heading" className="land-heading">
+                From initial curiosity to structured execution.
               </h2>
               <p className="land-lede">
-                Students and parents deserve plain facts about what an AI learning platform does,
-                where human teachers remain essential, and how personal data is protected.
+                Instead of scattering prompts across disconnected tabs, move smoothly from open
+                inquiry into cited research and actionable plans.
               </p>
             </div>
 
-            <div className="trust-split">
-              <div className="trust-panel">
-                <h3 className="trust-panel-head">What Learning Allied does</h3>
-                <ul className="trust-panel-list">
-                  {PLATFORM_STRENGTHS.map((item) => (
-                    <li key={item.title}>
-                      <strong>{item.title}</strong> — {item.desc}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="trust-panel boundaries">
-                <h3 className="trust-panel-head">Honest boundaries</h3>
-                <ul className="trust-panel-list">
-                  {HONEST_BOUNDARIES.map((item) => (
-                    <li key={item.title}>
-                      <strong>{item.title}</strong> — {item.desc}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="privacy-strip">
-              <div className="privacy-item">
-                <strong>DPDP Act 2023 Aligned</strong>
-                <span>Built around strict student data protection standards.</span>
-              </div>
-              <div className="privacy-item">
-                <strong>Zero Data Selling</strong>
-                <span>We never monetize student profiles, logs, or mistakes.</span>
-              </div>
-              <div className="privacy-item">
-                <strong>No Ad Trackers</strong>
-                <span>Distraction-free study space with zero ad networks.</span>
-              </div>
-              <div className="privacy-item">
-                <strong>Encrypted Records</strong>
-                <span>Learning progress protected in transit and at rest.</span>
-              </div>
-            </div>
-
-            <div className="founder-card">
-              <div>
-                <blockquote className="founder-quote">
-                  &ldquo;AI should never rob a student of the struggle to understand. Real mastery is
-                  earned through reasoning, not copy-pasting.&rdquo;
-                </blockquote>
-                <p className="founder-note">
-                  Learning Allied was built by Prem Jain so every student can access a patient,
-                  affordable Socratic study partner grounded in cognitive science.
-                </p>
-                <div className="founder-byline">
-                  <div className="founder-avatar" aria-hidden="true">PJ</div>
-                  <div>
-                    <strong>Prem Jain</strong>
-                    <span>Founder, Learning Allied</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="founder-links">
-                <Link href="/founder" className="founder-link">
-                  <span>Read the Founder Story</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-                <Link href="/for-parents" className="founder-link">
-                  <span>Guide for Parents &amp; Educators</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-                <Link href="/about" className="founder-link">
-                  <span>Our Educational Philosophy</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
+            <div className="ws-workflow-grid">
+              {WORKFLOW_STEPS.map((item) => (
+                <article key={item.step} className="ws-workflow-card">
+                  <span className="ws-workflow-step">{item.step}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.desc}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* ── FAQ ───────────────────────────────────────────────────────────────── */}
+        {/* ── TRUST & ENGINEERING GUARANTEES ─────────────────────────────────────── */}
+        <section id="trust" className="land-section" aria-labelledby="trust-heading">
+          <div className="landing-wrap">
+            <div className="land-section-head">
+              <div className="land-eyebrow">Reliability &amp; Control</div>
+              <h2 id="trust-heading" className="land-heading">
+                Engineered for rigor, privacy, and human oversight.
+              </h2>
+            </div>
+
+            <div className="ws-trust-grid">
+              {TRUST_GUARANTEES.map((item) => (
+                <div key={item.title} className="trust-panel">
+                  <h3 className="trust-panel-head">{item.title}</h3>
+                  <p style={{ margin: 0, color: "var(--land-muted)", lineHeight: 1.6, fontSize: 14.5 }}>
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Dedicated Companion Education Product Callout */}
+            <div className="ws-companion-band">
+              <div>
+                <div className="land-eyebrow" style={{ marginBottom: 8 }}>
+                  Dedicated Education Product
+                </div>
+                <h3 style={{ margin: "0 0 8px", fontSize: "clamp(20px, 2.2vw, 26px)" }}>
+                  Looking for Learning Allied Study?
+                </h3>
+                <p style={{ margin: 0, color: "var(--land-muted)", maxWidth: 620, lineHeight: 1.6, fontSize: 14.5 }}>
+                  Students preparing for school boards and competitive exams can access our dedicated
+                  education experience — Learning Hub, Concept Mastery Arena, Socratic AI Tutor,
+                  Study Planner, and Spaced Review — at its own home:{" "}
+                  <strong>study.learningallied.world</strong>.
+                </p>
+              </div>
+              <CrossOriginLink product="study" path="/" className="land-btn land-btn-secondary">
+                <span>Visit study.learningallied.world ↗</span>
+              </CrossOriginLink>
+            </div>
+          </div>
+        </section>
+
+        {/* ── FAQ ────────────────────────────────────────────────────────────────── */}
         <section id="faq" className="land-section" aria-labelledby="faq-heading">
           <div className="landing-wrap">
             <div className="land-section-head">
               <div className="land-eyebrow">FAQ</div>
               <h2 id="faq-heading" className="land-heading">
-                Common questions, answered plainly.
+                Frequently asked questions.
               </h2>
             </div>
 
@@ -528,17 +330,16 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── FINAL CONVERSION CTA ──────────────────────────────────────────────── */}
+        {/* ── FINAL CTA ──────────────────────────────────────────────────────────── */}
         <section className="land-section" aria-labelledby="cta-heading">
           <div className="landing-wrap">
             <div className="land-final-cta">
-              <div className="land-eyebrow">Begin Today</div>
+              <div className="land-eyebrow">Get Started</div>
               <h2 id="cta-heading" className="land-final-title">
-                Start your first research, planning, or study project.
+                Bring your research, plans, and knowledge into one place.
               </h2>
               <p className="land-final-lede">
-                Create a free account in under 30 seconds — explore project-based research,
-                structured plans, general AI chat, or open Learning Allied Study.
+                Create a free workspace account in seconds and start building your first project.
               </p>
 
               <div className="land-final-actions">
@@ -546,24 +347,16 @@ export default function HomePage() {
                   <span>Start Free Workspace</span>
                   <ArrowIcon />
                 </Link>
-                <Link href="/study-overview" className="land-btn land-btn-secondary">
-                  <span>Learning Allied Study</span>
-                </Link>
                 <Link href="/login" className="land-btn land-btn-secondary">
                   <span>Log in</span>
                 </Link>
-              </div>
-
-              <div className="land-final-note">
-                100% free to start · No card required · Also available as an{" "}
-                <a href={APK_URL}>Android APK</a>
               </div>
             </div>
           </div>
         </section>
       </main>
 
-      <PublicFooter />
+      <PublicFooter variant="main" />
     </>
   );
 }

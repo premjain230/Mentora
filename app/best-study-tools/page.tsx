@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Top 10 Best Study Tools for Students in 2026 (Tested for Real Retention)",
   description:
     "Explore the top study websites and tools for students in 2026. From Socratic AI tutors and spaced repetition engines to active recall quizzes and focus planners.",

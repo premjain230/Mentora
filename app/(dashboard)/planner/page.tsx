@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Study Planner",
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "https://www.learningallied.world/planner",
+    canonical: "https://study.learningallied.world/planner",
   },
 };
 

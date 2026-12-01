@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { getStudyUrl, getWorkspaceUrl, isStudyHost } from "@/lib/workspace/host";
 
 interface CommandItem {
   id: string;
@@ -16,8 +17,15 @@ export function CommandPalette() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [host, setHost] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    setHost(window.location.host);
+  }, []);
+
+  const inStudy = isStudyHost(host);
 
   const toggleTheme = () => {
     const isLight = document.documentElement.classList.contains("light-mode");
@@ -30,8 +38,7 @@ export function CommandPalette() {
     } catch {}
   };
 
-  const commands: CommandItem[] = [
-    // Main Workspace
+  const mainCommands: CommandItem[] = [
     {
       id: "ws-dashboard",
       title: "Workspace Dashboard",
@@ -88,7 +95,6 @@ export function CommandPalette() {
       badge: "Settings",
       action: () => router.push("/settings"),
     },
-    // Quick Actions
     {
       id: "action-new-research",
       title: "New Research Project",
@@ -113,22 +119,34 @@ export function CommandPalette() {
       badge: "Theme",
       action: () => toggleTheme(),
     },
-    // Dedicated Study Product
+    {
+      id: "study-open",
+      title: "Open Learning Allied Study ↗",
+      desc: "Switch to study.learningallied.world for Learning Hub, Arena & AI Tutor",
+      category: "Study",
+      badge: "Study",
+      action: () => {
+        window.location.href = getStudyUrl("/home", host);
+      },
+    },
+  ];
+
+  const studyCommands: CommandItem[] = [
     {
       id: "study-home",
-      title: "Learning Allied Study",
-      desc: "Open the dedicated curriculum & exam preparation platform",
+      title: "Study Home",
+      desc: "Daily learning overview, retention timeline, and mastery progress",
       category: "Study",
-      badge: "Product",
-      action: () => router.push("/study"),
+      badge: "Home",
+      action: () => router.push("/home"),
     },
     {
       id: "study-tutor",
-      title: "AI Socratic Tutor (Study)",
-      desc: "Curriculum-grounded Socratic tutoring and derivations",
+      title: "AI Socratic Tutor",
+      desc: "Curriculum-grounded Socratic tutoring and step-by-step derivations",
       category: "Study",
       badge: "Tutor",
-      action: () => router.push("/study/tutor"),
+      action: () => router.push("/tutor"),
     },
     {
       id: "study-hub",
@@ -140,11 +158,19 @@ export function CommandPalette() {
     },
     {
       id: "study-arena",
-      title: "Study Arena",
+      title: "Concept Mastery Arena",
       desc: "Syllabus conquest, chapter battles & timed quizzes",
       category: "Study",
       badge: "Mastery",
       action: () => router.push("/arena"),
+    },
+    {
+      id: "study-session",
+      title: "Study Session",
+      desc: "Deep focus study timer and tracking",
+      category: "Study",
+      badge: "Focus",
+      action: () => router.push("/study-session"),
     },
     {
       id: "study-planner",
@@ -170,7 +196,43 @@ export function CommandPalette() {
       badge: "Memory",
       action: () => router.push("/review"),
     },
+    {
+      id: "study-profile",
+      title: "Academic Study Profile",
+      desc: "Curriculum, grade, subjects, and tutor persona",
+      category: "Study",
+      badge: "Account",
+      action: () => router.push("/profile"),
+    },
+    {
+      id: "study-settings",
+      title: "Settings",
+      desc: "Theme selection, memory, and account security",
+      category: "Action",
+      badge: "Settings",
+      action: () => router.push("/settings"),
+    },
+    {
+      id: "action-theme",
+      title: "Toggle Light / Dark Theme",
+      desc: "Switch between dark and light themes",
+      category: "Action",
+      badge: "Theme",
+      action: () => toggleTheme(),
+    },
+    {
+      id: "main-workspace-open",
+      title: "Open Main AI Workspace ↗",
+      desc: "Go to learningallied.world for Research, Planning & Knowledge Library",
+      category: "Workspace",
+      badge: "Workspace",
+      action: () => {
+        window.location.href = getWorkspaceUrl("/home", host);
+      },
+    },
   ];
+
+  const commands = inStudy ? studyCommands : mainCommands;
 
   const filtered = commands.filter((cmd) => {
     if (!query.trim()) return true;

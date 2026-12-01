@@ -4,8 +4,9 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import {
-  SITE_URL,
+  STUDY_SITE_URL,
   SHARED_JSONLD_GRAPH,
+  STUDY_JSONLD_GRAPH,
   createBreadcrumbsJsonLd,
   createFaqJsonLd,
 } from "@/lib/seo";
@@ -85,16 +86,16 @@ export function SeoLandingPage({
     "@graph": [
       SHARED_JSONLD_GRAPH.organization,
       SHARED_JSONLD_GRAPH.founder,
-      SHARED_JSONLD_GRAPH.website,
-      SHARED_JSONLD_GRAPH.softwareApplication,
+      STUDY_JSONLD_GRAPH.website,
+      STUDY_JSONLD_GRAPH.softwareApplication,
       {
         "@type": "WebPage",
-        "@id": `${SITE_URL}${path}#webpage`,
-        url: `${SITE_URL}${path}`,
+        "@id": `${STUDY_SITE_URL}${path}#webpage`,
+        url: `${STUDY_SITE_URL}${path}`,
         name: title,
         description: lede,
-        isPartOf: { "@id": `${SITE_URL}/#website` },
-        breadcrumb: createBreadcrumbsJsonLd(breadcrumbItems),
+        isPartOf: { "@id": `${STUDY_SITE_URL}/#website` },
+        breadcrumb: createBreadcrumbsJsonLd(breadcrumbItems, STUDY_SITE_URL),
       },
       createFaqJsonLd(faqs),
     ],

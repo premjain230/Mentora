@@ -1,10 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "@/lib/seo";
+import { constructStudyMetadata, STUDY_SITE_URL, SHARED_JSONLD_GRAPH, STUDY_JSONLD_GRAPH } from "@/lib/seo";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Child Privacy Policy & Global Minor Protection Standards",
   description:
     "Learning Allied's dedicated Child Privacy Policy. We comply with COPPA, UK AADC, GDPR-K, PIPEDA, and the DPDP Act. We never sell data, serve ads, or train external AI on student data.",
@@ -15,15 +15,15 @@ const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     SHARED_JSONLD_GRAPH.organization,
-    SHARED_JSONLD_GRAPH.softwareApplication,
+    STUDY_JSONLD_GRAPH.softwareApplication,
     {
       "@type": "WebPage",
-      "@id": `${SITE_URL}/child-privacy#webpage`,
-      url: `${SITE_URL}/child-privacy`,
+      "@id": `${STUDY_SITE_URL}/child-privacy#webpage`,
+      url: `${STUDY_SITE_URL}/child-privacy`,
       name: "Child Privacy Policy & Global Minor Protection Standards",
       description:
         "Learning Allied's comprehensive policies regarding student data protection and global minor privacy regulations.",
-      isPartOf: { "@id": `${SITE_URL}/#website` },
+      isPartOf: { "@id": `${STUDY_SITE_URL}/#website` },
     },
   ],
 };

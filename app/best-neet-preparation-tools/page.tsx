@@ -1,8 +1,8 @@
 import React from "react";
-import { constructMetadata } from "@/lib/seo";
+import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "Best NEET Preparation Tools 2026: NCERT Biology Active Recall & Physics AI Tutor",
   description:
     "Discover the best NEET preparation tools for 2026. Master NCERT Biology line-by-line active recall, speed numericals in Physics, and organic mechanisms with Learning Allied.",

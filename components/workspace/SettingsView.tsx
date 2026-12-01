@@ -14,7 +14,7 @@ import {
 import { useAuth } from "@/components/AuthContext";
 import { initFirebase } from "@/lib/firebase";
 import { workspaceRequest } from "@/lib/workspace/client";
-import { getStudyPath } from "@/lib/workspace/host";
+import { getStudyUrl } from "@/lib/workspace/host";
 import {
   ConfirmDialog,
   ErrorBanner,
@@ -73,6 +73,11 @@ export function SettingsView() {
   const [logoutBusy, setLogoutBusy] = useState(false);
 
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [host, setHost] = useState("");
+
+  useEffect(() => {
+    setHost(window.location.host);
+  }, []);
 
   const applyThemeDom = (nextTheme: "light" | "dark") => {
     try {
@@ -545,9 +550,9 @@ export function SettingsView() {
                     </div>
                     <div style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
                       Signed in account •{" "}
-                      <Link href={getStudyPath("/study")} style={{ color: "var(--accent)" }}>
-                        Open Learning Allied Study →
-                      </Link>
+                      <a href={getStudyUrl("/home", host)} style={{ color: "var(--accent)" }}>
+                        Open Learning Allied Study ↗
+                      </a>
                     </div>
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

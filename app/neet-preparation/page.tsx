@@ -1,10 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import { constructMetadata, SITE_URL } from "../../lib/seo";
+import { constructStudyMetadata, STUDY_SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
 
-export const metadata = constructMetadata({
+export const metadata = constructStudyMetadata({
   title: "NEET UG Preparation — Free High-Yield Study Hub | Learning Allied",
   description:
     "Free NEET practice quizzes, NCERT-focused AI tutoring, study plans and chapter-wise resources from Learning Allied. Designed for medical aspirants.",
@@ -19,12 +19,12 @@ const JSON_LD = {
       "name": "NEET UG Preparation — Learning Allied",
       "description":
         "Free NEET practice quizzes, NCERT-focused AI tutoring, study plans and chapter-wise resources for medical aspirants.",
-      "url": `${SITE_URL}/neet-preparation`,
+      "url": `${STUDY_SITE_URL}/neet-preparation`,
       "breadcrumb": {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
-          { "@type": "ListItem", "position": 2, "name": "NEET Preparation", "item": `${SITE_URL}/neet-preparation` },
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": `${STUDY_SITE_URL}/` },
+          { "@type": "ListItem", "position": 2, "name": "NEET Preparation", "item": `${STUDY_SITE_URL}/neet-preparation` },
         ],
       },
     },
@@ -33,11 +33,11 @@ const JSON_LD = {
       "name": "NEET UG Medical Preparation",
       "description":
         "Free NEET UG medical preparation with chapter-wise practice quizzes, NCERT line-by-line active recall, AI tutoring, and spaced revision across Biology, Chemistry, and Physics.",
-      "provider": { "@type": "Organization", "name": "Learning Allied", "url": `${SITE_URL}/` },
+      "provider": { "@type": "Organization", "name": "Learning Allied", "url": `${STUDY_SITE_URL}/` },
       "audience": { "@type": "EducationalAudience", "educationalLevel": "Senior Secondary" },
       "educationalLevel": "Class 11 & Class 12",
       "courseCode": "NEET-UG",
-      "url": `${SITE_URL}/neet-preparation`,
+      "url": `${STUDY_SITE_URL}/neet-preparation`,
     },
   ],
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -11,10 +11,18 @@ import {
 } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { initFirebase } from "../../lib/firebase";
+import { getStudyUrl, getWorkspaceUrl, isStudyHost } from "../../lib/workspace/host";
 
 export default function SignupPage() {
   const router = useRouter();
+  const [host, setHost] = useState("");
   const [step, setStep] = useState(1);
+
+  useEffect(() => {
+    setHost(window.location.host);
+  }, []);
+
+  const studyHost = isStudyHost(host);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -73,17 +81,15 @@ export default function SignupPage() {
       await updateProfile(user, { displayName: fullName });
 
       const isStudyChoice =
+        studyHost ||
         role.startsWith("Student") ||
-        goal.includes("Learning Allied Study") ||
-        (typeof window !== "undefined" &&
-          (window.location.hostname.toLowerCase().startsWith("study.") ||
-            new URLSearchParams(window.location.search).get("product") === "study"));
+        goal.includes("Learning Allied Study");
 
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         displayName: fullName,
         email: user.email,
-        occupationRole: role || "Independent Learner",
+        occupationRole: role || (studyHost ? "Student" : "Independent Learner"),
         primaryGoal: goal || "Learn & organize knowledge",
         goal: goal || "Learn & organize knowledge",
         defaultWorkspace: isStudyChoice ? "study" : "dashboard",
@@ -125,10 +131,7 @@ export default function SignupPage() {
       const user = result.user;
 
       if (user) {
-        const isStudyFlow =
-          typeof window !== "undefined" &&
-          (window.location.hostname.toLowerCase().startsWith("study.") ||
-            new URLSearchParams(window.location.search).get("product") === "study");
+        const isStudyFlow = studyHost;
 
         await setDoc(
           doc(db, "users", user.uid),
@@ -136,6 +139,7 @@ export default function SignupPage() {
             uid: user.uid,
             displayName: user.displayName || "Member",
             email: user.email,
+            ...(studyHost ? { defaultWorkspace: "study" } : {}),
             updatedAt: serverTimestamp(),
           },
           { merge: true }
@@ -170,7 +174,7 @@ export default function SignupPage() {
           <img src="/learningallied-white.svg" alt="Learning Allied logo" className="logo-for-dark" width={38} height={38} style={{ width: 38, height: 38 }} />
           <img src="/learningallied-black.svg" alt="Learning Allied logo" className="logo-for-light" width={38} height={38} style={{ width: 38, height: 38 }} />
           <span style={{ fontSize: 20, fontWeight: 700, color: "var(--la-text, #fff)" }}>
-            Learning Allied
+            {studyHost ? "Learning Allied Study" : "Learning Allied"}
           </span>
         </Link>
       </div>
@@ -218,10 +222,12 @@ export default function SignupPage() {
         {step === 1 ? (
           <form onSubmit={handleStep1Submit} noValidate>
             <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 8, color: "var(--la-text, #fff)" }}>
-              Create your account
+              {studyHost ? "Create your Study account" : "Create your account"}
             </h1>
             <p style={{ fontSize: 14, color: "var(--la-muted, #a1a1aa)", marginBottom: 24 }}>
-              Set up your AI workspace for research, planning, chat, and learning.
+              {studyHost
+                ? "Set up your personal learning account for Learning Hub, Arena, Socratic AI Tutor, and spaced revision."
+                : "Set up your AI workspace for research, planning, chat, and learning."}
             </p>
 
             <div className="auth-row-2">
@@ -366,10 +372,12 @@ export default function SignupPage() {
         ) : (
           <form onSubmit={handleCreateAccount} noValidate>
             <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 8, color: "var(--la-text, #fff)" }}>
-              Tell us how you work
+              {studyHost ? "Tell us what you are studying" : "Tell us how you work"}
             </h1>
             <p style={{ fontSize: 14, color: "var(--la-muted, #a1a1aa)", marginBottom: 24 }}>
-              We&apos;ll tailor your Research, Planning, and Chat workspace defaults. You can change this anytime.
+              {studyHost
+                ? "We'll tailor your Study Dashboard, Learning Hub, and curriculum recommendations."
+                : "We'll tailor your Research, Planning, and Chat workspace defaults. You can change this anytime."}
             </p>
 
             <div style={{ marginBottom: 18 }}>
@@ -391,14 +399,26 @@ export default function SignupPage() {
                 }}
               >
                 <option value="">Select an option</option>
-                <option value="Researcher / Scientist">Researcher / Scientist</option>
-                <option value="Professional / Knowledge Worker">Professional / Knowledge Worker</option>
-                <option value="Founder / Business Owner">Founder / Business Owner</option>
-                <option value="Student / Academic">Student / Academic</option>
-                <option value="Independent Learner">Independent Learner</option>
-                <option value="Creator / Writer">Creator / Writer</option>
-                <option value="Educator / Mentor">Educator / Mentor</option>
-                <option value="Other">Other</option>
+                {studyHost ? (
+                  <>
+                    <option value="School / Board Student">School / Board Student</option>
+                    <option value="Competitive Exam Aspirant">Competitive Exam Aspirant</option>
+                    <option value="College / University Student">College / University Student</option>
+                    <option value="Independent Learner">Independent Learner</option>
+                    <option value="Educator / Mentor">Educator / Mentor</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="Researcher / Scientist">Researcher / Scientist</option>
+                    <option value="Professional / Knowledge Worker">Professional / Knowledge Worker</option>
+                    <option value="Founder / Business Owner">Founder / Business Owner</option>
+                    <option value="Student / Academic">Student / Academic</option>
+                    <option value="Independent Learner">Independent Learner</option>
+                    <option value="Creator / Writer">Creator / Writer</option>
+                    <option value="Educator / Mentor">Educator / Mentor</option>
+                    <option value="Other">Other</option>
+                  </>
+                )}
               </select>
             </div>
 
@@ -421,12 +441,22 @@ export default function SignupPage() {
                 }}
               >
                 <option value="">Select an option</option>
-                <option value="Conduct deep research & synthesize sources">Conduct deep research &amp; synthesize sources</option>
-                <option value="Build structured roadmaps, schedules & strategies">Build structured roadmaps, schedules &amp; strategies</option>
-                <option value="Learn new subjects & explore ideas deeply">Learn new subjects &amp; explore ideas deeply</option>
-                <option value="Organize projects, notes & knowledge library">Organize projects, notes &amp; knowledge library</option>
-                <option value="Prepare for academic exams (Learning Allied Study)">Prepare for academic exams (Learning Allied Study)</option>
-                <option value="Write, brainstorm & solve everyday problems">Write, brainstorm &amp; solve everyday problems</option>
+                {studyHost ? (
+                  <>
+                    <option value="Master concepts step-by-step">Master concepts step-by-step</option>
+                    <option value="Prepare for school or competitive exams">Prepare for school or competitive exams</option>
+                    <option value="Build daily quiz & spaced review habits">Build daily quiz &amp; spaced review habits</option>
+                    <option value="Diagnose and fix weak prerequisite topics">Diagnose and fix weak prerequisite topics</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="Conduct deep research & synthesize sources">Conduct deep research &amp; synthesize sources</option>
+                    <option value="Build structured roadmaps, schedules & strategies">Build structured roadmaps, schedules &amp; strategies</option>
+                    <option value="Learn new subjects & explore ideas deeply">Learn new subjects &amp; explore ideas deeply</option>
+                    <option value="Organize projects, notes & knowledge library">Organize projects, notes &amp; knowledge library</option>
+                    <option value="Write, brainstorm & solve everyday problems">Write, brainstorm &amp; solve everyday problems</option>
+                  </>
+                )}
               </select>
             </div>
 
@@ -478,6 +508,23 @@ export default function SignupPage() {
           <Link href="/login" style={{ color: "var(--la-accent, #3b82f6)", fontWeight: 600 }}>
             Log in
           </Link>
+        </p>
+        <p style={{ marginTop: 10, textAlign: "center", fontSize: 12.5, color: "var(--la-faint, #71717a)" }}>
+          {studyHost ? (
+            <>
+              Want the Universal AI Workspace instead?{" "}
+              <a href={getWorkspaceUrl("/signup", host)} style={{ color: "var(--la-muted, #a1a1aa)", textDecoration: "underline" }}>
+                Go to learningallied.world ↗
+              </a>
+            </>
+          ) : (
+            <>
+              Student looking for Study tools?{" "}
+              <a href={getStudyUrl("/signup", host)} style={{ color: "var(--la-muted, #a1a1aa)", textDecoration: "underline" }}>
+                Sign up on study.learningallied.world ↗
+              </a>
+            </>
+          )}
         </p>
       </div>
     </div>

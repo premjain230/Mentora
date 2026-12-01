@@ -15,14 +15,14 @@ export function ChatHistoryMarkup() {
           </div>
         </div>
         <div className="topbar-right">
-          <Link href="/study/tutor" className="dash-btn primary">
+          <Link href="/tutor" className="dash-btn primary">
             New chat
           </Link>
         </div>
       </div>
 
       <div className="page-content chat-history-content">
-        <Link href="/study" className="chat-history-back">
+        <Link href="/home" className="chat-history-back">
           ← Back to Study Home
         </Link>
         <div className="page-head">

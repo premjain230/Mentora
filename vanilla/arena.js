@@ -1353,7 +1353,7 @@ export function mount(root, ctx) {
       renderMap();
     });
     els.bossBody.querySelector("#scHome")?.addEventListener("click", () => {
-      ctx.navigate("/study");
+      ctx.navigate("/home");
     });
     els.bossBody.querySelector("#scReplay")?.addEventListener("click", () => {
       if (!progress?.currentChapterId) return;

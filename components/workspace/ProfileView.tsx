@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthContext";
 import { workspaceRequest } from "@/lib/workspace/client";
-import { getStudyPath } from "@/lib/workspace/host";
+import { getStudyUrl } from "@/lib/workspace/host";
 import {
   ErrorBanner,
   LoadingBlock,
@@ -60,6 +60,11 @@ export function ProfileView() {
 
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [host, setHost] = useState("");
+
+  useEffect(() => {
+    setHost(window.location.host);
+  }, []);
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -125,9 +130,9 @@ export function ProfileView() {
             <Link href="/settings" className="ws-btn ws-btn-sm">
               Settings
             </Link>
-            <Link href={getStudyPath("/study/profile")} className="ws-btn ws-btn-sm ws-btn-ghost">
-              Study Profile
-            </Link>
+            <a href={getStudyUrl("/profile", host)} className="ws-btn ws-btn-sm ws-btn-ghost">
+              Study Profile ↗
+            </a>
           </>
         }
       />
@@ -392,9 +397,9 @@ export function ProfileView() {
                     your curriculum, grade, and study schedule inside Study.
                   </p>
                 </div>
-                <Link href={getStudyPath("/study/profile")} className="ws-btn">
-                  Configure Study Profile →
-                </Link>
+                <a href={getStudyUrl("/profile", host)} className="ws-btn">
+                  Configure Study Profile ↗
+                </a>
               </section>
             </div>
           )}
