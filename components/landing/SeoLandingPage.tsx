@@ -107,7 +107,7 @@ export function SeoLandingPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <PublicNavbar />
+      <PublicNavbar variant="study" />
 
       <main id="main" className="editorial-page seo-landing">
         {/* Breadcrumb Bar */}
@@ -434,7 +434,7 @@ export function SeoLandingPage({
         </section>
       </main>
 
-      <PublicFooter />
+      <PublicFooter variant="study" />
     </>
   );
 }

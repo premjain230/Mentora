@@ -1,12 +1,22 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { constructStudyMetadata, STUDY_SITE_URL, createBreadcrumbsJsonLd, createCourseJsonLd, createProgramJsonLd } from "@/lib/seo";
+import {
+  constructStudyMetadata,
+  STUDY_SITE_URL,
+  SHARED_JSONLD_GRAPH,
+  STUDY_JSONLD_GRAPH,
+  createBreadcrumbsJsonLd,
+  createCourseJsonLd,
+  createProgramJsonLd,
+} from "@/lib/seo";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
-
-// Read statically bundled curriculum catalog
-import curriculumData from "@/lib/learning/curriculum/global-curriculum.json";
+import {
+  findTrack,
+  getAllTracks,
+  isTrackIndexable,
+} from "@/lib/learning/curriculum/catalog-utils";
 
 interface PageProps {
   params: {
@@ -17,7 +27,7 @@ interface PageProps {
 
 export function generateStaticParams() {
   const params: { country: string; track: string }[] = [];
-  for (const track of curriculumData.tracks) {
+  for (const track of getAllTracks()) {
     if (track.countryCode && track.id) {
       params.push({
         country: track.countryCode.toLowerCase(),
@@ -28,34 +38,10 @@ export function generateStaticParams() {
   return params;
 }
 
-const INTL_COUNTRY = {
-  code: "INTL",
-  name: "International Curricula",
-  slug: "international",
-  region: "Global",
-  flagEmoji: "🌐",
-};
-
-function findCountry(param: string) {
-  const upper = param.toUpperCase();
-  if (upper === "INTL" || param.toLowerCase() === "international") return INTL_COUNTRY;
-  return curriculumData.countries.find(
-    (c) => c.code.toUpperCase() === upper || c.slug.toLowerCase() === param.toLowerCase()
-  );
-}
-
 export function generateMetadata({ params }: PageProps) {
-  const trackId = params.track.toLowerCase();
+  const match = findTrack(params.country, params.track);
 
-  const country = findCountry(params.country);
-
-  const track = curriculumData.tracks.find(
-    (t) =>
-      t.id.toLowerCase() === trackId &&
-      (!country || t.countryCode.toUpperCase() === country.code.toUpperCase())
-  );
-
-  if (!track || !country) {
+  if (!match) {
     return constructStudyMetadata({
       title: "Curriculum Track Not Found",
       description: "The requested curriculum track is not available in our verified catalog.",
@@ -64,16 +50,11 @@ export function generateMetadata({ params }: PageProps) {
     });
   }
 
-  const isVerified =
-    track.verificationStatus === "officially_verified" ||
-    track.verificationStatus === "partially_verified";
-
-  // Anti-thin-content gating: Apply noindex unless track meets verified content standards
-  const subjectCount = track.subjects?.length || 0;
-  const isThin = subjectCount === 0 || !isVerified;
+  const { country, track } = match;
+  const isThin = !isTrackIndexable(track);
 
   const pageTitle = `${track.name} Syllabus (${track.academicYear || "2026-2027"}) — Socratic AI Tutoring | ${country.name}`;
-  const pageDesc = `Comprehensive ${track.name} curriculum standards for ${country.name}. Official syllabus specifications, authentic regional conventions, chapters, and Socratic AI study tutor.`;
+  const pageDesc = `Comprehensive ${track.name} curriculum standards for ${country.name}. Official syllabus specifications, authentic regional conventions, classes, subjects, and Socratic AI study tutor.`;
 
   return constructStudyMetadata({
     title: pageTitle,
@@ -91,29 +72,23 @@ export function generateMetadata({ params }: PageProps) {
 }
 
 export default function CurriculumTrackPage({ params }: PageProps) {
-  const trackId = params.track.toLowerCase();
+  const match = findTrack(params.country, params.track);
 
-  const country = findCountry(params.country);
-
-  const track = curriculumData.tracks.find(
-    (t) =>
-      t.id.toLowerCase() === trackId &&
-      (!country || t.countryCode.toUpperCase() === country.code.toUpperCase())
-  );
-
-  if (!track || !country) {
+  if (!match) {
     notFound();
   }
 
-  const path = `/curriculum/${country.code.toLowerCase()}/${track.id.toLowerCase()}`;
+  const { country, track } = match;
+  const countryPath = `/curriculum/${country.code.toLowerCase()}`;
+  const path = `${countryPath}/${track.id.toLowerCase()}`;
   const isVerified =
     track.verificationStatus === "officially_verified" ||
     track.verificationStatus === "partially_verified";
 
   const breadcrumbsJsonLd = createBreadcrumbsJsonLd([
     { name: "Home", path: "/" },
-    { name: "Learning Hub", path: "/learning-hub" },
-    { name: country.name, path: `/learning-hub?country=${country.code}` },
+    { name: "Curricula", path: "/curriculum" },
+    { name: country.name, path: countryPath },
     { name: track.name, path },
   ], STUDY_SITE_URL);
 
@@ -133,23 +108,47 @@ export default function CurriculumTrackPage({ params }: PageProps) {
     educationalCredentialAwarded: track.shortName || track.name,
   });
 
+  const graphJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      SHARED_JSONLD_GRAPH.organization,
+      STUDY_JSONLD_GRAPH.website,
+      breadcrumbsJsonLd,
+      courseJsonLd,
+      programJsonLd,
+    ],
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(graphJsonLd) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(programJsonLd) }}
-      />
-      <PublicNavbar />
+      <PublicNavbar variant="study" />
 
       <main className="how-it-works-page">
+        <div className="seo-breadcrumb-bar">
+          <div className="wrap">
+            <nav aria-label="Breadcrumb">
+              <ol className="seo-breadcrumbs">
+                <li>
+                  <Link href="/">Study Home</Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link href="/curriculum">Curricula</Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link href={countryPath}>{country.name}</Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page">{track.shortName || track.name}</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
         {/* Track Header */}
         <section className="ui-section how-hero">
           <div className="wrap">
@@ -205,12 +204,18 @@ export default function CurriculumTrackPage({ params }: PageProps) {
                 )}
               </div>
 
-              <div style={{ marginTop: "28px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "28px" }}>
                 <Link
-                  href={`/learning-hub?country=${country.code}&track=${track.id}`}
+                  href="/signup"
                   className="btn btn-primary btn-lg"
                 >
-                  Explore in Learning Hub
+                  Start {track.shortName || track.name} Free →
+                </Link>
+                <Link
+                  href={countryPath}
+                  className="btn btn-secondary btn-lg"
+                >
+                  All {country.name} Curricula
                 </Link>
               </div>
             </div>
@@ -236,15 +241,28 @@ export default function CurriculumTrackPage({ params }: PageProps) {
                       border: "1px solid var(--border)",
                     }}
                   >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", flexWrap: "wrap", marginBottom: "8px" }}>
                       <h3 style={{ fontSize: "1.35rem", color: "var(--text-primary)", margin: 0 }}>
-                        {sub.name}
+                        <Link
+                          href={`${path}/${sub.id.toLowerCase()}`}
+                          style={{ color: "inherit", textDecoration: "none" }}
+                        >
+                          {sub.name}
+                        </Link>
                       </h3>
-                      {sub.gradeLevel && (
-                        <span style={{ fontSize: "0.8rem", padding: "2px 8px", borderRadius: "6px", background: "var(--bg-elevated)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
-                          Grade / Level {sub.gradeLevel}
-                        </span>
-                      )}
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                        {sub.gradeLevel && (
+                          <span style={{ fontSize: "0.8rem", padding: "2px 8px", borderRadius: "6px", background: "var(--bg-elevated)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
+                            Grade / Level {sub.gradeLevel}
+                          </span>
+                        )}
+                        <Link
+                          href={`${path}/${sub.id.toLowerCase()}`}
+                          style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--accent, #3b82f6)", textDecoration: "none" }}
+                        >
+                          Subject syllabus →
+                        </Link>
+                      </div>
                     </div>
                     {sub.description && (
                       <p style={{ fontSize: "0.92rem", color: "var(--text-secondary)", lineHeight: "1.5", margin: "0 0 16px" }}>
@@ -309,7 +327,7 @@ export default function CurriculumTrackPage({ params }: PageProps) {
               </p>
               <div className="seo-cta-buttons">
                 <Link
-                  href={`/learning-hub?country=${country.code}&track=${track.id}`}
+                  href="/signup"
                   className="btn btn-primary btn-lg"
                 >
                   Start Studying Now
@@ -323,7 +341,7 @@ export default function CurriculumTrackPage({ params }: PageProps) {
         </section>
       </main>
 
-      <PublicFooter />
+      <PublicFooter variant="study" />
     </>
   );
 }

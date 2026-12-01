@@ -9,6 +9,7 @@ export const metadata: Metadata = constructStudyMetadata({
   description:
     "Test your recall, conquer chapters, and battle through syllabus challenges tailored to your selected curriculum in the Learning Allied Study Arena.",
   path: "/arena",
+  noIndex: true,
 });
 
 const JSON_LD = {

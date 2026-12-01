@@ -67,7 +67,7 @@ export default function MaharashtraBoardPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
-      <PublicNavbar />
+      <PublicNavbar variant="study" />
 
       <main id="main" className="editorial-page">
         {/* Hero */}
@@ -137,7 +137,7 @@ export default function MaharashtraBoardPage() {
         </section>
       </main>
 
-      <PublicFooter />
+      <PublicFooter variant="study" />
     </>
   );
 }

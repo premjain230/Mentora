@@ -2400,6 +2400,7 @@ module.exports = {
   GROQ_DEFAULT_MODEL,
   GROQ_FAST_MODEL,
   resolveGroqModel,
+  resolveGeminiModel,
   GEMINI_DEFAULT_MODEL,
   convertMessagesToGemini,
 };

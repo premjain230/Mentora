@@ -65,6 +65,7 @@ export async function workspaceRequest<T = any>(
     body,
     signal: options.signal,
     credentials: "same-origin",
+    cache: "no-store",
   });
 
   const payload = await response.json().catch(() => null);

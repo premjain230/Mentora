@@ -48,6 +48,28 @@ interface WebCandidate {
   credibility?: string;
 }
 
+function normalizeUrlKey(raw?: string | null): string {
+  if (!raw) return "";
+  return String(raw).trim().toLowerCase().replace(/\/+$/, "");
+}
+
+function normalizeDoiKey(raw?: string | null): string {
+  if (!raw) return "";
+  return String(raw).trim().toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
+}
+
+function normalizeTitleKey(raw?: string | null): string {
+  return String(raw || "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function getCandidateKey(cand: { title?: string | null; url?: string | null; doi?: string | null }): string {
+  const doi = normalizeDoiKey(cand.doi);
+  if (doi) return `doi:${doi}`;
+  const url = normalizeUrlKey(cand.url);
+  if (url) return `url:${url}`;
+  return `title:${normalizeTitleKey(cand.title)}`;
+}
+
 export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<ResearchTab>("investigate");
@@ -75,6 +97,9 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
   const [srcPub, setSrcPub] = useState("");
   const [srcSnippet, setSrcSnippet] = useState("");
   const [savingSource, setSavingSource] = useState(false);
+  const [savingCandidateKeys, setSavingCandidateKeys] = useState<Record<string, boolean>>({});
+  const [deletingSourceIds, setDeletingSourceIds] = useState<Record<string, boolean>>({});
+  const [linkingResourceIds, setLinkingResourceIds] = useState<Record<string, boolean>>({});
   const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
   const [libraryItems, setLibraryItems] = useState<LibraryResource[]>([]);
 
@@ -106,27 +131,30 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletingProject, setDeletingProject] = useState(false);
 
-  const loadWorkspace = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await workspaceRequest<ResearchDetailResponse>("research", {
-        query: { id: projectId },
-      });
-      setData(res);
-      setEditName(res.project.name);
-      setEditObjective(res.project.objective);
-      setEditOverview(res.project.overview);
-      setEditDescription(res.project.description);
-      setEditInstructions(res.project.projectInstructions);
-      setEditStatus(res.project.status);
-      setSelectedDocId((prev) => prev || res.documents[0]?.id || null);
-    } catch (err: any) {
-      setError(err?.message || "Could not load research project.");
-    } finally {
-      setLoading(false);
-    }
-  }, [projectId]);
+  const loadWorkspace = useCallback(
+    async (opts: { silent?: boolean } = {}) => {
+      if (!opts.silent) setLoading(true);
+      setError("");
+      try {
+        const res = await workspaceRequest<ResearchDetailResponse>("research", {
+          query: { id: projectId },
+        });
+        setData(res);
+        setEditName(res.project.name);
+        setEditObjective(res.project.objective);
+        setEditOverview(res.project.overview);
+        setEditDescription(res.project.description);
+        setEditInstructions(res.project.projectInstructions);
+        setEditStatus(res.project.status);
+        setSelectedDocId((prev) => prev || res.documents[0]?.id || null);
+      } catch (err: any) {
+        setError(err?.message || "Could not load research project.");
+      } finally {
+        if (!opts.silent) setLoading(false);
+      }
+    },
+    [projectId]
+  );
 
   useEffect(() => {
     void loadWorkspace();
@@ -136,6 +164,25 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
     setNotice(msg);
     setTimeout(() => setNotice(""), 4000);
   };
+
+  const isSourceSaved = useCallback(
+    (cand: { title?: string | null; url?: string | null; doi?: string | null }): boolean => {
+      const saved = data?.sources || [];
+      if (saved.length === 0) return false;
+      const candDoi = normalizeDoiKey(cand.doi);
+      const candUrl = normalizeUrlKey(cand.url);
+      const candTitle = normalizeTitleKey(cand.title);
+      return saved.some((s) => {
+        if (candDoi && normalizeDoiKey(s.doi) === candDoi) return true;
+        if (candUrl && normalizeUrlKey(s.url) === candUrl) return true;
+        if (!candUrl && !candDoi && candTitle && normalizeTitleKey(s.title) === candTitle) {
+          return true;
+        }
+        return false;
+      });
+    },
+    [data?.sources]
+  );
 
   const handleAsk = async (e?: React.FormEvent, overrideQ?: string) => {
     e?.preventDefault();
@@ -179,8 +226,21 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
   };
 
   const handleSaveCandidateSource = async (cand: WebCandidate) => {
+    const key = getCandidateKey(cand);
+    if (savingCandidateKeys[key]) return;
+    if (isSourceSaved(cand)) {
+      showTempNotice(`Already saved: ${cand.title}`);
+      return;
+    }
+
+    setError("");
+    setSavingCandidateKeys((prev) => ({ ...prev, [key]: true }));
     try {
-      const res = await workspaceRequest<{ source: ResearchSource }>("research", {
+      const res = await workspaceRequest<{
+        source: ResearchSource;
+        project?: ResearchProject;
+        deduplicated?: boolean;
+      }>("research", {
         method: "POST",
         body: {
           action: "add_source",
@@ -196,12 +256,29 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
           credibility: cand.credibility || "web",
         },
       });
-      setData((prev) =>
-        prev ? { ...prev, sources: [res.source, ...prev.sources] } : prev
+      setData((prev) => {
+        if (!prev) return prev;
+        const withoutDup = prev.sources.filter((s) => s.id !== res.source.id);
+        const nextSources = [res.source, ...withoutDup];
+        return {
+          ...prev,
+          project: res.project || { ...prev.project, sourceCount: nextSources.length },
+          sources: nextSources,
+        };
+      });
+      showTempNotice(
+        res.deduplicated
+          ? `Already in project sources: ${res.source.title}`
+          : `Saved source: ${res.source.title}`
       );
-      showTempNotice(`Saved source: ${res.source.title}`);
     } catch (err: any) {
       setError(err?.message || "Could not save source.");
+    } finally {
+      setSavingCandidateKeys((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
     }
   };
 
@@ -253,9 +330,18 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
   const handleAddManualSource = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!srcTitle.trim() || savingSource) return;
+    if (isSourceSaved({ title: srcTitle.trim(), url: srcUrl.trim() || null })) {
+      setError("This source is already saved in the project.");
+      return;
+    }
     setSavingSource(true);
+    setError("");
     try {
-      const res = await workspaceRequest<{ source: ResearchSource }>("research", {
+      const res = await workspaceRequest<{
+        source: ResearchSource;
+        project?: ResearchProject;
+        deduplicated?: boolean;
+      }>("research", {
         method: "POST",
         body: {
           action: "add_source",
@@ -268,16 +354,27 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
           snippet: srcSnippet.trim(),
         },
       });
-      setData((prev) =>
-        prev ? { ...prev, sources: [res.source, ...prev.sources] } : prev
-      );
+      setData((prev) => {
+        if (!prev) return prev;
+        const withoutDup = prev.sources.filter((s) => s.id !== res.source.id);
+        const nextSources = [res.source, ...withoutDup];
+        return {
+          ...prev,
+          project: res.project || { ...prev.project, sourceCount: nextSources.length },
+          sources: nextSources,
+        };
+      });
       setSrcTitle("");
       setSrcUrl("");
       setSrcAuthors("");
       setSrcPub("");
       setSrcSnippet("");
       setShowAddSource(false);
-      showTempNotice("Source added and linked to Library.");
+      showTempNotice(
+        res.deduplicated
+          ? "Source already exists in project."
+          : "Source added and linked to Library."
+      );
     } catch (err: any) {
       setError(err?.message || "Failed to add source.");
     } finally {
@@ -298,7 +395,9 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
   };
 
   const handleLinkLibraryResource = async (resource: LibraryResource) => {
-    if (!data) return;
+    if (!data || linkingResourceIds[resource.id]) return;
+    setLinkingResourceIds((prev) => ({ ...prev, [resource.id]: true }));
+    setError("");
     try {
       await workspaceRequest("library", {
         method: "POST",
@@ -311,10 +410,16 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
         },
       });
       setLibraryPickerOpen(false);
-      await loadWorkspace();
+      await loadWorkspace({ silent: true });
       showTempNotice(`Linked "${resource.title}" without duplicating files.`);
     } catch (err: any) {
       setError(err?.message || "Failed to link Library resource.");
+    } finally {
+      setLinkingResourceIds((prev) => {
+        const next = { ...prev };
+        delete next[resource.id];
+        return next;
+      });
     }
   };
 
@@ -351,7 +456,7 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
           projectName: data.project.name,
         },
       });
-      await loadWorkspace();
+      await loadWorkspace({ silent: true });
       showTempNotice(`Uploaded & linked "${file.name}".`);
     } catch (err: any) {
       setError(err?.message || "Upload failed.");
@@ -361,18 +466,37 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
   };
 
   const handleDeleteSource = async (sourceId: string) => {
+    if (deletingSourceIds[sourceId]) return;
+    setError("");
+    setDeletingSourceIds((prev) => ({ ...prev, [sourceId]: true }));
     try {
-      await workspaceRequest("research", {
+      const res = await workspaceRequest<{
+        ok: boolean;
+        deleted: string;
+        project?: ResearchProject;
+      }>("research", {
         method: "POST",
         body: { action: "delete_source", projectId, sourceId },
       });
-      setData((prev) =>
-        prev
-          ? { ...prev, sources: prev.sources.filter((s) => s.id !== sourceId) }
-          : prev
-      );
+      setData((prev) => {
+        if (!prev) return prev;
+        const nextSources = prev.sources.filter((s) => s.id !== sourceId);
+        return {
+          ...prev,
+          project: res.project || { ...prev.project, sourceCount: nextSources.length },
+          sources: nextSources,
+        };
+      });
+      setNoteSourceIds((prev) => prev.filter((id) => id !== sourceId));
+      showTempNotice("Removed source from project.");
     } catch (err: any) {
       setError(err?.message || "Failed to delete source.");
+    } finally {
+      setDeletingSourceIds((prev) => {
+        const next = { ...prev };
+        delete next[sourceId];
+        return next;
+      });
     }
   };
 
@@ -569,7 +693,7 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
         />
         <div className="ws-scroll">
           <div className="ws-container">
-            <ErrorBanner message={error || "Research project not found."} onRetry={loadWorkspace} />
+            <ErrorBanner message={error || "Research project not found."} onRetry={() => loadWorkspace()} />
           </div>
         </div>
       </div>
@@ -653,24 +777,36 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
         </div>
       </div>
 
+      {error || notice ? (
+        <div
+          style={{
+            padding: "10px 24px 0",
+            background: "var(--bg-base)",
+          }}
+        >
+          <div className="ws-container" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {error ? <ErrorBanner message={error} onRetry={() => loadWorkspace({ silent: true })} /> : null}
+            {notice ? (
+              <div
+                role="status"
+                style={{
+                  padding: "10px 14px",
+                  borderRadius: 8,
+                  background: "var(--green-soft)",
+                  border: "1px solid color-mix(in srgb, var(--green) 35%, transparent)",
+                  color: "var(--green)",
+                  fontSize: 13,
+                }}
+              >
+                {notice}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <div className="ws-scroll">
         <div className="ws-container" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {error ? <ErrorBanner message={error} onRetry={loadWorkspace} /> : null}
-          {notice ? (
-            <div
-              role="status"
-              style={{
-                padding: "10px 14px",
-                borderRadius: 8,
-                background: "var(--green-soft)",
-                border: "1px solid color-mix(in srgb, var(--green) 35%, transparent)",
-                color: "var(--green)",
-                fontSize: 13,
-              }}
-            >
-              {notice}
-            </div>
-          ) : null}
 
           {/* ── TAB 1: RESEARCH AI ── */}
           {activeTab === "investigate" ? (
@@ -817,21 +953,28 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                                   ) : null}
                                 </div>
                                 {!cit.sourceId && cit.url ? (
-                                  <button
-                                    type="button"
-                                    className="ws-btn ws-btn-sm"
-                                    onClick={() =>
-                                      handleSaveCandidateSource({
-                                        title: cit.title,
-                                        url: cit.url!,
-                                        publication: cit.publication,
-                                        authors: cit.authors,
-                                        snippet: cit.snippet || "",
-                                      })
-                                    }
-                                  >
-                                    + Save Source
-                                  </button>
+                                  (() => {
+                                    const citCand: WebCandidate = {
+                                      title: cit.title,
+                                      url: cit.url!,
+                                      publication: cit.publication,
+                                      authors: cit.authors,
+                                      snippet: cit.snippet || "",
+                                    };
+                                    const key = getCandidateKey(citCand);
+                                    const alreadySaved = isSourceSaved(citCand);
+                                    const isSaving = Boolean(savingCandidateKeys[key]);
+                                    return (
+                                      <button
+                                        type="button"
+                                        className={`ws-btn ws-btn-sm ${alreadySaved ? "" : ""}`}
+                                        disabled={alreadySaved || isSaving}
+                                        onClick={() => handleSaveCandidateSource(citCand)}
+                                      >
+                                        {alreadySaved ? "Saved ✓" : isSaving ? "Saving…" : "+ Save Source"}
+                                      </button>
+                                    );
+                                  })()
                                 ) : null}
                               </div>
                             ))}
@@ -886,13 +1029,21 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                             </p>
                           ) : null}
                         </div>
-                        <button
-                          type="button"
-                          className="ws-btn ws-btn-sm"
-                          onClick={() => handleSaveCandidateSource(wc)}
-                        >
-                          + Save
-                        </button>
+                        {(() => {
+                          const key = getCandidateKey(wc);
+                          const alreadySaved = isSourceSaved(wc);
+                          const isSaving = Boolean(savingCandidateKeys[key]);
+                          return (
+                            <button
+                              type="button"
+                              className={`ws-btn ws-btn-sm ${alreadySaved ? "" : "ws-btn-primary"}`}
+                              disabled={alreadySaved || isSaving}
+                              onClick={() => handleSaveCandidateSource(wc)}
+                            >
+                              {alreadySaved ? "Saved ✓" : isSaving ? "Saving…" : "+ Save"}
+                            </button>
+                          );
+                        })()}
                       </div>
                     ))}
                   </div>
@@ -1025,13 +1176,21 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                             </p>
                           ) : null}
                         </div>
-                        <button
-                          type="button"
-                          className="ws-btn ws-btn-sm ws-btn-primary"
-                          onClick={() => handleSaveCandidateSource(res)}
-                        >
-                          Save Source
-                        </button>
+                        {(() => {
+                          const key = getCandidateKey(res);
+                          const alreadySaved = isSourceSaved(res);
+                          const isSaving = Boolean(savingCandidateKeys[key]);
+                          return (
+                            <button
+                              type="button"
+                              className={`ws-btn ws-btn-sm ${alreadySaved ? "" : "ws-btn-primary"}`}
+                              disabled={alreadySaved || isSaving}
+                              onClick={() => handleSaveCandidateSource(res)}
+                            >
+                              {alreadySaved ? "Saved ✓" : isSaving ? "Saving…" : "Save Source"}
+                            </button>
+                          );
+                        })()}
                       </div>
                     ))}
                   </div>
@@ -1147,9 +1306,10 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                       <button
                         type="button"
                         className="ws-btn ws-btn-sm ws-btn-danger"
+                        disabled={Boolean(deletingSourceIds[src.id])}
                         onClick={() => handleDeleteSource(src.id)}
                       >
-                        Remove
+                        {deletingSourceIds[src.id] ? "Removing…" : "Remove"}
                       </button>
                     </div>
                   ))}
@@ -1533,13 +1693,24 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                         {item.resourceType.replace(/_/g, " ")} · {item.folder}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      className="ws-btn ws-btn-sm ws-btn-primary"
-                      onClick={() => handleLinkLibraryResource(item)}
-                    >
-                      Attach
-                    </button>
+                    {(() => {
+                      const alreadyLinked =
+                        sources.some((s) => s.libraryResourceId === item.id) ||
+                        item.linkedProjectRefs.some(
+                          (r) => r.workspace === "research" && r.projectId === projectId
+                        );
+                      const isLinking = Boolean(linkingResourceIds[item.id]);
+                      return (
+                        <button
+                          type="button"
+                          className={`ws-btn ws-btn-sm ${alreadyLinked ? "" : "ws-btn-primary"}`}
+                          disabled={alreadyLinked || isLinking}
+                          onClick={() => handleLinkLibraryResource(item)}
+                        >
+                          {alreadyLinked ? "Linked ✓" : isLinking ? "Attaching…" : "Attach"}
+                        </button>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>

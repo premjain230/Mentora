@@ -434,7 +434,8 @@ async function handleChatPost(req, res, decoded, body) {
     let streamStarted = false;
     let accumulated = "";
     const metaOut = {};
-    const defaultModel = resolveGeminiModel();
+    const defaultModel =
+      typeof resolveGeminiModel === "function" ? resolveGeminiModel() : "gemini-3.8-flash";
 
     const ensureHeaders = () => {
       if (!streamStarted) {

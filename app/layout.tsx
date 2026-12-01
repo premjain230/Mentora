@@ -11,7 +11,7 @@ import {
   SITE_URL,
   STUDY_SITE_URL,
 } from "@/lib/seo";
-import { isStudyHost } from "@/lib/workspace/host";
+import { getRequestHostFromHeaders, isStudyHost } from "@/lib/workspace/host";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -26,13 +26,18 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   let host = "";
   try {
-    host = headers().get("host") || "";
+    host = getRequestHostFromHeaders(headers());
   } catch {}
   const study = isStudyHost(host);
 
   const baseUrl = study ? STUDY_SITE_URL : SITE_URL;
+  const googleToken = study
+    ? process.env.NEXT_PUBLIC_STUDY_GSC_VERIFICATION ||
+      process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+      "googlea0922a137d66d3af"
+    : process.env.NEXT_PUBLIC_GSC_VERIFICATION || "googlea0922a137d66d3af";
   const verification = {
-    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || "googlea0922a137d66d3af",
+    google: googleToken,
     other: {
       ...(process.env.NEXT_PUBLIC_BING_VERIFICATION
         ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION }
@@ -205,7 +210,7 @@ export default function RootLayout({
 }) {
   let host = "";
   try {
-    host = headers().get("host") || "";
+    host = getRequestHostFromHeaders(headers());
   } catch {}
   const study = isStudyHost(host);
 

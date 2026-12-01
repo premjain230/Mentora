@@ -117,7 +117,7 @@ function createInMemoryDb() {
       limit: (n) => ({
         get: async () => {
           const docs = listDirect().slice(0, n);
-          return { docs, size: docs.length, forEach: (cb) => docs.forEach(cb) };
+          return { docs, size: docs.length, empty: docs.length === 0, forEach: (cb) => docs.forEach(cb) };
         },
       }),
       where: (field, op, val) => ({
@@ -126,18 +126,18 @@ function createInMemoryDb() {
             const docs = listDirect()
               .filter((d) => op === "==" && d.data()?.[field] === val)
               .slice(0, n);
-            return { docs, size: docs.length, forEach: (cb) => docs.forEach(cb) };
+            return { docs, size: docs.length, empty: docs.length === 0, forEach: (cb) => docs.forEach(cb) };
           },
         }),
         get: async () => {
           const docs = listDirect().filter((d) => op === "==" && d.data()?.[field] === val);
-          return { docs, size: docs.length, forEach: (cb) => docs.forEach(cb) };
+          return { docs, size: docs.length, empty: docs.length === 0, forEach: (cb) => docs.forEach(cb) };
         },
       }),
       select: () => ({
         get: async () => {
           const docs = listDirect();
-          return { docs, size: docs.length, forEach: (cb) => docs.forEach(cb) };
+          return { docs, size: docs.length, empty: docs.length === 0, forEach: (cb) => docs.forEach(cb) };
         },
       }),
       count: () => ({
@@ -147,7 +147,7 @@ function createInMemoryDb() {
       }),
       get: async () => {
         const docs = listDirect();
-        return { docs, size: docs.length, forEach: (cb) => docs.forEach(cb) };
+        return { docs, size: docs.length, empty: docs.length === 0, forEach: (cb) => docs.forEach(cb) };
       },
     };
 
@@ -190,6 +190,7 @@ function makeMockRes() {
   return {
     statusCode: 200,
     body: null,
+    chunks: [],
     headers,
     setHeader(k, v) {
       headers[k.toLowerCase()] = v;
@@ -203,10 +204,13 @@ function makeMockRes() {
       return this;
     },
     end(payload) {
+      if (payload !== undefined) this.chunks.push(String(payload));
       this.body = payload;
       return this;
     },
-    write() {},
+    write(chunk) {
+      this.chunks.push(String(chunk));
+    },
   };
 }
 
@@ -811,6 +815,245 @@ async function main() {
     const onboardingSrc = fs.readFileSync(path.join(ROOT, "app/onboarding/page.tsx"), "utf8");
     assert(onboardingSrc.includes("getStudyUrl("), "Study onboarding completion should route via getStudyUrl('/home', ...)");
     assert(!onboardingSrc.includes('"/study"'), "Study onboarding must never target deprecated /study route");
+  });
+
+  await test("workspace chat send_stream exports resolveGeminiModel and streams SSE cleanly", async () => {
+    const aiMod = require("./server/_ai");
+    assert.strictEqual(typeof aiMod.resolveGeminiModel, "function", "server/_ai must export resolveGeminiModel");
+    assert(String(aiMod.resolveGeminiModel()).trim().length > 0, "resolveGeminiModel must return non-empty model string");
+
+    const aiServiceMod = require("./server/workspace/ai-service");
+    assert.strictEqual(
+      typeof aiServiceMod.resolveGeminiModel,
+      "function",
+      "server/workspace/ai-service must re-export resolveGeminiModel"
+    );
+
+    const origAiStream = aiMod.aiStream;
+    aiMod.aiStream = async ({ onChunk, metaOut }) => {
+      if (metaOut) {
+        metaOut.provider = "gemini";
+        metaOut.model = aiMod.resolveGeminiModel();
+      }
+      onChunk("Hello ");
+      onChunk("world.");
+    };
+
+    try {
+      for (const key of Object.keys(require.cache)) {
+        if (key.includes(`${path.sep}server${path.sep}workspace${path.sep}`)) {
+          delete require.cache[key];
+        }
+      }
+      const freshRouter = require("./server/workspace/router");
+
+      const createChatRes = makeMockRes();
+      await freshRouter(
+        makeMockReq({
+          method: "POST",
+          headers: { authorization: "Bearer ok" },
+          query: { domain: "chat" },
+          body: { action: "create_chat", title: "Stream Smoke Chat" },
+        }),
+        createChatRes
+      );
+      assert.strictEqual(createChatRes.statusCode, 201);
+      const chatId = createChatRes.body.chat.id;
+
+      const streamRes = makeMockRes();
+      await freshRouter(
+        makeMockReq({
+          method: "POST",
+          headers: { authorization: "Bearer ok" },
+          query: { domain: "chat" },
+          body: { action: "send_stream", chatId, question: "Say hello briefly." },
+        }),
+        streamRes
+      );
+      assert.strictEqual(streamRes.statusCode, 200, "send_stream must not return 500");
+      const rawSse = streamRes.chunks.join("");
+      assert(rawSse.includes('"event":"meta"'), "SSE must emit meta frame");
+      assert(rawSse.includes("Hello "), "SSE must stream delta chunks");
+      assert(rawSse.includes("[DONE]"), "SSE must terminate with [DONE]");
+      assert(rawSse.includes('"provider":"gemini"'), "SSE must emit trailing provider/model metadata");
+      const savedMsgs = await memDb.collection(`users/test_user_1/workspaceChats/${chatId}/messages`).get();
+      assert.strictEqual(savedMsgs.size, 2, "Streaming chat turn must persist user and assistant messages");
+    } finally {
+      aiMod.aiStream = origAiStream;
+      for (const key of Object.keys(require.cache)) {
+        if (key.includes(`${path.sep}server${path.sep}workspace${path.sep}`)) {
+          delete require.cache[key];
+        }
+      }
+    }
+  });
+
+  await test("research add_source deduplicates sources, updates counts immediately, and delete_source unlinks Library refs", async () => {
+    const freshRouter = require("./server/workspace/router");
+
+    const projRes = makeMockRes();
+    await freshRouter(
+      makeMockReq({
+        method: "POST",
+        headers: { authorization: "Bearer ok" },
+        query: { domain: "research" },
+        body: { action: "create_project", name: "Dedup Check Project" },
+      }),
+      projRes
+    );
+    assert.strictEqual(projRes.statusCode, 201);
+    const projectId = projRes.body.project.id;
+
+    // Create a Library resource and attach it via add_source
+    const libRes = makeMockRes();
+    await freshRouter(
+      makeMockReq({
+        method: "POST",
+        headers: { authorization: "Bearer ok" },
+        query: { domain: "library" },
+        body: {
+          action: "create_resource",
+          title: "Attention Is All You Need",
+          resourceType: "link",
+          url: "https://arxiv.org/abs/1706.03762",
+        },
+      }),
+      libRes
+    );
+    assert.strictEqual(libRes.statusCode, 201);
+    const libId = libRes.body.resource.id;
+
+    // First save -> created (201), deduplicated: false, sourceCount: 1
+    const add1 = makeMockRes();
+    await freshRouter(
+      makeMockReq({
+        method: "POST",
+        headers: { authorization: "Bearer ok" },
+        query: { domain: "research" },
+        body: {
+          action: "add_source",
+          projectId,
+          title: "Attention Is All You Need",
+          type: "paper",
+          url: "https://arxiv.org/abs/1706.03762/",
+          doi: "10.48550/arXiv.1706.03762",
+          libraryResourceId: libId,
+        },
+      }),
+      add1
+    );
+    assert.strictEqual(add1.statusCode, 201);
+    assert.strictEqual(add1.body.deduplicated, false);
+    assert.strictEqual(add1.body.project.sourceCount, 1);
+
+    // Also link library resource metadata so delete_source can unlink it
+    await memDb.doc(`users/test_user_1/libraryResources/${libId}`).update({
+      linkedProjectRefs: [{ workspace: "research", projectId, projectName: "Dedup Check Project" }],
+    });
+
+    // Second save with trailing-slash / case URL variation -> 200 deduplicated: true, still 1 source
+    const add2 = makeMockRes();
+    await freshRouter(
+      makeMockReq({
+        method: "POST",
+        headers: { authorization: "Bearer ok" },
+        query: { domain: "research" },
+        body: {
+          action: "add_source",
+          projectId,
+          title: "Attention Is All You Need",
+          type: "paper",
+          url: "HTTPS://ARXIV.ORG/abs/1706.03762",
+        },
+      }),
+      add2
+    );
+    assert.strictEqual(add2.statusCode, 200);
+    assert.strictEqual(add2.body.deduplicated, true);
+    assert.strictEqual(add2.body.source.id, add1.body.source.id);
+    assert.strictEqual(add2.body.project.sourceCount, 1);
+
+    // Third save matching DOI -> 200 deduplicated: true
+    const add3 = makeMockRes();
+    await freshRouter(
+      makeMockReq({
+        method: "POST",
+        headers: { authorization: "Bearer ok" },
+        query: { domain: "research" },
+        body: {
+          action: "add_source",
+          projectId,
+          title: "Duplicate by DOI",
+          type: "paper",
+          doi: "https://doi.org/10.48550/ARXIV.1706.03762",
+        },
+      }),
+      add3
+    );
+    assert.strictEqual(add3.statusCode, 200);
+    assert.strictEqual(add3.body.deduplicated, true);
+
+    // Delete source -> returns updated project with sourceCount: 0 and unlinks Library resource
+    const delRes = makeMockRes();
+    await freshRouter(
+      makeMockReq({
+        method: "POST",
+        headers: { authorization: "Bearer ok" },
+        query: { domain: "research" },
+        body: {
+          action: "delete_source",
+          projectId,
+          sourceId: add1.body.source.id,
+        },
+      }),
+      delRes
+    );
+    assert.strictEqual(delRes.statusCode, 200);
+    assert.strictEqual(delRes.body.project.sourceCount, 0);
+
+    const libAfterDel = await memDb.doc(`users/test_user_1/libraryResources/${libId}`).get();
+    assert.strictEqual(
+      (libAfterDel.data().linkedProjectRefs || []).length,
+      0,
+      "delete_source must clean linkedProjectRefs when no remaining source links it"
+    );
+
+    const researchViewSrc = fs.readFileSync(
+      path.join(ROOT, "components/workspace/ResearchWorkspaceView.tsx"),
+      "utf8"
+    );
+    assert(researchViewSrc.includes("savingCandidateKeys"), "Research UI must track per-item saving locks");
+    assert(researchViewSrc.includes("deletingSourceIds"), "Research UI must track per-item removal locks");
+    assert(researchViewSrc.includes("isSourceSaved"), "Research UI must guard candidate buttons against duplicate saves");
+  });
+
+  await test("Study SEO curriculum hierarchy, dedicated sitemap, and robots separation", async () => {
+    const requiredCurriculumRoutes = [
+      "lib/learning/curriculum/catalog-utils.ts",
+      "app/curriculum/page.tsx",
+      "app/curriculum/[country]/page.tsx",
+      "app/curriculum/[country]/[track]/page.tsx",
+      "app/curriculum/[country]/[track]/[subject]/page.tsx",
+    ];
+    for (const rel of requiredCurriculumRoutes) {
+      assert(fs.existsSync(path.join(ROOT, rel)), `Missing curriculum SEO file: ${rel}`);
+    }
+
+    const sitemapSrc = fs.readFileSync(path.join(ROOT, "app/sitemap.ts"), "utf8");
+    const robotsSrc = fs.readFileSync(path.join(ROOT, "app/robots.ts"), "utf8");
+    const trackPageSrc = fs.readFileSync(
+      path.join(ROOT, "app/curriculum/[country]/[track]/page.tsx"),
+      "utf8"
+    );
+
+    assert(sitemapSrc.includes("STUDY_SITE_URL"), "sitemap.ts must emit Study subdomain URLs");
+    assert(sitemapSrc.includes("/curriculum/"), "sitemap.ts must include public country/track/subject URLs");
+    assert(!sitemapSrc.includes("/learning-hub"), "sitemap.ts must exclude auth-gated /learning-hub");
+    assert(!sitemapSrc.includes("/arena"), "sitemap.ts must exclude auth-gated /arena");
+    assert(robotsSrc.includes("`${STUDY_SITE_URL}/sitemap.xml`"), "robots.ts must point Study bots to Study sitemap");
+    assert(robotsSrc.includes('"/learning-hub"'), "robots.ts must disallow auth-gated /learning-hub");
+    assert(trackPageSrc.includes('"@context": "https://schema.org"'), "Curriculum track JSON-LD must include @context");
+    assert(trackPageSrc.includes('variant="study"'), "Curriculum track page must render Study navigation/footer");
   });
 
   // Restore _admin cache cleanly

@@ -9,6 +9,7 @@ export const metadata: Metadata = constructStudyMetadata({
   description:
     "Master concepts across 15+ global curricula with the Learning Allied Study AI Learning Hub. Interactive concept roadmaps, step-by-step Socratic breakdowns, and adaptive practice.",
   path: "/learning-hub",
+  noIndex: true,
 });
 
 const JSON_LD = {

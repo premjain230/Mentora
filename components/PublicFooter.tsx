@@ -55,6 +55,7 @@ export function PublicFooter({
             <div>
               <h4 className="footer-col-title">Curricula &amp; Exams</h4>
               <ul className="footer-links">
+                <li><Link href="/curriculum">All Global Curricula</Link></li>
                 <li><Link href="/curriculum/us/us_ap">US: AP &amp; SAT Pathways</Link></li>
                 <li><Link href="/curriculum/gb/gb_gcse">UK: GCSE &amp; A-Levels</Link></li>
                 <li><Link href="/jee-preparation">India: JEE Main &amp; Advanced</Link></li>

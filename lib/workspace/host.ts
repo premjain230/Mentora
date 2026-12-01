@@ -50,8 +50,23 @@ const MAIN_ONLY_PATHS = [
 ];
 
 export function isStudyHost(host?: string | null): boolean {
-  const normalized = String(host || "").toLowerCase().split(":")[0];
+  const normalized = String(host || "").toLowerCase().split(",")[0].trim().split(":")[0];
   return normalized === "study.learningallied.world" || normalized.startsWith("study.");
+}
+
+/**
+ * Resolves the active request hostname from Incoming Headers (Next.js App Router / Edge).
+ * Prefers `x-forwarded-host` (set cleanly per-domain behind Vercel/Cloudflare) over `host`.
+ */
+export function getRequestHostFromHeaders(hdrs: {
+  get(name: string): string | null;
+}): string {
+  const forwarded = hdrs.get("x-forwarded-host");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return (hdrs.get("host") || "").split(",")[0]?.trim() || "";
 }
 
 export function isLocalHost(host?: string | null): boolean {

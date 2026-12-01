@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getMainOrigin,
+  getRequestHostFromHeaders,
   getStudyOrigin,
   isMainOnlyPath,
   isStudyHost,
@@ -23,7 +24,7 @@ import {
  *      learningallied.world.
  */
 export function middleware(req: NextRequest) {
-  const host = req.headers.get("host") || "";
+  const host = getRequestHostFromHeaders(req.headers);
   const studyHost = isStudyHost(host);
   const { pathname, search } = req.nextUrl;
 

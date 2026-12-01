@@ -263,6 +263,12 @@ export default function StudyLandingPage() {
             </div>
 
             <StudyCurriculumExplorer />
+
+            <div style={{ marginTop: 24, display: "flex", justifyContent: "center" }}>
+              <Link href="/curriculum" className="land-btn land-btn-secondary">
+                <span>Browse All 15+ Countries &amp; 38 Curricula →</span>
+              </Link>
+            </div>
           </div>
         </section>
 

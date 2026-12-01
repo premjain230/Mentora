@@ -124,6 +124,20 @@ function serializeMessage(docSnap) {
   };
 }
 
+function normalizeUrlKey(rawUrl) {
+  if (!rawUrl) return "";
+  return String(rawUrl).trim().toLowerCase().replace(/\/+$/, "");
+}
+
+function normalizeDoiKey(rawDoi) {
+  if (!rawDoi) return "";
+  return String(rawDoi).trim().toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
+}
+
+function normalizeTitleKey(rawTitle) {
+  return String(rawTitle || "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
 async function recalculateProjectCounts(projRef) {
   const [srcCount, noteCount, docCount, msgCount] = await Promise.all([
     projRef.collection("sources").count().get(),
@@ -321,13 +335,45 @@ async function handleResearchPost(req, res, decoded, body) {
     const title = clipInline(body.title, 300);
     if (!title) return res.status(400).json({ error: "Source title is required." });
 
-    const sourceId = newId("src");
     const type = VALID_SOURCE_TYPES.has(body.type) ? body.type : "web";
     const url = safeHttpsUrl(body.url);
+    const doi = body.doi ? clipInline(body.doi, 100) : null;
     const snippet = clip(body.snippet || "", 2000);
     const contentExtract = clip(body.contentExtract || "", 24000);
-
     let libraryResourceId = isSafeId(body.libraryResourceId) ? body.libraryResourceId : null;
+
+    // Prevent duplicate sources in the same project (by libraryResourceId, DOI, URL, or normalized title)
+    const urlKey = normalizeUrlKey(url);
+    const doiKey = normalizeDoiKey(doi);
+    const titleKey = normalizeTitleKey(title);
+
+    const existingSourcesSnap = await projRef.collection("sources").get();
+    const duplicateDoc = existingSourcesSnap.docs.find((docSnap) => {
+      const s = docSnap.data() || {};
+      if (libraryResourceId && s.libraryResourceId && s.libraryResourceId === libraryResourceId) {
+        return true;
+      }
+      if (doiKey && normalizeDoiKey(s.doi) === doiKey) {
+        return true;
+      }
+      if (urlKey && normalizeUrlKey(s.url) === urlKey) {
+        return true;
+      }
+      if (!urlKey && !doiKey && titleKey && normalizeTitleKey(s.title) === titleKey) {
+        return true;
+      }
+      return false;
+    });
+
+    if (duplicateDoc) {
+      return res.status(200).json({
+        source: serializeSource(duplicateDoc),
+        project,
+        deduplicated: true,
+      });
+    }
+
+    const sourceId = newId("src");
     if (body.saveToLibrary !== false && !libraryResourceId) {
       const libRes = await upsertLibraryLink(uid, {
         title,
@@ -354,7 +400,7 @@ async function handleResearchPost(req, res, decoded, body) {
       authors: body.authors ? clipInline(body.authors, 200) : null,
       publication: body.publication ? clipInline(body.publication, 200) : null,
       publishedAt: body.publishedAt ? clipInline(body.publishedAt, 40) : null,
-      doi: body.doi ? clipInline(body.doi, 100) : null,
+      doi,
       snippet,
       contentExtract: contentExtract || null,
       libraryResourceId,
@@ -372,16 +418,57 @@ async function handleResearchPost(req, res, decoded, body) {
 
     await projRef.collection("sources").doc(sourceId).set(srcData);
     await recalculateProjectCounts(projRef);
-    const freshSrc = await projRef.collection("sources").doc(sourceId).get();
-    return res.status(201).json({ source: serializeSource(freshSrc) });
+    const [freshSrc, updatedProjSnap] = await Promise.all([
+      projRef.collection("sources").doc(sourceId).get(),
+      projRef.get(),
+    ]);
+    return res.status(201).json({
+      source: serializeSource(freshSrc),
+      project: serializeProject(updatedProjSnap),
+      deduplicated: false,
+    });
   }
 
   if (action === "delete_source") {
     const sourceId = String(body.sourceId || "").trim();
     if (!isSafeId(sourceId)) return res.status(400).json({ error: "Invalid sourceId." });
-    await projRef.collection("sources").doc(sourceId).delete();
+
+    const srcRef = projRef.collection("sources").doc(sourceId);
+    const srcSnap = await srcRef.get();
+    const linkedLibId = srcSnap.exists ? srcSnap.data()?.libraryResourceId : null;
+
+    await srcRef.delete();
+
+    // Unlink project reference from Library resource if no remaining project source references it
+    if (linkedLibId && isSafeId(linkedLibId)) {
+      try {
+        const remaining = await projRef
+          .collection("sources")
+          .where("libraryResourceId", "==", linkedLibId)
+          .limit(1)
+          .get();
+        if (remaining.size === 0) {
+          const libRef = userRoot(uid).collection("libraryResources").doc(linkedLibId);
+          const libSnap = await libRef.get();
+          if (libSnap.exists) {
+            const refs = Array.isArray(libSnap.data()?.linkedProjectRefs)
+              ? libSnap.data().linkedProjectRefs.filter(
+                  (r) => !(r.workspace === "research" && r.projectId === projectId)
+                )
+              : [];
+            await libRef.update({ linkedProjectRefs: refs, updatedAt: serverTs() });
+          }
+        }
+      } catch {}
+    }
+
     await recalculateProjectCounts(projRef);
-    return res.status(200).json({ ok: true, deleted: sourceId });
+    const updatedProjSnap = await projRef.get();
+    return res.status(200).json({
+      ok: true,
+      deleted: sourceId,
+      project: serializeProject(updatedProjSnap),
+    });
   }
 
   if (action === "create_note" || action === "update_note") {

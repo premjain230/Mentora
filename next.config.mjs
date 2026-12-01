@@ -101,6 +101,22 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: '/sitemap.xml',
+        headers: [
+          { key: 'Content-Type', value: 'application/xml; charset=utf-8' },
+          { key: 'Cache-Control', value: 'public, max-age=300, s-maxage=300, must-revalidate' },
+          { key: 'Vary', value: 'Host' },
+        ],
+      },
+      {
+        source: '/robots.txt',
+        headers: [
+          { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
+          { key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=3600, must-revalidate' },
+          { key: 'Vary', value: 'Host' },
+        ],
+      },
+      {
         source: '/admin',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },

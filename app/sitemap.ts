@@ -1,8 +1,13 @@
 import { MetadataRoute } from "next";
 import { headers } from "next/headers";
-import curriculumData from "@/lib/learning/curriculum/global-curriculum.json";
 import { SITE_URL, STUDY_SITE_URL } from "@/lib/seo";
-import { isStudyHost } from "@/lib/workspace/host";
+import { getRequestHostFromHeaders, isStudyHost } from "@/lib/workspace/host";
+import {
+  getAllTracks,
+  getIndexableCountryCodes,
+  isSubjectIndexable,
+  isTrackIndexable,
+} from "@/lib/learning/curriculum/catalog-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +16,10 @@ type Freq = "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "n
 export default function sitemap(): MetadataRoute.Sitemap {
   let host = "";
   try {
-    host = headers().get("host") || "";
+    host = getRequestHostFromHeaders(headers());
   } catch {}
   const study = isStudyHost(host);
-  const now = new Date("2026-11-30");
+  const now = new Date("2026-12-01");
 
   if (study) {
     const studyBase = STUDY_SITE_URL;
@@ -25,8 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: number;
     }[] = [
       { url: `${studyBase}/`, lastModified: now, changeFrequency: "weekly", priority: 1.0 },
-      { url: `${studyBase}/learning-hub`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-      { url: `${studyBase}/arena`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+      { url: `${studyBase}/curriculum`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
       { url: `${studyBase}/jee-preparation`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
       { url: `${studyBase}/neet-preparation`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
       { url: `${studyBase}/cbse-board`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
@@ -44,29 +48,40 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { url: `${studyBase}/learn-smarter-with-ai`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
       { url: `${studyBase}/for-parents`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
       { url: `${studyBase}/child-privacy`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
-      { url: `${studyBase}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-      { url: `${studyBase}/founder`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-      { url: `${studyBase}/privacy-policy`, lastModified: new Date("2026-11-11"), changeFrequency: "monthly", priority: 0.5 },
-      { url: `${studyBase}/terms-of-use`, lastModified: new Date("2026-11-11"), changeFrequency: "monthly", priority: 0.5 },
     ];
 
+    const countryRoutes: MetadataRoute.Sitemap = getIndexableCountryCodes().map((cc) => ({
+      url: `${studyBase}/curriculum/${cc}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    }));
+
     const dynamicCurriculumRoutes: MetadataRoute.Sitemap = [];
-    for (const track of curriculumData.tracks) {
-      const isVerified =
-        track.verificationStatus === "officially_verified" ||
-        track.verificationStatus === "partially_verified";
-      const subjectCount = track.subjects?.length || 0;
-      if (isVerified && subjectCount > 0 && track.countryCode && track.id) {
+    for (const track of getAllTracks()) {
+      if (!isTrackIndexable(track) || !track.countryCode || !track.id) continue;
+      const countryCode = track.countryCode.toLowerCase();
+      const trackId = track.id.toLowerCase();
+
+      dynamicCurriculumRoutes.push({
+        url: `${studyBase}/curriculum/${countryCode}/${trackId}`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.85,
+      });
+
+      for (const subject of track.subjects || []) {
+        if (!subject.id || !isSubjectIndexable(track, subject)) continue;
         dynamicCurriculumRoutes.push({
-          url: `${studyBase}/curriculum/${track.countryCode.toLowerCase()}/${track.id.toLowerCase()}`,
+          url: `${studyBase}/curriculum/${countryCode}/${trackId}/${subject.id.toLowerCase()}`,
           lastModified: now,
           changeFrequency: "weekly",
-          priority: 0.85,
+          priority: 0.8,
         });
       }
     }
 
-    return [...studyRoutes, ...dynamicCurriculumRoutes];
+    return [...studyRoutes, ...countryRoutes, ...dynamicCurriculumRoutes];
   }
 
   const baseUrl = SITE_URL;

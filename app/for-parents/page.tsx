@@ -62,7 +62,7 @@ export default function ForParentsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
-      <PublicNavbar />
+      <PublicNavbar variant="study" />
 
       <main className="how-it-works-page">
         {/* Hero */}
@@ -178,7 +178,7 @@ export default function ForParentsPage() {
         </section>
       </main>
 
-      <PublicFooter />
+      <PublicFooter variant="study" />
     </>
   );
 }
