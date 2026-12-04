@@ -12,6 +12,7 @@
 @import "../css/legal.css";
 @import "../css/seo.css";
 @import "../css/workspace.css";
+@import "../css/skills.css";
 
 /* Public & marketing theme tokens (--la-*) and Next.js layout utilities */
 :root {

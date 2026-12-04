@@ -33,10 +33,10 @@ const AUDIENCES = [
     href: "/chat",
   },
   {
-    tag: "04 · Independent Learners",
-    title: "Explore Any Subject Beyond Classrooms",
-    desc: "Master technical topics, policy frameworks, history, languages, or engineering systems at your own pace with persistent context across sessions.",
-    href: "/library",
+    tag: "04 · Builders & Skill Learners",
+    title: "Practice Real Skills & Build Projects",
+    desc: "Write and execute HTML, CSS, JavaScript, and Python directly in your browser across 11 skill tracks with an AI Socratic coding mentor.",
+    href: "/skills",
   },
 ];
 
@@ -178,24 +178,24 @@ export default function HomePage() {
               </p>
 
               <div className="land-hero-actions">
-                <Link href="/signup" className="land-btn land-btn-primary">
-                  <span>Start Free Workspace</span>
+                <Link href="/skills" className="land-btn land-btn-primary">
+                  <span>Explore Interactive Skills</span>
                   <ArrowIcon />
                 </Link>
-                <a href="#workspace" className="land-btn land-btn-secondary">
-                  <span>Explore Workspace</span>
-                </a>
-                <Link href="/login" className="land-btn land-btn-secondary">
-                  <span>Log in</span>
+                <Link href="/signup" className="land-btn land-btn-secondary">
+                  <span>Start Free Workspace</span>
                 </Link>
+                <a href="#workspace" className="land-btn land-btn-secondary">
+                  <span>See Workspace</span>
+                </a>
               </div>
 
               <div className="land-hero-meta">
-                <span>Research · Planning · Chat · Library</span>
+                <span>Skills · Research · Planning · Chat · Library</span>
+                <i className="dot-sep" aria-hidden="true" />
+                <span>Live Python &amp; Web Code Studio</span>
                 <i className="dot-sep" aria-hidden="true" />
                 <span>Free to start · No card required</span>
-                <i className="dot-sep" aria-hidden="true" />
-                <span>Light &amp; Dark Themes</span>
               </div>
             </div>
           </div>

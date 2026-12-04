@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getAllCategories, SKILL_PATHS, isSkillPathIndexable } from "@/lib/skills/catalog";
 
 const INDEXNOW_KEY = "d7e891c94b7e4f169cb4812f8649ab01";
 const HOST = "www.learningallied.world";
@@ -6,22 +7,14 @@ const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
 
 const ALL_PUBLIC_URLS = [
   `https://${HOST}/`,
-  `https://${HOST}/best-ai-study-tools`,
-  `https://${HOST}/best-study-tools`,
-  `https://${HOST}/learning-allied-vs-chatgpt`,
-  `https://${HOST}/ai-study-tools-india`,
-  `https://${HOST}/jee-preparation`,
-  `https://${HOST}/neet-preparation`,
-  `https://${HOST}/cbse-board`,
-  `https://${HOST}/maharashtra-board`,
-  `https://${HOST}/best-jee-preparation-tools`,
-  `https://${HOST}/best-neet-preparation-tools`,
-  `https://${HOST}/study-tools-cbse`,
-  `https://${HOST}/study-tools-maharashtra-board`,
-  `https://${HOST}/ai-study-assistant`,
-  `https://${HOST}/best-ai-learning-platforms`,
-  `https://${HOST}/learn-smarter-with-ai`,
+  `https://${HOST}/skills`,
+  ...getAllCategories().map((cat) => `https://${HOST}/skills/${cat.slug}`),
+  ...SKILL_PATHS.filter(isSkillPathIndexable).flatMap((p) => [
+    `https://${HOST}/skills/${p.categoryId}/${p.slug}`,
+    ...p.lessons.map((l) => `https://${HOST}/skills/${p.categoryId}/${p.slug}/${l.slug}`),
+  ]),
   `https://${HOST}/how-it-works`,
+  `https://${HOST}/how-our-ai-works`,
   `https://${HOST}/blog`,
   `https://${HOST}/blog/how-to-make-a-jee-study-plan`,
   `https://${HOST}/blog/how-to-study-smarter-using-ai`,

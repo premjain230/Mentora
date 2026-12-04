@@ -8,6 +8,13 @@ import {
   isSubjectIndexable,
   isTrackIndexable,
 } from "@/lib/learning/curriculum/catalog-utils";
+import {
+  getAllCategories,
+  SKILL_PATHS,
+  isSkillCategoryIndexable,
+  isSkillLessonIndexable,
+  isSkillPathIndexable,
+} from "@/lib/skills/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -85,8 +92,40 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
 
   const baseUrl = SITE_URL;
+  const skillCategories = getAllCategories()
+    .filter(isSkillCategoryIndexable)
+    .map((cat) => ({
+      url: `${baseUrl}/skills/${cat.slug}`,
+      lastModified: new Date(cat.updatedAt),
+      changeFrequency: "weekly" as Freq,
+      priority: 0.9,
+    }));
+
+  const skillPathEntries: MetadataRoute.Sitemap = [];
+  for (const skillPath of SKILL_PATHS) {
+    if (!isSkillPathIndexable(skillPath)) continue;
+    skillPathEntries.push({
+      url: `${baseUrl}/skills/${skillPath.categoryId}/${skillPath.slug}`,
+      lastModified: new Date(skillPath.updatedAt),
+      changeFrequency: "weekly",
+      priority: 0.88,
+    });
+    for (const lesson of skillPath.lessons) {
+      if (!isSkillLessonIndexable(lesson)) continue;
+      skillPathEntries.push({
+        url: `${baseUrl}/skills/${skillPath.categoryId}/${skillPath.slug}/${lesson.slug}`,
+        lastModified: new Date(lesson.updatedAt),
+        changeFrequency: "weekly",
+        priority: 0.82,
+      });
+    }
+  }
+
   return [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "weekly", priority: 1.0 },
+    { url: `${baseUrl}/skills`, lastModified: new Date("2026-12-03"), changeFrequency: "weekly", priority: 0.95 },
+    ...skillCategories,
+    ...skillPathEntries,
     { url: `${baseUrl}/how-it-works`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: `${baseUrl}/how-our-ai-works`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: `${baseUrl}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },

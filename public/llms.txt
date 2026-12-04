@@ -12,6 +12,7 @@ Learning Allied (https://www.learningallied.world) is a universal AI workspace d
 Learning Allied Study (https://study.learningallied.world) is our dedicated academic learning product hosted on its own subdomain with Learning Hub, Concept Mastery Arena, Socratic AI Tutor, Study Planner, Adaptive Quizzes, and Spaced Review across 15+ countries and curricula.
 
 ## Main Workspace Pillars (www.learningallied.world)
+- **Skills Learning & Building Platform**: https://www.learningallied.world/skills — Interactive skill tracks across 11 categories (Programming & Software Development, AI & ML, Data Science, Cybersecurity, AI Productivity & Prompt Engineering, No-Code & Automation, UI/UX Design, Graphic Design, Video & Content, Digital Marketing & SEO, Business & Entrepreneurship) featuring live browser Code Studio (HTML/CSS/JS + Pyodide Python) and a Socratic AI coding mentor.
 - **Research Workspace**: Dedicated research projects with custom project instructions, verified academic & web source search, notes, reports, and retrieval-driven project memory.
 - **Planning Workspace**: Roadmaps, Goal Plans, Schedules, Project Plans, Strategies, and Task Plans with phases, milestones, tasks, and review-before-apply AI adjustments.
 - **General AI Chat**: Independent streaming conversations with document context and conversion into Research or Planning projects.

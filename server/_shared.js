@@ -65,11 +65,18 @@ function rateLimit(req, res, { name = "default", limit = 10 } = {}) {
   return true;
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, { maxBytes = 1024 * 1024 } = {}) {
   if (req && req.body && typeof req.body === "object") {
+    const approxBytes = Buffer.byteLength(JSON.stringify(req.body), "utf8");
+    if (approxBytes > maxBytes) {
+      return Promise.reject(Object.assign(new Error("Request payload too large."), { statusCode: 413 }));
+    }
     return Promise.resolve(req.body);
   }
   if (req && typeof req.body === "string") {
+    if (Buffer.byteLength(req.body, "utf8") > maxBytes) {
+      return Promise.reject(Object.assign(new Error("Request payload too large."), { statusCode: 413 }));
+    }
     try {
       return Promise.resolve(JSON.parse(req.body));
     } catch (e) {
@@ -78,8 +85,20 @@ function readJsonBody(req) {
   }
   return new Promise((resolve, reject) => {
     let body = "";
-    req.on("data", (chunk) => { body += chunk; });
+    let totalBytes = 0;
+    let aborted = false;
+    req.on("data", (chunk) => {
+      if (aborted) return;
+      totalBytes += Buffer.byteLength(chunk);
+      if (totalBytes > maxBytes) {
+        aborted = true;
+        reject(Object.assign(new Error("Request payload too large."), { statusCode: 413 }));
+        return;
+      }
+      body += chunk;
+    });
     req.on("end", () => {
+      if (aborted) return;
       if (!body.trim()) return resolve({});
       try {
         resolve(JSON.parse(body));
@@ -87,7 +106,9 @@ function readJsonBody(req) {
         reject(Object.assign(new Error("Invalid JSON body."), { statusCode: 400 }));
       }
     });
-    req.on("error", reject);
+    req.on("error", (err) => {
+      if (!aborted) reject(err);
+    });
   });
 }
 

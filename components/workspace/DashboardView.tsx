@@ -28,6 +28,16 @@ interface DashboardData {
   recentChats: WorkspaceChat[];
   recentLibrary: LibraryResource[];
   recentActivity: WorkspaceActivityItem[];
+  recentSkillProjects?: Array<{
+    id: string;
+    title: string;
+    runtimeType: string;
+    updatedAt: string | null;
+  }>;
+  skillsSummary?: {
+    completedLessonsCount: number;
+    activeProjectsCount: number;
+  };
   profile: {
     displayName: string | null;
     occupationRole: string | null;
@@ -230,6 +240,26 @@ export function DashboardView() {
                     : "Dedicated education product at study.learningallied.world."}
                 </p>
               </a>
+            </div>
+          </section>
+
+          <section aria-label="Skills Learning">
+            <div className="ws-panel" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 18px" }}>
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                  <strong style={{ fontSize: 14 }}>Skills &amp; Code Studio</strong>
+                  <span className="ws-pill ws-pill-accent">
+                    {data?.skillsSummary?.completedLessonsCount ?? 0} lessons completed
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)" }}>
+                  Practice HTML, CSS, JavaScript, and Python interactively with live browser execution and your AI Coding Mentor.
+                </p>
+              </div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <Link href="/skills" className="ws-btn">Browse 11 Skill Tracks</Link>
+                <Link href="/skills/studio" className="ws-btn ws-btn-accent">Open Code Studio →</Link>
+              </div>
             </div>
           </section>
 

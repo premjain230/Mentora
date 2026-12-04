@@ -1,0 +1,106 @@
+{
+  "programming": {
+    "web-development": [
+      "web-html-structure",
+      "web-links-lists",
+      "web-forms-accessibility",
+      "web-box-model",
+      "web-flexbox-layout",
+      "web-responsive-grid",
+      "web-js-dom",
+      "web-js-events",
+      "web-capstone-tracker"
+    ],
+    "python": [
+      "py-variables-types",
+      "py-strings-formatting",
+      "py-conditions",
+      "py-for-loops",
+      "py-while-loops",
+      "py-functions",
+      "py-lists",
+      "py-dictionaries",
+      "py-capstone-analyzer"
+    ]
+  },
+  "artificial-intelligence": {
+    "ai-ml-engineering": [
+      "ai-tokens",
+      "ai-cosine",
+      "ai-regression",
+      "ai-rag"
+    ]
+  },
+  "data-science": {
+    "data-analytics-python": [
+      "ds-csv-clean",
+      "ds-groupby",
+      "ds-joins",
+      "ds-outliers"
+    ]
+  },
+  "cybersecurity": {
+    "defensive-cybersecurity": [
+      "sec-xss-escape",
+      "sec-safe-url",
+      "sec-password-policy",
+      "sec-log-triage"
+    ]
+  },
+  "ai-productivity": {
+    "prompt-engineering-lab": [
+      "aip-prompt-builder",
+      "aip-json-schema",
+      "aip-few-shot",
+      "aip-citation-audit"
+    ]
+  },
+  "no-code-automation": {
+    "workflow-automation-lab": [
+      "nc-webhook-map",
+      "nc-router",
+      "nc-guardrails",
+      "nc-digest"
+    ]
+  },
+  "ui-ux-design": {
+    "ui-ux-design-systems": [
+      "ux-tokens",
+      "ux-contrast",
+      "ux-pricing",
+      "ux-a11y-modal"
+    ]
+  },
+  "graphic-design": {
+    "graphic-design-svg-studio": [
+      "gd-svg-grid",
+      "gd-palettes",
+      "gd-poster",
+      "gd-customizer"
+    ]
+  },
+  "video-editing": {
+    "video-storyboarding-motion": [
+      "vid-storyboard",
+      "vid-captions",
+      "vid-keyframes",
+      "vid-pacing"
+    ]
+  },
+  "digital-marketing": {
+    "seo-growth-analytics": [
+      "mkt-serp",
+      "mkt-heading-seo",
+      "mkt-utm",
+      "mkt-funnel"
+    ]
+  },
+  "business-entrepreneurship": {
+    "startup-strategy-economics": [
+      "biz-cac-ltv",
+      "biz-margin",
+      "biz-runway",
+      "biz-cohort"
+    ]
+  }
+}

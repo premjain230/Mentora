@@ -47,6 +47,7 @@ const MAIN_ONLY_PATHS = [
   "/research",
   "/planning",
   "/library",
+  "/skills",
 ];
 
 export function isStudyHost(host?: string | null): boolean {

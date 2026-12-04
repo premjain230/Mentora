@@ -36,6 +36,11 @@ const learningAlliedNavItems = [
     activeIcon: Icons.shield_rounded,
     label: 'Arena',
   ),
+  LearningAlliedNavItem(
+    icon: Icons.auto_awesome_outlined,
+    activeIcon: Icons.auto_awesome_rounded,
+    label: 'Skills',
+  ),
 ];
 
 /// Floating Liquid Glass navigation bar with real backdrop blur, specular

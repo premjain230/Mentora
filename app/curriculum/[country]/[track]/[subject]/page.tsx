@@ -342,6 +342,39 @@ export default function CurriculumSubjectPage({ params }: SubjectPageProps) {
                 </div>
               </div>
             )}
+
+            <div
+              style={{
+                marginTop: "36px",
+                padding: "22px 24px",
+                borderRadius: "16px",
+                background: "var(--bg-card)",
+                border: "1px solid var(--border)",
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--accent)", marginBottom: 6 }}>
+                  Hands-On Practice · Learning Allied Skills
+                </div>
+                <h2 style={{ fontSize: "1.2rem", margin: "0 0 6px", color: "var(--text-primary)" }}>
+                  Turn {subject.name} theory into practical coding &amp; AI skills
+                </h2>
+                <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--text-secondary)", maxWidth: 560 }}>
+                  Explore interactive Python, Web Development, Data Science, and AI labs with a Socratic AI mentor on learningallied.world/skills.
+                </p>
+              </div>
+              <a
+                href="https://www.learningallied.world/skills"
+                className="btn btn-secondary"
+              >
+                Explore Practical Skills ↗
+              </a>
+            </div>
           </div>
         </section>
       </main>

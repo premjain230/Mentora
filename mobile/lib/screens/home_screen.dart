@@ -466,6 +466,49 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ],
                               ),
 
+                              const SizedBox(height: LATokens.space3),
+                              LACard(
+                                onTap: () => widget.onNavigateTab(4),
+                                padding: const EdgeInsets.all(LATokens.space3),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 38,
+                                      height: 38,
+                                      decoration: BoxDecoration(
+                                        color: c.accentSoft,
+                                        borderRadius: BorderRadius.circular(LATokens.radiusMd),
+                                      ),
+                                      child: Icon(Icons.auto_awesome_outlined, color: c.accent),
+                                    ),
+                                    const SizedBox(width: LATokens.space3),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Learning Allied Skills',
+                                            style: TextStyle(
+                                              fontSize: LATokens.fsBase,
+                                              fontWeight: FontWeight.w600,
+                                              color: c.text,
+                                            ),
+                                          ),
+                                          Text(
+                                            '11 practical tracks · AI Mentor & Portfolio',
+                                            style: TextStyle(
+                                              fontSize: LATokens.fsXs,
+                                              color: c.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(Icons.chevron_right_rounded, color: c.textMuted),
+                                  ],
+                                ),
+                              ),
+
                               const SizedBox(height: LATokens.space5),
 
                               SectionHeader(

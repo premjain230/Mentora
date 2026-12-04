@@ -74,9 +74,9 @@ export function PublicNavbar({
             </nav>
           ) : (
             <nav className="nav-links" aria-label="Primary">
+              <Link href="/skills" className="nav-link" aria-current={pathname?.startsWith("/skills") ? "page" : undefined}>Skills</Link>
               <Link href="/#workspace" className="nav-link">Workspace</Link>
               <Link href="/#audiences" className="nav-link">Who It&apos;s For</Link>
-              <Link href="/#workflow" className="nav-link">Workflow</Link>
               <Link href="/how-it-works" className="nav-link" aria-current={pathname === "/how-it-works" ? "page" : undefined}>How It Works</Link>
               <Link href="/about" className="nav-link" aria-current={pathname === "/about" ? "page" : undefined}>About</Link>
               <a href={studyOrigin} className="nav-link">Study ↗</a>
@@ -139,12 +139,17 @@ export function PublicNavbar({
             <Link href="/best-ai-study-tools" onClick={() => setMobileMenuOpen(false)}>Best AI Study Tools</Link>
             <Link href="/for-parents" onClick={() => setMobileMenuOpen(false)}>For Parents &amp; Guardians</Link>
             <div className="mnav-label">Ecosystem</div>
+            <a href={`${mainOrigin}/skills`} onClick={() => setMobileMenuOpen(false)}>Practical Skills &amp; Code Studio ↗</a>
             <a href={mainOrigin} onClick={() => setMobileMenuOpen(false)}>Main AI Workspace ↗</a>
             <Link href="/signup" className="mnav-cta" onClick={() => setMobileMenuOpen(false)}>Start learning free</Link>
             <Link href="/login" className="mnav-ghost" onClick={() => setMobileMenuOpen(false)}>Log in</Link>
           </nav>
         ) : (
           <nav className="mnav-links">
+            <div className="mnav-label">Skills &amp; Interactive Labs</div>
+            <Link href="/skills" onClick={() => setMobileMenuOpen(false)}>Skills Hub (11 Categories)</Link>
+            <Link href="/skills/programming/web-development" onClick={() => setMobileMenuOpen(false)}>Web Dev (HTML/CSS/JS)</Link>
+            <Link href="/skills/programming/python" onClick={() => setMobileMenuOpen(false)}>Python Fundamentals</Link>
             <div className="mnav-label">Universal Workspace</div>
             <Link href="/#workspace" onClick={() => setMobileMenuOpen(false)}>Research, Planning, Chat &amp; Library</Link>
             <Link href="/#audiences" onClick={() => setMobileMenuOpen(false)}>Who Uses Learning Allied</Link>

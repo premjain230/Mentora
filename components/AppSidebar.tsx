@@ -48,10 +48,16 @@ export function AppSidebar() {
   const displayName =
     userData?.displayName ||
     user?.displayName ||
-    (user?.email ? user.email.split("@")[0] : "Member");
+    (user?.email ? user.email.split("@")[0] : user ? "Member" : "Guest");
 
-  const avatarInitial = (displayName.charAt(0) || "M").toUpperCase();
-  const planLabel = loading ? "" : isPro ? "Pro Member" : "Free Plan";
+  const avatarInitial = (displayName.charAt(0) || "G").toUpperCase();
+  const planLabel = loading
+    ? ""
+    : user
+    ? isPro
+      ? "Pro Member"
+      : "Free Plan"
+    : "Sign in to save";
 
   const studyHomeHref = getStudyUrl("/home", host);
   const studyTutorHref = getStudyUrl("/tutor", host);
@@ -191,6 +197,22 @@ export function AppSidebar() {
                   </svg>
                 </span>
                 <span className="nav-text">Dashboard</span>
+              </Link>
+
+              <Link
+                href="/skills"
+                data-nav="skills"
+                className={`nav-item ${isActivePath(pathname, "/skills") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m8 7-5 5 5 5" />
+                    <path d="m16 7 5 5-5 5" />
+                    <path d="m14 4-4 16" />
+                  </svg>
+                </span>
+                <span className="nav-text">Skills</span>
+                <span className="nav-badge">Lab</span>
               </Link>
 
               <Link
@@ -392,6 +414,16 @@ export function AppSidebar() {
                 <span>Main Platform</span>
               </div>
 
+              <a href={getWorkspaceUrl("/skills", host)} className="nav-item">
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m8 7-5 5 5 5" />
+                    <path d="m16 7 5 5-5 5" />
+                  </svg>
+                </span>
+                <span className="nav-text">Practical Skills ↗</span>
+              </a>
+
               <a href={workspaceHomeHref} className="nav-item">
                 <span className="nav-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -482,30 +514,55 @@ export function AppSidebar() {
                 {planLabel}
               </div>
             </div>
-            <button
-              className="signout-btn"
-              id="signOutBtn"
-              type="button"
-              aria-label="Sign out"
-              onClick={signOut}
-              title="Sign out"
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+            {user ? (
+              <button
+                className="signout-btn"
+                id="signOutBtn"
+                type="button"
+                aria-label="Sign out"
+                onClick={signOut}
+                title="Sign out"
               >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-            </button>
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                className="signout-btn"
+                aria-label="Log in"
+                title="Log in"
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+              </Link>
+            )}
           </div>
         </div>
       </aside>
@@ -519,6 +576,12 @@ export function AppSidebar() {
               className={`ws-mobile-nav-item ${isActivePath(pathname, "/home") ? "active" : ""}`}
             >
               <span>Dashboard</span>
+            </Link>
+            <Link
+              href="/skills"
+              className={`ws-mobile-nav-item ${isActivePath(pathname, "/skills") ? "active" : ""}`}
+            >
+              <span>Skills</span>
             </Link>
             <Link
               href="/research"
@@ -537,12 +600,6 @@ export function AppSidebar() {
               className={`ws-mobile-nav-item ${isActivePath(pathname, "/chat") ? "active" : ""}`}
             >
               <span>Chat</span>
-            </Link>
-            <Link
-              href="/library"
-              className={`ws-mobile-nav-item ${isActivePath(pathname, "/library") ? "active" : ""}`}
-            >
-              <span>Library</span>
             </Link>
           </>
         ) : (

@@ -9,6 +9,7 @@ import 'screens/home_screen.dart';
 import 'screens/learning_hub_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/skills_screen.dart';
 import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
 import 'theme/app_theme.dart';
@@ -127,6 +128,7 @@ class _LearningAlliedShellState extends State<LearningAlliedShell> {
       const LearningHubScreen(),
       const ChatScreen(),
       const ArenaLandingScreen(),
+      const SkillsScreen(),
     ];
 
     return PopScope(

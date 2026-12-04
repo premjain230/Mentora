@@ -448,6 +448,64 @@ async function main() {
         })
       );
     });
+
+    await test("SECURITY: skillProgress and skillProjects are owner-read-only (server-authoritative writes)", async () => {
+      await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        const adminDb = ctx.firestore();
+        await setDoc(doc(adminDb, "users/alice/skillProgress/python"), {
+          uid: "alice",
+          categoryId: "programming",
+          pathId: "python",
+          completedLessonIds: ["py-variables-types"],
+          xp: 25,
+        });
+        await setDoc(doc(adminDb, "users/alice/skillProjects/p1"), {
+          uid: "alice",
+          title: "My Python Script",
+          runtimeType: "python",
+          status: "active",
+          isPublicPortfolio: false,
+          totalBytes: 120,
+        });
+        await setDoc(doc(adminDb, "users/alice/skillProjects/p1/files/f1"), {
+          uid: "alice",
+          path: "main.py",
+          content: "print('hi')",
+        });
+      });
+
+      await assertSucceeds(getDoc(doc(alice, "users/alice/skillProgress/python")));
+      await assertFails(getDoc(doc(bob, "users/alice/skillProgress/python")));
+      await assertFails(
+        setDoc(doc(alice, "users/alice/skillProgress/python"), {
+          uid: "alice",
+          xp: 99999,
+          completedLessonIds: ["fake"],
+        })
+      );
+
+      await assertSucceeds(getDoc(doc(alice, "users/alice/skillProjects/p1")));
+      await assertFails(getDoc(doc(bob, "users/alice/skillProjects/p1")));
+      await assertFails(
+        setDoc(doc(alice, "users/alice/skillProjects/p2"), {
+          uid: "alice",
+          title: "Bypass Quota",
+          runtimeType: "web",
+          status: "active",
+          isPublicPortfolio: true,
+        })
+      );
+
+      await assertSucceeds(getDoc(doc(alice, "users/alice/skillProjects/p1/files/f1")));
+      await assertFails(getDoc(doc(bob, "users/alice/skillProjects/p1/files/f1")));
+      await assertFails(
+        setDoc(doc(alice, "users/alice/skillProjects/p1/files/f2"), {
+          uid: "alice",
+          path: "evil.py",
+          content: "print(1)",
+        })
+      );
+    });
   } finally {
     await testEnv.cleanup();
   }

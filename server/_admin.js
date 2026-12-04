@@ -262,6 +262,11 @@ const SERVER_PLAN_LIMITS = {
   pro: { chatLimit: Infinity },
 };
 
+const SKILL_MENTOR_LIMITS = {
+  free: 20,
+  pro: Infinity,
+};
+
 function normalizePlanServer(raw) {
   const p = String(raw || "").trim().toLowerCase();
   if (p === "pro" || p === "premium" || p === "paid" || p === "unlimited" || p === "lifetime") return "pro";
@@ -463,6 +468,7 @@ async function checkAndIncrementChat(uid, decoded) {
         dailyChatCount: previousUsed + 1,
         dailyAnalysisCount: Number(usage.dailyAnalysisCount) || 0,
         plannerUsageMinutes: Number(usage.plannerUsageMinutes) || 0,
+        dailySkillMentorCount: Number(usage.dailySkillMentorCount) || 0,
       },
       { merge: false }
     );
@@ -488,6 +494,109 @@ async function checkAndIncrementChat(uid, decoded) {
   };
 }
 
+/**
+ * Reads today's Skills AI Mentor allowance without consuming a turn.
+ */
+async function getSkillMentorQuota(uid, decoded) {
+  const entitlement = await getVerifiedEntitlement(uid, decoded);
+  const plan = entitlement.plan === "pro" ? "pro" : "free";
+  const baseLimit = SKILL_MENTOR_LIMITS[plan] ?? SKILL_MENTOR_LIMITS.free;
+  const limit =
+    baseLimit === Infinity
+      ? Infinity
+      : baseLimit + entitlement.bonusChats;
+
+  const db = firestore();
+  const today = serverTodayStr();
+  const snap = await db.doc(`usage/${uid}`).get();
+  const data = snap.exists ? snap.data() : {};
+  const usedToday = data && data.date === today ? Number(data.dailySkillMentorCount) || 0 : 0;
+
+  return {
+    plan,
+    usedToday,
+    limitToday: limit === Infinity ? null : limit,
+    remainingToday: limit === Infinity ? null : Math.max(0, limit - usedToday),
+  };
+}
+
+/**
+ * Atomically checks and increments today's Skills AI Mentor usage counter.
+ */
+async function checkAndIncrementSkillMentor(uid, decoded) {
+  const entitlement = await getVerifiedEntitlement(uid, decoded);
+  const plan = entitlement.plan === "pro" ? "pro" : "free";
+  const baseLimit = SKILL_MENTOR_LIMITS[plan] ?? SKILL_MENTOR_LIMITS.free;
+  const limit =
+    baseLimit === Infinity
+      ? Infinity
+      : baseLimit + entitlement.bonusChats;
+
+  const db = firestore();
+  const usageRef = db.doc(`usage/${uid}`);
+  const today = serverTodayStr();
+
+  let previousUsed = 0;
+  let allowed = true;
+
+  await db.runTransaction(async (tx) => {
+    const usageSnap = await tx.get(usageRef);
+    let usage = usageSnap.exists ? usageSnap.data() : {};
+    if (!usage || usage.date !== today) {
+      usage = {
+        date: today,
+        dailyChatCount: 0,
+        dailyAnalysisCount: 0,
+        plannerUsageMinutes: 0,
+        dailySkillMentorCount: 0,
+      };
+    }
+    previousUsed = Number(usage.dailySkillMentorCount) || 0;
+
+    if (limit !== Infinity && previousUsed >= limit) {
+      allowed = false;
+      return;
+    }
+
+    tx.set(
+      usageRef,
+      {
+        date: today,
+        dailyChatCount: Number(usage.dailyChatCount) || 0,
+        dailyAnalysisCount: Number(usage.dailyAnalysisCount) || 0,
+        plannerUsageMinutes: Number(usage.plannerUsageMinutes) || 0,
+        dailySkillMentorCount: previousUsed + 1,
+      },
+      { merge: false }
+    );
+  });
+
+  if (!allowed) {
+    return {
+      allowed: false,
+      status: 429,
+      quota: {
+        plan,
+        usedToday: previousUsed,
+        limitToday: limit === Infinity ? null : limit,
+        remainingToday: 0,
+      },
+      error: `Daily AI Mentor allowance reached (${limit} turns today). Built-in lesson hints & browser code execution remain unlimited, and Pro unlocks unlimited mentor turns.`,
+    };
+  }
+
+  const nextUsed = previousUsed + 1;
+  return {
+    allowed: true,
+    quota: {
+      plan,
+      usedToday: nextUsed,
+      limitToday: limit === Infinity ? null : limit,
+      remainingToday: limit === Infinity ? null : Math.max(0, limit - nextUsed),
+    },
+  };
+}
+
 module.exports = {
   adminSdk,
   firestore,
@@ -500,6 +609,8 @@ module.exports = {
   streamDocs,
   MIN_SAMPLE,
   checkAndIncrementChat,
+  getSkillMentorQuota,
+  checkAndIncrementSkillMentor,
   getVerifiedEntitlement,
   resolveEntitlement,
   entitlementDataIsPro,

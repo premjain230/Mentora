@@ -86,7 +86,7 @@ export async function generateMetadata(): Promise<Metadata> {
         siteName: "Learning Allied Study",
         images: [
           {
-            url: `${STUDY_SITE_URL}/learningallied-white.svg`,
+            url: `${STUDY_SITE_URL}/opengraph-image`,
             width: 1200,
             height: 630,
             alt: "Learning Allied Study",
@@ -100,7 +100,7 @@ export async function generateMetadata(): Promise<Metadata> {
         title: "Learning Allied Study — Personal AI Learning Platform",
         description:
           "Understand, practise, improve, and master what you study with Learning Hub, Arena, and Socratic AI Tutor.",
-        images: [`${STUDY_SITE_URL}/learningallied-white.svg`],
+        images: [`${STUDY_SITE_URL}/opengraph-image`],
         creator: "@itzprem109",
         site: "@itzprem109",
       },
@@ -154,7 +154,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "Learning Allied",
       images: [
         {
-          url: `${SITE_URL}/learningallied-white.svg`,
+          url: `${SITE_URL}/opengraph-image`,
           width: 1200,
           height: 630,
           alt: "Learning Allied Universal AI Workspace",
@@ -168,7 +168,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "Learning Allied — Universal AI Learning, Research & Productivity Workspace",
       description:
         "Project-based research, structured planning, general AI chat, and personal knowledge library in one connected workspace.",
-      images: [`${SITE_URL}/learningallied-white.svg`],
+      images: [`${SITE_URL}/opengraph-image`],
       creator: "@itzprem109",
       site: "@itzprem109",
     },

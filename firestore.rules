@@ -509,6 +509,24 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid;
         allow update, delete: if false;
       }
+
+      match /skillProgress/{pathId} {
+        allow read: if isOwner(userId);
+        // Progress, XP, streaks, and completed lessons are server-authoritative
+        // and written exclusively via Admin SDK (/api/skills/progress).
+        allow create, update, delete: if false;
+      }
+
+      match /skillProjects/{projectId} {
+        allow read: if isOwner(userId);
+        // Skill projects and quotas are server-authoritative (/api/skills/projects).
+        allow create, update, delete: if false;
+
+        match /files/{fileId} {
+          allow read: if isOwner(userId);
+          allow create, update, delete: if false;
+        }
+      }
     }
 
     /* ──────────────────────────────────────────────

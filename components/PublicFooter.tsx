@@ -80,6 +80,7 @@ export function PublicFooter({
             <div>
               <h4 className="footer-col-title">Account &amp; Workspace</h4>
               <ul className="footer-links">
+                <li><a href={`${mainOrigin}/skills`}>Practical Skills &amp; Code Lab ↗</a></li>
                 <li><a href={mainOrigin}>Main AI Workspace ↗</a></li>
                 <li><Link href="/login">Student Log in</Link></li>
                 <li><Link href="/signup">Create free account</Link></li>
@@ -126,13 +127,16 @@ export function PublicFooter({
           </div>
 
           <div>
-            <h4 className="footer-col-title">Workspace</h4>
+            <h4 className="footer-col-title">Skills &amp; Workspace</h4>
             <ul className="footer-links">
+              <li><Link href="/skills">Skills Hub (All 11 Tracks)</Link></li>
+              <li><Link href="/skills/programming">Programming &amp; Code Studio</Link></li>
+              <li><Link href="/skills/programming/python">Learn Python Interactively</Link></li>
+              <li><Link href="/skills/programming/web-development">HTML, CSS &amp; JavaScript</Link></li>
               <li><Link href="/research">Project Research</Link></li>
               <li><Link href="/planning">Structured Planning</Link></li>
               <li><Link href="/chat">General AI Chat</Link></li>
               <li><Link href="/library">Knowledge Library</Link></li>
-              <li><Link href="/home">Workspace Dashboard</Link></li>
             </ul>
           </div>
 

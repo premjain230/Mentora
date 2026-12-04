@@ -3,6 +3,8 @@ const { serializeProject } = require("./research");
 const { serializePlan } = require("./planning");
 const { serializeChat } = require("./chat");
 const { serializeResource } = require("./library");
+const { serializeSkillProject } = require("../skills/projects");
+const { serializeProgress } = require("../skills/progress");
 
 async function handleDashboardGet(req, res, decoded) {
   const uid = decoded.uid;
@@ -14,6 +16,8 @@ async function handleDashboardGet(req, res, decoded) {
     chatsSnap,
     librarySnap,
     activitySnap,
+    skillProjectsSnap,
+    skillProgressSnap,
     studyMasteryCount,
     studyPlansCount,
     prefsSnap,
@@ -24,6 +28,8 @@ async function handleDashboardGet(req, res, decoded) {
     root.collection("workspaceChats").orderBy("updatedAt", "desc").limit(8).get(),
     root.collection("libraryResources").orderBy("updatedAt", "desc").limit(8).get(),
     root.collection("workspaceActivity").orderBy("createdAt", "desc").limit(12).get(),
+    root.collection("skillProjects").orderBy("updatedAt", "desc").limit(6).get().catch(() => ({ docs: [] })),
+    root.collection("skillProgress").get().catch(() => ({ docs: [] })),
     root.collection("mastery").count().get().catch(() => ({ data: () => ({ count: 0 }) })),
     root.collection("learning").doc("profile").get().catch(() => null),
     root.collection("preferences").doc("workspace").get().catch(() => null),
@@ -68,12 +74,28 @@ async function handleDashboardGet(req, res, decoded) {
   const userDoc = userDocSnap?.exists ? userDocSnap.data() : {};
   const studyProfile = studyPlansCount?.exists ? studyPlansCount.data() : null;
 
+  const recentSkillProjects = (skillProjectsSnap.docs || [])
+    .map((d) => serializeSkillProject(d))
+    .filter((p) => p.status !== "archived")
+    .slice(0, 5);
+
+  const skillsProgress = (skillProgressSnap.docs || []).map(serializeProgress);
+  const completedLessonsCount = skillsProgress.reduce(
+    (sum, p) => sum + (p.completedLessonIds?.length || 0),
+    0
+  );
+
   return res.status(200).json({
     recentResearch,
     recentPlans,
     recentChats,
     recentLibrary,
     recentActivity,
+    recentSkillProjects,
+    skillsSummary: {
+      completedLessonsCount,
+      activeProjectsCount: recentSkillProjects.length,
+    },
     preferences: prefsSnap?.exists ? prefsSnap.data() : null,
     profile: {
       displayName: userDoc.displayName || null,

@@ -33,7 +33,7 @@ export function constructMetadata({
   const baseUrl = siteUrl.replace(/\/+$/, "");
   const canonicalPath = path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`;
   const canonicalUrl = `${baseUrl}${canonicalPath}`;
-  const resolvedOgImage = ogImage || `${baseUrl}/learningallied-white.svg`;
+  const resolvedOgImage = ogImage || `${baseUrl}/opengraph-image`;
 
   const defaultMainKeywords = [
     "universal ai workspace",
@@ -290,10 +290,11 @@ export function createArticleJsonLd({
   path,
   datePublished,
   dateModified,
-  ogImage = `${SITE_URL}/learningallied-white.svg`,
+  ogImage = `${SITE_URL}/opengraph-image`,
   authorName = "Prem Jain",
   authorUrl = `${SITE_URL}/founder`,
   baseUrl = SITE_URL,
+  inLanguage = "en",
 }: {
   title: string;
   description: string;
@@ -304,6 +305,7 @@ export function createArticleJsonLd({
   authorName?: string;
   authorUrl?: string;
   baseUrl?: string;
+  inLanguage?: string;
 }) {
   const url = `${baseUrl}${path}`;
   return {
@@ -312,7 +314,7 @@ export function createArticleJsonLd({
     headline: title,
     description,
     url,
-    inLanguage: "en-IN",
+    inLanguage,
     datePublished,
     dateModified: dateModified || datePublished,
     image: ogImage,
@@ -405,5 +407,106 @@ export function createProgramJsonLd({
     provider: SHARED_JSONLD_GRAPH.organization,
     timeToComplete,
     educationalCredentialAwarded,
+  };
+}
+
+/**
+ * Generate LearningResource + TechArticle Schema JSON-LD for Skills tutorials & labs
+ */
+export function createLearningResourceJsonLd({
+  name,
+  description,
+  path,
+  educationalLevel = "Beginner",
+  learningResourceType = "Interactive Tutorial",
+  programmingLanguage,
+  teaches,
+  aboutNames = [],
+  baseUrl = SITE_URL,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  educationalLevel?: string;
+  learningResourceType?: string;
+  programmingLanguage?: string;
+  teaches?: string;
+  aboutNames?: string[];
+  baseUrl?: string;
+}) {
+  const url = `${baseUrl}${path}`;
+  return [
+    {
+      "@type": "TechArticle",
+      "@id": `${url}#tech-article`,
+      headline: name,
+      description,
+      url,
+      inLanguage: "en",
+      ...(programmingLanguage ? { programmingLanguage } : {}),
+      author: SHARED_JSONLD_GRAPH.organization,
+      publisher: SHARED_JSONLD_GRAPH.organization,
+      isPartOf: { "@id": `${baseUrl}/#website` },
+    },
+    {
+      "@type": "LearningResource",
+      "@id": `${url}#learning-resource`,
+      name,
+      description,
+      url,
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      educationalLevel,
+      learningResourceType,
+      ...(teaches ? { teaches } : {}),
+      ...(aboutNames.length > 0
+        ? {
+            about: aboutNames.map((topic) => ({
+              "@type": "Thing",
+              name: topic,
+            })),
+          }
+        : {}),
+      provider: SHARED_JSONLD_GRAPH.organization,
+    },
+  ];
+}
+
+/**
+ * Generate ItemList of Courses JSON-LD for Skills hub & category pages
+ */
+export function createSkillItemListJsonLd({
+  name,
+  path,
+  items,
+  baseUrl = SITE_URL,
+}: {
+  name: string;
+  path: string;
+  items: { name: string; description: string; path: string }[];
+  baseUrl?: string;
+}) {
+  const url = `${baseUrl}${path}`;
+  return {
+    "@type": "ItemList",
+    "@id": `${url}#itemlist`,
+    name,
+    url,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "Course",
+        name: item.name,
+        description: item.description,
+        url: `${baseUrl}${item.path}`,
+        provider: {
+          "@type": "Organization",
+          name: "Learning Allied",
+          sameAs: SITE_URL,
+        },
+      },
+    })),
   };
 }
