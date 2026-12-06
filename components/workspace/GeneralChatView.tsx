@@ -17,13 +17,6 @@ import {
   formatRelativeDate,
 } from "./UiPrimitives";
 
-const MODE_OPTIONS: { id: WorkspaceChatMode; label: string; desc: string }[] = [
-  { id: "general", label: "General", desc: "Questions, explanations & problem-solving" },
-  { id: "brainstorm", label: "Brainstorm", desc: "Explore angles, ideas & strategies" },
-  { id: "writing", label: "Writing", desc: "Drafting, editing & clear communication" },
-  { id: "analysis", label: "Analysis", desc: "Structured reasoning & document review" },
-];
-
 const STARTERS = [
   { label: "Synthesize a complex topic", prompt: "Break down the key principles and trade-offs of " },
   { label: "Brainstorm product or project ideas", prompt: "Help me brainstorm structured approaches for " },
@@ -613,39 +606,23 @@ export function GeneralChatView() {
           {/* Composer Dock */}
           <div style={{ borderTop: "1px solid var(--border)", padding: "12px 20px 16px", background: "var(--bg-base)" }}>
             <form onSubmit={handleSend} style={{ maxWidth: 760, margin: "0 auto", display: "flex", flexDirection: "column", gap: 8 }}>
-              {/* Mode + Attachments Row */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                  {MODE_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`ws-btn ws-btn-sm ${mode === opt.id ? "ws-btn-primary" : "ws-btn-ghost"}`}
-                      onClick={() => setMode(opt.id)}
-                      title={opt.desc}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-secondary)", cursor: "pointer" }}>
-                    <input
-                      type="checkbox"
-                      checked={useWebSearch}
-                      onChange={(e) => setUseWebSearch(e.target.checked)}
-                    />
-                    <span>Web search</span>
-                  </label>
-                  <button
-                    type="button"
-                    className="ws-btn ws-btn-sm"
-                    onClick={handleOpenPicker}
-                  >
-                    Attach Doc ({attachedDocs.length})
-                  </button>
-                </div>
+              {/* Attachments & Web Search Row */}
+              <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-secondary)", cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={useWebSearch}
+                    onChange={(e) => setUseWebSearch(e.target.checked)}
+                  />
+                  <span>Web search</span>
+                </label>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={handleOpenPicker}
+                >
+                  Attach Doc ({attachedDocs.length})
+                </button>
               </div>
 
               {attachedDocs.length > 0 ? (
