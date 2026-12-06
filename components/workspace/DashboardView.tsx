@@ -163,7 +163,7 @@ export function DashboardView() {
                 <input
                   type="text"
                   className="ws-input"
-                  style={{ flex: "1 1 320px" }}
+                  style={{ flex: "1 1 220px", minWidth: 0 }}
                   value={promptInput}
                   onChange={(e) => setPromptInput(e.target.value)}
                   placeholder="What are you investigating, planning, or thinking through today?"

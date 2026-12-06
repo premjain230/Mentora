@@ -1478,7 +1478,7 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                     placeholder={`e.g. ${project.name} Synthesis`}
                   />
                 </div>
-                <div className="ws-field-group" style={{ width: 200 }}>
+                <div className="ws-field-group" style={{ flex: "0 1 200px", minWidth: 160, maxWidth: "100%" }}>
                   <label className="ws-label">Document Type</label>
                   <select
                     className="ws-select"

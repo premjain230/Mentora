@@ -59,7 +59,11 @@ export function GeneralChatView() {
 
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollLogRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const justCreatedChatIdRef = useRef<string | null>(null);
+  const [showScrollDown, setShowScrollDown] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const loadChats = useCallback(async () => {
     setLoadingChats(true);
@@ -111,8 +115,32 @@ export function GeneralChatView() {
   }, [searchParams, openChat]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length, streamBuffer]);
+    const el = scrollLogRef.current;
+    if (!el) {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom < 180 || messages.length <= 2) {
+      bottomRef.current?.scrollIntoView({
+        behavior: streaming ? "auto" : "smooth",
+      });
+    }
+  }, [messages.length, streamBuffer, streaming]);
+
+  useEffect(() => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = `${Math.min(152, Math.max(26, ta.scrollHeight))}px`;
+  }, [input]);
+
+  const handleLogScroll = () => {
+    const el = scrollLogRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollDown(distanceFromBottom > 140);
+  };
 
   const startNewChat = () => {
     abortRef.current?.abort();
@@ -348,18 +376,37 @@ export function GeneralChatView() {
       />
 
       <div className="ws-split">
+        {railOpen ? (
+          <button
+            type="button"
+            className="ws-rail-scrim"
+            aria-label="Close conversation history"
+            onClick={() => setRailOpen(false)}
+          />
+        ) : null}
+
         {/* Left Conversation Rail */}
         <aside className={`ws-split-rail ${railOpen ? "open" : ""}`} aria-label="Chat history">
           <div style={{ padding: 12, borderBottom: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 8 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
               <strong style={{ fontSize: 13 }}>Conversations</strong>
-              <button
-                type="button"
-                className="ws-btn ws-btn-sm"
-                onClick={startNewChat}
-              >
-                + New
-              </button>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={startNewChat}
+                >
+                  + New
+                </button>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-ghost ws-btn-sm ws-rail-close"
+                  aria-label="Close history"
+                  onClick={() => setRailOpen(false)}
+                >
+                  ×
+                </button>
+              </div>
             </div>
             <input
               type="search"
@@ -467,9 +514,13 @@ export function GeneralChatView() {
         </aside>
 
         {/* Main Conversation Pane */}
-        <div className="ws-split-main">
-          <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "24px 20px" }}>
-            <div style={{ maxWidth: 760, margin: "0 auto", display: "flex", flexDirection: "column", gap: 16 }}>
+        <div className="ws-split-main" style={{ position: "relative" }}>
+          <div
+            ref={scrollLogRef}
+            onScroll={handleLogScroll}
+            className="ws-chat-log"
+          >
+            <div className="ws-chat-thread">
               {error ? <ErrorBanner message={error} /> : null}
               {notice ? (
                 <div style={{ fontSize: 12.5, color: "var(--text-secondary)", padding: "8px 12px", borderRadius: 8, background: "var(--bg-elevated)" }}>
@@ -480,7 +531,7 @@ export function GeneralChatView() {
               {loadingMessages ? (
                 <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Loading conversation…</div>
               ) : messages.length === 0 && !streaming ? (
-                <div style={{ padding: "36px 0", display: "flex", flexDirection: "column", gap: 18 }}>
+                <div className="ws-chat-empty">
                   <div>
                     <h1 className="ws-h1">How can I help today?</h1>
                     <p className="ws-subtitle">
@@ -494,7 +545,10 @@ export function GeneralChatView() {
                         type="button"
                         className="ws-panel-interactive"
                         style={{ textAlign: "left" }}
-                        onClick={() => setInput(st.prompt)}
+                        onClick={() => {
+                          setInput(st.prompt);
+                          textareaRef.current?.focus();
+                        }}
                       >
                         <strong style={{ fontSize: 13.5 }}>{st.label}</strong>
                         <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>
@@ -506,82 +560,88 @@ export function GeneralChatView() {
                 </div>
               ) : (
                 <>
-                  {messages.map((m) => (
-                    <div
-                      key={m.id}
-                      className="ws-panel"
-                      style={{
-                        background: m.role === "user" ? "var(--bg-elevated)" : "var(--bg-card)",
-                      }}
-                    >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                        <span className={`ws-pill ${m.role === "assistant" ? "ws-pill-accent" : ""}`}>
-                          {m.role === "user" ? "You" : "Learning Allied AI"}
-                        </span>
-                        {m.role === "assistant" ? (
+                  {messages.map((m) =>
+                    m.role === "user" ? (
+                      <div key={m.id} className="ws-chat-msg is-user">
+                        <div className="ws-chat-bubble-user">
+                          {m.attachments && m.attachments.length > 0 ? (
+                            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+                              {m.attachments.map((att) => (
+                                <span key={att.resourceId} className="ws-pill">
+                                  {att.title}
+                                </span>
+                              ))}
+                            </div>
+                          ) : null}
+                          <MarkdownView content={m.content} />
+                        </div>
+                      </div>
+                    ) : (
+                      <div key={m.id} className="ws-chat-msg is-assistant">
+                        <div className="ws-chat-msg-head">
+                          <span className="ws-chat-sender">Learning Allied</span>
                           <button
                             type="button"
                             className="ws-btn ws-btn-ghost ws-btn-sm"
                             onClick={() => {
                               navigator.clipboard?.writeText(m.content);
-                              setNotice("Response copied.");
+                              setCopiedId(m.id);
+                              window.setTimeout(() => setCopiedId((cur) => (cur === m.id ? null : cur)), 1500);
                             }}
                           >
-                            Copy
+                            {copiedId === m.id ? "Copied" : "Copy"}
                           </button>
-                        ) : null}
-                      </div>
-
-                      {m.attachments && m.attachments.length > 0 ? (
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-                          {m.attachments.map((att) => (
-                            <span key={att.resourceId} className="ws-pill">
-                              Attached: {att.title}
-                            </span>
-                          ))}
                         </div>
-                      ) : null}
 
-                      <MarkdownView content={m.content} />
-
-                      {m.webSources && m.webSources.length > 0 ? (
-                        <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
-                          <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-muted)", marginBottom: 6 }}>
-                            WEB SOURCES
-                          </div>
-                          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                            {m.webSources.map((ws, i) => (
-                              <a
-                                key={i}
-                                href={ws.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="ws-pill"
-                                style={{ textDecoration: "none" }}
-                              >
-                                {ws.title.slice(0, 44)}
-                              </a>
+                        {m.attachments && m.attachments.length > 0 ? (
+                          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+                            {m.attachments.map((att) => (
+                              <span key={att.resourceId} className="ws-pill">
+                                Attached: {att.title}
+                              </span>
                             ))}
                           </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  ))}
+                        ) : null}
+
+                        <MarkdownView content={m.content} />
+
+                        {m.webSources && m.webSources.length > 0 ? (
+                          <div className="ws-chat-sources">
+                            <div className="ws-chat-sources-label">SOURCES</div>
+                            <div className="ws-chat-sources-row">
+                              {m.webSources.map((ws, i) => (
+                                <a
+                                  key={i}
+                                  href={ws.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="ws-pill"
+                                  style={{ textDecoration: "none" }}
+                                >
+                                  {ws.title.slice(0, 44)}
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+                    )
+                  )}
 
                   {streaming ? (
-                    <div className="ws-panel">
-                      <div style={{ marginBottom: 8 }}>
+                    <div className="ws-chat-msg is-assistant">
+                      <div className="ws-chat-msg-head">
                         <span className="ws-pill ws-pill-accent">Thinking…</span>
                       </div>
                       {streamBuffer ? (
                         <MarkdownView content={streamBuffer} />
                       ) : (
-                        <span style={{ fontSize: 13, color: "var(--text-muted)" }}>
+                        <span style={{ fontSize: 13.5, color: "var(--text-muted)" }}>
                           Generating response…
                         </span>
                       )}
                       {streamSources.length > 0 ? (
-                        <div style={{ marginTop: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
+                        <div className="ws-chat-sources-row" style={{ marginTop: 10 }}>
                           {streamSources.map((ws, i) => (
                             <a
                               key={i}
@@ -603,30 +663,24 @@ export function GeneralChatView() {
             </div>
           </div>
 
-          {/* Composer Dock */}
-          <div style={{ borderTop: "1px solid var(--border)", padding: "12px 20px 16px", background: "var(--bg-base)" }}>
-            <form onSubmit={handleSend} style={{ maxWidth: 760, margin: "0 auto", display: "flex", flexDirection: "column", gap: 8 }}>
-              {/* Attachments & Web Search Row */}
-              <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-secondary)", cursor: "pointer" }}>
-                  <input
-                    type="checkbox"
-                    checked={useWebSearch}
-                    onChange={(e) => setUseWebSearch(e.target.checked)}
-                  />
-                  <span>Web search</span>
-                </label>
-                <button
-                  type="button"
-                  className="ws-btn ws-btn-sm"
-                  onClick={handleOpenPicker}
-                >
-                  Attach Doc ({attachedDocs.length})
-                </button>
-              </div>
+          {showScrollDown ? (
+            <button
+              type="button"
+              className="ws-chat-scroll-btn"
+              aria-label="Scroll to latest message"
+              onClick={() => bottomRef.current?.scrollIntoView({ behavior: "smooth" })}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12l7 7 7-7" />
+              </svg>
+            </button>
+          ) : null}
 
+          {/* Composer Dock */}
+          <div className="ws-chat-dock">
+            <form onSubmit={handleSend} className="ws-chat-composer-form">
               {attachedDocs.length > 0 ? (
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <div className="ws-chat-attachments-row">
                   {attachedDocs.map((docItem) => (
                     <span key={docItem.id} className="ws-pill ws-pill-accent">
                       {docItem.title}
@@ -645,14 +699,14 @@ export function GeneralChatView() {
                 </div>
               ) : null}
 
-              <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
+              <div className="ws-chat-composer-box">
                 <textarea
-                  className="ws-textarea"
-                  style={{ minHeight: 46, maxHeight: 160, flex: 1 }}
+                  ref={textareaRef}
+                  className="ws-chat-textarea"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask anything, paste text to analyze, or brainstorm…"
-                  rows={2}
+                  placeholder="Ask anything…"
+                  rows={1}
                   disabled={streaming}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
@@ -661,23 +715,55 @@ export function GeneralChatView() {
                     }
                   }}
                 />
-                {streaming ? (
-                  <button
-                    type="button"
-                    className="ws-btn ws-btn-danger"
-                    onClick={() => abortRef.current?.abort()}
-                  >
-                    Stop
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    className="ws-btn ws-btn-primary"
-                    disabled={!input.trim()}
-                  >
-                    Send
-                  </button>
-                )}
+                <div className="ws-chat-composer-bar">
+                  <div className="ws-chat-composer-tools">
+                    <button
+                      type="button"
+                      className={`ws-chat-tool-btn ${useWebSearch ? "active" : ""}`}
+                      aria-pressed={useWebSearch}
+                      onClick={() => setUseWebSearch((v) => !v)}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
+                      </svg>
+                      <span>Search</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`ws-chat-tool-btn ${attachedDocs.length > 0 ? "active" : ""}`}
+                      onClick={handleOpenPicker}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                      </svg>
+                      <span>Docs{attachedDocs.length > 0 ? ` (${attachedDocs.length})` : ""}</span>
+                    </button>
+                  </div>
+                  {streaming ? (
+                    <button
+                      type="button"
+                      className="ws-chat-send-btn is-stop"
+                      aria-label="Stop generating"
+                      onClick={() => abortRef.current?.abort()}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="6" width="12" height="12" rx="2" />
+                      </svg>
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      className="ws-chat-send-btn"
+                      aria-label="Send message"
+                      disabled={!input.trim()}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12 19V5M5 12l7-7 7 7" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
               </div>
             </form>
           </div>

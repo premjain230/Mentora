@@ -17,10 +17,31 @@ export function PublicNavbar({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [clientHost, setClientHost] = useState<string>("");
+  const [isLightMode, setIsLightMode] = useState<boolean>(true);
 
   useEffect(() => {
     setClientHost(window.location.host);
+    const readTheme = () =>
+      setIsLightMode(document.documentElement.classList.contains("light-mode"));
+    readTheme();
+    const obs = new MutationObserver(readTheme);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => obs.disconnect();
   }, []);
+
+  const toggleTheme = () => {
+    const nextLight = !document.documentElement.classList.contains("light-mode");
+    document.documentElement.classList.toggle("light-mode", nextLight);
+    try {
+      localStorage.setItem("learning-allied-theme", nextLight ? "light" : "dark");
+    } catch {
+      // ignore storage errors
+    }
+    setIsLightMode(nextLight);
+  };
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -84,6 +105,24 @@ export function PublicNavbar({
           )}
 
           <div className="nav-actions">
+            <button
+              type="button"
+              className="theme-toggle"
+              aria-label={isLightMode ? "Switch to dark mode" : "Switch to light mode"}
+              title={isLightMode ? "Dark mode" : "Light mode"}
+              onClick={toggleTheme}
+            >
+              {isLightMode ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              )}
+            </button>
             <Link href="/login" className="btn btn-secondary">
               Log in
             </Link>

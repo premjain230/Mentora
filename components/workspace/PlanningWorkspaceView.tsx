@@ -1129,15 +1129,17 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
                         onChange={(e) => setNewMsTitle(e.target.value)}
                         placeholder="Milestone title…"
                       />
-                      <div style={{ display: "flex", gap: 8 }}>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                         <input
                           type="date"
                           className="ws-input"
+                          style={{ flex: "1 1 130px", minWidth: 0 }}
                           value={newMsDue}
                           onChange={(e) => setNewMsDue(e.target.value)}
                         />
                         <input
                           className="ws-input"
+                          style={{ flex: "1 1 160px", minWidth: 0 }}
                           value={newMsCriteria}
                           onChange={(e) => setNewMsCriteria(e.target.value)}
                           placeholder="Completion criteria…"
@@ -1365,7 +1367,14 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
 
         {/* ── COLLAPSIBLE AI PLAN ASSISTANT PANEL ── */}
         {assistantOpen ? (
-          <aside className="ws-split-aside" aria-label="AI Plan Assistant">
+          <>
+            <button
+              type="button"
+              className="ws-rail-scrim"
+              aria-label="Close AI Plan Assistant"
+              onClick={() => setAssistantOpen(false)}
+            />
+            <aside className="ws-split-aside" aria-label="AI Plan Assistant">
             <div
               style={{
                 padding: "12px 16px",
@@ -1492,6 +1501,7 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
               </button>
             </form>
           </aside>
+          </>
         ) : null}
       </div>
 

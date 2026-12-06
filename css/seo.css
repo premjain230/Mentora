@@ -343,17 +343,17 @@
   padding-bottom: 80px;
 }
 .seo-cta-box {
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  background: #0A0A0A;
+  border: 1px solid var(--border-strong);
   border-radius: var(--la-r);
   padding: 48px;
   text-align: center;
   color: #ffffff;
 }
 .light-mode .seo-cta-box {
-  background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
-  border: 1px solid #bfdbfe;
-  color: #0f172a;
+  background: #FAFAFA;
+  border: 1px solid #E5E5E5;
+  color: #0A0A0A;
 }
 .seo-cta-badge {
   display: inline-block;
@@ -673,7 +673,7 @@
 }
 .blog-articles-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 28px;
 }
 .blog-card {

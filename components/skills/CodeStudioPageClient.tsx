@@ -297,6 +297,9 @@ export function CodeStudioPageClient() {
   const runStudio = async () => {
     setStatusBanner("");
     setQuestCelebration(null);
+    if (typeof window !== "undefined" && window.innerWidth <= 980) {
+      setMobileView("output");
+    }
     const t0 = performance.now();
     if (runtimeType === "web") {
       const id = `studio_${Date.now()}`;
@@ -458,7 +461,7 @@ export function CodeStudioPageClient() {
           justifyContent: "space-between",
         }}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", flex: "1 1 240px", minWidth: 0 }}>
           <input
             type="text"
             className="ws-input"
@@ -467,8 +470,9 @@ export function CodeStudioPageClient() {
             aria-label="Project title"
             style={{
               fontWeight: 600,
-              width: "auto",
-              minWidth: 200,
+              flex: "1 1 150px",
+              minWidth: 0,
+              maxWidth: "100%",
               padding: "6px 10px",
             }}
           />
@@ -677,7 +681,7 @@ export function CodeStudioPageClient() {
           {activeFile && (
             <CodeEditorField
               file={activeFile}
-              height="390px"
+              height="clamp(240px, 44dvh, 410px)"
               onChange={(val) =>
                 setFiles((prev) =>
                   prev.map((f) => (f.path === activeFile.path ? { ...f, content: val } : f))
@@ -732,7 +736,7 @@ export function CodeStudioPageClient() {
         </section>
 
         {/* Right: Preview/Console + Quest Checks + AI Mentor */}
-        <section className="skills-lesson-pane">
+        <section className={`skills-lesson-pane ${mobileView === "editor" ? "skills-mobile-hidden" : ""}`}>
           <div className={mobileView !== "output" ? "skills-mobile-hidden" : ""}>
             {runtimeType === "web" ? (
               <div>

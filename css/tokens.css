@@ -7,26 +7,26 @@
 :root {
   color-scheme: dark;
 
-  /* ─── Surfaces (Dark theme: obsidian & layered graphite) ─────────────────── */
-  --bg-base: #07080A;
-  --bg-base-veil: #07080A;
-  --bg-base-soft: #0A0B0E;
-  --bg-overlay: rgba(7, 8, 10, 0.88);
-  --bg-sidebar: #0A0B0E;
-  --bg-sidebar-hover: #13151B;
-  --bg-card: #0E1014;
-  --bg-card-hover: #14171E;
-  --bg-elevated: #161920;
-  --bg-input: #111318;
-  --bg-input-hover: #161920;
-  --bg-hover: #1C2029;
-  --bg-active: #1D212B;
+  /* ─── Surfaces (Dark theme: pure black & neutral obsidian) ───────────────── */
+  --bg-base: #000000;
+  --bg-base-veil: #000000;
+  --bg-base-soft: #060606;
+  --bg-overlay: rgba(0, 0, 0, 0.88);
+  --bg-sidebar: #050505;
+  --bg-sidebar-hover: #111111;
+  --bg-card: #0A0A0A;
+  --bg-card-hover: #121212;
+  --bg-elevated: #141414;
+  --bg-input: #0D0D0D;
+  --bg-input-hover: #151515;
+  --bg-hover: #171717;
+  --bg-active: #1C1C1C;
 
-  /* ─── Borders (Dark theme: subtle graphite) ───────────────────────────────── */
-  --border: #222630;
-  --border-subtle: #181B22;
-  --border-strong: #313644;
-  --border-hover: #42495B;
+  /* ─── Borders (Dark theme: neutral hairline) ─────────────────────────────── */
+  --border: #222222;
+  --border-subtle: #161616;
+  --border-strong: #303030;
+  --border-hover: #404040;
   --border-active: #38BDF8;
 
   /* ─── Accent — refined luminous sky-azure ─────────────────────────────────── */
@@ -36,8 +36,8 @@
   --accent-muted: rgba(56, 189, 248, 0.06);
   --accent-cyan: #0EA5E9;
   --accent-cyan-soft: rgba(14, 165, 233, 0.12);
-  --accent2: #A1A8B8;
-  --accent2-soft: #161920;
+  --accent2: #A1A1AA;
+  --accent2-soft: #141414;
   --accent3: #F87171;
   --accent4: #FBBF24;
   --green: #34D399;
@@ -50,49 +50,49 @@
   --accent-blue-soft: rgba(56, 189, 248, 0.12);
 
   /* ─── Button surfaces ─────────────────────────────────────────────────────── */
-  --pill-bg: #F4F5F7;
-  --pill-fg: #07080A;
-  --pill-soft-bg: #161920;
-  --pill-soft-fg: #F4F5F7;
+  --pill-bg: #FAFAFA;
+  --pill-fg: #000000;
+  --pill-soft-bg: #141414;
+  --pill-soft-fg: #FAFAFA;
   /* Semantic aliases */
-  --btn-primary-bg: #F4F5F7;
-  --btn-primary-fg: #07080A;
-  --btn-secondary-bg: #161920;
-  --btn-secondary-fg: #F4F5F7;
+  --btn-primary-bg: #FAFAFA;
+  --btn-primary-fg: #000000;
+  --btn-secondary-bg: #141414;
+  --btn-secondary-fg: #FAFAFA;
 
-  --glass: rgba(14, 16, 20, 0.9);
-  --glass-strong: rgba(10, 11, 14, 0.96);
-  --hero-gradient: linear-gradient(135deg, #0E1420 0%, #0E1014 100%);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --card-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.55);
-  --personality-bg: rgba(14, 16, 20, 0.85);
+  --glass: rgba(10, 10, 10, 0.88);
+  --glass-strong: rgba(5, 5, 5, 0.96);
+  --hero-gradient: linear-gradient(135deg, #0D0D0D 0%, #050505 100%);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --card-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.65);
+  --personality-bg: rgba(10, 10, 10, 0.88);
   --theme-icon: #FBBF24;
 
   /* ─── Legacy aliases ──────────────────────────────────────────────────────── */
   --blue: #38BDF8;
-  --violet: #818CF8;
+  --violet: #A78BFA;
   --spark: #FBBF24;
-  --line: #222630;
-  --surface: #0E1014;
+  --line: #222222;
+  --surface: #0A0A0A;
 
   /* ─── Topbar ──────────────────────────────────────────────────────────────── */
   --topbar-bg: transparent;
   --topbar-border: var(--border);
 
-  /* ─── Navigation surfaces (Sophisticated Obsidian Dark Navigation) ─────────── */
-  --nav-bg: #0A0B0E;
-  --nav-surface: #13151B;
-  --nav-active: #1D212B;
-  --nav-border: #222630;
-  --nav-muted: #6E7687;
-  --nav-secondary: #9CA3AF;
-  --nav-active-ink: #F4F5F7;
+  /* ─── Navigation surfaces (Pure Black Obsidian Navigation) ────────────────── */
+  --nav-bg: #050505;
+  --nav-surface: #111111;
+  --nav-active: #1C1C1C;
+  --nav-border: #222222;
+  --nav-muted: #71717A;
+  --nav-secondary: #A1A1AA;
+  --nav-active-ink: #FAFAFA;
 
-  /* ─── Text (Dark theme: crisp off-white & cool slate) ─────────────────────── */
-  --text-primary: #F4F5F7;
-  --text-secondary: #A1A8B8;
-  --text-muted: #6E7687;
-  --text-faint: #4B5263;
+  /* ─── Text (Dark theme: crisp off-white & neutral slate) ──────────────────── */
+  --text-primary: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --text-faint: #52525B;
   --text-accent: #38BDF8;
 
   /* ─── Typography ──────────────────────────────────────────────────────────── */
@@ -229,65 +229,65 @@
   --chat-sparkle-3: rgba(255, 255, 255, 0.2);
 }
 
-/* ─── Light theme: Aligned 1:1 with the unified Mobile Application ──────────── */
+/* ─── Light theme: Clean Pure White (Apple / Linear / Craft / Vercel) ─────── */
 .light-mode {
   color-scheme: light;
 
-  /* ─── Surfaces (Matches mobile LATokens) ──────────────────────────────────── */
-  --bg-base: #F6F8FB;
-  --bg-base-veil: #F6F8FB;
-  --bg-base-soft: #F1F5F9;
-  --bg-overlay: rgba(246, 248, 251, 0.90);
-  --bg-sidebar: #FFFFFF;
-  --bg-sidebar-hover: #F4F6FA;
+  /* ─── Surfaces (Crisp pure white & neutral grays) ─────────────────────────── */
+  --bg-base: #FFFFFF;
+  --bg-base-veil: #FFFFFF;
+  --bg-base-soft: #FAFAFA;
+  --bg-overlay: rgba(255, 255, 255, 0.90);
+  --bg-sidebar: #FAFAFA;
+  --bg-sidebar-hover: #F2F2F2;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #F8FAFC;
-  --bg-elevated: #F1F5F9;
-  --bg-input: #F4F6FA;
-  --bg-input-hover: #EBF0F7;
-  --bg-hover: #F1F5F9;
-  --bg-active: #E8F3FF;
+  --bg-card-hover: #FAFAFA;
+  --bg-elevated: #F5F5F5;
+  --bg-input: #F5F5F5;
+  --bg-input-hover: #EBEBEB;
+  --bg-hover: #F5F5F5;
+  --bg-active: #EFEFEF;
 
-  /* ─── Borders (Mobile hairline slate) ─────────────────────────────────────── */
-  --border: #E5EAF0;
-  --border-subtle: #F0F4F8;
-  --border-strong: #D0D7E2;
-  --border-hover: #B8C2D0;
+  /* ─── Borders (Neutral hairline borders) ──────────────────────────────────── */
+  --border: #E5E5E5;
+  --border-subtle: #F0F0F0;
+  --border-strong: #D4D4D4;
+  --border-hover: #A3A3A3;
   --border-active: #0A7FF5;
 
-  /* ─── Accent — Mobile Sky-Azure & Mint Progress ───────────────────────────── */
+  /* ─── Accent — Restrained Sky-Azure & Emerald Progress ────────────────────── */
   --accent: #0A7FF5;
   --accent-strong: #0669CE;
-  --accent-soft: rgba(10, 127, 245, 0.10);
-  --accent-muted: rgba(10, 127, 245, 0.05);
-  --accent-cyan: #38BDF8;
-  --accent-cyan-soft: rgba(56, 189, 248, 0.12);
-  --accent2: #5B6472;
-  --accent2-soft: #F1F5F9;
-  --green: #22C58B;
-  --green-soft: rgba(34, 197, 139, 0.12);
-  --amber: #F59E0B;
-  --rose: #EF4444;
+  --accent-soft: rgba(10, 127, 245, 0.08);
+  --accent-muted: rgba(10, 127, 245, 0.04);
+  --accent-cyan: #0EA5E9;
+  --accent-cyan-soft: rgba(14, 165, 233, 0.10);
+  --accent2: #52525B;
+  --accent2-soft: #F4F4F5;
+  --green: #16A34A;
+  --green-soft: rgba(22, 163, 74, 0.10);
+  --amber: #D97706;
+  --rose: #DC2626;
 
   --accent-blue: #0A7FF5;
-  --accent-blue-soft: rgba(10, 127, 245, 0.10);
-  --theme-icon: #F59E0B;
+  --accent-blue-soft: rgba(10, 127, 245, 0.08);
+  --theme-icon: #D97706;
 
-  /* ─── Button surfaces (Deep charcoal pill CTAs matching mobile) ───────────── */
-  --pill-bg: #141518;
+  /* ─── Button surfaces (Deep pure black pill CTAs) ─────────────────────────── */
+  --pill-bg: #0A0A0A;
   --pill-fg: #FFFFFF;
-  --pill-soft-bg: #F1F5F9;
-  --pill-soft-fg: #141518;
-  --btn-primary-bg: #141518;
+  --pill-soft-bg: #F4F4F5;
+  --pill-soft-fg: #0A0A0A;
+  --btn-primary-bg: #0A0A0A;
   --btn-primary-fg: #FFFFFF;
   --btn-secondary-bg: #FFFFFF;
-  --btn-secondary-fg: #141518;
+  --btn-secondary-fg: #0A0A0A;
 
-  --hero-gradient: linear-gradient(135deg, #0A7FF5 0%, #3E9BF7 55%, #83C0FA 100%);
+  --hero-gradient: linear-gradient(135deg, #FAFAFA 0%, #F4F4F5 100%);
 
   /* ─── Legacy aliases ──────────────────────────────────────────────────────── */
   --blue: #0A7FF5;
-  --violet: #38BDF8;
+  --violet: #0EA5E9;
   --surface: #FFFFFF;
 
   /* ─── Topbar ──────────────────────────────────────────────────────────────── */
@@ -295,19 +295,19 @@
   --topbar-border: var(--border);
 
   /* ─── Navigation surfaces (Light theme) ───────────────────────────────────── */
-  --nav-bg: #FFFFFF;
-  --nav-surface: #F4F6FA;
-  --nav-active: #E8F3FF;
-  --nav-border: #E5EAF0;
-  --nav-muted: #8B94A2;
-  --nav-secondary: #5B6472;
-  --nav-active-ink: #141518;
+  --nav-bg: #FAFAFA;
+  --nav-surface: #F4F4F5;
+  --nav-active: #EBEBEB;
+  --nav-border: #E5E5E5;
+  --nav-muted: #71717A;
+  --nav-secondary: #52525B;
+  --nav-active-ink: #0A0A0A;
 
-  /* ─── Text (Matches mobile LATokens) ──────────────────────────────────────── */
-  --text-primary: #141518;
-  --text-secondary: #5B6472;
-  --text-muted: #8B94A2;
-  --text-faint: #A6AFBC;
+  /* ─── Text (Neutral high-contrast ink) ────────────────────────────────────── */
+  --text-primary: #0A0A0A;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --text-faint: #A1A1AA;
   --text-accent: #0A7FF5;
 
   --glass: rgba(255, 255, 255, 0.9);

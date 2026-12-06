@@ -19,15 +19,49 @@ function isActivePath(pathname: string | null, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function isImmersiveMobileWorkspace(pathname: string | null): boolean {
+  if (!pathname) return false;
+  if (pathname === "/skills/studio" || pathname.startsWith("/skills/studio/")) {
+    return true;
+  }
+  if (pathname.startsWith("/skills/")) {
+    const parts = pathname.split("/").filter(Boolean);
+    // /skills/[category]/[path]/[lesson] (4 segments)
+    if (parts.length >= 4) return true;
+  }
+  return false;
+}
+
 export function AppSidebar() {
   const pathname = usePathname();
   const { user, userData, isPro, loading, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [host, setHost] = useState<string>("");
+  const [isLightMode, setIsLightMode] = useState<boolean>(true);
 
   useEffect(() => {
     setHost(window.location.host);
+    const readTheme = () =>
+      setIsLightMode(document.documentElement.classList.contains("light-mode"));
+    readTheme();
+    const obs = new MutationObserver(readTheme);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => obs.disconnect();
   }, []);
+
+  const toggleTheme = () => {
+    const nextLight = !document.documentElement.classList.contains("light-mode");
+    document.documentElement.classList.toggle("light-mode", nextLight);
+    try {
+      localStorage.setItem("learning-allied-theme", nextLight ? "light" : "dark");
+    } catch {
+      // ignore storage errors
+    }
+    setIsLightMode(nextLight);
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -488,6 +522,27 @@ export function AppSidebar() {
         </nav>
 
         <div className="sidebar-bottom">
+          <button
+            type="button"
+            className="sidebar-theme-btn"
+            onClick={toggleTheme}
+            aria-label={isLightMode ? "Switch to pure black dark mode" : "Switch to light mode"}
+          >
+            <span className="nav-icon" aria-hidden="true">
+              {isLightMode ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              )}
+            </span>
+            <span className="nav-text">{isLightMode ? "Dark mode" : "Light mode"}</span>
+          </button>
+
           <div className="user-card">
             <div
               className={`avatar ${isPro ? "pro-avatar" : ""}`}
@@ -566,6 +621,105 @@ export function AppSidebar() {
           </div>
         </div>
       </aside>
+
+      {!isImmersiveMobileWorkspace(pathname) && (
+        <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
+          {!inStudyContext ? (
+            <>
+              <Link
+                href="/home"
+                className={`mbn-item ${isActivePath(pathname, "/home") ? "active" : ""}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+                </svg>
+                <span>Home</span>
+              </Link>
+              <Link
+                href="/chat"
+                className={`mbn-item ${isActivePath(pathname, "/chat") ? "active" : ""}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Chat</span>
+              </Link>
+              <Link
+                href="/skills"
+                className={`mbn-item ${isActivePath(pathname, "/skills") ? "active" : ""}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m8 7-5 5 5 5" />
+                  <path d="m16 7 5 5-5 5" />
+                </svg>
+                <span>Skills</span>
+              </Link>
+              <Link
+                href="/research"
+                className={`mbn-item ${isActivePath(pathname, "/research") ? "active" : ""}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <span>Research</span>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href={studyHomeHref}
+                className={`mbn-item ${isStudyDashboardActive ? "active" : ""}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+                </svg>
+                <span>Home</span>
+              </Link>
+              <Link
+                href={studyTutorHref}
+                className={`mbn-item ${isStudyTutorActive ? "active" : ""}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Tutor</span>
+              </Link>
+              <Link
+                href="/learning-hub"
+                className={`mbn-item ${isActivePath(pathname, "/learning-hub") ? "active" : ""}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19v20H6.5a2.5 2.5 0 0 1 0-5H19" />
+                </svg>
+                <span>Hub</span>
+              </Link>
+              <Link
+                href="/arena"
+                className={`mbn-item ${isActivePath(pathname, "/arena") ? "active" : ""}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M8 21h8M12 17v4M7 4h10l-1 8a4 4 0 0 1-8 0L7 4z" />
+                </svg>
+                <span>Arena</span>
+              </Link>
+            </>
+          )}
+          <button
+            type="button"
+            className="mbn-item"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open full navigation menu"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.5" />
+              <circle cx="12" cy="12" r="1.5" />
+              <circle cx="19" cy="12" r="1.5" />
+            </svg>
+            <span>More</span>
+          </button>
+        </nav>
+      )}
     </>
   );
 }

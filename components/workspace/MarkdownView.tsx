@@ -86,10 +86,11 @@ function markdownToHtml(md: string): string {
         i += 1;
       }
       i += 1;
+      const langLabel = lang ? escapeHtml(lang) : "code";
       blocks.push(
-        `<pre><code${lang ? ` data-lang="${escapeHtml(lang)}"` : ""}>${escapeHtml(
-          codeLines.join("\n")
-        )}</code></pre>`
+        `<div class="ws-code-wrap"><div class="ws-code-head"><span class="ws-code-lang">${langLabel}</span><button type="button" class="ws-code-copy" data-copy-code="1">Copy</button></div><pre><code${
+          lang ? ` data-lang="${escapeHtml(lang)}"` : ""
+        }>${escapeHtml(codeLines.join("\n"))}</code></pre></div>`
       );
       continue;
     }
@@ -199,9 +200,26 @@ export function MarkdownView({
 }) {
   const html = useMemo(() => markdownToHtml(content), [content]);
 
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    const copyBtn = target?.closest<HTMLButtonElement>("[data-copy-code]");
+    if (!copyBtn) return;
+    const wrap = copyBtn.closest(".ws-code-wrap");
+    const codeEl = wrap?.querySelector("pre code");
+    const text = codeEl?.textContent ?? "";
+    if (!text || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(text).then(() => {
+      copyBtn.textContent = "Copied";
+      window.setTimeout(() => {
+        if (copyBtn.isConnected) copyBtn.textContent = "Copy";
+      }, 1500);
+    });
+  };
+
   return (
     <div
       className={`ws-md ${className}`.trim()}
+      onClick={handleClick}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

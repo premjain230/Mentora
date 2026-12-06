@@ -311,7 +311,7 @@ export function LibraryView() {
               </p>
             </div>
 
-            <div className="ws-panel" style={{ padding: "10px 14px", minWidth: 220 }}>
+            <div className="ws-panel" style={{ padding: "10px 14px", flex: "1 1 200px", minWidth: 0 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 5 }}>
                 <span style={{ color: "var(--text-muted)" }}>Storage ({quota.plan})</span>
                 <strong>
@@ -335,7 +335,7 @@ export function LibraryView() {
             />
             <select
               className="ws-select"
-              style={{ width: 200 }}
+              style={{ width: "min(200px, 100%)", flex: "1 1 160px" }}
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               aria-label="Filter by resource type"
@@ -391,7 +391,10 @@ export function LibraryView() {
             />
           ) : (
             <div className={selected ? "ws-grid-2" : ""} style={{ alignItems: "start" }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div
+                className={selected ? "ws-mobile-hidden" : ""}
+                style={{ display: "flex", flexDirection: "column", gap: 8 }}
+              >
                 {resources.map((item) => (
                   <button
                     key={item.id}
@@ -450,7 +453,8 @@ export function LibraryView() {
                       className="ws-btn ws-btn-sm"
                       onClick={() => setSelected(null)}
                     >
-                      Close
+                      <span className="ws-mobile-only">← Back</span>
+                      <span className="ws-desktop-only">Close</span>
                     </button>
                   </div>
 

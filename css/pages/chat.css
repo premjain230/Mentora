@@ -1668,7 +1668,7 @@
   }
 
   .page-chat .chat-topbar {
-    padding-left: 12px;
+    padding-left: 56px;
     padding-right: 12px;
   }
 
@@ -1694,16 +1694,25 @@
   }
 
   .page-chat .chat-messages {
-    gap: 30px;
+    gap: 24px;
   }
 
   .page-chat .chat-bubble.is-user {
     max-width: 86%;
   }
 
+  .page-chat .chat-composer-input {
+    font-size: 16px !important;
+  }
+
   .page-chat .chat-dock {
     padding-top: 4px;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  body.keyboard-open .page-chat .chat-composer-meta,
+  body.keyboard-open .page-chat .chat-composer-hint {
+    display: none;
   }
 
   .page-chat .chat-empty-inner {

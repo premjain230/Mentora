@@ -5,15 +5,15 @@
 
 /* ── Theme Tokens for Landing ──────────────────────────────────────────────── */
 .landing-root {
-  --land-bg: #08090c;
-  --land-surface: #111318;
-  --land-surface-2: #171a21;
-  --land-surface-3: #1e222b;
-  --land-line: rgba(255, 255, 255, 0.085);
+  --land-bg: #000000;
+  --land-surface: #0A0A0A;
+  --land-surface-2: #121212;
+  --land-surface-3: #1A1A1A;
+  --land-line: rgba(255, 255, 255, 0.09);
   --land-line-strong: rgba(255, 255, 255, 0.16);
-  --land-text: #f4f5f7;
-  --land-muted: #9ca3af;
-  --land-faint: #6b7280;
+  --land-text: #fafafa;
+  --land-muted: #a1a1aa;
+  --land-faint: #71717a;
   --land-accent: #38bdf8;
   --land-accent-strong: #0ea5e9;
   --land-accent-soft: rgba(56, 189, 248, 0.12);
@@ -23,8 +23,8 @@
   --land-warn-soft: rgba(251, 191, 36, 0.12);
   --land-danger: #f87171;
   --land-danger-soft: rgba(248, 113, 113, 0.12);
-  --land-pill-bg: #f4f5f7;
-  --land-pill-fg: #08090c;
+  --land-pill-bg: #fafafa;
+  --land-pill-fg: #000000;
   --land-shadow-card: 0 20px 50px -18px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.4);
   --land-shadow-deck: 0 22px 48px -16px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.45);
   --land-shadow-window: 0 28px 72px -24px rgba(0, 0, 0, 0.72);
@@ -40,23 +40,23 @@
 .light-mode .landing-root {
   --land-bg: #ffffff;
   --land-surface: #ffffff;
-  --land-surface-2: #f6f7f9;
-  --land-surface-3: #eceef2;
-  --land-line: rgba(15, 23, 42, 0.08);
-  --land-line-strong: rgba(15, 23, 42, 0.15);
-  --land-text: #0f1115;
-  --land-muted: #525866;
-  --land-faint: #788091;
+  --land-surface-2: #fafafa;
+  --land-surface-3: #f4f4f5;
+  --land-line: rgba(0, 0, 0, 0.08);
+  --land-line-strong: rgba(0, 0, 0, 0.14);
+  --land-text: #0a0a0a;
+  --land-muted: #52525b;
+  --land-faint: #71717a;
   --land-accent: #0a7ff5;
   --land-accent-strong: #0669ce;
   --land-accent-soft: rgba(10, 127, 245, 0.08);
-  --land-mint: #059669;
-  --land-mint-soft: rgba(5, 150, 105, 0.09);
+  --land-mint: #16a34a;
+  --land-mint-soft: rgba(22, 163, 74, 0.09);
   --land-warn: #d97706;
   --land-warn-soft: rgba(217, 119, 6, 0.09);
   --land-danger: #dc2626;
   --land-danger-soft: rgba(220, 38, 38, 0.08);
-  --land-pill-bg: #0f1115;
+  --land-pill-bg: #0a0a0a;
   --land-pill-fg: #ffffff;
   --land-shadow-card: 0 14px 36px -14px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.04);
   --land-shadow-deck: 0 22px 44px -14px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.06);
@@ -358,35 +358,35 @@
   outline-offset: 3px;
 }
 
-/* Individual Card Color Atmospheres (Tactile & Distinct yet Tasteful) */
+/* Individual Card Atmospheres (Clean Pure Black / White surfaces with restrained hairline accents) */
 .deck-card--tutor {
-  background: linear-gradient(160deg, #161c2c 0%, #10131a 100%);
-  color: #f4f5f7;
+  background: #0D0D0D;
+  color: #fafafa;
   border-color: rgba(56, 189, 248, 0.25);
 }
 
 .light-mode .deck-card--tutor {
-  background: linear-gradient(160deg, #f8faff 0%, #eef4ff 100%);
-  color: #0f172a;
-  border-color: rgba(37, 99, 235, 0.2);
+  background: #FAFAFA;
+  color: #0a0a0a;
+  border-color: rgba(10, 127, 245, 0.2);
 }
 
 .deck-card--visual {
-  background: linear-gradient(160deg, #0c233a 0%, #0f1724 100%);
-  color: #f4f5f7;
-  border-color: rgba(14, 165, 233, 0.28);
+  background: #0B0D0F;
+  color: #fafafa;
+  border-color: rgba(14, 165, 233, 0.25);
 }
 
 .light-mode .deck-card--visual {
-  background: linear-gradient(160deg, #eff8ff 0%, #e0f2fe 100%);
-  color: #0c233a;
-  border-color: rgba(2, 132, 199, 0.22);
+  background: #F7FAFC;
+  color: #0a0a0a;
+  border-color: rgba(2, 132, 199, 0.2);
 }
 
 .deck-card--diagnose {
-  background: linear-gradient(160deg, #241914 0%, #151214 100%);
-  color: #f4f5f7;
-  border-color: rgba(251, 191, 36, 0.28);
+  background: #100E0C;
+  color: #fafafa;
+  border-color: rgba(251, 191, 36, 0.24);
 }
 
 .light-mode .deck-card--diagnose {

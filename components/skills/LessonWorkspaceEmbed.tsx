@@ -474,7 +474,7 @@ export function LessonWorkspaceEmbed({
 
         {/* Right Pane: Coding IDE (only for Programming) OR Interactive Visual Lab + Goal Checks + AI Mentor */}
         <section
-          className="skills-lesson-pane"
+          className={`skills-lesson-pane ${mobileTab === "lesson" ? "skills-mobile-hidden" : ""}`}
           aria-label={isCodingCategory ? "Interactive coding workspace" : "Interactive learning lab"}
         >
           {isCodingCategory ? (
@@ -550,7 +550,7 @@ export function LessonWorkspaceEmbed({
                   <CodeEditorField
                     file={activeFile}
                     onChange={handleFileChange}
-                    height="280px"
+                    height="clamp(230px, 40dvh, 340px)"
                   />
                 )}
               </div>
@@ -577,7 +577,7 @@ export function LessonWorkspaceEmbed({
                   </div>
                 ) : (
                   <div>
-                    <div style={{ padding: "6px 14px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div style={{ padding: "6px 14px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                       <span>Python Console Output</span>
                       <input
                         type="text"
@@ -588,8 +588,9 @@ export function LessonWorkspaceEmbed({
                         aria-label="Optional Python standard input"
                         style={{
                           fontSize: 12,
-                          padding: "3px 8px",
-                          width: 150,
+                          padding: "4px 8px",
+                          width: "min(160px, 100%)",
+                          flex: "0 1 160px",
                         }}
                       />
                     </div>
