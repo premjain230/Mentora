@@ -14,11 +14,17 @@ const QUICK_SYMBOLS = ["{", "}", "(", ")", "[", "]", ":", "=", ";", "<", ">", "/
 export function CodeEditorField({
   file,
   onChange,
+  onRun,
+  onSave,
+  errorLine,
   height = "320px",
   readOnly = false,
 }: {
   file: SkillFile;
   onChange: (nextContent: string) => void;
+  onRun?: () => void;
+  onSave?: () => void;
+  errorLine?: number | null;
   height?: string;
   readOnly?: boolean;
 }) {
@@ -37,6 +43,21 @@ export function CodeEditorField({
     });
     return () => observer.disconnect();
   }, []);
+
+  // Scroll & highlight cursor to errorLine when requested
+  useEffect(() => {
+    if (!errorLine || errorLine < 1) return;
+    const view = editorRef.current?.view;
+    if (!view) return;
+    const doc = view.state.doc;
+    if (errorLine <= doc.lines) {
+      const lineInfo = doc.line(errorLine);
+      view.dispatch({
+        selection: { anchor: lineInfo.from },
+        scrollIntoView: true,
+      });
+    }
+  }, [errorLine]);
 
   const extensions = useMemo(() => {
     switch (file.language) {
@@ -64,8 +85,24 @@ export function CodeEditorField({
     view.focus();
   };
 
+  const handleKeyDownCapture = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      if (onRun) {
+        e.preventDefault();
+        e.stopPropagation();
+        onRun();
+      }
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+      if (onSave) {
+        e.preventDefault();
+        e.stopPropagation();
+        onSave();
+      }
+    }
+  };
+
   return (
-    <div>
+    <div onKeyDownCapture={handleKeyDownCapture}>
       <div className="skills-symbol-bar" role="toolbar" aria-label="Quick code symbols">
         <button
           type="button"

@@ -21,6 +21,14 @@
       "py-lists",
       "py-dictionaries",
       "py-capstone-analyzer"
+    ],
+    "javascript-algorithms": [
+      "js-functions-scope",
+      "js-arrays-map-filter",
+      "js-objects-destructuring",
+      "js-defensive-edge-cases",
+      "js-reduce-summaries",
+      "js-capstone-task-engine"
     ]
   },
   "artificial-intelligence": {
@@ -32,6 +40,13 @@
     ]
   },
   "data-science": {
+    "sql-foundations": [
+      "sql-select-where",
+      "sql-order-limit",
+      "sql-groupby-aggregates",
+      "sql-inner-joins",
+      "sql-capstone-revenue-tier"
+    ],
     "data-analytics-python": [
       "ds-csv-clean",
       "ds-groupby",

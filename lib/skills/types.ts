@@ -1,6 +1,6 @@
 export type SkillPillarId = "build" | "ai-systems" | "design" | "growth";
 
-export type SkillRuntimeType = "web" | "python";
+export type SkillRuntimeType = "web" | "python" | "javascript" | "sql";
 
 export type SkillCategorySlug =
   | "programming"
@@ -29,7 +29,7 @@ export interface SkillFaqItem {
 
 export interface SkillFile {
   path: string;
-  language: "html" | "css" | "javascript" | "python" | "json" | "markdown";
+  language: "html" | "css" | "javascript" | "python" | "sql" | "json" | "markdown";
   content: string;
   readOnly?: boolean;
 }
@@ -43,19 +43,40 @@ export interface LessonCheck {
    * "web_js_eval"  -> evaluates expression in preview iframe returning boolean
    * "py_stdout"    -> checks Python stdout contains regex
    * "py_assert"    -> runs hidden Python assert snippet after user code
+   * "js_stdout"    -> checks JS console output contains regex
+   * "js_assert"    -> evaluates boolean JS expression against user JS scope
+   * "sql_rows"     -> checks SQL result columns/rows match regex or minRows
+   * "sql_assert"   -> runs hidden Python assertion against (columns, rows)
    */
-  type: "web_dom_text" | "web_console" | "web_js_eval" | "py_stdout" | "py_assert";
+  type:
+    | "web_dom_text"
+    | "web_console"
+    | "web_js_eval"
+    | "py_stdout"
+    | "py_assert"
+    | "js_stdout"
+    | "js_assert"
+    | "sql_rows"
+    | "sql_assert";
   selector?: string;
   pattern?: string;
   expression?: string;
   pythonTest?: string;
+  minRows?: number;
+}
+
+export interface LessonConceptCheck {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
 }
 
 export interface LessonExplanationBlock {
   heading: string;
   paragraphs: string[];
   codeExample?: {
-    language: "html" | "css" | "javascript" | "python";
+    language: "html" | "css" | "javascript" | "python" | "sql";
     title: string;
     code: string;
   };
@@ -72,7 +93,9 @@ export interface SkillLesson {
   summary: string;
   estimatedMinutes: number;
   runtimeType: SkillRuntimeType;
+  isProject?: boolean;
   objectives: string[];
+  conceptCheck?: LessonConceptCheck;
   explanationBlocks: LessonExplanationBlock[];
   commonMistakes: string[];
   challengePrompt: string;
@@ -159,4 +182,11 @@ export interface SkillProjectRecord {
   files?: SkillFile[];
   createdAt: string | null;
   updatedAt: string | null;
+}
+
+export interface SqlResultTable {
+  statement: string;
+  columns: string[];
+  rows: Array<Array<string | number | boolean | null>>;
+  rowCount: number;
 }

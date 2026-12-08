@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   fetchMentorQuota,
@@ -13,11 +13,18 @@ import {
   type MentorMode,
 } from "@/lib/skills/mentor-context";
 import type { SkillFile, SkillRuntimeType } from "@/lib/skills/types";
+import { MarkdownView } from "@/components/workspace/MarkdownView";
 
 interface MentorMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+}
+
+export interface MentorExternalTrigger {
+  id: number;
+  prompt: string;
+  mode: MentorMode;
 }
 
 export function SkillsMentorPanel({
@@ -31,10 +38,12 @@ export function SkillsMentorPanel({
   activeFilePath,
   stdout,
   stderr,
+  errorLine,
   hasError,
   checkResults,
   staticHints = [],
   signedIn,
+  externalTrigger,
 }: {
   categoryId: string;
   pathId?: string;
@@ -46,17 +55,19 @@ export function SkillsMentorPanel({
   activeFilePath: string;
   stdout: string;
   stderr: string;
+  errorLine?: number | null;
   hasError: boolean;
   checkResults?: Array<{ label: string; passed: boolean; detail?: string }>;
   staticHints?: string[];
   signedIn: boolean;
+  externalTrigger?: MentorExternalTrigger | null;
 }) {
   const [messages, setMessages] = useState<MentorMessage[]>([
     {
       id: "welcome",
       role: "assistant",
       content:
-        "I'm your AI Coding Mentor. Ask about your code, errors, or output—I'll guide you with targeted hints first so you build real debugging skill.",
+        "I am your Socratic AI Mentor. I read your active file, console output, and checks—ask for a hint, error diagnosis, or code review without spoilers.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -64,12 +75,18 @@ export function SkillsMentorPanel({
   const [quota, setQuota] = useState<MentorQuotaInfo | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const abortRef = useRef<AbortController | null>(null);
+  const lastTriggerRef = useRef<number>(0);
+  const logEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
     };
   }, []);
+
+  useEffect(() => {
+    logEndRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [messages.length, streaming]);
 
   const activeFile = files.find((f) => f.path === activeFilePath) || files[0];
   const quickTips = runQuickClientDiagnostics(activeFile);
@@ -86,88 +103,112 @@ export function SkillsMentorPanel({
       .catch(() => {});
   }, [signedIn]);
 
-  const askMentor = async (promptText: string, mode: MentorMode) => {
-    const cleanPrompt = promptText.trim();
-    if (!cleanPrompt || streaming) return;
+  const askMentor = useCallback(
+    async (promptText: string, mode: MentorMode) => {
+      const cleanPrompt = promptText.trim();
+      if (!cleanPrompt || streaming) return;
 
-    setErrorMsg("");
-    if (!signedIn) {
-      setErrorMsg(
-        "Sign in to chat with the AI Mentor (20 free mentor turns/day included). Built-in hints & syntax diagnostics above remain unlocked!"
-      );
-      return;
-    }
-
-    const userMsg: MentorMessage = {
-      id: `u_${Date.now()}`,
-      role: "user",
-      content: cleanPrompt,
-    };
-    const assistantId = `a_${Date.now()}`;
-    const historySnapshot = messages
-      .filter((m) => m.id !== "welcome")
-      .map((m) => ({ role: m.role, content: m.content }));
-
-    setMessages((prev) => [
-      ...prev,
-      userMsg,
-      { id: assistantId, role: "assistant", content: "" },
-    ]);
-    setInput("");
-    setStreaming(true);
-
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    try {
-      const ctx = buildWorkspaceContextPayload({
-        categoryId,
-        pathId,
-        lessonId,
-        lessonTitle,
-        learningGoal,
-        runtimeType,
-        mentorMode: mode,
-        files,
-        activeFilePath,
-        stdout,
-        stderr,
-        hasError,
-        checkResults,
-      });
-
-      await streamSkillMentor({
-        message: cleanPrompt,
-        history: historySnapshot,
-        context: ctx,
-        signal: controller.signal,
-        onQuota: (q) => setQuota(q),
-        onToken: (delta) => {
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantId ? { ...m, content: m.content + delta } : m
-            )
-          );
-        },
-      });
-    } catch (err: any) {
-      if (err?.quota) setQuota(err.quota);
-      const errText =
-        err?.name === "AbortError"
-          ? "Response stopped."
-          : err?.message || "Could not reach AI Mentor right now.";
-      setErrorMsg(errText);
-      if (promptText === input && !input.trim()) {
-        setInput(cleanPrompt);
+      setErrorMsg("");
+      if (!signedIn) {
+        setErrorMsg(
+          "Sign in to chat with the AI Mentor (20 free mentor turns/day included). Built-in hints & syntax diagnostics remain unlocked."
+        );
+        return;
       }
-      setMessages((prev) =>
-        prev.filter((m) => m.id !== assistantId || m.content.trim().length > 0)
-      );
-    } finally {
-      setStreaming(false);
-      abortRef.current = null;
-    }
-  };
+
+      const userMsg: MentorMessage = {
+        id: `u_${Date.now()}`,
+        role: "user",
+        content: cleanPrompt,
+      };
+      const assistantId = `a_${Date.now()}`;
+      const historySnapshot = messages
+        .filter((m) => m.id !== "welcome")
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      setMessages((prev) => [
+        ...prev,
+        userMsg,
+        { id: assistantId, role: "assistant", content: "" },
+      ]);
+      setInput("");
+      setStreaming(true);
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      try {
+        const ctx = buildWorkspaceContextPayload({
+          categoryId,
+          pathId,
+          lessonId,
+          lessonTitle,
+          learningGoal,
+          runtimeType,
+          mentorMode: mode,
+          files,
+          activeFilePath,
+          stdout,
+          stderr,
+          errorLine,
+          hasError,
+          checkResults,
+        });
+
+        await streamSkillMentor({
+          message: cleanPrompt,
+          history: historySnapshot,
+          context: ctx,
+          signal: controller.signal,
+          onQuota: (q) => setQuota(q),
+          onToken: (delta) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, content: m.content + delta } : m
+              )
+            );
+          },
+        });
+      } catch (err: any) {
+        if (err?.quota) setQuota(err.quota);
+        const errText =
+          err?.name === "AbortError"
+            ? "Response stopped."
+            : err?.message || "Could not reach AI Mentor right now.";
+        setErrorMsg(errText);
+        setMessages((prev) =>
+          prev.filter((m) => m.id !== assistantId || m.content.trim().length > 0)
+        );
+      } finally {
+        setStreaming(false);
+        abortRef.current = null;
+      }
+    },
+    [
+      activeFilePath,
+      categoryId,
+      checkResults,
+      errorLine,
+      files,
+      hasError,
+      learningGoal,
+      lessonId,
+      lessonTitle,
+      messages,
+      pathId,
+      runtimeType,
+      signedIn,
+      stderr,
+      stdout,
+      streaming,
+    ]
+  );
+
+  useEffect(() => {
+    if (!externalTrigger || externalTrigger.id === lastTriggerRef.current) return;
+    lastTriggerRef.current = externalTrigger.id;
+    void askMentor(externalTrigger.prompt, externalTrigger.mode);
+  }, [externalTrigger, askMentor]);
 
   return (
     <div className="skills-mentor-panel" aria-label="AI Coding Mentor">
@@ -182,22 +223,35 @@ export function SkillsMentorPanel({
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <strong style={{ fontSize: 13, color: "var(--text-primary)" }}>
-            AI Coding Mentor
+            AI Mentor
           </strong>
-          <span className="ws-pill">Reads active file &amp; output</span>
+          <span className="ws-pill">
+            {activeFile?.path || "Workspace"} · {runtimeType.toUpperCase()}
+          </span>
         </div>
 
-        {quota ? (
-          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-            {quota.plan === "pro"
-              ? "Pro · Unlimited"
-              : `Free · ${quota.remainingToday ?? 0}/${quota.limitToday ?? 20} turns left today`}
-          </span>
-        ) : !signedIn ? (
-          <Link href="/login" style={{ fontSize: 12, color: "var(--accent)" }}>
-            Sign in for 20 free turns/day
-          </Link>
-        ) : null}
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {quota ? (
+            <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+              {quota.plan === "pro"
+                ? "Pro · Unlimited"
+                : `${quota.remainingToday ?? 0}/${quota.limitToday ?? 20} left`}
+            </span>
+          ) : !signedIn ? (
+            <Link href="/login" style={{ fontSize: 11.5, color: "var(--accent)", fontWeight: 500 }}>
+              Sign in (20 free/day)
+            </Link>
+          ) : null}
+          {messages.length > 1 && (
+            <button
+              type="button"
+              className="ws-btn ws-btn-ghost ws-btn-sm"
+              onClick={() => setMessages((prev) => prev.slice(0, 1))}
+            >
+              Clear
+            </button>
+          )}
+        </div>
       </div>
 
       {quickTips.length > 0 && (
@@ -205,13 +259,13 @@ export function SkillsMentorPanel({
           style={{
             padding: "8px 10px",
             borderRadius: 8,
-            background: "rgba(245, 158, 11, 0.12)",
-            border: "1px solid rgba(245, 158, 11, 0.35)",
-            fontSize: 12.5,
+            background: "rgba(245, 158, 11, 0.1)",
+            border: "1px solid rgba(245, 158, 11, 0.3)",
+            fontSize: 12,
             color: "var(--text-primary)",
           }}
         >
-          <strong>Quick Syntax Check:</strong> {quickTips[0]}
+          <strong>Quick Check:</strong> {quickTips[0]}
         </div>
       )}
 
@@ -220,17 +274,39 @@ export function SkillsMentorPanel({
           type="button"
           className="ws-btn ws-btn-sm"
           disabled={streaming}
-          onClick={() => askMentor("Give me a small hint for my next step without giving away the answer.", "hint")}
+          onClick={() =>
+            askMentor(
+              "Give me a concise Socratic hint for my next step without giving away the full answer.",
+              "hint"
+            )
+          }
         >
-          Give Hint
+          Nudge / Hint
         </button>
         <button
           type="button"
           className="ws-btn ws-btn-sm"
           disabled={streaming}
-          onClick={() => askMentor("Explain what my current code does line by line.", "explain")}
+          onClick={() =>
+            askMentor("Explain what my active file does step by step.", "explain")
+          }
         >
           Explain Code
+        </button>
+        <button
+          type="button"
+          className={`ws-btn ws-btn-sm ${hasError ? "ws-btn-accent" : ""}`}
+          disabled={streaming}
+          onClick={() =>
+            askMentor(
+              stderr || hasError
+                ? `Diagnose my error${errorLine ? ` around line ${errorLine}` : ""} and explain the root cause clearly.`
+                : "Walk me through my current execution output and check results.",
+              "debug"
+            )
+          }
+        >
+          {hasError ? "Debug Error" : "Check Output"}
         </button>
         <button
           type="button"
@@ -238,31 +314,30 @@ export function SkillsMentorPanel({
           disabled={streaming}
           onClick={() =>
             askMentor(
-              stderr || hasError
-                ? "Why is my code failing or producing this error? Help me debug it."
-                : "Walk me through my current output and check results.",
-              "debug"
+              "Review my code for readability, edge cases, and practical improvements.",
+              "review"
             )
           }
         >
-          Debug / Output
-        </button>
-        <button
-          type="button"
-          className="ws-btn ws-btn-sm"
-          disabled={streaming}
-          onClick={() => askMentor("Review my code structure, edge cases, and suggest improvements.", "review")}
-        >
-          Review Code
+          Review
         </button>
       </div>
 
       <div className="skills-mentor-msgs" role="log" aria-live="polite">
         {messages.map((msg) => (
           <div key={msg.id} className={`skills-mentor-bubble ${msg.role}`}>
-            {msg.content || (streaming && msg.role === "assistant" ? "Thinking..." : "")}
+            {msg.role === "assistant" ? (
+              msg.content ? (
+                <MarkdownView content={msg.content} />
+              ) : streaming ? (
+                <span style={{ color: "var(--text-muted)", fontSize: 12.5 }}>Thinking...</span>
+              ) : null
+            ) : (
+              msg.content
+            )}
           </div>
         ))}
+        <div ref={logEndRef} />
       </div>
 
       {errorMsg && (
@@ -271,7 +346,7 @@ export function SkillsMentorPanel({
             padding: "8px 10px",
             borderRadius: 8,
             background: "rgba(239, 68, 68, 0.1)",
-            border: "1px solid rgba(239, 68, 68, 0.35)",
+            border: "1px solid rgba(239, 68, 68, 0.3)",
             fontSize: 12.5,
             color: "var(--text-primary)",
           }}

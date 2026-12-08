@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { initFirebase } from "@/lib/firebase";
 import { fetchSkillPathProgress } from "@/lib/skills/client";
+import { loadLocalMomentum } from "@/lib/skills/engagement";
 import type { SkillCategory, SkillPath, SkillPathProgress } from "@/lib/skills/types";
 import { WorkspaceTopbar } from "@/components/workspace/UiPrimitives";
 
@@ -15,9 +16,11 @@ export function SkillPathViewClient({
   path: SkillPath;
 }) {
   const [progress, setProgress] = useState<SkillPathProgress | null>(null);
+  const [localDoneIds, setLocalDoneIds] = useState<string[]>([]);
   const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
+    setLocalDoneIds(loadLocalMomentum().completedIds);
     let mounted = true;
     let unsub: (() => void) | undefined;
 
@@ -53,14 +56,30 @@ export function SkillPathViewClient({
     };
   }, [path.id]);
 
-  const completedIds = progress?.completedLessonIds || [];
+  const completedSet = useMemo(() => {
+    const s = new Set<string>(localDoneIds);
+    for (const id of progress?.completedLessonIds || []) s.add(id);
+    return s;
+  }, [localDoneIds, progress]);
+
   const totalCount = path.lessons.length;
-  const completedCount = completedIds.length;
+  const completedCount = path.lessons.filter((l) => completedSet.has(l.id)).length;
   const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   const nextLesson =
-    path.lessons.find((l) => !completedIds.includes(l.id)) || path.lessons[0];
+    path.lessons.find((l) => !completedSet.has(l.id)) || path.lessons[0];
   const basePath = `/skills/${category.slug}/${path.slug}`;
+  const isCodeWorkspace =
+    category.slug === "programming" || path.runtimeType === "sql" || path.runtimeType === "javascript";
+
+  const studioHref =
+    path.runtimeType === "sql"
+      ? "/skills/studio?template=sql"
+      : path.runtimeType === "javascript"
+      ? "/skills/studio?template=javascript"
+      : path.runtimeType === "web"
+      ? "/skills/studio?template=web"
+      : "/skills/studio";
 
   return (
     <div className="ws-shell">
@@ -73,14 +92,14 @@ export function SkillPathViewClient({
         ]}
         actions={
           <div style={{ display: "flex", gap: 8 }}>
-            {category.slug === "programming" && (
-              <Link href="/skills/studio" className="ws-btn ws-btn-sm">
+            {isCodeWorkspace && (
+              <Link href={studioHref} className="ws-btn ws-btn-sm">
                 Code Studio
               </Link>
             )}
             {nextLesson && (
               <Link href={`${basePath}/${nextLesson.slug}`} className="ws-btn ws-btn-primary ws-btn-sm">
-                {completedCount > 0 ? "Continue Lesson →" : "Start Lesson 1 →"}
+                {completedCount > 0 ? "Continue →" : "Start Step 1 →"}
               </Link>
             )}
           </div>
@@ -92,16 +111,27 @@ export function SkillPathViewClient({
           <div className="ws-page-head" style={{ marginBottom: 0 }}>
             <div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-                <span className="ws-pill ws-pill-ok">Beginner Friendly</span>
-                <span className="ws-pill">{totalCount} Quick Steps</span>
-                <span className="ws-pill">~{Math.max(15, Math.round((path.lessons.reduce((s, l) => s + l.estimatedMinutes, 0))))} min total</span>
+                <span className="ws-pill ws-pill-accent">
+                  {path.runtimeType === "sql"
+                    ? "SQLite SQL"
+                    : path.runtimeType === "javascript"
+                    ? "JavaScript"
+                    : path.runtimeType === "python"
+                    ? "Python 3"
+                    : "HTML · CSS · JS"}
+                </span>
+                <span className="ws-pill">{path.level}</span>
+                <span className="ws-pill">{totalCount} Steps</span>
+                <span className="ws-pill">
+                  ~{Math.max(15, path.lessons.reduce((s, l) => s + l.estimatedMinutes, 0))} min total
+                </span>
               </div>
               <h1 className="ws-h1">{path.title}</h1>
               <p className="ws-subtitle">{path.subtitle}</p>
             </div>
           </div>
 
-          {/* Simple Progress Bar + Quick Start Panel */}
+          {/* Mastery Progress Panel */}
           <div
             className="ws-panel"
             style={{
@@ -115,52 +145,58 @@ export function SkillPathViewClient({
             <div style={{ flex: "1 1 280px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, marginBottom: 8 }}>
                 <strong style={{ color: "var(--text-primary)" }}>
-                  {signedIn
-                    ? `${completedCount} of ${totalCount} steps done (${pct}%)`
-                    : `Step-by-step track · ~${path.lessons[0]?.estimatedMinutes || 8} min first step`}
+                  {completedCount} of {totalCount} steps completed ({pct}%)
                 </strong>
                 <div style={{ display: "flex", gap: 8 }}>
                   {progress?.streakDays ? (
-                    <span className="ws-pill">{progress.streakDays}d streak 🔥</span>
+                    <span className="ws-pill">{progress.streakDays}d streak</span>
                   ) : null}
-                  {progress?.xp ? (
-                    <span className="ws-pill ws-pill-accent">{progress.xp} XP</span>
-                  ) : null}
+                  {!signedIn && (
+                    <span className="ws-pill">Local progress</span>
+                  )}
                 </div>
               </div>
               <div className="ws-progress-track">
-                <div className="ws-progress-fill" style={{ width: `${Math.max(4, pct)}%` }} />
+                <div className="ws-progress-fill" style={{ width: `${Math.max(2, pct)}%` }} />
               </div>
             </div>
 
             {nextLesson && (
               <Link href={`${basePath}/${nextLesson.slug}`} className="ws-btn ws-btn-primary">
-                {completedCount > 0 ? "Continue Next Step →" : "Start Easy Step 1 →"}
+                {completedCount > 0 ? "Continue Next Step →" : "Start Step 1 →"}
               </Link>
             )}
           </div>
 
-          {/* Modules & Interactive Steps — Right at the top so learners can start immediately */}
+          {/* Modules & Interactive Steps */}
           <section aria-label="Curriculum steps">
             <div className="ws-section-head">
-              <h2 className="ws-section-title">Interactive Steps</h2>
+              <h2 className="ws-section-title">Curriculum &amp; Milestones</h2>
               <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
-                Pick any step to practice — zero setup needed
+                Zero setup — jump into any step
               </span>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               {path.modules.map((mod, mIdx) => {
                 const modLessons = path.lessons.filter((l) => mod.lessonSlugs.includes(l.slug));
+                const modDone = modLessons.filter((l) => completedSet.has(l.id)).length;
                 return (
                   <section key={mod.id} className="ws-panel">
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 4 }}>
                       <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--text-primary)" }}>
                         {mIdx + 1}. {mod.title.replace(/^Module \d+:\s*/i, "")}
                       </h3>
-                      <span className="ws-pill" style={{ textTransform: "capitalize" }}>
-                        {mod.level}
-                      </span>
+                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                        {modDone > 0 && (
+                          <span className="ws-pill ws-pill-ok">
+                            {modDone}/{modLessons.length} done
+                          </span>
+                        )}
+                        <span className="ws-pill" style={{ textTransform: "capitalize" }}>
+                          {mod.level}
+                        </span>
+                      </div>
                     </div>
                     <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--text-secondary)" }}>
                       {mod.description}
@@ -168,7 +204,7 @@ export function SkillPathViewClient({
 
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {modLessons.map((lesson, lIdx) => {
-                        const isDone = completedIds.includes(lesson.id);
+                        const isDone = completedSet.has(lesson.id);
                         const globalIndex = path.lessons.findIndex((x) => x.id === lesson.id) + 1;
                         return (
                           <Link
@@ -188,8 +224,8 @@ export function SkillPathViewClient({
                                   fontSize: 12.5,
                                   fontWeight: 700,
                                   flexShrink: 0,
-                                  background: isDone ? "rgba(16, 185, 129, 0.16)" : "var(--accent-soft)",
-                                  color: isDone ? "var(--green, #10b981)" : "var(--accent)",
+                                  background: isDone ? "var(--green-soft)" : "var(--accent-soft)",
+                                  color: isDone ? "var(--green)" : "var(--accent)",
                                 }}
                               >
                                 {isDone ? "✓" : globalIndex || lIdx + 1}
@@ -200,8 +236,11 @@ export function SkillPathViewClient({
                                     {lesson.title}
                                   </span>
                                   <span className="ws-pill">{lesson.estimatedMinutes} min</span>
-                                  {globalIndex === 1 && !isDone && (
-                                    <span className="ws-pill ws-pill-ok">Easy Start</span>
+                                  {lesson.isProject && (
+                                    <span className="ws-pill ws-pill-ok">Capstone</span>
+                                  )}
+                                  {lesson.conceptCheck && (
+                                    <span className="ws-pill ws-pill-accent">Intuition Check</span>
                                   )}
                                 </div>
                                 <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
@@ -210,7 +249,7 @@ export function SkillPathViewClient({
                               </div>
                             </div>
                             <span style={{ color: "var(--accent)", fontSize: 12.5, fontWeight: 600, flexShrink: 0 }}>
-                              {isDone ? "Review →" : "Try Now →"}
+                              {isDone ? "Review →" : "Practice →"}
                             </span>
                           </Link>
                         );
@@ -222,10 +261,10 @@ export function SkillPathViewClient({
             </div>
           </section>
 
-          {/* Compact Track Details at Bottom */}
+          {/* Compact Track Details */}
           <details className="ws-panel" style={{ cursor: "pointer" }}>
             <summary style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-primary)" }}>
-              Track overview &amp; what you will learn ({path.objectives.length} goals)
+              Track objectives &amp; prerequisites ({path.objectives.length} goals)
             </summary>
             <div className="ws-grid-2" style={{ marginTop: 12, cursor: "default" }}>
               <div>
@@ -240,7 +279,7 @@ export function SkillPathViewClient({
               </div>
               <div>
                 <h2 style={{ fontSize: 13.5, margin: "0 0 8px", color: "var(--text-primary)" }}>
-                  Good to know
+                  Prerequisites
                 </h2>
                 <ul style={{ margin: "0 0 10px", paddingLeft: 18, color: "var(--text-secondary)", fontSize: 13, lineHeight: 1.7 }}>
                   {path.prerequisites.map((pre) => (
@@ -248,9 +287,7 @@ export function SkillPathViewClient({
                   ))}
                 </ul>
                 <div style={{ fontSize: 12.5, color: "var(--accent)", fontWeight: 500 }}>
-                  {path.runtimeType === "web"
-                    ? "Runs interactively right in your browser"
-                    : "Runs interactive Python right in your browser — nothing to install"}
+                  Runs interactively in your browser — nothing to install.
                 </div>
               </div>
             </div>

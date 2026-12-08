@@ -31,9 +31,9 @@ const VALID_CATEGORIES = new Set([
   "business-entrepreneurship",
   ...Object.keys(curriculumIndex || {}),
 ]);
-const VALID_RUNTIMES = new Set(["web", "python"]);
+const VALID_RUNTIMES = new Set(["web", "python", "javascript", "sql"]);
 const VALID_STATUSES = new Set(["active", "completed", "archived"]);
-const VALID_LANGS = new Set(["html", "css", "javascript", "python", "json", "markdown"]);
+const VALID_LANGS = new Set(["html", "css", "javascript", "python", "sql", "json", "markdown"]);
 
 function sanitizeFiles(rawFiles) {
   if (!Array.isArray(rawFiles) || rawFiles.length === 0) {

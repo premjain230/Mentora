@@ -161,7 +161,7 @@ function createInMemoryDb() {
 async function run() {
   console.log("Learning Allied — Skills Phase 1 Security & Reliability Tests");
 
-  await test("Skills catalog defines 4 pillars, 11 live categories, 12 paths (58 lessons), and matches curriculum-index.json", () => {
+  await test("Skills catalog defines 4 pillars, 11 live categories, 14 paths (69 lessons), and matches curriculum-index.json", () => {
     const catalogSrc = fs.readFileSync(path.join(ROOT, "lib/skills/catalog.ts"), "utf8");
     const discoverySrc = fs.readFileSync(path.join(ROOT, "components/skills/SkillsDiscoveryClient.tsx"), "utf8");
     const catPageSrc = fs.readFileSync(path.join(ROOT, "app/skills/[category]/page.tsx"), "utf8");
@@ -206,10 +206,11 @@ async function run() {
 
     const lessonEmbedSrc = fs.readFileSync(path.join(ROOT, "components/skills/LessonWorkspaceEmbed.tsx"), "utf8");
     const interactiveStudioSrc = fs.readFileSync(path.join(ROOT, "components/skills/LessonInteractiveStudio.tsx"), "utf8");
-    assert(lessonEmbedSrc.includes('const isCodingCategory = categoryId === "programming"'), "Code/output panes must be strictly scoped to programming");
+    assert(lessonEmbedSrc.includes('categoryId === "programming"'), "Code/output defaults must respect coding categories & SQL/JS runtimes");
     for (const [catSlug, pathObj] of Object.entries(indexJson)) {
       if (catSlug === "programming") continue;
-      for (const lIds of Object.values(pathObj)) {
+      for (const [pSlug, lIds] of Object.entries(pathObj)) {
+        if (pSlug === "sql-foundations") continue;
         for (const lid of lIds) {
           assert(interactiveStudioSrc.includes(`"${lid}":`), `Missing interactive visual lab spec for non-coding lesson ${lid}`);
         }
@@ -224,6 +225,8 @@ async function run() {
     const pathFiles = [
       "lib/skills/paths/web-development.ts",
       "lib/skills/paths/python.ts",
+      "lib/skills/paths/javascript-algorithms.ts",
+      "lib/skills/paths/sql-foundations.ts",
       "lib/skills/paths/build-tracks.ts",
       "lib/skills/paths/ai-automation-tracks.ts",
       "lib/skills/paths/design-tracks.ts",
@@ -243,14 +246,14 @@ async function run() {
     const allLessonIdsInSource = [];
     for (const rel of pathFiles) {
       const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
-      const lessonsMatches = [...src.matchAll(/^\s+id:\s*"((?:web|py|ai|ds|sec|aip|nc|ux|gd|vid|mkt|biz)-[a-z0-9-]+)"/gm)]
+      const lessonsMatches = [...src.matchAll(/^\s+id:\s*"((?:web|py|js|sql|ai|ds|sec|aip|nc|ux|gd|vid|mkt|biz)-[a-z0-9-]+)"/gm)]
         .map((m) => m[1])
         .filter((id) => !/-mod-\d+$/.test(id) && !pathIds.has(id));
       allLessonIdsInSource.push(...lessonsMatches);
     }
 
-    assert.strictEqual(totalPaths, 12);
-    assert.strictEqual(indexLessonIds.length, 58);
+    assert.strictEqual(totalPaths, 14);
+    assert.strictEqual(indexLessonIds.length, 69);
     assert.deepStrictEqual(allLessonIdsInSource.sort(), indexLessonIds.slice().sort());
   });
 
@@ -282,10 +285,12 @@ async function run() {
     assert(bundlerSrc.includes('norm.includes("..")'));
     assert(bundlerSrc.includes("<\\\\/script") && bundlerSrc.includes("<\\\\!--"));
     assert(bundlerSrc.includes("MAX_LOGS = 100") && bundlerSrc.includes("MAX_MSG_LEN = 500"));
+    assert(bundlerSrc.includes("buildSandboxedJsSrcdoc"));
 
     assert(workerSrc.includes("MAX_OUTPUT_CHARS = 65536"));
     assert(workerSrc.includes("/home/pyodide/run_"));
     assert(workerSrc.includes("shutil.rmtree"));
+    assert(workerSrc.includes("handleSqlRun") && workerSrc.includes('sqlite3.connect(":memory:")'));
 
     assert(lessonEmbed.includes('sandbox="allow-scripts"') && !lessonEmbed.includes("allow-same-origin"));
     assert(lessonEmbed.includes('ev.origin !== "null"') && lessonEmbed.includes("ev.source !=="));
@@ -485,8 +490,31 @@ async function run() {
     await skillsRouter({ method: "GET", query: { domain: "catalog" }, headers: {}, socket: { remoteAddress: "1.1.1.1" } }, rCatalog);
     assert.strictEqual(rCatalog.statusCode, 200);
     assert.strictEqual(rCatalog._json.totalCategories, 11);
-    assert.strictEqual(rCatalog._json.totalPaths, 12);
-    assert.strictEqual(rCatalog._json.totalLessons, 58);
+    assert.strictEqual(rCatalog._json.totalPaths, 14);
+    assert.strictEqual(rCatalog._json.totalLessons, 69);
+
+    // 4c. Completion & project creation for new SQL & JavaScript runtimes
+    const rSqlDone = createMockRes();
+    await skillsRouter({
+      method: "POST",
+      query: { domain: "progress" },
+      headers: { authorization: "Bearer valid-token" },
+      body: { action: "complete_lesson", categoryId: "data-science", pathId: "sql-foundations", lessonId: "sql-select-where" },
+      socket: { remoteAddress: "1.1.1.1" },
+    }, rSqlDone);
+    assert.strictEqual(rSqlDone.statusCode, 200);
+    assert.strictEqual(rSqlDone._json.progress.xp, 25);
+
+    const rJsDone = createMockRes();
+    await skillsRouter({
+      method: "POST",
+      query: { domain: "progress" },
+      headers: { authorization: "Bearer valid-token" },
+      body: { action: "complete_lesson", categoryId: "programming", pathId: "javascript-algorithms", lessonId: "js-functions-scope" },
+      socket: { remoteAddress: "1.1.1.1" },
+    }, rJsDone);
+    assert.strictEqual(rJsDone.statusCode, 200);
+    assert.strictEqual(rJsDone._json.progress.xp, 25);
 
     // Explicitly block opt-in portfolio without explicitConsent: true
     const listRes = createMockRes();

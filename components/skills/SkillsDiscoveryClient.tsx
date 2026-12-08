@@ -6,7 +6,6 @@ import { initFirebase } from "@/lib/firebase";
 import { fetchAllSkillProgress, listSkillProjects } from "@/lib/skills/client";
 import { loadLocalSkillDraft } from "@/lib/skills/drafts";
 import {
-  computeBuilderRank,
   getDefaultMomentum,
   loadLocalMomentum,
   MOMENTUM_EVENT,
@@ -17,12 +16,22 @@ import type {
   SkillPathProgress,
   SkillPillar,
   SkillProjectRecord,
+  SkillRuntimeType,
 } from "@/lib/skills/types";
 import type {
   FeaturedSkillProject,
   RecentSkillLesson,
 } from "@/lib/skills/highlights";
 import { WorkspaceTopbar } from "@/components/workspace/UiPrimitives";
+import { HeroLivePlayground } from "./HeroLivePlayground";
+import { SkillDiagnosticModal } from "./SkillDiagnosticModal";
+
+function runtimeBadgeText(rt: SkillRuntimeType, catId: string): string {
+  if (rt === "sql") return "SQLite SQL";
+  if (rt === "javascript") return "JavaScript";
+  if (rt === "python") return catId === "programming" ? "Python 3" : "Lab + Python";
+  return catId === "programming" ? "HTML · CSS · JS" : "Interactive Lab";
+}
 
 export function SkillsDiscoveryClient({
   pillars,
@@ -38,12 +47,14 @@ export function SkillsDiscoveryClient({
   recentLessons: RecentSkillLesson[];
 }) {
   const [selectedPillar, setSelectedPillar] = useState<string>("all");
+  const [runtimeFilter, setRuntimeFilter] = useState<"all" | "code" | "labs">("all");
   const [query, setQuery] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [progressByPath, setProgressByPath] = useState<Record<string, SkillPathProgress>>({});
   const [recentProjects, setRecentProjects] = useState<SkillProjectRecord[]>([]);
   const [localStudioDraftTitle, setLocalStudioDraftTitle] = useState<string | null>(null);
   const [momentum, setMomentum] = useState(getDefaultMomentum);
+  const [diagnosticOpen, setDiagnosticOpen] = useState(false);
 
   useEffect(() => {
     setMomentum(loadLocalMomentum());
@@ -97,12 +108,14 @@ export function SkillsDiscoveryClient({
     };
   }, []);
 
-  const totalXp = useMemo(() => {
-    const cloudXp = Object.values(progressByPath).reduce((sum, p) => sum + (p.xp || 0), 0);
-    return Math.max(cloudXp, momentum.xp);
-  }, [progressByPath, momentum.xp]);
+  const completedLessonSet = useMemo(() => {
+    const s = new Set<string>(momentum.completedIds);
+    for (const p of Object.values(progressByPath)) {
+      for (const id of p.completedLessonIds || []) s.add(id);
+    }
+    return s;
+  }, [progressByPath, momentum.completedIds]);
 
-  const rank = useMemo(() => computeBuilderRank(totalXp), [totalXp]);
   const maxStreak = useMemo(() => {
     const cloudStreak = Object.values(progressByPath).reduce(
       (max, p) => Math.max(max, p.streakDays || 0),
@@ -111,35 +124,38 @@ export function SkillsDiscoveryClient({
     return Math.max(cloudStreak, momentum.streakDays);
   }, [progressByPath, momentum.streakDays]);
 
-  const totalCompletedLessons = useMemo(
-    () =>
-      Object.values(progressByPath).reduce(
-        (sum, p) => sum + (p.completedLessonIds?.length || 0),
-        0
-      ),
-    [progressByPath]
-  );
-
-  // Pick most recently active path to surface in "Continue Learning"
   const activeContinue = useMemo(() => {
     const entries = Object.values(progressByPath).filter(
       (p) => (p.completedLessonIds?.length || 0) > 0 || p.currentLessonId
     );
-    if (!entries.length) return null;
-    entries.sort((a, b) =>
-      String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))
-    );
-    const latest = entries[0];
-    const pathObj = paths.find((p) => p.id === latest.pathId);
-    if (!pathObj) return null;
-    const nextLesson =
-      pathObj.lessons.find((l) => !latest.completedLessonIds.includes(l.id)) ||
-      pathObj.lessons[0];
-    const pct = Math.round(
-      ((latest.completedLessonIds?.length || 0) / Math.max(1, pathObj.lessons.length)) * 100
-    );
-    return { progress: latest, path: pathObj, nextLesson, pct };
-  }, [progressByPath, paths]);
+    if (entries.length) {
+      entries.sort((a, b) =>
+        String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))
+      );
+      const latest = entries[0];
+      const pathObj = paths.find((p) => p.id === latest.pathId);
+      if (pathObj) {
+        const nextLesson =
+          pathObj.lessons.find((l) => !latest.completedLessonIds.includes(l.id)) ||
+          pathObj.lessons[0];
+        const pct = Math.round(
+          ((latest.completedLessonIds?.length || 0) / Math.max(1, pathObj.lessons.length)) * 100
+        );
+        return { path: pathObj, nextLesson, pct, doneCount: latest.completedLessonIds?.length || 0 };
+      }
+    }
+    // Fall back to local completed lessons if guest
+    for (const p of paths) {
+      const doneCount = p.lessons.filter((l) => completedLessonSet.has(l.id)).length;
+      if (doneCount > 0) {
+        const nextLesson =
+          p.lessons.find((l) => !completedLessonSet.has(l.id)) || p.lessons[0];
+        const pct = Math.round((doneCount / Math.max(1, p.lessons.length)) * 100);
+        return { path: p, nextLesson, pct, doneCount };
+      }
+    }
+    return null;
+  }, [progressByPath, paths, completedLessonSet]);
 
   const filteredCategories = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -158,14 +174,35 @@ export function SkillsDiscoveryClient({
     const visibleCatIds = new Set(filteredCategories.map((c) => c.id));
     const q = query.trim().toLowerCase();
     return paths.filter((p) => {
-      if (visibleCatIds.has(p.categoryId)) return true;
+      const isCodeNative =
+        p.categoryId === "programming" || p.runtimeType === "sql" || p.runtimeType === "javascript";
+      if (runtimeFilter === "code" && !isCodeNative) return false;
+      if (runtimeFilter === "labs" && isCodeNative) return false;
+
+      if (visibleCatIds.has(p.categoryId)) {
+        if (!q) return true;
+        return (
+          p.title.toLowerCase().includes(q) ||
+          p.subtitle.toLowerCase().includes(q) ||
+          p.runtimeType.toLowerCase().includes(q)
+        );
+      }
       if (!q) return false;
       return (
         p.title.toLowerCase().includes(q) ||
-        p.subtitle.toLowerCase().includes(q)
+        p.subtitle.toLowerCase().includes(q) ||
+        p.runtimeType.toLowerCase().includes(q)
       );
     });
-  }, [paths, filteredCategories, query]);
+  }, [paths, filteredCategories, query, runtimeFilter]);
+
+  const totalLessonsAcrossPlatform = useMemo(
+    () => paths.reduce((sum, p) => sum + p.lessons.length, 0),
+    [paths]
+  );
+
+  const hasAnyPersonalActivity =
+    completedLessonSet.size > 0 || recentProjects.length > 0 || Boolean(localStudioDraftTitle);
 
   return (
     <div className="ws-shell">
@@ -176,52 +213,136 @@ export function SkillsDiscoveryClient({
         ]}
         actions={
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <button
+              type="button"
+              className="ws-btn ws-btn-sm"
+              onClick={() => setDiagnosticOpen(true)}
+            >
+              Find Your Path
+            </button>
             <Link href="/skills/portfolio" className="ws-btn ws-btn-sm">
               Portfolio
             </Link>
             <Link href="/skills/studio" className="ws-btn ws-btn-primary ws-btn-sm">
-              Coding Studio
+              Code Studio
             </Link>
           </div>
         }
       />
 
       <div className="ws-scroll">
-        <div className="ws-container" style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-          {/* Editorial Hero (Linear / Notion / Apple inspired) */}
-          <section className="skills-editorial-hero" aria-label="Skills overview">
-            <div style={{ maxWidth: 640 }}>
-              <div className="skills-eyebrow">Learn → Practise → Build → Demonstrate</div>
-              <h1 className="ws-h1" style={{ marginBottom: 8 }}>
-                Practical skills built through interactive work
-              </h1>
-              <p className="ws-subtitle" style={{ margin: 0 }}>
-                Explore structured paths across technology, AI, design, and business — practise directly inside interactive labs, save real projects, and grow a verified portfolio with AI Mentor guidance.
-              </p>
+        <div className="ws-container" style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          {/* Editorial Hero with Live Runnable Sandbox */}
+          <section className="skills-hero-grid" aria-label="Skills overview">
+            <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 18 }}>
+              <div>
+                <div className="skills-eyebrow">
+                  Interactive Learning &amp; Browser IDE
+                </div>
+                <h1 className="ws-h1" style={{ fontSize: "clamp(24px, 3vw, 32px)", marginBottom: 10 }}>
+                  Master practical skills by building, not watching.
+                </h1>
+                <p className="ws-subtitle" style={{ margin: 0, maxWidth: "54ch" }}>
+                  Write and execute real Python, JavaScript, SQL, and HTML/CSS directly in your browser—guided by intuition checks, automated verification, and a Socratic AI Mentor.
+                </p>
+              </div>
+
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-primary"
+                  onClick={() => setDiagnosticOpen(true)}
+                >
+                  Find Your Path →
+                </button>
+                <a href="#learning-paths" className="ws-btn">
+                  Browse {paths.length} Paths
+                </a>
+                <Link href="/skills/studio" className="ws-btn">
+                  Open Code Studio
+                </Link>
+              </div>
+
+              <div className="skills-hero-facts">
+                <span>{paths.length} structured paths</span>
+                <span aria-hidden="true">·</span>
+                <span>{totalLessonsAcrossPlatform} hands-on labs</span>
+                <span aria-hidden="true">·</span>
+                <span>Zero setup required</span>
+              </div>
             </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <a href="#skill-categories" className="ws-btn ws-btn-primary">
-                Explore Skills
-              </a>
-              <Link href="/skills/portfolio" className="ws-btn">
-                My Portfolio
-              </Link>
-              <Link href="/skills/studio" className="ws-btn">
-                Coding Studio
-              </Link>
-            </div>
+
+            <HeroLivePlayground />
           </section>
 
-          {/* All 11 Skill Categories — Primary Discovery */}
-          <section id="skill-categories" aria-label="Skill categories">
+          {/* Active Learning Resume Strip (Only shown when real progress or draft exists) */}
+          {hasAnyPersonalActivity && (
+            <section aria-label="Continue learning">
+              <div className="skills-resume-strip">
+                {activeContinue ? (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 320px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <span className="ws-pill ws-pill-accent">Continue Learning</span>
+                      <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                        {completedLessonSet.size} of {totalLessonsAcrossPlatform} labs completed
+                        {maxStreak > 0 ? ` · ${maxStreak}d streak` : ""}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 15, fontWeight: 600, color: "var(--text-primary)" }}>
+                      {activeContinue.path.title}
+                    </div>
+                    <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
+                      Next: {activeContinue.nextLesson.title} ({activeContinue.pct}% complete)
+                    </div>
+                    <div className="ws-progress-track" style={{ maxWidth: 420 }}>
+                      <div className="ws-progress-fill" style={{ width: `${activeContinue.pct}%` }} />
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ flex: "1 1 320px" }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>
+                      {localStudioDraftTitle
+                        ? `Draft ready: ${localStudioDraftTitle}`
+                        : `${recentProjects.length} saved project(s) in Code Studio`}
+                    </div>
+                    <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 2 }}>
+                      Pick up right where you left off in your browser workspace.
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {activeContinue && (
+                    <Link
+                      href={`/skills/${activeContinue.path.categoryId}/${activeContinue.path.slug}/${activeContinue.nextLesson.slug}`}
+                      className="ws-btn ws-btn-primary ws-btn-sm"
+                    >
+                      Resume Step →
+                    </Link>
+                  )}
+                  <Link href="/skills/studio" className="ws-btn ws-btn-sm">
+                    Code Studio
+                  </Link>
+                  <Link href="/skills/portfolio" className="ws-btn ws-btn-sm">
+                    Portfolio
+                  </Link>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Filter Bar shared across Paths & Categories */}
+          <section id="learning-paths" aria-label="Interactive learning paths">
             <div className="ws-section-head">
-              <h2 className="ws-section-title">All Skill Categories</h2>
+              <div>
+                <h2 className="ws-section-title">Structured Learning Paths</h2>
+              </div>
               <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
-                {categories.length} categories across {pillars.length} pillars
+                {filteredPaths.length} of {paths.length} paths
               </span>
             </div>
 
-            <div className="skills-filter-row" style={{ marginBottom: 14 }}>
+            <div className="skills-filter-row" style={{ marginBottom: 16 }}>
               <div className="ws-tabs" role="tablist" aria-label="Filter skills by pillar">
                 <button
                   type="button"
@@ -230,7 +351,7 @@ export function SkillsDiscoveryClient({
                   className={`ws-tab ${selectedPillar === "all" ? "active" : ""}`}
                   onClick={() => setSelectedPillar("all")}
                 >
-                  All ({categories.length})
+                  All Pillars
                 </button>
                 {pillars.map((pillar) => (
                   <button
@@ -246,22 +367,48 @@ export function SkillsDiscoveryClient({
                 ))}
               </div>
 
-              <div className="skills-search-wrap">
-                <input
-                  type="search"
-                  className="ws-input"
-                  placeholder="Filter Python, SQL, AI, UI/UX..."
-                  aria-label="Search skill categories"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <div className="skills-segmented" role="group" aria-label="Filter by workspace type">
+                  <button
+                    type="button"
+                    className={`skills-seg-btn ${runtimeFilter === "all" ? "active" : ""}`}
+                    onClick={() => setRuntimeFilter("all")}
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    className={`skills-seg-btn ${runtimeFilter === "code" ? "active" : ""}`}
+                    onClick={() => setRuntimeFilter("code")}
+                  >
+                    Code &amp; SQL
+                  </button>
+                  <button
+                    type="button"
+                    className={`skills-seg-btn ${runtimeFilter === "labs" ? "active" : ""}`}
+                    onClick={() => setRuntimeFilter("labs")}
+                  >
+                    Visual Labs
+                  </button>
+                </div>
+
+                <div className="skills-search-wrap">
+                  <input
+                    type="search"
+                    className="ws-input"
+                    placeholder="Search Python, SQL, JS, UI/UX..."
+                    aria-label="Search skill paths and categories"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
 
-            {filteredCategories.length === 0 ? (
+            {filteredPaths.length === 0 ? (
               <div className="ws-panel" style={{ textAlign: "center", padding: "32px 20px" }}>
                 <p style={{ margin: "0 0 10px", fontSize: 13.5, color: "var(--text-secondary)" }}>
-                  No skill categories matched &ldquo;{query}&rdquo;.
+                  No learning paths matched your filter.
                 </p>
                 <button
                   type="button"
@@ -269,6 +416,7 @@ export function SkillsDiscoveryClient({
                   onClick={() => {
                     setQuery("");
                     setSelectedPillar("all");
+                    setRuntimeFilter("all");
                   }}
                 >
                   Reset filters
@@ -276,156 +424,139 @@ export function SkillsDiscoveryClient({
               </div>
             ) : (
               <div className="ws-grid-3">
-                {filteredCategories.map((cat) => {
-                  const catPaths = paths.filter((p) => p.categoryId === cat.id);
-                  const pathCount = catPaths.length;
-                  const catTotalLessons = catPaths.reduce((sum, p) => sum + p.lessons.length, 0);
-                  const catDoneLessons = catPaths.reduce((sum, p) => {
-                    const progDone = progressByPath[p.id]?.completedLessonIds || [];
-                    const localDone = p.lessons.filter((l) => momentum.completedIds.includes(l.id)).map((l) => l.id);
-                    return sum + new Set([...progDone, ...localDone]).size;
-                  }, 0);
-                  const catPct = catTotalLessons > 0 ? Math.round((catDoneLessons / catTotalLessons) * 100) : 0;
+                {filteredPaths.map((p) => {
+                  const prog = progressByPath[p.id];
+                  const doneCount = new Set([
+                    ...(prog?.completedLessonIds || []),
+                    ...p.lessons.filter((l) => completedLessonSet.has(l.id)).map((l) => l.id),
+                  ]).size;
+                  const pct = Math.round((doneCount / Math.max(1, p.lessons.length)) * 100);
+                  const nextLesson =
+                    p.lessons.find((l) => !completedLessonSet.has(l.id)) || p.lessons[0];
 
                   return (
-                    <Link
-                      key={cat.id}
-                      href={`/skills/${cat.slug}`}
-                      className="ws-panel-interactive skills-category-card"
-                    >
+                    <div key={p.id} className="ws-panel skills-category-card">
                       <div>
                         <div className="skills-card-meta">
-                          <span className="ws-pill ws-pill-ok">
-                            Live Interactive
+                          <span className="ws-pill ws-pill-accent">
+                            {runtimeBadgeText(p.runtimeType, p.categoryId)}
                           </span>
                           <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-                            {cat.studioName}
+                            {p.lessons.length} steps · ~{p.estimatedHours}h
                           </span>
                         </div>
 
-                        <h3 style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 600, color: "var(--text-primary)" }}>
-                          {cat.name}
+                        <h3 style={{ margin: "0 0 6px", fontSize: 15.5, fontWeight: 600, color: "var(--text-primary)" }}>
+                          {p.title}
                         </h3>
                         <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-                          {cat.tagline}
+                          {p.subtitle}
                         </p>
                       </div>
 
-                      <div className="skills-tag-row">
-                        {cat.coreSkills.slice(0, 3).map((skill) => (
-                          <span key={skill} className="ws-pill">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-
-                      {catDoneLessons > 0 && (
+                      {doneCount > 0 && (
                         <div>
                           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-muted)", marginBottom: 4 }}>
-                            <span>{catDoneLessons}/{catTotalLessons} lessons done</span>
-                            <span>{catPct}%</span>
+                            <span>{doneCount}/{p.lessons.length} completed</span>
+                            <span>{pct}%</span>
                           </div>
                           <div className="ws-progress-track">
-                            <div className="ws-progress-fill" style={{ width: `${catPct}%` }} />
+                            <div className="ws-progress-fill" style={{ width: `${pct}%` }} />
                           </div>
                         </div>
                       )}
 
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 8, borderTop: "1px solid var(--border)", fontSize: 12.5, fontWeight: 500, color: "var(--accent)" }}>
-                        <span>
-                          {pathCount > 0
-                            ? `${pathCount} Interactive Path${pathCount > 1 ? "s" : ""} · ${catTotalLessons} Labs`
-                            : "Open Interactive Lab"}
-                        </span>
-                        <span aria-hidden="true">→</span>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", paddingTop: 8, borderTop: "1px solid var(--border)" }}>
+                        <Link
+                          href={`/skills/${p.categoryId}/${p.slug}/${nextLesson.slug}`}
+                          className="ws-btn ws-btn-primary ws-btn-sm"
+                        >
+                          {doneCount > 0 ? "Continue →" : "Start Step 1 →"}
+                        </Link>
+                        <Link
+                          href={`/skills/${p.categoryId}/${p.slug}`}
+                          className="ws-btn ws-btn-sm"
+                        >
+                          Syllabus
+                        </Link>
                       </div>
-                    </Link>
+                    </div>
                   );
                 })}
               </div>
             )}
           </section>
 
-          {/* Interactive Learning Paths */}
-          <section aria-label="Interactive learning paths">
+          {/* All 11 Skill Domains */}
+          <section id="skill-categories" aria-label="Skill categories">
             <div className="ws-section-head">
-              <h2 className="ws-section-title">Interactive Learning Paths</h2>
+              <h2 className="ws-section-title">Explore by Domain</h2>
               <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
-                {filteredPaths.length} of {paths.length} paths shown
+                {filteredCategories.length} of {categories.length} categories
               </span>
             </div>
 
             <div className="ws-grid-3">
-              {filteredPaths.map((p) => {
-                const prog = progressByPath[p.id];
-                const done = prog?.completedLessonIds?.length || 0;
-                const pct = Math.round((done / Math.max(1, p.lessons.length)) * 100);
-                const nextLesson =
-                  p.lessons.find((l) => !prog?.completedLessonIds?.includes(l.id)) ||
-                  p.lessons[0];
+              {filteredCategories.map((cat) => {
+                const catPaths = paths.filter((p) => p.categoryId === cat.id);
+                const catTotalLessons = catPaths.reduce((sum, p) => sum + p.lessons.length, 0);
+                const catDoneLessons = catPaths.reduce((sum, p) => {
+                  const progDone = progressByPath[p.id]?.completedLessonIds || [];
+                  const localDone = p.lessons
+                    .filter((l) => completedLessonSet.has(l.id))
+                    .map((l) => l.id);
+                  return sum + new Set([...progDone, ...localDone]).size;
+                }, 0);
 
                 return (
-                  <div key={p.id} className="ws-panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                      <span className="ws-pill ws-pill-ok">Live Interactive</span>
-                      <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                        {p.lessons.length} lessons · ~{p.estimatedHours}h
-                      </span>
-                    </div>
-
+                  <Link
+                    key={cat.id}
+                    href={`/skills/${cat.slug}`}
+                    className="ws-panel-interactive skills-category-card"
+                  >
                     <div>
-                      <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 600, color: "var(--text-primary)" }}>
-                        {p.title}
+                      <div className="skills-card-meta">
+                        <span className="ws-pill">{cat.studioName}</span>
+                        {catDoneLessons > 0 && (
+                          <span className="ws-pill ws-pill-ok">
+                            {catDoneLessons}/{catTotalLessons}
+                          </span>
+                        )}
+                      </div>
+                      <h3 style={{ margin: "0 0 4px", fontSize: 15, fontWeight: 600, color: "var(--text-primary)" }}>
+                        {cat.name}
                       </h3>
-                      <p style={{ margin: 0, fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-                        {p.subtitle}
+                      <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                        {cat.tagline}
                       </p>
                     </div>
 
                     <div className="skills-tag-row">
-                      <span className="ws-pill">{p.level}</span>
-                      <span className="ws-pill">
-                        {p.runtimeType === "web" ? "HTML · CSS · JS Preview" : "Python 3 Runtime"}
-                      </span>
-                      {done > 0 && (
-                        <span className="ws-pill ws-pill-accent">
-                          {done}/{p.lessons.length} done ({pct}%)
+                      {cat.coreSkills.slice(0, 3).map((skill) => (
+                        <span key={skill} className="ws-pill">
+                          {skill}
                         </span>
-                      )}
+                      ))}
                     </div>
 
-                    {done > 0 && (
-                      <div className="ws-progress-track">
-                        <div className="ws-progress-fill" style={{ width: `${pct}%` }} />
-                      </div>
-                    )}
-
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto", paddingTop: 4 }}>
-                      <Link
-                        href={`/skills/${p.categoryId}/${p.slug}/${nextLesson.slug}`}
-                        className="ws-btn ws-btn-primary ws-btn-sm"
-                      >
-                        {done > 0 ? "Continue Path →" : "Start Lesson 1 →"}
-                      </Link>
-                      <Link
-                        href={`/skills/${p.categoryId}/${p.slug}`}
-                        className="ws-btn ws-btn-sm"
-                      >
-                        Syllabus
-                      </Link>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 8, borderTop: "1px solid var(--border)", fontSize: 12.5, fontWeight: 500, color: "var(--accent)" }}>
+                      <span>
+                        {catPaths.length} Path{catPaths.length > 1 ? "s" : ""} · {catTotalLessons} Labs
+                      </span>
+                      <span aria-hidden="true">→</span>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
           </section>
 
-          {/* Featured Hands-On Projects */}
+          {/* Featured Hands-On Capstones & Projects */}
           <section aria-label="Featured projects">
             <div className="ws-section-head">
-              <h2 className="ws-section-title">Featured Projects</h2>
+              <h2 className="ws-section-title">Featured Capstones &amp; Real Builds</h2>
               <Link href="/skills/portfolio" className="ws-link-muted">
-                View Portfolio &amp; Saved Builds →
+                Open Portfolio →
               </Link>
             </div>
             <div className="ws-grid-3">
@@ -438,6 +569,7 @@ export function SkillsDiscoveryClient({
                   <div>
                     <div className="skills-card-meta">
                       <span className="ws-pill">{fp.categoryName}</span>
+                      {fp.isCoding && <span className="ws-pill ws-pill-accent">Code IDE</span>}
                     </div>
                     <h3 style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 600, color: "var(--text-primary)" }}>
                       {fp.title}
@@ -458,13 +590,15 @@ export function SkillsDiscoveryClient({
             </div>
           </section>
 
-          {/* Recently Added Lessons */}
+          {/* Recently Added / Direct Entry Labs */}
           <section aria-label="Recently added lessons">
             <div className="ws-section-head">
-              <h2 className="ws-section-title">Recently Added Lessons</h2>
-              <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
-                Independent access across tracks
-              </span>
+              <h2 className="ws-section-title">Quick-Launch Labs</h2>
+              {!signedIn && (
+                <Link href="/login" className="ws-link-muted">
+                  Sign in to sync progress across devices →
+                </Link>
+              )}
             </div>
             <div className="ws-grid-3">
               {recentLessons.map((rl) => (
@@ -489,167 +623,19 @@ export function SkillsDiscoveryClient({
                     </p>
                   </div>
                   <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--accent)" }}>
-                    Open lesson →
+                    Open lab →
                   </span>
                 </Link>
               ))}
             </div>
           </section>
-
-          {/* Learning Progress & Competencies (real metrics only) */}
-          <section aria-label="Ongoing progress and quick resume">
-            <div className="ws-section-head">
-              <h2 className="ws-section-title">Your Learning Progress</h2>
-              <Link href="/skills/portfolio" className="ws-link-muted">
-                Open Portfolio →
-              </Link>
-            </div>
-
-            <div className="skills-momentum-hud" style={{ marginBottom: 14 }}>
-              <div className="skills-hud-block">
-                <div className="skills-hud-label">Skills Explored</div>
-                <div className="skills-hud-value">
-                  {new Set([
-                    ...Object.values(progressByPath).filter((p) => (p.completedLessonIds?.length || 0) > 0).map((p) => p.categoryId),
-                    ...paths.filter((p) => p.lessons.some((l) => momentum.completedIds.includes(l.id))).map((p) => p.categoryId),
-                  ]).size}{" "}
-                  / {categories.length}
-                </div>
-              </div>
-              <div className="skills-hud-block">
-                <div className="skills-hud-label">Lessons Completed</div>
-                <div className="skills-hud-value">
-                  {new Set([
-                    ...Object.values(progressByPath).flatMap((p) => p.completedLessonIds || []),
-                    ...momentum.completedIds,
-                  ]).size}{" "}
-                  / {paths.reduce((sum, p) => sum + p.lessons.length, 0)}
-                </div>
-              </div>
-              <div className="skills-hud-block">
-                <div className="skills-hud-label">Projects Completed</div>
-                <div className="skills-hud-value">
-                  {recentProjects.filter((p) => p.status === "completed").length}
-                </div>
-              </div>
-              <div className="skills-hud-block">
-                <div className="skills-hud-label">Builder Standing</div>
-                <div className="skills-hud-value">
-                  {rank.title} · {totalXp} pts
-                  {maxStreak > 0 ? ` · ${maxStreak}d` : ""}
-                </div>
-              </div>
-            </div>
-
-            <div className="ws-grid-2">
-              <div className="ws-panel" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <strong style={{ fontSize: 13.5, color: "var(--text-primary)" }}>
-                    {activeContinue ? "Continue Learning" : "Recommended Starting Point"}
-                  </strong>
-                  <span className="ws-pill">
-                    {signedIn ? `${totalCompletedLessons} cloud completed` : "Sign in to sync"}
-                  </span>
-                </div>
-
-                {activeContinue ? (
-                  <>
-                    <div>
-                      <div style={{ fontSize: 15, fontWeight: 600, color: "var(--text-primary)", marginBottom: 4 }}>
-                        {activeContinue.path.title}
-                      </div>
-                      <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginBottom: 8 }}>
-                        Next step: {activeContinue.nextLesson.title} ({activeContinue.pct}% complete)
-                      </div>
-                      <div className="ws-progress-track">
-                        <div className="ws-progress-fill" style={{ width: `${activeContinue.pct}%` }} />
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                      <Link
-                        href={`/skills/${activeContinue.path.categoryId}/${activeContinue.path.slug}/${activeContinue.nextLesson.slug}`}
-                        className="ws-btn ws-btn-primary ws-btn-sm"
-                      >
-                        Resume Step →
-                      </Link>
-                      <Link
-                        href={`/skills/${activeContinue.path.categoryId}/${activeContinue.path.slug}`}
-                        className="ws-btn ws-btn-sm"
-                      >
-                        View Syllabus
-                      </Link>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p style={{ margin: 0, fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-                      {signedIn
-                        ? "Start any interactive path across AI, Web, Python, Data Science, Design, or Business to build demonstrated competencies."
-                        : "Explore interactive labs immediately in your browser, or sign in to save projects and competencies to your portfolio."}
-                    </p>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                      <Link href="/skills/programming/python/variables-and-data-types" className="ws-btn ws-btn-primary ws-btn-sm">
-                        Python Step 1 →
-                      </Link>
-                      <Link href="/skills/ai-productivity/prompt-engineering-lab/role-context-constraints-builder" className="ws-btn ws-btn-sm">
-                        Prompt Lab Step 1
-                      </Link>
-                      {!signedIn && (
-                        <Link href="/login" className="ws-btn ws-btn-sm">
-                          Sign in to save
-                        </Link>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <div className="ws-panel" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <strong style={{ fontSize: 13.5, color: "var(--text-primary)" }}>
-                    Saved Projects &amp; Studio Drafts
-                  </strong>
-                  <Link href="/skills/studio" className="ws-link-muted">
-                    Coding Studio →
-                  </Link>
-                </div>
-
-                {recentProjects.length > 0 ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {recentProjects.map((proj) => (
-                      <Link
-                        key={proj.id}
-                        href={`/skills/studio?project=${proj.id}`}
-                        className="skills-lesson-row"
-                        style={{ padding: "8px 12px" }}
-                      >
-                        <span style={{ fontSize: 13, fontWeight: 600 }}>{proj.title}</span>
-                        <span className="ws-pill">{proj.runtimeType === "web" ? "Web" : "Python"}</span>
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <>
-                    <p style={{ margin: 0, fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-                      {localStudioDraftTitle
-                        ? `Local draft ready: "${localStudioDraftTitle}". Open Coding Studio anytime to continue or save to your portfolio.`
-                        : "Build HTML/CSS/JS websites or Python scripts inside Coding Studio, save work to Firestore, and mark builds completed."}
-                    </p>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <Link href="/skills/studio" className="ws-btn ws-btn-sm">
-                        {localStudioDraftTitle ? "Resume Draft →" : "Open Coding Studio →"}
-                      </Link>
-                      <Link href="/skills/portfolio" className="ws-btn ws-btn-sm">
-                        Portfolio →
-                      </Link>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
         </div>
       </div>
+
+      <SkillDiagnosticModal
+        open={diagnosticOpen}
+        onClose={() => setDiagnosticOpen(false)}
+      />
     </div>
   );
 }

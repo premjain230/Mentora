@@ -145,6 +145,8 @@ export default function SkillLessonPage({ params }: LessonPageProps) {
             lesson={lesson}
             prevLessonSlug={prevLesson?.slug || null}
             nextLessonSlug={nextLesson?.slug || null}
+            lessonNumber={index + 1}
+            totalLessons={path.lessons.length}
           />
         </div>
       </div>

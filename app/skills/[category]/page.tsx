@@ -158,9 +158,16 @@ export default function SkillCategoryPage({ params }: CategoryPageProps) {
                     Open Code Studio →
                   </Link>
                 ) : (
-                  <a href="#domain-lab" className="ws-btn ws-btn-accent">
-                    Launch {category.shortName} Lab ↓
-                  </a>
+                  <>
+                    <a href="#domain-lab" className="ws-btn ws-btn-accent">
+                      Launch {category.shortName} Lab ↓
+                    </a>
+                    {category.slug === "data-science" && (
+                      <Link href="/skills/studio?template=sql" className="ws-btn">
+                        Open SQL Studio →
+                      </Link>
+                    )}
+                  </>
                 )}
               </div>
             </div>

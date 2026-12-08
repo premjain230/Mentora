@@ -76,6 +76,12 @@ export const PYTHON_PATH: SkillPath = {
         "Assign integers, floats, and strings to descriptive snake_case variables.",
         "Compute values using +, -, *, /, and // operators.",
       ],
+      conceptCheck: {
+        question: "What does `print(7 // 2)` output in Python 3?",
+        options: ["3.5", "3", "4", "1"],
+        correctIndex: 1,
+        explanation: "`//` is floor (integer) division in Python, discarding the remainder (`7 // 2 == 3`). Use `/` for true decimal division (`3.5`).",
+      },
       explanationBlocks: [
         {
           heading: "Variables are named labels for values",
@@ -144,6 +150,12 @@ print(total_hours)
         "Interpolate variables cleanly using `f\"...{var}...\"`.",
         "Clean messy whitespace with `.strip()` and `.title()`.",
       ],
+      conceptCheck: {
+        question: "What does `\"  ada  \".strip().upper()` return?",
+        options: ["\"  ADA  \"", "\"ADA\"", "\"Ada\"", "\"ada\""],
+        correctIndex: 1,
+        explanation: "`.strip()` removes leading/trailing spaces first (`\"ada\"`), then `.upper()` converts every letter to uppercase (`\"ADA\"`).",
+      },
       explanationBlocks: [
         {
           heading: "Formatting strings cleanly with f-strings",
@@ -206,6 +218,17 @@ city = ""  # TODO: strip whitespace and convert to Title Case
         "Branch execution accurately with `if`, `elif`, and `else`.",
         "Order threshold conditions from highest to lowest to prevent shadowed branches.",
       ],
+      conceptCheck: {
+        question: "If `x = 95`, why is putting `if x >= 70:` BEFORE `elif x >= 90:` a bug?",
+        options: [
+          "Python raises a SyntaxError",
+          "95 satisfies `x >= 70`, so the `elif x >= 90` branch is never reached",
+          "`elif` always runs after `if`",
+          "It is not a bug; both branches run",
+        ],
+        correctIndex: 1,
+        explanation: "An `if / elif / else` chain stops at the FIRST truthy condition. Always place stricter thresholds (`>= 90`) before broader ones (`>= 70`).",
+      },
       explanationBlocks: [
         {
           heading: "Indentation defines code blocks",

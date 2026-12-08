@@ -77,6 +77,17 @@ export const WEB_DEVELOPMENT_PATH: SkillPath = {
         "Build a clean heading hierarchy starting with a single descriptive <h1>.",
         "Author valid, readable HTML markup that renders immediately in live preview.",
       ],
+      conceptCheck: {
+        question: "Why should a page use `<main>` and `<h1>` instead of styling `<div>` tags to look big?",
+        options: [
+          "Browsers refuse to render `<div>` tags",
+          "Semantic elements communicate page structure to screen readers and search engines",
+          "`<h1>` automatically centers text on all devices",
+          "`<main>` makes CSS Grid unnecessary",
+        ],
+        correctIndex: 1,
+        explanation: "Semantic HTML builds an accessible document tree for assistive technology and search crawlers, while CSS controls visual appearance.",
+      },
       explanationBlocks: [
         {
           heading: "Why HTML uses semantic tags instead of plain boxes",
@@ -185,6 +196,17 @@ export const WEB_DEVELOPMENT_PATH: SkillPath = {
         "Create safe external links using href, target='_blank', and rel='noopener noreferrer'.",
         "Use descriptive link text instead of vague labels like 'click here'.",
       ],
+      conceptCheck: {
+        question: "When opening an external URL with `target=\"_blank\"`, why add `rel=\"noopener noreferrer\"`?",
+        options: [
+          "It makes the link load faster",
+          "It prevents the opened tab from accessing `window.opener` on your page",
+          "It turns the link into a download button",
+          "HTML requires it for HTTPS links",
+        ],
+        correctIndex: 1,
+        explanation: "`noopener` blocks reverse tab-nabbing by severing `window.opener` access between your app and external third-party pages.",
+      },
       explanationBlocks: [
         {
           heading: "Connecting information on the web",

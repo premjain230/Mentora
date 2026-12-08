@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { initFirebase } from "@/lib/firebase";
-import { buildSandboxedWebSrcdoc } from "@/lib/skills/web-bundler";
+import { buildSandboxedJsSrcdoc, buildSandboxedWebSrcdoc } from "@/lib/skills/web-bundler";
 import { loadLocalSkillDraft, saveLocalSkillDraft } from "@/lib/skills/drafts";
 import {
   deleteSkillProject,
@@ -12,7 +12,6 @@ import {
   saveSkillProject,
 } from "@/lib/skills/client";
 import {
-  computeBuilderRank,
   getDefaultMomentum,
   loadLocalMomentum,
   MOMENTUM_EVENT,
@@ -22,14 +21,15 @@ import type {
   SkillFile,
   SkillProjectRecord,
   SkillRuntimeType,
+  SqlResultTable,
 } from "@/lib/skills/types";
 import { STUDIO_TEMPLATES, findStudioTemplate } from "@/lib/skills/studio-templates";
 import { CodeEditorField } from "./CodeEditorField";
-import { SkillsMentorPanel } from "./SkillsMentorPanel";
+import { SkillsMentorPanel, type MentorExternalTrigger } from "./SkillsMentorPanel";
+import { SqlResultView } from "./SqlResultView";
 import { pyodideRunner, type CheckResult } from "./runners/PyodideRunner";
 
 const STARTER_PYTHON_TEMPLATE = findStudioTemplate("python")!;
-const STARTER_WEB_TEMPLATE = findStudioTemplate("web")!;
 
 function inferLanguage(filePath: string): SkillFile["language"] {
   const lower = filePath.toLowerCase();
@@ -37,6 +37,7 @@ function inferLanguage(filePath: string): SkillFile["language"] {
   if (lower.endsWith(".css")) return "css";
   if (lower.endsWith(".js")) return "javascript";
   if (lower.endsWith(".py")) return "python";
+  if (lower.endsWith(".sql")) return "sql";
   if (lower.endsWith(".json")) return "json";
   return "markdown";
 }
@@ -46,7 +47,15 @@ function langDotColor(lang: SkillFile["language"]): string {
   if (lang === "html") return "#f97316";
   if (lang === "css") return "#06b6d4";
   if (lang === "javascript") return "#eab308";
+  if (lang === "sql") return "#a855f7";
   return "#94a3b8";
+}
+
+function runtimeBadgeLabel(rt: SkillRuntimeType): string {
+  if (rt === "python") return "Python 3";
+  if (rt === "sql") return "SQL (SQLite)";
+  if (rt === "javascript") return "JavaScript";
+  return "HTML / CSS / JS";
 }
 
 export function CodeStudioPageClient() {
@@ -58,14 +67,20 @@ export function CodeStudioPageClient() {
   const [activePath, setActivePath] = useState("main.py");
   const [newFileName, setNewFileName] = useState("");
   const [showNewFileInput, setShowNewFileInput] = useState(false);
+  const [showExplorer, setShowExplorer] = useState(true);
 
-  // Runtime & Quest output
+  // Runtime & Output
   const [webSrcdoc, setWebSrcdoc] = useState("");
   const [webRunId, setWebRunId] = useState("studio_init");
+  const [autoPreview, setAutoPreview] = useState(true);
+  const [previewViewport, setPreviewViewport] = useState<"desktop" | "mobile">("desktop");
   const [consoleLines, setConsoleLines] = useState<string[]>([]);
-  const [pyRunning, setPyRunning] = useState(false);
+  const [workerRunning, setWorkerRunning] = useState(false);
   const [stdout, setStdout] = useState("");
   const [stderr, setStderr] = useState("");
+  const [errorLine, setErrorLine] = useState<number | null>(null);
+  const [sqlTables, setSqlTables] = useState<SqlResultTable[] | undefined>(undefined);
+  const [stdinText, setStdinText] = useState("");
   const [lastDurationMs, setLastDurationMs] = useState<number | null>(null);
   const [questChecks, setQuestChecks] = useState<CheckResult[]>([]);
   const [questCelebration, setQuestCelebration] = useState<{
@@ -75,15 +90,15 @@ export function CodeStudioPageClient() {
     newLevel: number;
   } | null>(null);
 
-  // Engagement momentum HUD (initialized to SSR-safe defaults, hydrated in useEffect)
   const [momentum, setMomentum] = useState(getDefaultMomentum);
-
-  // Cloud projects & auth
   const [signedIn, setSignedIn] = useState(false);
   const [savedProjects, setSavedProjects] = useState<SkillProjectRecord[]>([]);
   const [statusBanner, setStatusBanner] = useState("");
+  const [dockTab, setDockTab] = useState<"output" | "mentor">("output");
   const [mobileView, setMobileView] = useState<"editor" | "output" | "mentor">("editor");
+  const [mentorTrigger, setMentorTrigger] = useState<MentorExternalTrigger | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+
   const activeTemplate = useMemo(
     () => findStudioTemplate(selectedTemplateId),
     [selectedTemplateId]
@@ -102,7 +117,7 @@ export function CodeStudioPageClient() {
       const res = await listSkillProjects();
       setSavedProjects(res.projects);
     } catch {
-      // ignore on unauthenticated
+      // ignore unauthenticated
     }
   }, []);
 
@@ -135,17 +150,24 @@ export function CodeStudioPageClient() {
           })
         );
       }
-    } else if (localDraft?.files?.length && (!queryProjectId || localDraft.projectId === queryProjectId)) {
+    } else if (
+      localDraft?.files?.length &&
+      (!queryProjectId || localDraft.projectId === queryProjectId)
+    ) {
       setFiles(localDraft.files);
       setActivePath(localDraft.files[0].path);
-      const isWeb =
-        localDraft.runtimeType === "web" ||
-        localDraft.files.some((f) => f.language === "html");
-      setRuntimeType(isWeb ? "web" : "python");
-      setSelectedTemplateId(isWeb ? "web" : "python");
-      setProjectTitle(
-        localDraft.projectTitle || (isWeb ? "Draft Web Project" : "Draft Python Project")
-      );
+      const rt: SkillRuntimeType =
+        localDraft.runtimeType ||
+        (localDraft.files.some((f) => f.language === "html")
+          ? "web"
+          : localDraft.files.some((f) => f.language === "sql")
+          ? "sql"
+          : localDraft.files.some((f) => f.language === "javascript")
+          ? "javascript"
+          : "python");
+      setRuntimeType(rt);
+      setSelectedTemplateId(rt);
+      setProjectTitle(localDraft.projectTitle || `${runtimeBadgeLabel(rt)} Draft`);
       if (localDraft.projectId) {
         setProjectId(localDraft.projectId);
       }
@@ -165,7 +187,7 @@ export function CodeStudioPageClient() {
             setProjectId(cloudProj.id);
             setProjectTitle(cloudProj.title);
             setRuntimeType(cloudProj.runtimeType);
-            setSelectedTemplateId(cloudProj.runtimeType === "web" ? "web" : "python");
+            setSelectedTemplateId(cloudProj.runtimeType);
             setFiles(cloudProj.files);
             setActivePath(cloudProj.files[0].path);
             if (cloudProj.runtimeType === "web") {
@@ -175,7 +197,7 @@ export function CodeStudioPageClient() {
             }
           }
         } catch {
-          // Keep local workspace if project ID was deleted or belongs to another account
+          // Keep local workspace
         }
       }
     };
@@ -206,7 +228,7 @@ export function CodeStudioPageClient() {
         saveLocalSkillDraft("studio_active", {
           projectId,
           projectTitle,
-          categoryId: "programming",
+          categoryId: runtimeType === "sql" ? "data-science" : "programming",
           runtimeType,
           files,
         }),
@@ -215,7 +237,6 @@ export function CodeStudioPageClient() {
     return () => clearTimeout(timer);
   }, [files, projectId, projectTitle, runtimeType]);
 
-  // Reward helper when a Coding Quest passes all checks
   const handleQuestCheckResults = useCallback(
     (results: CheckResult[]) => {
       setQuestChecks(results);
@@ -239,7 +260,7 @@ export function CodeStudioPageClient() {
   );
 
   useEffect(() => {
-    if (runtimeType !== "web") return;
+    if (runtimeType !== "web" && runtimeType !== "javascript") return;
     const onMessage = (ev: MessageEvent) => {
       if (iframeRef.current?.contentWindow && ev.source !== iframeRef.current.contentWindow) {
         return;
@@ -274,13 +295,16 @@ export function CodeStudioPageClient() {
     setRuntimeType(tpl.runtimeType);
     setProjectTitle(tpl.title);
     setFiles(tpl.files);
-    setActivePath(tpl.files[0]?.path || (tpl.runtimeType === "web" ? "index.html" : "main.py"));
+    setActivePath(tpl.files[0]?.path || "main.py");
     setConsoleLines([]);
     setStdout("");
     setStderr("");
+    setErrorLine(null);
+    setSqlTables(undefined);
     setQuestChecks([]);
     setQuestCelebration(null);
     setLastDurationMs(null);
+    setDockTab("output");
     if (tpl.runtimeType === "web") {
       const id = `studio_${Date.now()}`;
       setWebRunId(id);
@@ -290,56 +314,114 @@ export function CodeStudioPageClient() {
     }
   };
 
-  const switchTemplate = (nextRuntime: SkillRuntimeType) => {
-    applyStudioTemplate(nextRuntime === "web" ? STARTER_WEB_TEMPLATE.id : STARTER_PYTHON_TEMPLATE.id);
-  };
-
-  const runStudio = async () => {
+  const runStudio = useCallback(async () => {
     setStatusBanner("");
     setQuestCelebration(null);
+    setDockTab("output");
     if (typeof window !== "undefined" && window.innerWidth <= 980) {
       setMobileView("output");
     }
     const t0 = performance.now();
+
     if (runtimeType === "web") {
       const id = `studio_${Date.now()}`;
       setConsoleLines([]);
       setQuestChecks([]);
+      setErrorLine(null);
       setWebRunId(id);
       setWebSrcdoc(buildSandboxedWebSrcdoc(files, { runId: id, checks: activeTemplate?.checks }));
       setLastDurationMs(Math.max(1, Math.round(performance.now() - t0)));
       return;
     }
 
-    setPyRunning(true);
+    if (runtimeType === "javascript") {
+      const id = `studio_js_${Date.now()}`;
+      setConsoleLines([]);
+      setQuestChecks([]);
+      setErrorLine(null);
+      setWebRunId(id);
+      setWebSrcdoc(
+        buildSandboxedJsSrcdoc(files, {
+          runId: id,
+          checks: activeTemplate?.checks,
+          entryFile: files[0]?.path || "main.js",
+        })
+      );
+      setLastDurationMs(Math.max(1, Math.round(performance.now() - t0)));
+      return;
+    }
+
+    if (runtimeType === "sql") {
+      setWorkerRunning(true);
+      setStdout("Executing SQL...");
+      setStderr("");
+      setErrorLine(null);
+      setSqlTables(undefined);
+      setQuestChecks([]);
+      try {
+        const entry = files.find((f) => f.path.endsWith(".sql"))?.path || files[0]?.path || "query.sql";
+        const res = await pyodideRunner.runSql({
+          files,
+          entryFile: entry,
+          checks: activeTemplate?.checks,
+        });
+        setStdout(res.stdout || "");
+        setStderr(res.stderr || "");
+        setSqlTables(res.tables);
+        setLastDurationMs(res.durationMs || Math.round(performance.now() - t0));
+        if (res.checkResults?.length) {
+          handleQuestCheckResults(res.checkResults);
+        }
+      } finally {
+        setWorkerRunning(false);
+      }
+      return;
+    }
+
+    setWorkerRunning(true);
     setStdout("Running Python...");
     setStderr("");
+    setErrorLine(null);
     setQuestChecks([]);
     try {
       const entry = files.find((f) => f.path === "main.py")?.path || files[0]?.path || "main.py";
       const res = await pyodideRunner.run({
         files,
         entryFile: entry,
+        stdinText,
         checks: activeTemplate?.checks,
       });
       setStdout(res.stdout || "(No stdout output)");
       setStderr(res.stderr || "");
+      setErrorLine(res.errorLine ?? null);
       setLastDurationMs(res.durationMs || Math.round(performance.now() - t0));
       if (res.checkResults?.length) {
         handleQuestCheckResults(res.checkResults);
       }
     } finally {
-      setPyRunning(false);
+      setWorkerRunning(false);
     }
-  };
+  }, [activeTemplate?.checks, files, handleQuestCheckResults, runtimeType, stdinText]);
 
+  // Initial & Auto-preview for Web
   useEffect(() => {
-    if (runtimeType === "web" && !webSrcdoc) {
+    if (runtimeType !== "web") return;
+    if (!webSrcdoc) {
       const id = `studio_init_${Date.now()}`;
       setWebRunId(id);
       setWebSrcdoc(buildSandboxedWebSrcdoc(files, { runId: id, checks: activeTemplate?.checks }));
+      return;
     }
-  }, [runtimeType, webSrcdoc, files, activeTemplate]);
+    if (!autoPreview) return;
+    const timer = setTimeout(() => {
+      const id = `studio_live_${Date.now()}`;
+      setConsoleLines([]);
+      setWebRunId(id);
+      setWebSrcdoc(buildSandboxedWebSrcdoc(files, { runId: id, checks: activeTemplate?.checks }));
+    }, 550);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runtimeType, files, autoPreview]);
 
   const handleAddFile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -349,9 +431,8 @@ export function CodeStudioPageClient() {
       setStatusBanner("Filename may only contain letters, numbers, dots, hyphens, and underscores.");
       return;
     }
-    const clean = raw;
-    if (files.some((f) => f.path === clean)) {
-      setStatusBanner(`File "${clean}" already exists.`);
+    if (files.some((f) => f.path === raw)) {
+      setStatusBanner(`File "${raw}" already exists.`);
       return;
     }
     if (files.length >= 15) {
@@ -359,12 +440,12 @@ export function CodeStudioPageClient() {
       return;
     }
     const nextFile: SkillFile = {
-      path: clean,
-      language: inferLanguage(clean),
+      path: raw,
+      language: inferLanguage(raw),
       content: "",
     };
     setFiles((prev) => [...prev, nextFile]);
-    setActivePath(clean);
+    setActivePath(raw);
     setNewFileName("");
     setShowNewFileInput(false);
   };
@@ -381,7 +462,7 @@ export function CodeStudioPageClient() {
     }
   };
 
-  const handleSaveCloud = async () => {
+  const handleSaveCloud = useCallback(async () => {
     if (!signedIn) {
       setStatusBanner("Sign in to save projects to your Learning Allied cloud workspace.");
       return;
@@ -391,9 +472,9 @@ export function CodeStudioPageClient() {
       const res = await saveSkillProject({
         projectId,
         title: projectTitle.trim() || "Untitled Project",
-        categoryId: "programming",
+        categoryId: runtimeType === "sql" ? "data-science" : "programming",
         runtimeType,
-        entryFile: runtimeType === "web" ? "index.html" : "main.py",
+        entryFile: files[0]?.path || (runtimeType === "web" ? "index.html" : runtimeType === "sql" ? "query.sql" : runtimeType === "javascript" ? "main.js" : "main.py"),
         files,
       });
       setProjectId(res.project.id);
@@ -403,7 +484,7 @@ export function CodeStudioPageClient() {
     } catch (err: any) {
       setStatusBanner(err?.message || "Failed to save project.");
     }
-  };
+  }, [files, loadCloudProjects, projectId, projectTitle, runtimeType, signedIn, syncUrlProjectParam]);
 
   const handleLoadProject = (proj: SkillProjectRecord) => {
     if (!proj.files?.length) return;
@@ -411,12 +492,14 @@ export function CodeStudioPageClient() {
     syncUrlProjectParam(proj.id);
     setProjectTitle(proj.title);
     setRuntimeType(proj.runtimeType);
-    setSelectedTemplateId(proj.runtimeType === "web" ? "web" : "python");
+    setSelectedTemplateId(proj.runtimeType);
     setFiles(proj.files);
     setActivePath(proj.files[0].path);
     setConsoleLines([]);
     setStdout("");
     setStderr("");
+    setErrorLine(null);
+    setSqlTables(undefined);
     setQuestChecks([]);
     setQuestCelebration(null);
     if (proj.runtimeType === "web") {
@@ -444,24 +527,25 @@ export function CodeStudioPageClient() {
 
   const webStdout = consoleLines.join("\n");
   const webErr = consoleLines.some((l) => l.startsWith("[error]"));
-  const rank = computeBuilderRank(momentum.xp);
+  const hasAnyError =
+    runtimeType === "web" || runtimeType === "javascript" ? webErr : Boolean(stderr);
+
+  const starterTemplates = STUDIO_TEMPLATES.filter((t) => !t.questPrompt);
   const quests = STUDIO_TEMPLATES.filter((t) => Boolean(t.questPrompt));
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      {/* Top Coding Toolbar */}
-      <div
-        className="ws-panel"
-        style={{
-          padding: "12px 16px",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 10,
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", flex: "1 1 240px", minWidth: 0 }}>
+      {/* Top IDE Toolbar */}
+      <div className="skills-studio-toolbar">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", flex: "1 1 280px", minWidth: 0 }}>
+          <button
+            type="button"
+            className="ws-btn ws-btn-sm ws-desktop-only"
+            onClick={() => setShowExplorer((v) => !v)}
+            title="Toggle explorer sidebar"
+          >
+            {showExplorer ? "Hide Explorer" : "Explorer"}
+          </button>
           <input
             type="text"
             className="ws-input"
@@ -470,49 +554,52 @@ export function CodeStudioPageClient() {
             aria-label="Project title"
             style={{
               fontWeight: 600,
-              flex: "1 1 150px",
+              flex: "1 1 160px",
               minWidth: 0,
-              maxWidth: "100%",
+              maxWidth: 260,
               padding: "6px 10px",
             }}
           />
-          <button
-            type="button"
-            className={`ws-btn ws-btn-sm ${selectedTemplateId === "python" ? "ws-btn-accent" : ""}`}
-            onClick={() => switchTemplate("python")}
-          >
-            Python 3
-          </button>
-          <button
-            type="button"
-            className={`ws-btn ws-btn-sm ${selectedTemplateId === "web" ? "ws-btn-accent" : ""}`}
-            onClick={() => switchTemplate("web")}
-          >
-            HTML / CSS / JS
-          </button>
-          <span className="ws-pill ws-pill-accent" title="Builder XP & Combo">
-            Lv.{rank.level} {rank.title} · {momentum.xp} XP
-            {momentum.comboCount > 1 ? ` · ${momentum.comboCount}x 🔥` : ""}
-          </span>
+          <div className="skills-segmented" role="group" aria-label="Switch runtime">
+            {starterTemplates.map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                className={`skills-seg-btn ${runtimeType === tpl.runtimeType && !activeTemplate?.questPrompt ? "active" : ""}`}
+                onClick={() => applyStudioTemplate(tpl.id)}
+              >
+                {tpl.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-          {lastDurationMs !== null && (
-            <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-              Ran in {lastDurationMs}ms
-            </span>
+          {runtimeType === "web" && (
+            <button
+              type="button"
+              className={`ws-btn ws-btn-sm ${autoPreview ? "ws-btn-accent" : ""}`}
+              onClick={() => setAutoPreview((v) => !v)}
+            >
+              Live {autoPreview ? "On" : "Off"}
+            </button>
           )}
-          {pyRunning ? (
+          {workerRunning ? (
             <button type="button" className="ws-btn ws-btn-sm" onClick={() => pyodideRunner.stop()}>
               Stop
             </button>
           ) : (
-            <button type="button" className="ws-btn ws-btn-primary ws-btn-sm" onClick={runStudio}>
-              Run Code ▶
+            <button
+              type="button"
+              className="ws-btn ws-btn-primary ws-btn-sm"
+              onClick={runStudio}
+              title="Run code (Ctrl+Enter)"
+            >
+              Run ▶
             </button>
           )}
           <button type="button" className="ws-btn ws-btn-sm" onClick={handleSaveCloud}>
-            Save Project
+            Save
           </button>
           <button type="button" className="ws-btn ws-btn-sm" onClick={handleExportJsonBundle}>
             Export
@@ -520,48 +607,32 @@ export function CodeStudioPageClient() {
         </div>
       </div>
 
-      {/* Quick Coding Quests Bar (Micro-Dopamine Loop inside Code Studio) */}
-      <div className="skills-quest-strip" aria-label="Quick coding quests">
-        <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--accent)" }}>
-          Coding Quests:
-        </span>
-        {quests.map((q) => {
-          const solved = momentum.completedIds.includes(q.id);
-          const isCurrent = selectedTemplateId === q.id;
-          return (
-            <button
-              key={q.id}
-              type="button"
-              className={`ws-btn ws-btn-sm ${isCurrent ? "ws-btn-accent" : ""}`}
-              onClick={() => applyStudioTemplate(q.id)}
-            >
-              {solved ? "✓ " : "⚡ "}
-              {q.label}
-            </button>
-          );
-        })}
-        {activeTemplate?.questPrompt && (
-          <span style={{ fontSize: 12.5, color: "var(--text-secondary)", marginLeft: "auto" }}>
+      {/* Active Challenge Brief if a Quest is selected */}
+      {activeTemplate?.questPrompt && (
+        <div className="skills-quest-strip" role="region" aria-label="Active coding quest">
+          <span className="ws-pill ws-pill-accent">Challenge</span>
+          <span style={{ fontSize: 13, color: "var(--text-primary)", fontWeight: 500 }}>
             {activeTemplate.questPrompt}
           </span>
-        )}
-      </div>
+          {questChecks.length > 0 && (
+            <span className="ws-pill" style={{ marginLeft: "auto" }}>
+              {questChecks.filter((c) => c.passed).length}/{questChecks.length} checks passed
+            </span>
+          )}
+        </div>
+      )}
 
       {questCelebration && (
         <div className="skills-victory-banner" role="status">
           <div>
-            <strong style={{ fontSize: 14, color: "var(--text-primary)" }}>
-              Quest Cleared!{" "}
+            <strong style={{ fontSize: 13.5, color: "var(--text-primary)" }}>
+              Challenge Verified ·{" "}
               {questCelebration.xpAwarded > 0
                 ? `+${questCelebration.xpAwarded} XP`
-                : "Checks Verified ✓"}
+                : "All Checks Passed"}
             </strong>
-            <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 2 }}>
-              {questCelebration.leveledUp
-                ? `Level Up! You reached Level ${questCelebration.newLevel}!`
-                : questCelebration.comboNow > 1
-                ? `${questCelebration.comboNow}x Flow Combo active — keep your streak going!`
-                : "Try another quest or build freely inside Code Studio."}
+            <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
+              Try another coding challenge or build freely in the studio.
             </div>
           </div>
           <button
@@ -573,7 +644,7 @@ export function CodeStudioPageClient() {
               applyStudioTemplate(nextQ.id);
             }}
           >
-            Next Coding Quest →
+            Next Challenge →
           </button>
         </div>
       )}
@@ -607,13 +678,144 @@ export function CodeStudioPageClient() {
             className={`skills-mobile-tab ${mobileView === tab ? "active" : ""}`}
             onClick={() => setMobileView(tab)}
           >
-            {tab === "editor" ? "Editor" : tab === "output" ? "Output" : "AI Mentor"}
+            {tab === "editor" ? "Editor" : tab === "output" ? `Output${hasAnyError ? " !" : ""}` : "AI Mentor"}
           </button>
         ))}
       </div>
 
-      <div className="skills-lesson-shell">
-        {/* Left: Files + Saved Projects + Editor */}
+      {/* Main Studio Grid */}
+      <div className={`skills-studio-shell ${showExplorer ? "with-explorer" : ""}`}>
+        {/* Explorer Rail (Desktop) */}
+        {showExplorer && (
+          <aside className="skills-explorer-rail ws-desktop-only-flex" aria-label="Studio explorer">
+            <div className="skills-explorer-section">
+              <div className="skills-explorer-title">
+                <span>Files</span>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-ghost ws-btn-sm"
+                  onClick={() => setShowNewFileInput((v) => !v)}
+                  style={{ height: 22, padding: "0 6px", fontSize: 11 }}
+                >
+                  + File
+                </button>
+              </div>
+
+              {showNewFileInput && (
+                <form onSubmit={handleAddFile} style={{ display: "flex", gap: 4, marginBottom: 6 }}>
+                  <input
+                    type="text"
+                    className="ws-input"
+                    value={newFileName}
+                    onChange={(e) => setNewFileName(e.target.value)}
+                    placeholder="utils.py / app.js"
+                    style={{ flex: 1, padding: "4px 8px", fontSize: 12 }}
+                  />
+                  <button type="submit" className="ws-btn ws-btn-primary ws-btn-sm" style={{ height: 26 }}>
+                    Add
+                  </button>
+                </form>
+              )}
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                {files.map((f) => (
+                  <div key={f.path} className={`skills-explorer-item ${f.path === activeFile?.path ? "active" : ""}`}>
+                    <button
+                      type="button"
+                      onClick={() => setActivePath(f.path)}
+                      style={{ flex: 1, textAlign: "left", display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}
+                    >
+                      <span className="skills-lang-dot" style={{ background: langDotColor(f.language), marginRight: 0 }} />
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {f.path}
+                      </span>
+                    </button>
+                    {files.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label={`Delete ${f.path}`}
+                        onClick={() => handleDeleteFile(f.path)}
+                        style={{ color: "var(--text-muted)", fontSize: 13, padding: "0 4px" }}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="skills-explorer-section">
+              <div className="skills-explorer-title">
+                <span>Coding Challenges</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                {quests.map((q) => {
+                  const solved = momentum.completedIds.includes(q.id);
+                  const isCurrent = selectedTemplateId === q.id;
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      className={`skills-explorer-item ${isCurrent ? "active" : ""}`}
+                      onClick={() => applyStudioTemplate(q.id)}
+                      style={{ textAlign: "left", justifyContent: "space-between" }}
+                    >
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {q.label}
+                      </span>
+                      <span style={{ fontSize: 11, color: solved ? "var(--green)" : "var(--text-muted)" }}>
+                        {solved ? "✓" : `+${q.xpReward || 20}`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="skills-explorer-section">
+              <div className="skills-explorer-title">
+                <span>Saved Projects ({savedProjects.length})</span>
+              </div>
+              {savedProjects.length === 0 ? (
+                <div style={{ fontSize: 12, color: "var(--text-muted)", padding: "4px 6px" }}>
+                  {signedIn ? "Click Save to store builds here." : "Sign in to sync projects."}
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                  {savedProjects.map((proj) => (
+                    <div key={proj.id} className={`skills-explorer-item ${projectId === proj.id ? "active" : ""}`}>
+                      <button
+                        type="button"
+                        onClick={() => handleLoadProject(proj)}
+                        style={{ flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                      >
+                        {proj.title}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete project ${proj.title}`}
+                        onClick={async () => {
+                          await deleteSkillProject(proj.id).catch(() => {});
+                          if (projectId === proj.id) {
+                            setProjectId(undefined);
+                            syncUrlProjectParam(undefined);
+                          }
+                          loadCloudProjects();
+                        }}
+                        style={{ color: "var(--text-muted)", fontSize: 13, padding: "0 4px" }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </aside>
+        )}
+
+        {/* Editor Pane */}
         <section className={`skills-lesson-pane ${mobileView !== "editor" ? "skills-mobile-hidden" : ""}`}>
           <div className="skills-pane-header">
             <div className="skills-file-tabs">
@@ -631,57 +833,28 @@ export function CodeStudioPageClient() {
                     />
                     {f.path}
                   </button>
-                  {files.length > 1 && (
-                    <button
-                      type="button"
-                      aria-label={`Delete ${f.path}`}
-                      onClick={() => handleDeleteFile(f.path)}
-                      style={{ fontSize: 12, color: "var(--text-muted)", padding: "2px 4px" }}
-                    >
-                      ×
-                    </button>
-                  )}
                 </div>
               ))}
-              <button
-                type="button"
-                className="ws-btn ws-btn-sm"
-                onClick={() => setShowNewFileInput((v) => !v)}
-              >
-                + File
-              </button>
+              {!showExplorer && (
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={() => setShowNewFileInput((v) => !v)}
+                >
+                  + File
+                </button>
+              )}
             </div>
+            <span className="ws-pill">{runtimeBadgeLabel(runtimeType)}</span>
           </div>
-
-          {showNewFileInput && (
-            <form
-              onSubmit={handleAddFile}
-              style={{
-                display: "flex",
-                gap: 8,
-                padding: "8px 12px",
-                borderBottom: "1px solid var(--border)",
-                background: "var(--bg-elevated)",
-              }}
-            >
-              <input
-                type="text"
-                className="ws-input"
-                value={newFileName}
-                onChange={(e) => setNewFileName(e.target.value)}
-                placeholder="e.g. utils.py or about.html"
-                style={{ flex: 1, padding: "6px 10px" }}
-              />
-              <button type="submit" className="ws-btn ws-btn-primary ws-btn-sm">
-                Add
-              </button>
-            </form>
-          )}
 
           {activeFile && (
             <CodeEditorField
               file={activeFile}
-              height="clamp(240px, 44dvh, 410px)"
+              height="clamp(280px, 56dvh, 520px)"
+              onRun={runStudio}
+              onSave={handleSaveCloud}
+              errorLine={errorLine}
               onChange={(val) =>
                 setFiles((prev) =>
                   prev.map((f) => (f.path === activeFile.path ? { ...f, content: val } : f))
@@ -690,78 +863,148 @@ export function CodeStudioPageClient() {
             />
           )}
 
-          {savedProjects.length > 0 && (
-            <div style={{ padding: "12px 14px", borderTop: "1px solid var(--border)" }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-muted)", marginBottom: 8 }}>
-                Saved Coding Projects ({savedProjects.length})
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {savedProjects.map((proj) => (
-                  <div
-                    key={proj.id}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 6,
-                      padding: "4px 10px",
-                      borderRadius: 6,
-                      background: "var(--bg-elevated)",
-                      border: "1px solid var(--border)",
-                      fontSize: 12.5,
-                    }}
-                  >
-                    <button type="button" onClick={() => handleLoadProject(proj)} style={{ fontWeight: 500, color: "var(--text-primary)" }}>
-                      {proj.title}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Delete project ${proj.title}`}
-                      onClick={async () => {
-                        await deleteSkillProject(proj.id).catch(() => {});
-                        if (projectId === proj.id) {
-                          setProjectId(undefined);
-                          syncUrlProjectParam(undefined);
-                        }
-                        loadCloudProjects();
-                      }}
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
+          {hasAnyError && (
+            <div className="skills-error-bar" role="alert">
+              <span style={{ fontSize: 12.5 }}>
+                {errorLine
+                  ? `Error on line ${errorLine} in ${activeFile?.path || "code"}`
+                  : "Runtime error detected"}
+              </span>
+              <button
+                type="button"
+                className="ws-btn ws-btn-sm"
+                onClick={() => {
+                  setDockTab("mentor");
+                  setMobileView("mentor");
+                  setMentorTrigger({
+                    id: Date.now(),
+                    mode: "debug",
+                    prompt: errorLine
+                      ? `Explain what went wrong on line ${errorLine} of ${activeFile?.path || "my code"} and how to fix it.`
+                      : `Diagnose the error in my output and explain how to resolve it.`,
+                  });
+                }}
+              >
+                Explain Error with AI Mentor →
+              </button>
             </div>
           )}
         </section>
 
-        {/* Right: Preview/Console + Quest Checks + AI Mentor */}
+        {/* Output + AI Mentor Pane */}
         <section className={`skills-lesson-pane ${mobileView === "editor" ? "skills-mobile-hidden" : ""}`}>
-          <div className={mobileView !== "output" ? "skills-mobile-hidden" : ""}>
+          <div className="skills-pane-header skills-desktop-only-flex">
+            <div className="skills-segmented" role="tablist" aria-label="Studio output dock">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={dockTab === "output"}
+                className={`skills-seg-btn ${dockTab === "output" ? "active" : ""}`}
+                onClick={() => setDockTab("output")}
+              >
+                Output{hasAnyError ? " !" : ""}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={dockTab === "mentor"}
+                className={`skills-seg-btn ${dockTab === "mentor" ? "active" : ""}`}
+                onClick={() => setDockTab("mentor")}
+              >
+                AI Mentor
+              </button>
+            </div>
+            {lastDurationMs !== null && (
+              <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                {lastDurationMs}ms
+              </span>
+            )}
+          </div>
+
+          <div
+            className={`${mobileView !== "output" ? "skills-mobile-hidden" : ""} ${
+              dockTab !== "output" ? "skills-desktop-hidden" : ""
+            }`}
+            style={{ display: "flex", flexDirection: "column", flex: 1 }}
+          >
             {runtimeType === "web" ? (
               <div>
-                <div style={{ padding: "8px 14px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)", borderBottom: "1px solid var(--border)" }}>
-                  Live Isolated Preview
+                <div className="skills-output-subbar">
+                  <span>Live Preview</span>
+                  <div className="skills-segmented" role="group" aria-label="Preview viewport">
+                    <button
+                      type="button"
+                      className={`skills-seg-btn ${previewViewport === "desktop" ? "active" : ""}`}
+                      onClick={() => setPreviewViewport("desktop")}
+                    >
+                      Desktop
+                    </button>
+                    <button
+                      type="button"
+                      className={`skills-seg-btn ${previewViewport === "mobile" ? "active" : ""}`}
+                      onClick={() => setPreviewViewport("mobile")}
+                    >
+                      375px
+                    </button>
+                  </div>
                 </div>
-                <iframe
-                  ref={iframeRef}
-                  title="Code Studio Live Preview"
-                  className="skills-preview-iframe"
-                  style={{ height: 290 }}
-                  sandbox="allow-scripts"
-                  srcDoc={webSrcdoc}
-                />
+                <div className={`skills-preview-stage ${previewViewport === "mobile" ? "is-mobile" : ""}`}>
+                  <iframe
+                    ref={iframeRef}
+                    title="Code Studio Live Preview"
+                    className="skills-preview-iframe"
+                    style={{ height: 320 }}
+                    sandbox="allow-scripts"
+                    srcDoc={webSrcdoc}
+                  />
+                </div>
                 {consoleLines.length > 0 && (
                   <div className="skills-console-box">{consoleLines.join("\n")}</div>
                 )}
               </div>
+            ) : runtimeType === "javascript" ? (
+              <div>
+                <div className="skills-output-subbar">
+                  <span>JavaScript Console</span>
+                  <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Isolated Sandbox</span>
+                </div>
+                <iframe
+                  ref={iframeRef}
+                  title="Code Studio JS Runner"
+                  sandbox="allow-scripts"
+                  srcDoc={webSrcdoc}
+                  style={{ display: "none" }}
+                />
+                <div className="skills-console-box" style={{ minHeight: 280 }}>
+                  {consoleLines.length > 0
+                    ? consoleLines.join("\n")
+                    : "Click 'Run ▶' (or Ctrl+Enter) to execute JavaScript."}
+                </div>
+              </div>
+            ) : runtimeType === "sql" ? (
+              <div>
+                <div className="skills-output-subbar">
+                  <span>SQLite Query Result</span>
+                  <span style={{ fontSize: 11, color: "var(--text-muted)" }}>In-Memory DB</span>
+                </div>
+                <SqlResultView tables={sqlTables} stdout={stdout} stderr={stderr} />
+              </div>
             ) : (
               <div>
-                <div style={{ padding: "8px 14px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)", borderBottom: "1px solid var(--border)" }}>
-                  Python 3 Console
+                <div className="skills-output-subbar">
+                  <span>Python 3 Console</span>
+                  <input
+                    type="text"
+                    className="ws-input"
+                    value={stdinText}
+                    onChange={(e) => setStdinText(e.target.value)}
+                    placeholder="Optional stdin..."
+                    aria-label="Optional Python stdin"
+                    style={{ fontSize: 12, padding: "3px 8px", width: 150 }}
+                  />
                 </div>
-                <div className="skills-console-box" style={{ minHeight: 240 }}>
-                  {stdout || "Click 'Run Code ▶' to execute Python in your browser."}
+                <div className="skills-console-box" style={{ minHeight: 280 }}>
+                  {stdout || "Click 'Run ▶' (or Ctrl+Enter) to execute Python in your browser."}
                   {stderr ? `\n\n--- Error ---\n${stderr}` : ""}
                 </div>
               </div>
@@ -771,7 +1014,7 @@ export function CodeStudioPageClient() {
               <div className="skills-checks-list">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <strong style={{ fontSize: 12.5, color: "var(--text-primary)" }}>
-                    Quest Checks
+                    Challenge Checks
                   </strong>
                   {questCelebration && (
                     <span className="ws-pill ws-pill-ok">All Checks Passed ✓</span>
@@ -794,23 +1037,37 @@ export function CodeStudioPageClient() {
             )}
           </div>
 
-          <div className={mobileView !== "mentor" ? "skills-mobile-hidden" : ""}>
+          <div
+            className={`${mobileView !== "mentor" ? "skills-mobile-hidden" : ""} ${
+              dockTab !== "mentor" ? "skills-desktop-hidden" : ""
+            }`}
+          >
             <SkillsMentorPanel
-              categoryId="programming"
+              categoryId={runtimeType === "sql" ? "data-science" : "programming"}
               lessonTitle={projectTitle}
-              learningGoal={activeTemplate?.questPrompt || "Freeform coding build inside Code Studio"}
+              learningGoal={activeTemplate?.questPrompt || `Freeform ${runtimeBadgeLabel(runtimeType)} build inside Code Studio`}
               runtimeType={runtimeType}
               files={files}
               activeFilePath={activeFile?.path || "main.py"}
-              stdout={runtimeType === "web" ? webStdout : stdout}
-              stderr={runtimeType === "web" ? (webErr ? webStdout : "") : stderr}
-              hasError={runtimeType === "web" ? webErr : Boolean(stderr)}
+              stdout={
+                runtimeType === "web" || runtimeType === "javascript" ? webStdout : stdout
+              }
+              stderr={
+                runtimeType === "web" || runtimeType === "javascript"
+                  ? webErr
+                    ? webStdout
+                    : ""
+                  : stderr
+              }
+              errorLine={errorLine}
+              hasError={hasAnyError}
               checkResults={questChecks.map((c) => ({
                 label: c.label,
                 passed: c.passed,
                 detail: c.detail,
               }))}
               signedIn={signedIn}
+              externalTrigger={mentorTrigger}
             />
           </div>
         </section>

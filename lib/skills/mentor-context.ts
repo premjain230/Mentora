@@ -21,6 +21,7 @@ export interface WorkspaceContextPayload {
     status: "idle" | "success" | "error";
     stdout: string;
     stderr: string;
+    errorLine?: number | null;
     checkResults?: Array<{ label: string; passed: boolean; detail?: string }>;
   };
 }
@@ -49,14 +50,15 @@ export function buildWorkspaceContextPayload(args: {
   selection?: string;
   stdout?: string;
   stderr?: string;
+  errorLine?: number | null;
   hasError?: boolean;
   checkResults?: Array<{ label: string; passed: boolean; detail?: string }>;
 }): WorkspaceContextPayload {
   const active =
     args.files.find((f) => f.path === args.activeFilePath) ||
     args.files[0] || {
-      path: "main.py",
-      language: args.runtimeType === "python" ? "python" : "html",
+      path: args.runtimeType === "sql" ? "query.sql" : args.runtimeType === "javascript" ? "main.js" : "main.py",
+      language: args.runtimeType === "python" ? "python" : args.runtimeType === "sql" ? "sql" : args.runtimeType === "javascript" ? "javascript" : "html",
       content: "",
     };
 
@@ -83,6 +85,7 @@ export function buildWorkspaceContextPayload(args: {
       status: args.hasError ? "error" : args.stdout || args.stderr ? "success" : "idle",
       stdout: redactPotentialSecrets(args.stdout || "").slice(-2000),
       stderr: redactPotentialSecrets(args.stderr || "").slice(-2000),
+      errorLine: typeof args.errorLine === "number" ? args.errorLine : null,
       checkResults: (args.checkResults || []).slice(0, 12),
     },
   };
@@ -115,6 +118,11 @@ export function runQuickClientDiagnostics(file: SkillFile | undefined): string[]
     }
     if (/<main(?:\s[^>]*)?>/i.test(withoutComments) && !/<\/main>/i.test(withoutComments)) {
       tips.push("Unclosed <main> landmark—remember to add </main>.");
+    }
+  } else if (file.language === "sql") {
+    const upper = code.toUpperCase();
+    if (upper.includes("GROUP BY") && upper.includes("SELECT *")) {
+      tips.push("When using GROUP BY, list explicit columns or aggregates (COUNT, SUM) instead of SELECT *.");
     }
   }
   return tips.slice(0, 3);

@@ -138,6 +138,18 @@ const PATH_SUMMARIES = {
     estimatedHours: 8,
     runtimeType: "python",
   },
+  "javascript-algorithms": {
+    title: "JavaScript Problem Solving & Data Logic",
+    level: "Beginner to Intermediate",
+    estimatedHours: 6,
+    runtimeType: "javascript",
+  },
+  "sql-foundations": {
+    title: "SQL & Relational Data Querying",
+    level: "Beginner to Intermediate",
+    estimatedHours: 5,
+    runtimeType: "sql",
+  },
   "ai-ml-engineering": {
     title: "Friendly Intro to How AI Works",
     level: "Beginner Friendly",

@@ -7,6 +7,8 @@ import type {
 } from "./types";
 import { WEB_DEVELOPMENT_PATH } from "./paths/web-development";
 import { PYTHON_PATH } from "./paths/python";
+import { JAVASCRIPT_ALGORITHMS_PATH } from "./paths/javascript-algorithms";
+import { SQL_FOUNDATIONS_PATH } from "./paths/sql-foundations";
 import {
   AI_ML_PATH,
   DATA_SCIENCE_PATH,
@@ -72,8 +74,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       "Learning Allied Code Studio combines a multi-file code editor, instant HTML/CSS/JS live preview, a genuine browser Python WebAssembly runtime, automated lesson checks, and a context-aware AI coding mentor that guides you toward understanding rather than copy-pasting.",
     ],
     status: "live",
-    studioName: "Code Studio (Web & Python)",
-    runtimeSummary: "Live sandboxed HTML/CSS/JS preview + Pyodide Python 3 Web Worker",
+    studioName: "Code Studio (Web, JS, Python & SQL)",
+    runtimeSummary: "Live HTML/CSS/JS preview + JS Sandbox + Pyodide Python 3 & SQLite SQL",
     coreSkills: [
       "Semantic HTML5 & Accessibility",
       "Modern CSS Flexbox & Grid",
@@ -158,8 +160,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       "Clean raw CSV datasets, group segment revenue metrics, join relational tables cleanly, and compute summary statistics and outlier detection directly inside the browser Python Data Analytics Lab.",
     ],
     status: "live",
-    studioName: "Data Notebook Studio",
-    runtimeSummary: "Interactive Python Data Cleaning, Joins & Statistical Auditing",
+    studioName: "Data Notebook & SQL Studio",
+    runtimeSummary: "Live Browser SQLite SQL Engine + Python Data Cleaning & Outlier Auditing",
     coreSkills: [
       "SQL Queries, Joins & Aggregations",
       "Python Data Cleaning",
@@ -497,6 +499,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 export const SKILL_PATHS: SkillPath[] = [
   WEB_DEVELOPMENT_PATH,
   PYTHON_PATH,
+  JAVASCRIPT_ALGORITHMS_PATH,
+  SQL_FOUNDATIONS_PATH,
   AI_ML_PATH,
   DATA_SCIENCE_PATH,
   CYBERSECURITY_PATH,

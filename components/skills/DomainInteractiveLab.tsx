@@ -166,10 +166,10 @@ export function DomainInteractiveLab({
                 Contrast: {uxHighContrast ? "6.7:1 (AA PASS)" : "2.1:1 (LOW)"}
               </span>
             </div>
-            <div style={{ background: "#111827", border: "1px solid #334155", borderRadius: `${uxRadius}px`, padding: `${uxPad}px`, transition: "all 0.15s ease" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#60a5fa", marginBottom: 4 }}>PRO COMPONENT</div>
-              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>Accessible Design Card</div>
-              <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "0 0 12px" }}>Tactile spacing and focus states make digital products effortless.</p>
+            <div style={{ background: "var(--bg-card)", border: "1px solid var(--border-strong)", borderRadius: `${uxRadius}px`, padding: `${uxPad}px`, transition: "all 0.15s ease" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--accent)", marginBottom: 4 }}>PRO COMPONENT</div>
+              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6, color: "var(--text-primary)" }}>Accessible Design Card</div>
+              <p style={{ fontSize: 12.5, color: "var(--text-secondary)", margin: "0 0 12px" }}>Tactile spacing and focus states make digital products effortless.</p>
               <button
                 type="button"
                 style={{
@@ -492,10 +492,10 @@ export function DomainInteractiveLab({
             </button>
           </div>
           <div className="skills-lab-stage">
-            <pre style={{ margin: 0, fontSize: 12, whiteSpace: "pre-wrap", color: "#cbd5e1" }}>
+            <pre style={{ margin: 0, fontSize: 12, whiteSpace: "pre-wrap", color: "var(--text-primary)" }}>
               {`${aiConstraints.role ? "ROLE: Senior Research Analyst\n" : ""}${aiConstraints.constraints ? "CONSTRAINTS: Cite source facts only.\n" : ""}${aiConstraints.jsonSchema ? "FORMAT: Strict JSON { summary, citations[] }" : "FORMAT: Freeform text"}`}
             </pre>
-            <div style={{ paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.12)", fontSize: 12.5 }}>
+            <div style={{ paddingTop: 8, borderTop: "1px solid var(--border)", fontSize: 12.5 }}>
               Source fact: <strong>“11 skill categories live.”</strong>{" "}
               <button
                 type="button"
@@ -624,10 +624,10 @@ export function DomainInteractiveLab({
                 {secEscaping && secAllowlist ? "SECURED ✓" : "VULNERABLE ⚠"}
               </span>
             </div>
-            <div style={{ fontSize: 12, color: "#cbd5e1" }}>
+            <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
               • Payload <code>&lt;img onerror=...&gt;</code>: {secEscaping ? "Neutralized as plain text" : "HTML sink exposed"}
             </div>
-            <div style={{ fontSize: 12, color: "#cbd5e1" }}>
+            <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
               • Payload <code>javascript:alert(1)</code>: {secAllowlist ? "Blocked by URL allowlist" : "Unsafe scheme permitted"}
             </div>
           </div>

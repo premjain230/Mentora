@@ -14,7 +14,7 @@ export interface StudioTemplate {
 export const STUDIO_TEMPLATES: StudioTemplate[] = [
   {
     id: "python",
-    label: "Python 3 Sandbox",
+    label: "Python 3",
     title: "Python 3 Workspace",
     runtimeType: "python",
     files: [
@@ -42,7 +42,7 @@ print(f"Average score: {avg:.1f}")
   },
   {
     id: "web",
-    label: "HTML / CSS / JS Sandbox",
+    label: "HTML / CSS / JS",
     title: "Interactive Web Project",
     runtimeType: "web",
     files: [
@@ -59,7 +59,7 @@ print(f"Average score: {avg:.1f}")
 <body>
   <main class="card">
     <h1>Learning Allied Code Studio</h1>
-    <p id="message">Edit HTML, CSS, or JavaScript and click Run ▶</p>
+    <p id="message">Edit HTML, CSS, or JavaScript and click Run</p>
     <button id="actionBtn" type="button">Test Interactivity</button>
   </main>
   <script src="./app.js"></script>
@@ -69,9 +69,9 @@ print(f"Average score: {avg:.1f}")
       {
         path: "styles.css",
         language: "css",
-        content: `body { font-family: system-ui, sans-serif; background: #090d16; color: #f8fafc; margin: 0; padding: 32px; }
-.card { max-width: 520px; margin: 0 auto; padding: 24px; border-radius: 14px; background: #111827; border: 1px solid #1f2937; }
-button { margin-top: 12px; padding: 10px 16px; border-radius: 8px; border: 0; background: #3b82f6; color: #fff; font-weight: 600; cursor: pointer; }`,
+        content: `body { font-family: system-ui, sans-serif; background: #0a0a0a; color: #fafafa; margin: 0; padding: 32px; }
+.card { max-width: 520px; margin: 0 auto; padding: 24px; border-radius: 14px; background: #141414; border: 1px solid #262626; }
+button { margin-top: 12px; padding: 10px 16px; border-radius: 8px; border: 0; background: #38bdf8; color: #000; font-weight: 600; cursor: pointer; }`,
       },
       {
         path: "app.js",
@@ -89,8 +89,58 @@ btn?.addEventListener("click", () => {
     ],
   },
   {
+    id: "javascript",
+    label: "JavaScript",
+    title: "JavaScript Logic Sandbox",
+    runtimeType: "javascript",
+    files: [
+      {
+        path: "main.js",
+        language: "javascript",
+        content: `// Learning Allied Code Studio — Standalone JavaScript
+const sessions = [
+  { topic: "Python Basics", minutes: 25, completed: true },
+  { topic: "SQL Joins", minutes: 35, completed: true },
+  { topic: "CSS Grid", minutes: 20, completed: false },
+];
+
+const totalCompletedMinutes = sessions
+  .filter((s) => s.completed)
+  .reduce((sum, s) => sum + s.minutes, 0);
+
+console.log("Completed study minutes:", totalCompletedMinutes);
+`,
+      },
+    ],
+  },
+  {
+    id: "sql",
+    label: "SQL (SQLite)",
+    title: "SQL Analytics Playground",
+    runtimeType: "sql",
+    files: [
+      {
+        path: "query.sql",
+        language: "sql",
+        content: `-- Pre-loaded tables: customers, products, orders
+-- Press Run (Ctrl+Enter) to execute live SQLite queries in your browser
+
+SELECT
+  c.country,
+  COUNT(o.id) AS orders_count,
+  ROUND(SUM(o.total), 2) AS total_revenue
+FROM orders o
+INNER JOIN customers c ON o.customer_id = c.id
+WHERE o.status = 'paid'
+GROUP BY c.country
+ORDER BY total_revenue DESC;
+`,
+      },
+    ],
+  },
+  {
     id: "quest-py-split",
-    label: "Quest: Python Bill Splitter (+20 XP)",
+    label: "Python: Bill Splitter",
     title: "Quest — Smart Bill Splitter",
     runtimeType: "python",
     xpReward: 20,
@@ -124,7 +174,7 @@ print("Each owes:", split_bill(100, 20, 4))
   },
   {
     id: "quest-web-counter",
-    label: "Quest: JS Interactive Counter (+20 XP)",
+    label: "Web: DOM Counter",
     title: "Quest — DOM Counter Button",
     runtimeType: "web",
     xpReward: 20,
@@ -144,9 +194,9 @@ print("Each owes:", split_bill(100, 20, 4))
         content: `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8" /><title>Counter Quest</title></head>
-<body style="font-family:system-ui;background:#090d16;color:#fff;padding:28px;">
+<body style="font-family:system-ui;background:#0a0a0a;color:#fafafa;padding:28px;">
   <h1>Clicks: <span id="count">0</span></h1>
-  <button id="incBtn" type="button" style="padding:10px 18px;border-radius:8px;border:0;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;">+1 Tap</button>
+  <button id="incBtn" type="button" style="padding:10px 18px;border-radius:8px;border:0;background:#38bdf8;color:#000;font-weight:700;cursor:pointer;">+1 Tap</button>
   <script src="./app.js"></script>
 </body>
 </html>`,
@@ -165,8 +215,66 @@ btn.addEventListener("click", () => {
     ],
   },
   {
+    id: "quest-js-dedupe",
+    label: "JS: Unique Tags",
+    title: "Quest — Deduplicate & Sort Tags",
+    runtimeType: "javascript",
+    xpReward: 20,
+    questPrompt: "Complete `cleanTags(tags)` to lowercase, trim, deduplicate, and sort alphabetically.",
+    checks: [
+      {
+        id: "q-js-tags-1",
+        label: "Deduplicates, normalizes case, and sorts [' JS ', 'python', 'js', 'SQL']",
+        type: "js_assert",
+        expression: `JSON.stringify(cleanTags([" JS ", "python", "js", "SQL"])) === JSON.stringify(["js", "python", "sql"])`,
+      },
+    ],
+    files: [
+      {
+        path: "main.js",
+        language: "javascript",
+        content: `function cleanTags(tags) {
+  // TODO: trim, lowercase, remove empty & duplicates, then sort()
+  return [];
+}
+
+console.log(cleanTags([" JS ", "python", "js", "SQL"]));
+`,
+      },
+    ],
+  },
+  {
+    id: "quest-sql-top-customer",
+    label: "SQL: Top Customer",
+    title: "Quest — Highest-Spending Customer",
+    runtimeType: "sql",
+    xpReward: 25,
+    questPrompt: "Query paid orders joined with customers to find the single highest-spending customer (`name`, `total_spent`).",
+    checks: [
+      {
+        id: "q-sql-top-1",
+        label: "Returns top customer Liam OConnor with total_spent = 177.0",
+        type: "sql_assert",
+        pythonTest: `assert _last_columns == ["name", "total_spent"] and len(_last_rows) == 1 and _last_rows[0][0] == "Liam OConnor" and _last_rows[0][1] == 177.0`,
+      },
+    ],
+    files: [
+      {
+        path: "query.sql",
+        language: "sql",
+        content: `-- Find the single highest-spending customer across paid orders
+SELECT c.name, SUM(o.total) AS total_spent
+FROM orders o
+INNER JOIN customers c ON o.customer_id = c.id
+-- TODO: filter status = 'paid', group by c.id, order desc, limit 1
+;
+`,
+      },
+    ],
+  },
+  {
     id: "quest-py-words",
-    label: "Quest: Python Word Counter (+20 XP)",
+    label: "Python: Word Counter",
     title: "Quest — Frequency Counter",
     runtimeType: "python",
     xpReward: 20,

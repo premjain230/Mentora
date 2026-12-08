@@ -1,6 +1,6 @@
 "use client";
 
-import type { LessonCheck, SkillFile } from "@/lib/skills/types";
+import type { LessonCheck, SkillFile, SqlResultTable } from "@/lib/skills/types";
 
 export interface CheckResult {
   id: string;
@@ -13,6 +13,8 @@ export interface PythonRunResult {
   ok: boolean;
   stdout: string;
   stderr: string;
+  errorLine?: number | null;
+  tables?: SqlResultTable[];
   checkResults: CheckResult[];
   durationMs: number;
   timedOut?: boolean;
@@ -45,6 +47,8 @@ class PyodideWorkerManager {
           ok: Boolean(data.ok),
           stdout: String(data.stdout || ""),
           stderr: String(data.stderr || ""),
+          errorLine: typeof data.errorLine === "number" ? data.errorLine : null,
+          tables: Array.isArray(data.tables) ? data.tables : undefined,
           checkResults: Array.isArray(data.checkResults) ? data.checkResults : [],
           durationMs: Number(data.durationMs) || 0,
         });
@@ -58,6 +62,7 @@ class PyodideWorkerManager {
           ok: false,
           stdout: "",
           stderr: err?.message || "Python worker crashed.",
+          errorLine: null,
           checkResults: [],
           durationMs: 0,
         });
@@ -77,6 +82,10 @@ class PyodideWorkerManager {
     }
   }
 
+  isBooted(): boolean {
+    return this.hasBooted;
+  }
+
   stop() {
     if (this.pending) {
       clearTimeout(this.pending.timer);
@@ -86,6 +95,7 @@ class PyodideWorkerManager {
         ok: false,
         stdout: "",
         stderr: "Execution stopped by user.",
+        errorLine: null,
         checkResults: [],
         durationMs: 0,
         aborted: true,
@@ -94,12 +104,15 @@ class PyodideWorkerManager {
     this.resetWorker();
   }
 
-  run(args: {
-    files: SkillFile[];
-    entryFile?: string;
-    stdinText?: string;
-    checks?: LessonCheck[];
-  }): Promise<PythonRunResult> {
+  private dispatch(
+    type: "run" | "run_sql",
+    args: {
+      files: SkillFile[];
+      entryFile?: string;
+      stdinText?: string;
+      checks?: LessonCheck[];
+    }
+  ): Promise<PythonRunResult> {
     if (this.pending) {
       this.stop();
     }
@@ -115,7 +128,8 @@ class PyodideWorkerManager {
         resolve({
           ok: false,
           stdout: "",
-          stderr: `Execution timed out after ${Math.round(timeoutMs / 1000)}s (check for infinite loops or slow network while downloading Python).`,
+          stderr: `Execution timed out after ${Math.round(timeoutMs / 1000)}s (check for infinite loops or slow network while downloading runtime).`,
+          errorLine: null,
           checkResults: [],
           durationMs: timeoutMs,
           timedOut: true,
@@ -125,13 +139,30 @@ class PyodideWorkerManager {
       this.pending = { id, timer, resolve };
       worker.postMessage({
         id,
-        type: "run",
+        type,
         files: args.files,
-        entryFile: args.entryFile || "main.py",
+        entryFile: args.entryFile || (type === "run_sql" ? "query.sql" : "main.py"),
         stdinText: args.stdinText || "",
         checks: args.checks || [],
       });
     });
+  }
+
+  run(args: {
+    files: SkillFile[];
+    entryFile?: string;
+    stdinText?: string;
+    checks?: LessonCheck[];
+  }): Promise<PythonRunResult> {
+    return this.dispatch("run", args);
+  }
+
+  runSql(args: {
+    files: SkillFile[];
+    entryFile?: string;
+    checks?: LessonCheck[];
+  }): Promise<PythonRunResult> {
+    return this.dispatch("run_sql", args);
   }
 }
 

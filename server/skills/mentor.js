@@ -80,7 +80,7 @@ ${escapeFenceTags(clip(active.content, 12000))}
 </workspace_code_untrusted>
 
 <execution_output_untrusted status="${clipInline(exec.status, 24) || "idle"}">
-STDOUT:
+${typeof exec.errorLine === "number" && exec.errorLine > 0 ? `REPORTED_ERROR_LINE: ${exec.errorLine}\n` : ""}STDOUT:
 ${escapeFenceTags(clip(exec.stdout, 2000)) || "(empty)"}
 STDERR:
 ${escapeFenceTags(clip(exec.stderr, 2000)) || "(none)"}

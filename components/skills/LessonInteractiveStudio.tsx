@@ -399,7 +399,7 @@ const EXERCISES: Record<string, InteractiveExerciseSpec> = {
       { key: "lowerEmail", label: "Lowercase Email automatically", type: "toggle", defaultValue: false },
     ],
     renderPreview: (v) => (
-      <pre style={{ margin: 0, fontSize: 12, color: "#cbd5e1" }}>
+      <pre style={{ margin: 0, fontSize: 12, color: "var(--text-primary)" }}>
         {JSON.stringify({ fullName: v.trimName ? "Maya Patel" : "  Maya Patel ", email: v.lowerEmail ? "maya@example.com" : " MAYA@Example.com " }, null, 2)}
       </pre>
     ),
@@ -474,8 +474,8 @@ const EXERCISES: Record<string, InteractiveExerciseSpec> = {
       { key: "rad", label: "Corner Radius (px)", type: "range", defaultValue: 0, min: 0, max: 24, step: 4 },
     ],
     renderPreview: (v) => (
-      <div style={{ background: "#111827", border: "1px solid #334155", padding: `${v.pad}px`, borderRadius: `${v.rad}px` }}>
-        <div style={{ fontSize: 11, color: "#60a5fa", fontWeight: 700 }}>UI TOKEN CARD</div>
+      <div style={{ background: "var(--bg-card)", border: "1px solid var(--border-strong)", padding: `${v.pad}px`, borderRadius: `${v.rad}px` }}>
+        <div style={{ fontSize: 11, color: "var(--accent)", fontWeight: 700 }}>UI TOKEN CARD</div>
         <div style={{ fontSize: 15, fontWeight: 600, marginTop: 4 }}>Balanced Visual Rhythm</div>
       </div>
     ),
@@ -513,8 +513,8 @@ const EXERCISES: Record<string, InteractiveExerciseSpec> = {
     ],
     renderPreview: (v) => (
       <div style={{ display: "grid", gridTemplateColumns: v.grid ? "1fr 1fr" : "1fr", gap: 10 }}>
-        <div style={{ padding: 10, borderRadius: 8, background: "#1e293b", border: "1px solid #334155" }}>Free ($0)</div>
-        <div style={{ padding: 10, borderRadius: 8, background: "#1e293b", border: v.highlight ? "2px solid #3b82f6" : "1px solid #334155" }}>Pro ($12)</div>
+        <div style={{ padding: 10, borderRadius: 8, background: "var(--bg-card)", border: "1px solid var(--border-strong)" }}>Free ($0)</div>
+        <div style={{ padding: 10, borderRadius: 8, background: "var(--bg-card)", border: v.highlight ? "2px solid var(--accent)" : "1px solid var(--border-strong)" }}>Pro ($12)</div>
       </div>
     ),
     evaluate: (v) => [
@@ -963,12 +963,12 @@ export function LessonInteractiveStudio({
           style={{
             padding: 14,
             borderRadius: 10,
-            background: "#090d16",
-            color: "#f8fafc",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
+            background: "var(--bg-elevated)",
+            color: "var(--text-primary)",
+            border: "1px solid var(--border-strong)",
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "#94a3b8", marginBottom: 6 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)", marginBottom: 6 }}>
             Live Interactive Result
           </div>
           {spec.renderPreview(values)}

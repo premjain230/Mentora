@@ -24,10 +24,16 @@ export default function CodeStudioPage() {
         actions={
           <div style={{ display: "flex", gap: 8 }}>
             <Link href="/skills/programming/python" className="ws-btn ws-btn-sm">
-              Python Path
+              Python
+            </Link>
+            <Link href="/skills/programming/javascript-algorithms" className="ws-btn ws-btn-sm">
+              JavaScript
+            </Link>
+            <Link href="/skills/data-science/sql-foundations" className="ws-btn ws-btn-sm">
+              SQL
             </Link>
             <Link href="/skills/programming/web-development" className="ws-btn ws-btn-sm">
-              Web Dev Path
+              Web Dev
             </Link>
           </div>
         }

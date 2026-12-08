@@ -14,6 +14,19 @@ import { SKILL_CATEGORIES, SKILL_PATHS } from "@/lib/skills/catalog";
 import type { SkillPathProgress, SkillProjectRecord } from "@/lib/skills/types";
 import { WorkspaceTopbar } from "@/components/workspace/UiPrimitives";
 
+function masteryTier(done: number, total: number): string {
+  if (total > 0 && done >= total) return "Track Completed";
+  if (done / Math.max(1, total) >= 0.5) return "Practitioner";
+  return "Foundations";
+}
+
+function runtimeDisplay(rt: SkillProjectRecord["runtimeType"]): string {
+  if (rt === "web") return "Web (HTML/CSS/JS)";
+  if (rt === "javascript") return "JavaScript";
+  if (rt === "sql") return "SQL (SQLite)";
+  return "Python 3";
+}
+
 export function PortfolioViewClient() {
   const [signedIn, setSignedIn] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -79,6 +92,7 @@ export function PortfolioViewClient() {
     categoryName: string;
     doneCount: number;
     totalCount: number;
+    tier: string;
     href: string;
   }> = [];
 
@@ -92,6 +106,7 @@ export function PortfolioViewClient() {
         categoryName: cat?.shortName || p.categoryId,
         doneCount,
         totalCount: p.lessons.length,
+        tier: masteryTier(doneCount, p.lessons.length),
         href: `/skills/${p.categoryId}/${p.slug}`,
       });
     }
@@ -135,6 +150,32 @@ export function PortfolioViewClient() {
     }
   };
 
+  const handleCopyMarkdownSummary = async () => {
+    const lines = [
+      "# Learning Allied Skills — Verified Competency Record",
+      "",
+      `- Skills Explored: ${exploredCategories.size} / ${SKILL_CATEGORIES.length}`,
+      `- Labs Verified: ${completedLessonSet.size}`,
+      `- Completed Builds: ${completedProjectsCount}`,
+      "",
+      "## Path Competencies",
+      ...competencies.map(
+        (c) => `- **${c.pathTitle}** (${c.categoryName}): ${c.doneCount}/${c.totalCount} steps — *${c.tier}*`
+      ),
+      "",
+      "## Portfolio Projects",
+      ...projects
+        .filter((p) => p.status === "completed")
+        .map((p) => `- **${p.title}** (${runtimeDisplay(p.runtimeType)})`),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setStatusMessage("Copied Markdown competency summary to clipboard.");
+    } catch {
+      setStatusMessage("Could not access clipboard.");
+    }
+  };
+
   return (
     <div className="ws-shell">
       <WorkspaceTopbar
@@ -145,11 +186,18 @@ export function PortfolioViewClient() {
         ]}
         actions={
           <div style={{ display: "flex", gap: 8 }}>
+            <button
+              type="button"
+              className="ws-btn ws-btn-sm"
+              onClick={handleCopyMarkdownSummary}
+            >
+              Copy Summary
+            </button>
             <Link href="/skills" className="ws-btn ws-btn-sm">
-              ← Skills Overview
+              ← Skills Hub
             </Link>
             <Link href="/skills/studio" className="ws-btn ws-btn-primary ws-btn-sm">
-              Coding Studio
+              Code Studio
             </Link>
           </div>
         }
@@ -159,9 +207,9 @@ export function PortfolioViewClient() {
         <div className="ws-container" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div className="ws-page-head" style={{ marginBottom: 0 }}>
             <div>
-              <h1 className="ws-h1">Skills Portfolio &amp; Competencies</h1>
+              <h1 className="ws-h1">Skills Portfolio &amp; Verified Competencies</h1>
               <p className="ws-subtitle">
-                Review demonstrated competencies, completed exercises, and saved project work. All work stays private unless you explicitly opt in.
+                Every competency below reflects verified exercise checks and saved builds. Projects stay private unless you explicitly opt in.
               </p>
             </div>
           </div>
@@ -175,11 +223,11 @@ export function PortfolioViewClient() {
           {/* Real Progress Summary (no fake metrics) */}
           <div className="skills-momentum-hud">
             <div className="skills-hud-block">
-              <div className="skills-hud-label">Skills Explored</div>
+              <div className="skills-hud-label">Domains Explored</div>
               <div className="skills-hud-value">{exploredCategories.size} / {SKILL_CATEGORIES.length}</div>
             </div>
             <div className="skills-hud-block">
-              <div className="skills-hud-label">Lessons Completed</div>
+              <div className="skills-hud-label">Verified Labs</div>
               <div className="skills-hud-value">{completedLessonSet.size}</div>
             </div>
             <div className="skills-hud-block">
@@ -201,10 +249,10 @@ export function PortfolioViewClient() {
             {competencies.length === 0 ? (
               <div className="ws-panel">
                 <p style={{ margin: "0 0 10px", fontSize: 13.5, color: "var(--text-secondary)" }}>
-                  Complete any interactive step or learning path exercise to record verified competencies here.
+                  Complete any interactive lab or learning path step to record verified competencies here.
                 </p>
                 <Link href="/skills" className="ws-btn ws-btn-primary ws-btn-sm">
-                  Explore Skill Categories →
+                  Explore Skill Paths →
                 </Link>
               </div>
             ) : (
@@ -213,8 +261,11 @@ export function PortfolioViewClient() {
                   const pct = Math.round((comp.doneCount / Math.max(1, comp.totalCount)) * 100);
                   return (
                     <Link key={comp.href} href={comp.href} className="ws-panel-interactive" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span className="ws-pill ws-pill-ok">{comp.categoryName}</span>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                          <span className="ws-pill ws-pill-accent">{comp.categoryName}</span>
+                          <span className={`ws-pill ${pct === 100 ? "ws-pill-ok" : ""}`}>{comp.tier}</span>
+                        </div>
                         <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
                           {comp.doneCount} / {comp.totalCount} steps ({pct}%)
                         </span>
@@ -255,10 +306,10 @@ export function PortfolioViewClient() {
             ) : projects.length === 0 ? (
               <div className="ws-panel">
                 <p style={{ margin: "0 0 10px", fontSize: 13.5, color: "var(--text-secondary)" }}>
-                  No saved coding builds yet. Create and save your first project in Coding Studio.
+                  No saved coding builds yet. Create and save your first project in Code Studio.
                 </p>
                 <Link href="/skills/studio" className="ws-btn ws-btn-primary ws-btn-sm">
-                  Open Coding Studio →
+                  Open Code Studio →
                 </Link>
               </div>
             ) : (
@@ -277,7 +328,7 @@ export function PortfolioViewClient() {
                     <div>
                       <strong style={{ fontSize: 15, color: "var(--text-primary)" }}>{proj.title}</strong>
                       <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>
-                        {proj.fileCount} file{proj.fileCount === 1 ? "" : "s"} · {proj.runtimeType === "web" ? "Web (HTML/CSS/JS)" : "Python 3"}
+                        {proj.fileCount} file{proj.fileCount === 1 ? "" : "s"} · {runtimeDisplay(proj.runtimeType)}
                       </div>
                     </div>
 
