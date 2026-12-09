@@ -293,8 +293,9 @@ test("Sitemap includes parent trust pages and verified dynamic curriculum routes
   assert(sitemapContent.includes("/how-our-ai-works"));
   assert(sitemapContent.includes("/cbse-board"));
   assert(sitemapContent.includes("/jee-preparation"));
-  assert(sitemapContent.includes("/curriculum/${track.countryCode.toLowerCase()}"));
-  assert(sitemapContent.includes("officially_verified"));
+  assert(sitemapContent.includes("/curriculum/${countryCode}/${trackId}"));
+  const catalogUtils = fs.readFileSync("./lib/learning/curriculum/catalog-utils.ts", "utf8");
+  assert(catalogUtils.includes("officially_verified"));
 });
 
 test("Dynamic curriculum route exports metadata, breadcrumbs, course JSON-LD, and anti-thin gating", () => {

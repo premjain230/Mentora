@@ -1,11 +1,11 @@
 import React from "react";
-import Link from "next/link";
 import { constructStudyMetadata, STUDY_SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
+import { CrossOriginLink } from "../../components/CrossOriginLink";
 
 export const metadata = constructStudyMetadata({
-  title: "NEET UG Preparation — Free High-Yield Study Hub | Learning Allied",
+  title: "NEET UG Preparation — Free High-Yield Study Hub",
   description:
     "Free NEET practice quizzes, NCERT-focused AI tutoring, study plans and chapter-wise resources from Learning Allied. Designed for medical aspirants.",
   path: "/neet-preparation",
@@ -126,9 +126,9 @@ export default function NeetPrepPage() {
               High-yield NCERT line-by-line active recall, AI Socratic tutoring, and spaced revision across Biology, Chemistry, and Physics. Designed to build the speed and precision required for 680+ scores.
             </p>
             <div className="page-hero-actions">
-              <Link href="/signup" className="btn btn-primary btn-lg">
+              <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                 Start NEET prep free
-              </Link>
+              </CrossOriginLink>
               <a href="#chapters" className="btn btn-secondary btn-lg">
                 Explore syllabus
               </a>
@@ -203,12 +203,12 @@ export default function NeetPrepPage() {
                 Begin active recall practice and master line-by-line NCERT Biology today.
               </p>
               <div className="hero-actions">
-                <Link href="/signup" className="btn btn-primary btn-lg">
+                <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                   Create free NEET account
-                </Link>
-                <Link href="/login" className="btn btn-secondary btn-lg">
+                </CrossOriginLink>
+                <CrossOriginLink product="main" path="/login" className="btn btn-secondary btn-lg">
                   Student login
-                </Link>
+                </CrossOriginLink>
               </div>
             </div>
           </div>

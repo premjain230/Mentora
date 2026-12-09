@@ -221,6 +221,14 @@ export function mount(root, ctx) {
     selectedClass = null;
     selectedSubject = null;
     selectedSubjectKey = null;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("track") || url.searchParams.has("subject")) {
+        url.searchParams.delete("track");
+        url.searchParams.delete("subject");
+        window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+      }
+    } catch (_) {}
     setView("viewLanding");
     breadcrumb();
     smoothTop();

@@ -1055,30 +1055,30 @@ export function mount(root, ctx) {
 
   function renderAdaptCard() {
     if (!els.adaptCard || !els.adaptText) return;
-    const evaluation = state.evaluation;
-    if (!evaluation) {
-      els.adaptText.textContent = "Complete practice questions to receive personalized adaptive recommendations.";
     if (els.adaptCard && !els.adaptCard.querySelector(".hub-lesson-feedback-btn")) {
       const fbBtn = document.createElement("button");
       fbBtn.type = "button";
       fbBtn.className = "hub-lesson-feedback-btn";
       fbBtn.textContent = "Lesson Feedback & Suggestions";
-      fbBtn.style.cssText = "margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 11.5px; font-weight: 500; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: var(--text-muted, #94a3b8); cursor: pointer;";
-      fbBtn.onclick = () => {
+      fbBtn.style.cssText = "margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 11.5px; font-weight: 500; border-radius: 6px; background: var(--bg-elevated, rgba(255,255,255,0.05)); border: 1px solid var(--border-subtle, rgba(255,255,255,0.12)); color: var(--text-muted, #94a3b8); cursor: pointer;";
+      lifecycle.on(fbBtn, "click", () => {
         window.dispatchEvent(
           new CustomEvent("open-feedback-modal", {
             detail: {
               category: "learning_experience",
-              subject: state.subjectKey || "",
-              topic: state.chapter?.name || "",
+              subject: state.lesson?.subject || state.selection?.subject || "",
+              topic: state.lesson?.name || state.selection?.chapterName || "",
               page: "/learning-hub",
             },
           })
         );
-      };
+      });
       els.adaptCard.appendChild(fbBtn);
     }
 
+    const evaluation = state.evaluation;
+    if (!evaluation) {
+      els.adaptText.textContent = "Complete practice questions to receive personalized adaptive recommendations.";
       return;
     }
 
@@ -1294,14 +1294,14 @@ export function mount(root, ctx) {
       ];
       const prevBtn = el("button", "btn btn-secondary hub-stage-btn", prevLabels[stage] || "← Previous Stage");
       prevBtn.type = "button";
-      prevBtn.addEventListener("click", () => goToStage(stage - 1));
+      lifecycle.on(prevBtn, "click", () => goToStage(stage - 1));
       wrap.appendChild(prevBtn);
     }
 
     if (stage === 0) {
       const nextBtn = el("button", "btn btn-primary hub-stage-btn", "Continue to Explanation →");
       nextBtn.type = "button";
-      nextBtn.addEventListener("click", () => {
+      lifecycle.on(nextBtn, "click", () => {
         state.unlockedStage = Math.max(unlocked, 1);
         goToStage(1);
       });
@@ -1309,7 +1309,7 @@ export function mount(root, ctx) {
     } else if (stage === 1) {
       const nextBtn = el("button", "btn btn-primary hub-stage-btn", "Explore Visual Representation →");
       nextBtn.type = "button";
-      nextBtn.addEventListener("click", () => {
+      lifecycle.on(nextBtn, "click", () => {
         state.unlockedStage = Math.max(unlocked, 2);
         goToStage(2);
       });
@@ -1317,7 +1317,7 @@ export function mount(root, ctx) {
     } else if (stage === 2) {
       const nextBtn = el("button", "btn btn-primary hub-stage-btn", "Start Practice Questions →");
       nextBtn.type = "button";
-      nextBtn.addEventListener("click", () => {
+      lifecycle.on(nextBtn, "click", () => {
         state.unlockedStage = Math.max(unlocked, 3);
         goToStage(3);
       });
@@ -1326,13 +1326,13 @@ export function mount(root, ctx) {
       if (unlocked >= 4) {
         const nextBtn = el("button", "btn btn-primary hub-stage-btn", "View Diagnostic Evaluation →");
         nextBtn.type = "button";
-        nextBtn.addEventListener("click", () => goToStage(4));
+        lifecycle.on(nextBtn, "click", () => goToStage(4));
         wrap.appendChild(nextBtn);
       }
     } else if (stage === 4) {
       const nextBtn = el("button", "btn btn-primary hub-stage-btn", "Lock into Memory (Spaced Revision) →");
       nextBtn.type = "button";
-      nextBtn.addEventListener("click", () => {
+      lifecycle.on(nextBtn, "click", () => {
         state.unlockedStage = Math.max(unlocked, 5);
         goToStage(5);
       });
@@ -1343,13 +1343,14 @@ export function mount(root, ctx) {
       if (nextConcept) {
         const nextConceptBtn = el("button", "btn btn-primary hub-stage-btn", `Advance to Concept ${nextConcept.index} →`);
         nextConceptBtn.type = "button";
-        nextConceptBtn.addEventListener("click", () => {
+        lifecycle.on(nextConceptBtn, "click", () => {
           state.activeConceptIndex = nextConcept.index;
+          state.activeSubConceptId = nextConcept.id;
           state.currentStage = 0;
           state.unlockedStage = 0;
           state.check = null;
           state.evaluation = null;
-          renderSessionBody();
+          void loadLesson(state.lesson.chapterId || state.lesson.conceptId, { mode: "start", subConceptId: nextConcept.id });
         });
         wrap.appendChild(nextConceptBtn);
       }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "@/lib/seo";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
+import { CrossOriginLink } from "@/components/CrossOriginLink";
 
 export const metadata = constructMetadata({
   title: "How Learning Allied Works: Socratic AI & Cognitive Architecture",
@@ -204,9 +205,9 @@ export default function HowItWorksPage() {
                 <Link href="/signup" className="btn btn-primary btn-lg">
                   Create Free Account
                 </Link>
-                <Link href="/best-ai-study-tools" className="btn btn-secondary btn-lg">
+                <CrossOriginLink product="study" path="/best-ai-study-tools" className="btn btn-secondary btn-lg">
                   Read AI Tools Comparison
-                </Link>
+                </CrossOriginLink>
               </div>
             </div>
           </div>

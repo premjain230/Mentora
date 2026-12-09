@@ -153,7 +153,7 @@ class _PlannerScreenState extends State<PlannerScreen> with SingleTickerProvider
 
       if (mounted) {
         LAToast.show(context, 'Study plan generated', isSuccess: true);
-        _load();
+        if (mounted) _load();
       }
     } catch (e) {
       if (mounted) LAToast.show(context, 'Failed to generate plan: $e', isError: true);
@@ -186,7 +186,7 @@ class _PlannerScreenState extends State<PlannerScreen> with SingleTickerProvider
           'lastUpdated': now,
         });
       }
-      _load();
+      if (mounted) _load();
     } catch (e) {
       if (mounted) LAToast.show(context, 'Update failed: $e', isError: true);
     }
@@ -210,7 +210,41 @@ class _PlannerScreenState extends State<PlannerScreen> with SingleTickerProvider
             .toList(),
         dailyHours: _dailyHours,
       );
-      if (mounted) {
+      if (!mounted) return;
+      final adjustments = res['adjustments'] is List
+          ? (res['adjustments'] as List).whereType<Map>().toList()
+          : const <Map>[];
+      if (adjustments.isNotEmpty) {
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Suggested Adjustments'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: adjustments.take(8).map((a) {
+                  final subj = (a['subject'] ?? '').toString();
+                  final topic = (a['topic'] ?? '').toString();
+                  final day = (a['suggestedDay'] ?? a['day'] ?? '').toString();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      '• ${[subj, topic].where((s) => s.isNotEmpty).join(': ')}${day.isNotEmpty ? ' → $day' : ''}',
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+        );
+      } else {
         LAToast.show(context, (res['message'] ?? 'Schedule adjusted').toString(), isSuccess: true);
       }
     } catch (e) {

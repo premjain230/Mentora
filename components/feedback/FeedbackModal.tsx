@@ -29,6 +29,7 @@ interface ModalOpenDetail {
 export function FeedbackModal() {
   const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const autoCloseTimerRef = useRef<number | null>(null);
   const [category, setCategory] = useState<FeedbackCategory>("general");
   const [featureTab, setFeatureTab] = useState<"submit" | "browse">("submit");
 
@@ -89,9 +90,21 @@ export function FeedbackModal() {
   }, []);
 
   const closeModal = useCallback(() => {
+    if (autoCloseTimerRef.current !== null) {
+      window.clearTimeout(autoCloseTimerRef.current);
+      autoCloseTimerRef.current = null;
+    }
     setIsOpen(false);
     resetForm();
   }, [resetForm]);
+
+  useEffect(() => {
+    return () => {
+      if (autoCloseTimerRef.current !== null) {
+        window.clearTimeout(autoCloseTimerRef.current);
+      }
+    };
+  }, []);
 
   const fetchPublicFeatures = useCallback(async () => {
     setLoadingFeatures(true);
@@ -162,9 +175,10 @@ export function FeedbackModal() {
 
   const handleUpvote = async (featureId: string) => {
     if (!user) {
-      alert("Please sign in to upvote and support feature requests.");
+      setErrorMsg("Please sign in to upvote and support feature requests.");
       return;
     }
+    setErrorMsg("");
     try {
       const token = await user.getIdToken();
       const res = await fetch("/api/growth?route=feedback/upvote", {
@@ -195,14 +209,15 @@ export function FeedbackModal() {
     if (!file) return;
 
     if (!file.type.match(/^image\/(png|jpeg|jpg|webp)$/)) {
-      alert("Please select a valid image file (PNG, JPEG, WebP).");
+      setErrorMsg("Please select a valid image file (PNG, JPEG, WebP).");
       return;
     }
 
-    if (file.size > 1.5 * 1024 * 1024) {
-      alert("Screenshot must be under 1.5MB.");
+    if (file.size > 700 * 1024) {
+      setErrorMsg("Screenshot must be under 700 KB.");
       return;
     }
+    setErrorMsg("");
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -304,7 +319,11 @@ export function FeedbackModal() {
       if (category === "feature_request") {
         fetchPublicFeatures();
       }
-      setTimeout(() => {
+      if (autoCloseTimerRef.current !== null) {
+        window.clearTimeout(autoCloseTimerRef.current);
+      }
+      autoCloseTimerRef.current = window.setTimeout(() => {
+        autoCloseTimerRef.current = null;
         closeModal();
       }, 2000);
     } catch (err: any) {

@@ -22,7 +22,7 @@ export function QuizMarkup() {
       <div className="page-content quiz-content">
         <div className="quiz-wrap">
           <div className="panel" id="setupPanel">
-            <h2>Take a quiz</h2>
+            <h1>Take a quiz</h1>
             <p className="sub">
               Choose a standard quiz from the built-in bank, or an AI adaptive
               quiz that adjusts to how you&apos;re doing.

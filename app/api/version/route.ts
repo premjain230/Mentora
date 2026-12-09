@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 const DEFAULT_ANNOUNCEMENTS = [
   {
     id: "learning-allied-rebrand",
@@ -20,10 +22,22 @@ const DEFAULT_ANNOUNCEMENTS = [
       "Focus on any topic with a guided study session — goals, key concepts, practice questions and a timer. Start one from the app or website.",
     icon: "timer",
     releaseDate: "2026-08-10",
-    url: "https://www.learningallied.world/study-session",
+    url: "https://study.learningallied.world/study-session",
     appPath: null,
   },
 ];
+
+function parseAnnouncements(): typeof DEFAULT_ANNOUNCEMENTS {
+  const raw = process.env.LEARNING_ALLIED_ANNOUNCEMENTS ?? process.env.AQUILA_ANNOUNCEMENTS;
+  if (!raw) return DEFAULT_ANNOUNCEMENTS;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : DEFAULT_ANNOUNCEMENTS;
+  } catch (err) {
+    console.warn("[version] Invalid announcements JSON env var; using defaults.", err);
+    return DEFAULT_ANNOUNCEMENTS;
+  }
+}
 
 export async function GET() {
   try {
@@ -38,10 +52,7 @@ export async function GET() {
       minimumVersion: minimum,
       downloadUrl: dlUrl,
       notes: process.env.LEARNING_ALLIED_UPDATE_NOTES ?? process.env.AQUILA_UPDATE_NOTES ?? notesDefault,
-      announcements:
-        process.env.LEARNING_ALLIED_ANNOUNCEMENTS ?? process.env.AQUILA_ANNOUNCEMENTS
-          ? JSON.parse(process.env.LEARNING_ALLIED_ANNOUNCEMENTS ?? process.env.AQUILA_ANNOUNCEMENTS)
-          : DEFAULT_ANNOUNCEMENTS,
+      announcements: parseAnnouncements(),
     });
   } catch (error: any) {
     console.error("Version route error:", error);

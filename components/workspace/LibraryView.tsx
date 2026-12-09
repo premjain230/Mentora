@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { workspaceRequest } from "@/lib/workspace/client";
 import { prepareAndUploadLibraryFile } from "@/lib/workspace/storage-upload";
@@ -46,6 +46,8 @@ export function LibraryView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const noticeTimerRef = useRef<number | null>(null);
   const [typeFilter, setTypeFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
@@ -121,15 +123,23 @@ export function LibraryView() {
     if (idParam) void openResource(idParam);
   }, [searchParams, openResource]);
 
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
+
   const showTempNotice = (msg: string) => {
     setNotice(msg);
-    setTimeout(() => setNotice(""), 4000);
+    if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = window.setTimeout(() => setNotice(""), 4000);
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || uploading) return;
 
+    setUploading(true);
     setError("");
     try {
       const prepared = await prepareAndUploadLibraryFile(file);
@@ -155,6 +165,7 @@ export function LibraryView() {
     } catch (err: any) {
       setError(err?.message || "Upload failed.");
     } finally {
+      setUploading(false);
       e.target.value = "";
     }
   };
@@ -281,12 +292,13 @@ export function LibraryView() {
         ]}
         actions={
           <>
-            <label className="ws-btn ws-btn-sm" style={{ cursor: "pointer" }}>
-              Upload File
+            <label className="ws-btn ws-btn-sm" style={{ cursor: uploading ? "wait" : "pointer", opacity: uploading ? 0.7 : 1 }}>
+              {uploading ? "Uploading…" : "Upload File"}
               <input
                 type="file"
                 accept=".txt,.md,.csv,.json,.pdf,.docx,.png,.jpg,.jpeg,.webp"
                 style={{ display: "none" }}
+                disabled={uploading}
                 onChange={handleFileUpload}
               />
             </label>

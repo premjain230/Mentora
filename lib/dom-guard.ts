@@ -14,15 +14,12 @@
 if (typeof window !== "undefined" && typeof window.Node !== "undefined") {
   const nodeProto = Node.prototype;
 
-  if (!(nodeProto as any).__react_dom_guard_installed__) {
-    (nodeProto as any).__react_dom_guard_installed__ = true;
+  if (!(nodeProto as any).__react_dom_guard__) {
+    (nodeProto as any).__react_dom_guard__ = true;
 
     const originalRemoveChild = nodeProto.removeChild;
     nodeProto.removeChild = function <T extends Node>(child: T): T {
       if (child && child.parentNode !== this) {
-        if (child.parentNode) {
-          return child.parentNode.removeChild(child);
-        }
         return child;
       }
       return originalRemoveChild.call(this, child) as T;
@@ -34,9 +31,6 @@ if (typeof window !== "undefined" && typeof window.Node !== "undefined") {
       referenceNode: Node | null
     ): T {
       if (referenceNode && referenceNode.parentNode !== this) {
-        if (referenceNode.parentNode) {
-          return referenceNode.parentNode.insertBefore(newNode, referenceNode);
-        }
         return this.appendChild(newNode) as T;
       }
       return originalInsertBefore.call(this, newNode, referenceNode) as T;
@@ -48,10 +42,7 @@ if (typeof window !== "undefined" && typeof window.Node !== "undefined") {
       oldChild: T
     ): T {
       if (oldChild && oldChild.parentNode !== this) {
-        if (oldChild.parentNode) {
-          return oldChild.parentNode.replaceChild(newChild, oldChild);
-        }
-        return this.appendChild(newChild) as unknown as T;
+        return oldChild;
       }
       return originalReplaceChild.call(this, newChild, oldChild) as T;
     };

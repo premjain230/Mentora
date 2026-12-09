@@ -1,11 +1,11 @@
 import React from "react";
-import Link from "next/link";
 import { constructStudyMetadata, STUDY_SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
+import { CrossOriginLink } from "../../components/CrossOriginLink";
 
 export const metadata = constructStudyMetadata({
-  title: "CBSE Board Classes 9–12 — Free Study Hub | Learning Allied",
+  title: "CBSE Board Classes 9–12 — Free Study Hub",
   description:
     "Free CBSE Board study resources, practice quizzes and AI tutoring for Classes 9–12 across Science, Mathematics, Commerce and Humanities streams.",
   path: "/cbse-board",
@@ -86,12 +86,12 @@ export default function CbseBoardPage() {
               Comprehensive NCERT syllabus coverage for Class 9, 10, 11, and 12 CBSE examinations. Master definitions, derivations, chapter summaries, and official board question patterns with patient Socratic guidance.
             </p>
             <div className="page-hero-actions">
-              <Link href="/signup" className="btn btn-primary btn-lg">
+              <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                 Start CBSE prep free
-              </Link>
-              <Link href="/login" className="btn btn-secondary btn-lg">
+              </CrossOriginLink>
+              <CrossOriginLink product="main" path="/login" className="btn btn-secondary btn-lg">
                 Student login
-              </Link>
+              </CrossOriginLink>
             </div>
           </div>
         </section>
@@ -130,12 +130,12 @@ export default function CbseBoardPage() {
                 Begin testing your recall with chapter-wise diagnostic quizzes and Socratic tutor explanations.
               </p>
               <div className="hero-actions">
-                <Link href="/signup" className="btn btn-primary btn-lg">
+                <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                   Create free CBSE account
-                </Link>
-                <Link href="/login" className="btn btn-secondary btn-lg">
+                </CrossOriginLink>
+                <CrossOriginLink product="main" path="/login" className="btn btn-secondary btn-lg">
                   Student login
-                </Link>
+                </CrossOriginLink>
               </div>
             </div>
           </div>

@@ -349,6 +349,15 @@ async function adminContent(req, res, id, sub) {
     // generate (AI draft, not saved)
     if (req.method === "POST" && isGenerate) {
       const body = await readJsonBody(req);
+      if (!body || !CONTENT_TYPES.has(body.type)) {
+        return res.status(400).json({ error: "Unknown content type." });
+      }
+      body.topic = String(body.topic || "").trim().slice(0, 300);
+      if (!body.topic) {
+        return res.status(400).json({ error: "topic is required." });
+      }
+      body.audience = String(body.audience || "").trim().slice(0, 200);
+      body.instructions = String(body.instructions || "").trim().slice(0, 1000);
       const runner = aiComplete || groqComplete;
       const out = await runner({
         messages: contentPrompt(body.type, body.topic, body.audience, body.instructions),
@@ -393,6 +402,7 @@ async function adminContent(req, res, id, sub) {
     }
 
     if (!id) return res.status(404).json({ error: "Not found." });
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return res.status(400).json({ error: "Invalid ID." });
 
     // transition
     if (req.method === "POST" && sub === "transition") {
@@ -567,6 +577,7 @@ async function adminCampaigns(req, res, id, sub) {
     }
 
     if (!id) return res.status(404).json({ error: "Not found." });
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return res.status(400).json({ error: "Invalid ID." });
     const ref = col.doc(id);
     const existing = await ref.get();
     if (!existing.exists) return res.status(404).json({ error: "Not found." });
@@ -824,6 +835,7 @@ async function adminExperiments(req, res, id, sub) {
     }
 
     if (!id) return res.status(404).json({ error: "Not found." });
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return res.status(400).json({ error: "Invalid ID." });
     const ref = col.doc(id);
     const existing = await ref.get();
     if (!existing.exists) return res.status(404).json({ error: "Not found." });
@@ -998,6 +1010,7 @@ async function adminResearch(req, res, sub) {
     }
 
     if (req.method === "DELETE" && sub) {
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(sub)) return res.status(400).json({ error: "Invalid ID." });
       await col.doc(sub).delete();
       return res.status(200).json({ ok: true });
     }
@@ -1014,6 +1027,7 @@ async function adminResearch(req, res, sub) {
 async function routeFeedback(req, res, seg) {
   if (!applyCors(req, res, ["GET", "POST", "PUT", "PATCH", "OPTIONS"])) return;
   if (req.method === "OPTIONS") return res.status(204).end();
+  if (!rateLimit(req, res, { name: "feedback", limit: 60 })) return;
 
   const sub = seg[0] || "";
 
@@ -1021,7 +1035,7 @@ async function routeFeedback(req, res, seg) {
   if (sub === "upvote") {
     if (req.method !== "POST" && req.method !== "PUT") return res.status(405).json({ error: "Method not allowed." });
     let body;
-    try { body = await readJsonBody(req); } catch (e) { return res.status(400).json({ error: "Invalid JSON" }); }
+    try { body = await readJsonBody(req); } catch (e) { return res.status(e.statusCode || 400).json({ error: "Invalid JSON" }); }
     const authHeader = req.headers.authorization || "";
     if (!authHeader.startsWith("Bearer ")) return res.status(401).json({ error: "Authentication required." });
     const { verifyIdToken } = require("./_admin");
@@ -1031,7 +1045,8 @@ async function routeFeedback(req, res, seg) {
       const result = await feedbackEngine.toggleFeatureUpvote(body.id || body.feedbackId, user);
       return res.status(200).json(result);
     } catch (err) {
-      return res.status(err.statusCode || 400).json({ error: err.message });
+      const status = err.statusCode || 400;
+      return res.status(status).json({ error: status >= 500 ? "Could not update vote." : err.message });
     }
   }
 
@@ -1043,7 +1058,7 @@ async function routeFeedback(req, res, seg) {
       const stats = await feedbackEngine.getFeedbackIntelligenceStats();
       return res.status(200).json(stats);
     } catch (err) {
-      return res.status(500).json({ error: err.message });
+      return sendError(req, res, err, "Could not load feedback stats.");
     }
   }
 
@@ -1055,7 +1070,7 @@ async function routeFeedback(req, res, seg) {
       const report = await feedbackEngine.generateFeedbackReport(req.query.timeframe || "weekly");
       return res.status(200).json(report);
     } catch (err) {
-      return res.status(500).json({ error: err.message });
+      return sendError(req, res, err, "Could not generate feedback report.");
     }
   }
 
@@ -1069,7 +1084,7 @@ async function routeFeedback(req, res, seg) {
       res.setHeader("Content-Disposition", 'attachment; filename="learning-allied-feedback.csv"');
       return res.status(200).send(csv);
     } catch (err) {
-      return res.status(500).json({ error: err.message });
+      return sendError(req, res, err, "Could not export feedback.");
     }
   }
 
@@ -1078,21 +1093,22 @@ async function routeFeedback(req, res, seg) {
     const adminUser = await requireAdmin(req, res);
     if (!adminUser) return;
     let body;
-    try { body = await readJsonBody(req); } catch (e) { return res.status(400).json({ error: "Invalid JSON" }); }
+    try { body = await readJsonBody(req); } catch (e) { return res.status(e.statusCode || 400).json({ error: "Invalid JSON" }); }
     const targetId = sub || req.query.id;
     if (!targetId) return res.status(400).json({ error: "Feedback ID required." });
     try {
       const result = await feedbackEngine.updateFeedbackAdmin(targetId, body, adminUser);
       return res.status(200).json(result);
     } catch (err) {
-      return res.status(err.statusCode || 400).json({ error: err.message });
+      const status = err.statusCode || 400;
+      return res.status(status).json({ error: status >= 500 ? "Could not update feedback." : err.message });
     }
   }
 
   // Submit feedback (POST)
   if (req.method === "POST") {
     let body;
-    try { body = await readJsonBody(req); } catch (e) { return res.status(400).json({ error: "Invalid JSON" }); }
+    try { body = await readJsonBody(req); } catch (e) { return res.status(e.statusCode || 400).json({ error: "Invalid JSON" }); }
     let user = null;
     const authHeader = req.headers.authorization || "";
     if (authHeader.startsWith("Bearer ")) {
@@ -1100,16 +1116,22 @@ async function routeFeedback(req, res, seg) {
       const decoded = await verifyIdToken(authHeader.slice(7).trim());
       if (decoded && decoded.uid) user = decoded;
     }
-    const clientIp = req.socket?.remoteAddress || req.headers["x-forwarded-for"] || "127.0.0.1";
+    const forwarded = req.headers["x-forwarded-for"];
+    const clientIp =
+      (typeof forwarded === "string" ? forwarded.split(",")[0].trim() : "") ||
+      req.headers["x-real-ip"] ||
+      req.socket?.remoteAddress ||
+      "127.0.0.1";
     try {
       const result = await feedbackEngine.submitFeedback(body, user, clientIp);
       return res.status(201).json(result);
     } catch (err) {
-      return res.status(err.statusCode || 400).json({ error: err.message });
+      const status = err.statusCode || 400;
+      return res.status(status).json({ error: status >= 500 ? "Could not submit feedback." : err.message });
     }
   }
 
-  // List feedback (GET)
+  // Single item lookup or list (GET)
   if (req.method === "GET") {
     let user = null;
     let isAdmin = false;
@@ -1123,12 +1145,21 @@ async function routeFeedback(req, res, seg) {
         isAdmin = decoded.admin === true || (decoded.email_verified === true && isAdminEmail(email));
       }
     }
+    if (sub) {
+      try {
+        const item = await feedbackEngine.getFeedbackById(sub, isAdmin, user?.uid);
+        return res.status(200).json({ item });
+      } catch (err) {
+        const status = err.statusCode || 400;
+        return res.status(status).json({ error: status >= 500 ? "Could not load feedback." : err.message });
+      }
+    }
     const forcePublic = req.query.public === "true" || !isAdmin;
     try {
       const data = await feedbackEngine.listFeedback(req.query, !forcePublic, user?.uid);
       return res.status(200).json(data);
     } catch (err) {
-      return res.status(500).json({ error: err.message });
+      return sendError(req, res, err, "Could not load feedback.");
     }
   }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { workspaceRequest } from "@/lib/workspace/client";
 import {
@@ -97,6 +97,8 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
   // Delete confirmation
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [pendingItemDelete, setPendingItemDelete] = useState<{ kind: "task" | "milestone"; id: string; title: string } | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
 
   const loadPlan = useCallback(async () => {
     setLoading(true);
@@ -127,9 +129,16 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
     void loadPlan();
   }, [loadPlan]);
 
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
+
   const showTempNotice = (msg: string) => {
     setNotice(msg);
-    setTimeout(() => setNotice(""), 4000);
+    if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = window.setTimeout(() => setNotice(""), 4000);
   };
 
   const handleGeneratePlan = async (replaceExisting = false) => {
@@ -690,7 +699,7 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
           <button
             type="button"
             className="ws-btn ws-btn-sm ws-btn-danger"
-            onClick={() => handleDeleteTask(task.id)}
+            onClick={() => setPendingItemDelete({ kind: "task", id: task.id, title: task.title })}
           >
             Delete
           </button>
@@ -1195,7 +1204,7 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
                         <button
                           type="button"
                           className="ws-btn ws-btn-sm ws-btn-danger"
-                          onClick={() => handleDeleteMilestone(ms.id)}
+                          onClick={() => setPendingItemDelete({ kind: "milestone", id: ms.id, title: ms.title })}
                         >
                           Remove
                         </button>
@@ -1610,6 +1619,21 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
         busy={deleting}
         onCancel={() => setDeleteOpen(false)}
         onConfirm={handleDeletePlan}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingItemDelete)}
+        title={`Delete ${pendingItemDelete?.kind === "milestone" ? "milestone" : "task"} "${pendingItemDelete?.title || ""}"?`}
+        description="This action cannot be undone."
+        confirmLabel={pendingItemDelete?.kind === "milestone" ? "Delete Milestone" : "Delete Task"}
+        onCancel={() => setPendingItemDelete(null)}
+        onConfirm={async () => {
+          const target = pendingItemDelete;
+          setPendingItemDelete(null);
+          if (!target) return;
+          if (target.kind === "milestone") await handleDeleteMilestone(target.id);
+          else await handleDeleteTask(target.id);
+        }}
       />
     </div>
   );

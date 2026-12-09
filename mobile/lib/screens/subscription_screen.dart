@@ -58,7 +58,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
 
       if (!mounted) return;
       setState(() {
-        _isPro = ent != null && ent['plan'] == 'pro' && ent['status'] != 'revoked';
+        _isPro = FirestoreService.isProEntitlement(ent);
         _chatsToday = sameDay && usage['dailyChatCount'] is num ? (usage['dailyChatCount'] as num).toInt() : 0;
         _analysesToday = sameDay && usage['dailyAnalysisCount'] is num ? (usage['dailyAnalysisCount'] as num).toInt() : 0;
         _requestExists = req != null;
@@ -76,16 +76,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       final uid = auth.user?.uid;
       final email = auth.user?.email ?? '';
       if (uid == null) throw Exception('Not signed in');
-      await FirestoreService(auth).setDoc(
+      await FirestoreService(auth).createDocWithServerTimestamp(
         'proRequests/$uid',
         {
           'uid': uid,
           'email': email,
           if (_msgCtrl.text.trim().isNotEmpty) 'message': _msgCtrl.text.trim(),
-          'requestedAt': DateTime.now().toUtc().toIso8601String(),
           'status': 'pending',
         },
-        merge: false,
+        'requestedAt',
       );
       if (!mounted) return;
       setState(() {

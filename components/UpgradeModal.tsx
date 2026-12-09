@@ -29,9 +29,13 @@ export function UpgradeModal() {
       if (isPro) return; // Pro users never see the modal
       const detail = e.detail || {};
       const type = detail.type || "chat";
-      const used = detail.used ?? 20;
-      const limit = detail.limit ?? 20;
-      const pct = limit === Infinity ? 100 : Math.min(100, Math.round((used / limit) * 100));
+      const used = Number(detail.used) || 0;
+      const rawLimit = detail.limit ?? 20;
+      const limit = Number(rawLimit);
+      const pct =
+        !Number.isFinite(limit) || limit <= 0
+          ? 100
+          : Math.min(100, Math.max(0, Math.round((used / limit) * 100)));
 
       const labels: Record<string, { name: string; title: string; sub: string }> = {
         chat: {
@@ -63,8 +67,15 @@ export function UpgradeModal() {
       setIsOpen(true);
     };
 
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") setIsOpen(false);
+    };
     window.addEventListener("show-upgrade-modal", handleTrigger);
-    return () => window.removeEventListener("show-upgrade-modal", handleTrigger);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("show-upgrade-modal", handleTrigger);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [isPro]);
 
   if (isPro || !isOpen) return null;

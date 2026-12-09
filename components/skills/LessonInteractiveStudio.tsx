@@ -42,7 +42,7 @@ const EXERCISES: Record<string, InteractiveExerciseSpec> = {
       ] },
     ],
     renderPreview: (v) => (
-      <pre style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: "#e2e8f0" }}>
+      <pre style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: "var(--text-primary)" }}>
         {[
           `ROLE: ${String(v.role || "").trim() || "(missing)"}`,
           `CONTEXT: ${String(v.context || "").trim() || "(missing)"}`,
@@ -195,7 +195,7 @@ const EXERCISES: Record<string, InteractiveExerciseSpec> = {
       const pred = 1000 * Number(v.rate) + Number(v.base);
       return (
         <div style={{ fontSize: 13 }}>
-          Formula: <code>1000 × {Number(v.rate).toFixed(2)} + {Number(v.base)}</code> = <strong style={{ color: pred === 250 ? "#34d399" : "#f8fafc" }}>${pred.toFixed(0)}k</strong>
+          Formula: <code>1000 × {Number(v.rate).toFixed(2)} + {Number(v.base)}</code> = <strong style={{ color: pred === 250 ? "#10b981" : "var(--text-primary)" }}>${pred.toFixed(0)}k</strong>
         </div>
       );
     },
@@ -670,7 +670,7 @@ const EXERCISES: Record<string, InteractiveExerciseSpec> = {
       { key: "ms", label: "Entrance Duration (ms)", type: "range", defaultValue: 2000, min: 200, max: 2500, step: 100 },
     ],
     renderPreview: (v) => (
-      <div style={{ padding: 12, borderLeft: "4px solid #3b82f6", background: "#111827", fontSize: 13 }}>
+      <div style={{ padding: 12, borderLeft: "4px solid #3b82f6", background: "var(--bg-elevated)", color: "var(--text-primary)", borderRadius: 6, fontSize: 13 }}>
         <strong>Maya Lin</strong> · {v.ms}ms slide-in ({Number(v.ms) <= 500 ? "Crisp & readable ✓" : "Too slow — viewers wait"})
       </div>
     ),
@@ -779,7 +779,7 @@ const EXERCISES: Record<string, InteractiveExerciseSpec> = {
     renderPreview: (v) => {
       const ltv = (Number(v.price) * 0.8) / (Number(v.churn) / 100);
       const ratio = ltv / 50;
-      return <div style={{ fontSize: 13 }}>LTV: <strong>${ltv.toFixed(0)}</strong> | CAC: $50 | Ratio: <strong style={{ color: ratio >= 3 ? "#34d399" : "#fcd34d" }}>{ratio.toFixed(1)}x</strong></div>;
+      return <div style={{ fontSize: 13 }}>LTV: <strong>${ltv.toFixed(0)}</strong> | CAC: $50 | Ratio: <strong style={{ color: ratio >= 3 ? "#10b981" : "#d97706" }}>{ratio.toFixed(1)}x</strong></div>;
     },
     evaluate: (v) => {
       const ltv = (Number(v.price) * 0.8) / (Number(v.churn) / 100);

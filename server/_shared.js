@@ -1,27 +1,53 @@
+const { getClientIp, logSecurityEvent } = require("./_security");
+
 const RATE_LIMITS = new Map();
 const RATE_WINDOW_MS = 60_000;
 
+const PROD_ALLOWED_ORIGINS = new Set([
+  "https://www.learningallied.world",
+  "https://learningallied.world",
+  "https://study.learningallied.world",
+]);
+
+const DEV_ALLOWED_ORIGINS = new Set([
+  "http://localhost:3000",
+  "http://study.localhost:3000",
+  "http://localhost:5173",
+  "http://127.0.0.1:5500",
+  "http://localhost:5500",
+]);
+
+function isAllowedOrigin(origin) {
+  if (!origin || typeof origin !== "string") return false;
+  if (PROD_ALLOWED_ORIGINS.has(origin)) return true;
+  const isNonProd =
+    process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview";
+  if (isNonProd && DEV_ALLOWED_ORIGINS.has(origin)) return true;
+  if (
+    process.env.VERCEL_ENV === "preview" &&
+    /^https:\/\/[a-z0-9-]+-premjain230s-projects\.vercel\.app$/i.test(origin)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function applyCors(req, res, allowedMethods = ["OPTIONS"]) {
-  const origin = req.headers.origin || req.headers.host || "*";
-  const allowed = [
-    // The apex domain redirects to www, so www is the origin that serves requests.
-    "https://www.learningallied.world",
-    "https://learningallied.world",
-    "http://localhost:3000",
-    "http://localhost:5173",
-    // VS Code Live Server, used for frontend-only local development.
-    "http://127.0.0.1:5500",
-    "http://localhost:5500",
-  ];
-  if (allowed.includes(origin) || origin === "*") {
+  const origin = typeof req.headers?.origin === "string" ? req.headers.origin.trim() : "";
+
+  res.setHeader("Vary", "Origin");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (typeof res.getHeader !== "function" || !res.getHeader("Cache-Control")) {
+    res.setHeader("Cache-Control", "no-store");
+  }
+
+  if (isAllowedOrigin(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
-  } else if (origin) {
-    res.setHeader("Access-Control-Allow-Origin", "https://www.learningallied.world");
   } else {
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Origin", "https://www.learningallied.world");
   }
   res.setHeader("Access-Control-Allow-Methods", [...new Set([...allowedMethods, "OPTIONS"])].join(", "));
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, X-Firebase-AppCheck");
   res.setHeader("Access-Control-Max-Age", "86400");
 
   if (req.method === "OPTIONS") {
@@ -32,9 +58,7 @@ function applyCors(req, res, allowedMethods = ["OPTIONS"]) {
 }
 
 function rateLimit(req, res, { name = "default", limit = 10 } = {}) {
-  // Fix: x-forwarded-for may be "1.2.3.4, 1.2.3.5" — take first IP only (P0-6)
-  const forwarded = req.headers["x-forwarded-for"];
-  const ip = (typeof forwarded === "string" ? forwarded.split(",")[0].trim() : "") || req.headers["x-real-ip"] || req.socket.remoteAddress || "unknown";
+  const ip = getClientIp(req);
   const key = `${name}:${ip}`;
   const now = Date.now();
 
@@ -59,6 +83,13 @@ function rateLimit(req, res, { name = "default", limit = 10 } = {}) {
   res.setHeader("X-RateLimit-Reset", Math.ceil((entry.windowStart + RATE_WINDOW_MS) / 1000));
 
   if (entry.count > limit) {
+    logSecurityEvent({
+      type: "rate_limit_exceeded",
+      severity: "warn",
+      ip,
+      route: name,
+      detail: { limit, count: entry.count },
+    });
     res.status(429).json({ error: "Too many requests. Please slow down." });
     return false;
   }

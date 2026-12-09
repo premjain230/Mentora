@@ -189,10 +189,17 @@ function renderList(container, reviews, ctx) {
     const revealBox = document.createElement("div");
     revealBox.className = "review-reveal-box";
     revealBox.hidden = true;
-    revealBox.innerHTML = `
-      <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">Key Retrieval Focus:</div>
-      <div>Recall the definition, first principles derivation, and typical exam pitfalls of <strong>${formatConceptTitle(review.conceptId)}</strong>.</div>
-    `;
+    const revealHead = document.createElement("div");
+    revealHead.style.fontWeight = "600";
+    revealHead.style.color = "var(--text-primary)";
+    revealHead.style.marginBottom = "4px";
+    revealHead.textContent = "Key Retrieval Focus:";
+    const revealBody = document.createElement("div");
+    revealBody.append("Recall the definition, first principles derivation, and typical exam pitfalls of ");
+    const conceptStrong = document.createElement("strong");
+    conceptStrong.textContent = formatConceptTitle(review.conceptId);
+    revealBody.append(conceptStrong, ".");
+    revealBox.append(revealHead, revealBody);
 
     // Self Assessment Rating Buttons
     const actionsRow = document.createElement("div");
@@ -223,7 +230,7 @@ function renderList(container, reviews, ctx) {
     easyBtn.textContent = "🟢 Mastered (7d)";
 
     const tutorBtn = document.createElement("a");
-    tutorBtn.href = `/study/tutor?topic=${encodeURIComponent(formatConceptTitle(review.conceptId))}`;
+    tutorBtn.href = `/tutor?topic=${encodeURIComponent(formatConceptTitle(review.conceptId))}`;
     tutorBtn.className = "recall-btn";
     tutorBtn.style.color = "var(--accent, #3b82f6)";
     tutorBtn.textContent = "Ask Tutor →";

@@ -123,22 +123,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           }
           _syncGradesForSelectedTrack();
         });
+        return;
       }
-    } catch (_) {
-      final localTracks = GlobalCurriculumService.tracksForCountry(_country);
-      if (mounted && localTracks.isNotEmpty) {
-        setState(() {
-          _tracks = localTracks;
-          if (!_tracks.any((t) => (t['id'] ?? t['trackId']) == _trackId)) {
-            _trackId = (_tracks.first['id'] ?? 'cbse').toString();
-            _trackName = (_tracks.first['label'] ?? _trackId).toString();
-          }
-          _syncGradesForSelectedTrack();
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _loadingCatalog = false);
+    } catch (_) {}
+    final localTracks = GlobalCurriculumService.tracksForCountry(_country);
+    if (mounted && localTracks.isNotEmpty) {
+      setState(() {
+        _tracks = localTracks;
+        if (!_tracks.any((t) => (t['id'] ?? t['trackId']) == _trackId)) {
+          _trackId = (_tracks.first['id'] ?? 'cbse').toString();
+          _trackName = (_tracks.first['label'] ?? _trackId).toString();
+        }
+        _syncGradesForSelectedTrack();
+      });
     }
+    if (mounted) setState(() => _loadingCatalog = false);
   }
 
   void _syncGradesForSelectedTrack() {
@@ -212,6 +211,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (uid == null) throw Exception('Not signed in');
       final fs = FirestoreService(auth);
       final now = DateTime.now().toUtc().toIso8601String();
+      final displayName = (auth.user?.displayName ?? '').trim().isNotEmpty
+          ? auth.user!.displayName.trim()
+          : ((auth.user?.email ?? '').contains('@')
+              ? auth.user!.email.split('@').first
+              : 'Student');
       final payload = {
         'country': _country,
         'board': _trackId,
@@ -229,9 +233,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         'onboardingAt': now,
         'updatedAt': now,
       };
+      final userPayload = {
+        'uid': uid,
+        'email': auth.user?.email ?? '',
+        'displayName': displayName,
+        ...payload,
+      };
       await Future.wait([
         fs.setDoc('users/$uid/learning/profile', payload),
-        fs.setDoc('users/$uid', payload),
+        fs.setDoc('users/$uid', userPayload),
       ]);
       if (mounted) widget.onComplete();
     } catch (e) {
@@ -301,15 +311,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     flex: 2,
                     child: LAButton(
                       text: _step == 4 ? 'Finish setup' : 'Continue',
-                      loading: _saving,
-                      onPressed: () {
+                      loading: _saving || _loadingCatalog,
+                      onPressed: () async {
                         if (_step == 1) {
-                          _loadSubjectsForTrack();
+                          setState(() => _loadingCatalog = true);
+                          try {
+                            await _loadSubjectsForTrack();
+                          } finally {
+                            if (mounted) setState(() => _loadingCatalog = false);
+                          }
                         }
+                        if (!mounted) return;
                         if (_step < 4) {
                           setState(() => _step++);
                         } else {
-                          _save();
+                          await _save();
                         }
                       },
                     ),

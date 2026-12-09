@@ -71,6 +71,11 @@ export function ResearchListView() {
 
   const openCreateModal = () => {
     setCreateError("");
+    setName("");
+    setObjective("");
+    setOverview("");
+    setDescription("");
+    setProjectInstructions("");
     setIdempotencyKey(`res_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
     setCreateOpen(true);
   };

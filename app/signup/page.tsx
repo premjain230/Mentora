@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   createUserWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   sendEmailVerification,
   updateProfile,
 } from "firebase/auth";
@@ -44,8 +45,12 @@ export default function SignupPage() {
       setErrorMsg("Please enter a valid email address.");
       return;
     }
-    if (password.length < 6) {
-      setErrorMsg("Password must be at least 6 characters.");
+    if (password.length < 8) {
+      setErrorMsg("Password must be at least 8 characters.");
+      return;
+    }
+    if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+      setErrorMsg("Password must include at least one letter and one number.");
       return;
     }
     setErrorMsg("");
@@ -74,11 +79,17 @@ export default function SignupPage() {
       const { auth, db } = await initFirebase();
       if (!auth || !db) throw new Error("Firebase is not initialized.");
 
-      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-      const user = cred.user;
       const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+      let user = auth.currentUser;
+      const normalizedEmail = email.trim().toLowerCase();
 
-      await updateProfile(user, { displayName: fullName });
+      // Avoid duplicate createUserWithEmailAndPassword if a previous attempt
+      // created the Auth user and failed during Firestore profile creation.
+      if (!user || (user.email || "").toLowerCase() !== normalizedEmail) {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        user = cred.user;
+        await updateProfile(user, { displayName: fullName });
+      }
 
       const isStudyChoice =
         studyHost ||
@@ -87,7 +98,7 @@ export default function SignupPage() {
 
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
-        displayName: fullName,
+        displayName: fullName || user.displayName || "Member",
         email: user.email,
         occupationRole: role || (studyHost ? "Student" : "Independent Learner"),
         primaryGoal: goal || "Learn & organize knowledge",
@@ -95,7 +106,7 @@ export default function SignupPage() {
         defaultWorkspace: isStudyChoice ? "study" : "dashboard",
         plan: "free",
         createdAt: serverTimestamp(),
-      });
+      }, { merge: true });
 
       try {
         await sendEmailVerification(user);
@@ -103,17 +114,18 @@ export default function SignupPage() {
         console.warn("Email verification send warning:", err);
       }
 
-      router.push("/verify-email");
+      router.replace("/verify-email");
     } catch (err: any) {
       console.error("Signup error:", err);
       let msg = "Could not create account. Please check your details.";
       if (err.code === "auth/email-already-in-use") {
         msg = "An account with this email already exists. Please log in.";
+        setStep(1);
       } else if (err.code === "auth/weak-password") {
         msg = "Password should be at least 6 characters.";
+        setStep(1);
       }
       setErrorMsg(msg);
-      setStep(1);
     } finally {
       setLoading(false);
     }
@@ -127,7 +139,16 @@ export default function SignupPage() {
       const { auth, db, googleProvider } = await initFirebase();
       if (!auth || !db) throw new Error("Firebase is not initialized.");
 
-      const result = await signInWithPopup(auth, googleProvider);
+      let result;
+      try {
+        result = await signInWithPopup(auth, googleProvider);
+      } catch (popupErr: any) {
+        if (popupErr?.code === "auth/popup-blocked") {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        throw popupErr;
+      }
       const user = result.user;
 
       if (user) {
@@ -145,11 +166,18 @@ export default function SignupPage() {
           { merge: true }
         );
 
-        router.push(isStudyFlow ? "/onboarding" : "/home");
+        if (!user.emailVerified) {
+          router.replace("/verify-email");
+        } else {
+          router.replace(isStudyFlow ? "/onboarding" : "/home");
+        }
       }
     } catch (err: any) {
       console.error("Google signup error:", err);
-      if (err.code !== "auth/popup-closed-by-user") {
+      if (
+        err.code !== "auth/popup-closed-by-user" &&
+        err.code !== "auth/cancelled-popup-request"
+      ) {
         setErrorMsg("Google sign-in was not completed. Please try again.");
       }
     } finally {

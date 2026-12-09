@@ -2,7 +2,6 @@ import {
   addDoc,
   collection,
   doc,
-  endBefore,
   getDoc,
   getDocs,
   increment,
@@ -10,6 +9,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  startAfter,
   updateDoc,
 } from "firebase/firestore";
 import type { Firestore, QueryDocumentSnapshot } from "firebase/firestore";
@@ -202,7 +202,7 @@ export async function loadEarlierChatMessages(
     query(
       collection(chatDocument(db, uid, chatId), "messages"),
       orderBy("ts", "desc"),
-      endBefore(cursor),
+      startAfter(cursor),
       limit(size + 1)
     )
   );

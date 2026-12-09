@@ -10,9 +10,28 @@ class FirestoreService {
 
   FirestoreService(this.auth);
 
-  Future<String> _baseUrl() async {
+  static bool isProEntitlement(Map<String, dynamic>? ent) {
+    if (ent == null || ent['plan'] != 'pro' || ent['status'] == 'revoked') {
+      return false;
+    }
+    final rawExpiry = ent['proExpiresAt'] ?? ent['subscriptionExpiresAt'] ?? ent['expiresAt'];
+    if (rawExpiry is String && rawExpiry.isNotEmpty) {
+      final dt = DateTime.tryParse(rawExpiry);
+      if (dt != null && dt.isBefore(DateTime.now().toUtc())) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Future<String> _documentsRoot() async {
     final cfg = await FirebaseConfigService.getConfig();
-    return 'https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents';
+    return 'projects/${cfg.projectId}/databases/(default)/documents';
+  }
+
+  Future<String> _baseUrl() async {
+    final root = await _documentsRoot();
+    return 'https://firestore.googleapis.com/v1/$root';
   }
 
   Future<Map<String, String>> _headers({bool forceRefresh = false}) async {
@@ -75,6 +94,47 @@ class FirestoreService {
 
     if (resp.statusCode >= 400) {
       throw Exception('Firestore write error (${resp.statusCode}): ${resp.body}');
+    }
+  }
+
+  Future<void> createDocWithServerTimestamp(
+    String docPath,
+    Map<String, dynamic> data,
+    String timestampField,
+  ) async {
+    final root = await _documentsRoot();
+    final url = 'https://firestore.googleapis.com/v1/$root:commit';
+    final body = jsonEncode({
+      'writes': [
+        {
+          'update': {
+            'name': '$root/$docPath',
+            'fields': _encodeFields(data),
+          },
+          'updateTransforms': [
+            {
+              'fieldPath': timestampField,
+              'setToServerValue': 'REQUEST_TIME',
+            },
+          ],
+          'currentDocument': {'exists': false},
+        },
+      ],
+    });
+    var headers = await _headers();
+    var resp = await http
+        .post(Uri.parse(url), headers: headers, body: body)
+        .timeout(const Duration(seconds: 15));
+
+    if (resp.statusCode == 401) {
+      headers = await _headers(forceRefresh: true);
+      resp = await http
+          .post(Uri.parse(url), headers: headers, body: body)
+          .timeout(const Duration(seconds: 15));
+    }
+
+    if (resp.statusCode >= 400) {
+      throw Exception('Firestore commit error (${resp.statusCode}): ${resp.body}');
     }
   }
 

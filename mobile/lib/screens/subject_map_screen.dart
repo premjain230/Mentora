@@ -103,7 +103,6 @@ class _SubjectMapScreenState extends State<SubjectMapScreen> {
     }
 
     final computed = computeProgress(_progress!, _chapters);
-    _progress = computed;
     final filtered = _query.isEmpty
         ? _chapters
         : _chapters
@@ -250,63 +249,73 @@ class _SubjectMapScreenState extends State<SubjectMapScreen> {
 
   void _openChapter(String conceptId) {
     final c = LAColors.of(context);
-    final ch = _chapters.firstWhere((item) => item.conceptId == conceptId);
+    Chapter? ch;
+    for (final item in _chapters) {
+      if (item.conceptId == conceptId) {
+        ch = item;
+        break;
+      }
+    }
+    if (ch == null || _progress == null) return;
+    final chapter = ch;
     final p = _progress!.chapters[conceptId];
-    final can = canBattle(ch, _progress!);
+    final can = canBattle(chapter, _progress!);
 
     showModalBottomSheet(
       context: context,
-      builder: (_) => Padding(
-        padding: const EdgeInsets.all(LATokens.space5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(ch.name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: LATokens.fsLg, color: c.text)),
-            const SizedBox(height: 2),
-            Text('${ch.topic} · ${ch.difficultyLabel}', style: TextStyle(color: c.textSecondary, fontSize: LATokens.fsXs)),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Chip(label: Text((p?.state ?? 'locked').toUpperCase())),
-                const SizedBox(width: 8),
-                Chip(label: Text('${((p?.bestScore ?? 0) * 100).round()}% best')),
-              ],
-            ),
-            if (!can) ...[
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: c.redSoft,
-                  borderRadius: BorderRadius.circular(LATokens.radiusMd),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.lock_outline_rounded, size: 16, color: c.red),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Locked — defeat the previous chapter first.',
-                        style: TextStyle(color: c.red, fontSize: LATokens.fsXs),
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(LATokens.space5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(chapter.name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: LATokens.fsLg, color: c.text)),
+              const SizedBox(height: 2),
+              Text('${chapter.topic} · ${chapter.difficultyLabel}', style: TextStyle(color: c.textSecondary, fontSize: LATokens.fsXs)),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Chip(label: Text((p?.state ?? 'locked').toUpperCase())),
+                  const SizedBox(width: 8),
+                  Chip(label: Text('${((p?.bestScore ?? 0) * 100).round()}% best')),
+                ],
+              ),
+              if (!can) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: c.redSoft,
+                    borderRadius: BorderRadius.circular(LATokens.radiusMd),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.lock_outline_rounded, size: 16, color: c.red),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Locked — defeat the previous chapter first.',
+                          style: TextStyle(color: c.red, fontSize: LATokens.fsXs),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+              ],
+              const SizedBox(height: 16),
+              LAButton(
+                text: can ? 'Enter battle' : 'Locked',
+                icon: can ? Icons.bolt_rounded : Icons.lock_outline_rounded,
+                onPressed: can
+                    ? () {
+                        Navigator.pop(context);
+                        _startBattle(chapter);
+                      }
+                    : null,
               ),
             ],
-            const SizedBox(height: 16),
-            LAButton(
-              text: can ? 'Enter battle' : 'Locked',
-              icon: can ? Icons.bolt_rounded : Icons.lock_outline_rounded,
-              onPressed: can
-                  ? () {
-                      Navigator.pop(context);
-                      _startBattle(ch);
-                    }
-                  : null,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -322,7 +331,7 @@ class _SubjectMapScreenState extends State<SubjectMapScreen> {
           onComplete: (passed, score, updatedProgress) {
             if (updatedProgress != null && mounted) {
               setState(() => _progress = updatedProgress);
-            } else {
+            } else if (mounted) {
               _init();
             }
             if (mounted) {
@@ -361,7 +370,7 @@ class _SubjectMapScreenState extends State<SubjectMapScreen> {
           onComplete: (passed, score, updatedProgress) {
             if (updatedProgress != null && mounted) {
               setState(() => _progress = updatedProgress);
-            } else {
+            } else if (mounted) {
               _init();
             }
             if (mounted) {

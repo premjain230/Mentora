@@ -10,8 +10,52 @@
       "destination": "/api/growth?route=admin"
     },
     {
-      "source": "/api/admin/(.*)",
-      "destination": "/api/growth?route=admin/$1"
+      "source": "/api/admin/settings",
+      "destination": "/api/growth?route=admin/settings"
+    },
+    {
+      "source": "/api/admin/content",
+      "destination": "/api/growth?route=admin/content"
+    },
+    {
+      "source": "/api/admin/content/(.*)",
+      "destination": "/api/growth?route=admin/content/$1"
+    },
+    {
+      "source": "/api/admin/campaigns",
+      "destination": "/api/growth?route=admin/campaigns"
+    },
+    {
+      "source": "/api/admin/campaigns/(.*)",
+      "destination": "/api/growth?route=admin/campaigns/$1"
+    },
+    {
+      "source": "/api/admin/analyst",
+      "destination": "/api/growth?route=admin/analyst"
+    },
+    {
+      "source": "/api/admin/experiments",
+      "destination": "/api/growth?route=admin/experiments"
+    },
+    {
+      "source": "/api/admin/experiments/(.*)",
+      "destination": "/api/growth?route=admin/experiments/$1"
+    },
+    {
+      "source": "/api/admin/research",
+      "destination": "/api/growth?route=admin/research"
+    },
+    {
+      "source": "/api/admin/research/(.*)",
+      "destination": "/api/growth?route=admin/research/$1"
+    },
+    {
+      "source": "/api/admin/feedback",
+      "destination": "/api/growth?route=admin/feedback"
+    },
+    {
+      "source": "/api/admin/feedback/(.*)",
+      "destination": "/api/growth?route=admin/feedback/$1"
     },
     {
       "source": "/api/cron/growth",
@@ -230,8 +274,16 @@
           "value": "strict-origin-when-cross-origin"
         },
         {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains; preload"
+        },
+        {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(self), geolocation=(), payment=()"
         }
       ]
     }

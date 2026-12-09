@@ -249,11 +249,40 @@ class AiCeoEngine {
   }
 
   saveState() {
+    this.state.lastUpdated = new Date().toISOString();
+    // Local file write is only attempted in non-Vercel writable environments.
+    if (process.env.VERCEL === "1") return;
     try {
-      this.state.lastUpdated = new Date().toISOString();
       fs.writeFileSync(CEO_STORAGE_FILE, JSON.stringify(this.state, null, 2), "utf8");
     } catch (err) {
-      console.warn("[AI_CEO] Could not persist CEO state:", err.message);
+      console.warn("[AI_CEO] Could not persist local CEO state:", err.message);
+    }
+  }
+
+  async syncFromFirestore() {
+    if (this._firestoreSynced) return;
+    try {
+      const { firestore } = require("./_admin");
+      const snap = await firestore().collection("growth_settings").doc("ai_ceo_state").get();
+      if (snap.exists) {
+        const data = snap.data();
+        if (data && typeof data === "object") {
+          this.state = { ...this.state, ...data };
+        }
+      }
+      this._firestoreSynced = true;
+    } catch {
+      // Non-fatal fallback to bundled/in-memory state
+    }
+  }
+
+  async persistToFirestore() {
+    try {
+      const { firestore } = require("./_admin");
+      this.state.lastUpdated = new Date().toISOString();
+      await firestore().collection("growth_settings").doc("ai_ceo_state").set(this.state, { merge: true });
+    } catch (err) {
+      console.warn("[AI_CEO] Could not persist CEO state to Firestore:", err.message);
     }
   }
 

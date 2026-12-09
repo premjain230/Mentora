@@ -54,9 +54,12 @@ export function AppSidebar() {
 
   const toggleTheme = () => {
     const nextLight = !document.documentElement.classList.contains("light-mode");
+    const nextValue = nextLight ? "light" : "dark";
     document.documentElement.classList.toggle("light-mode", nextLight);
     try {
-      localStorage.setItem("learning-allied-theme", nextLight ? "light" : "dark");
+      localStorage.setItem("learning-allied-theme", nextValue);
+      localStorage.setItem("aquila-theme", nextValue);
+      localStorage.setItem("mentora-theme", nextValue);
     } catch {
       // ignore storage errors
     }

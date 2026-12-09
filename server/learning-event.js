@@ -225,43 +225,49 @@ async function handleArena(req, res){
         ? `Generate ${count} MCQs covering ${subject} chapters: ${topics}. Mix difficulties. Return a JSON array [{"q":"","options":["A) ...","B) ...","C) ...","D) ..."],"answer":"B","explanation":"..."}]. Only JSON.`
         : `Generate ${count} MCQs for ${subject} — ${name} (${topic}). Return a JSON array [{"q":"","options":["A) ...","B) ...","C) ...","D) ..."],"answer":"B","explanation":"..."}]. Only JSON.`;
 
-      const candidates = [
+      const groqCandidates = [
         process.env.GROQ_MODEL,
         "llama-3.3-70b-versatile",
         "llama-3.1-8b-instant",
-        "qwen/qwen3.6-27b",
+        "qwen/qwen3-32b",
       ].filter(Boolean);
-      const uniqueCandidates = [...new Set(candidates)];
+      const uniqueCandidates = [...new Set(groqCandidates)];
+      const attempts = aiComplete
+        ? [{ provider: "auto", model: undefined }, ...uniqueCandidates.map((model) => ({ provider: "groq", model }))]
+        : uniqueCandidates.map((model) => ({ provider: "groq", model }));
       let parsed = null;
       let lastErr = null;
       const startedAt = Date.now();
       const ARENA_DEADLINE_MS = 24000;
 
       if (process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY) {
-        for (const candidateModel of uniqueCandidates) {
+        for (const { provider, model: candidateModel } of attempts) {
           if (Date.now() - startedAt > ARENA_DEADLINE_MS) {
-            console.warn("[arena] time budget exceeded before attempting model", candidateModel);
+            console.warn("[arena] time budget exceeded before attempting model", candidateModel || "auto");
             break;
           }
+          let timer;
           try {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), Math.max(3000, ARENA_DEADLINE_MS - (Date.now() - startedAt)));
+            timer = setTimeout(() => controller.abort(), Math.max(3000, ARENA_DEADLINE_MS - (Date.now() - startedAt)));
             const runner = aiComplete || groqComplete;
             const rawContent = await runner({
+              provider,
               model: candidateModel,
               messages: [{ role: "user", content: prompt }],
               temperature: 0.7,
               maxTokens: mode === "final_boss" ? 1200 : 900,
               signal: controller.signal,
             });
-            clearTimeout(timer);
             parsed = extractArenaJsonArray(rawContent);
             if (Array.isArray(parsed) && parsed.length > 0) {
               break;
             }
           } catch (e) {
             lastErr = e;
-            console.warn("[arena] generation attempt failed with model", candidateModel, e && e.message ? e.message : e);
+            console.warn("[arena] generation attempt failed with model", candidateModel || "auto", e && e.message ? e.message : e);
+          } finally {
+            if (timer) clearTimeout(timer);
           }
         }
       }
@@ -1100,12 +1106,6 @@ module.exports = async function handler(req, res){
     const eventRef = eventId ? db.doc(`users/${uid}/learningEvents/${eventId}`) : db.collection(`users/${uid}/learningEvents`).doc();
     const id = eventRef.id;
 
-    // idempotency — if doc exists, return existing without re-aggregating
-    const existing = await eventRef.get();
-    if(existing.exists){
-      return res.status(200).json({ ok:true, eventId: id, deduped:true, mastery: null });
-    }
-
     const eventDoc = {
       eventId: id,
       uid,
@@ -1122,8 +1122,14 @@ module.exports = async function handler(req, res){
       learningSchemaVersion: 1,
     };
 
-    // Use transaction to write event + aggregate mastery atomically (Prompt 5 weighted)
-    await db.runTransaction(async (tx)=>{
+    // Use transaction to check idempotency, write event, and aggregate mastery atomically.
+    const txOutcome = await db.runTransaction(async (tx)=>{
+      if (eventId) {
+        const existing = await tx.get(eventRef);
+        if (existing.exists) {
+          return { deduped: true };
+        }
+      }
       tx.set(eventRef, eventDoc);
 
       const isAnswered = ["question_answered","question_correct","question_incorrect","diagnostic_answered"].includes(body.type);
@@ -1298,7 +1304,7 @@ module.exports = async function handler(req, res){
             reviewState,
             priority,
             lastReviewed: require("firebase-admin").firestore.FieldValue.serverTimestamp(),
-            nextReviewAt: require("firebase-admin").firestore.FieldValue.serverTimestamp(), // will be overwritten with actual date via transaction? Use actual ISO for now, second field for determinism
+            nextReviewAt: require("firebase-admin").firestore.Timestamp.fromDate(new Date(nextReviewAt)),
             nextReviewAtIso: nextReviewAt,
             intervalDays,
             reviewCount,
@@ -1315,7 +1321,12 @@ module.exports = async function handler(req, res){
           }, { merge: true });
         }
       }
+      return { deduped: false };
     });
+
+    if (txOutcome?.deduped) {
+      return res.status(200).json({ ok: true, eventId: id, deduped: true, mastery: null });
+    }
 
     return res.status(201).json({ ok:true, eventId: id, masteryUpdated: !!conceptId });
   }catch(err){

@@ -533,7 +533,6 @@ export default function LoginPage() {
                     onClick={() => setShowPassword((visible) => !visible)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
-                    tabIndex={-1}
                   >
                     <EyeIcon hidden={showPassword} />
                   </button>

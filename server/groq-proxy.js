@@ -40,14 +40,12 @@ const ALLOWED_MODELS = new Set([
   "gemini",
   "gemini-3.8-flash",
   "gemini-2.5-flash",
-  "gemini-1.5-flash",
-  "gemini-1.5-pro",
   "gemini-2.0-flash",
   "llama-3.3-70b-versatile",
   "llama-3.1-8b-instant",
   "openai/gpt-oss-120b",
   "openai/gpt-oss-20b",
-  "qwen/qwen3.6-27b",
+  "qwen/qwen3-32b",
 ]);
 
 const MAX_TOKENS = 4096;
@@ -112,7 +110,24 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: "Not authenticated. Please sign in and try again." });
   }
 
-  // 2) Server-enforced daily limit (chat) — incremented exactly ONCE per user chat request.
+  // 2) Validate + cap request parameters BEFORE charging daily chat quota.
+  const messages = normalizeMessages(body.messages);
+  if (!messages) {
+    return res.status(400).json({
+      error: "Invalid messages. Provide 1-200 messages with a valid role and content.",
+    });
+  }
+
+  const requestedModel = body.model || "auto";
+  if (!ALLOWED_MODELS.has(requestedModel)) {
+    return res.status(400).json({ error: "Unsupported model." });
+  }
+
+  const temperature = Math.min(MAX_TEMPERATURE, Math.max(0, Number(body.temperature) || 0.65));
+  const max_tokens = Math.min(MAX_TOKENS, Math.max(1, Number(body.max_tokens) || 2048));
+  const stream = body.stream === true;
+
+  // 3) Server-enforced daily limit (chat) — incremented exactly ONCE per valid user chat request.
   let gate;
   try {
     gate = await admin.checkAndIncrementChat(decoded.uid, decoded);
@@ -132,23 +147,6 @@ module.exports = async function handler(req, res) {
       },
     });
   }
-
-  // 3) Validate + cap request parameters.
-  const messages = normalizeMessages(body.messages);
-  if (!messages) {
-    return res.status(400).json({
-      error: "Invalid messages. Provide 1-200 messages with a valid role and content.",
-    });
-  }
-
-  const requestedModel = body.model || "auto";
-  if (!ALLOWED_MODELS.has(requestedModel)) {
-    return res.status(400).json({ error: "Unsupported model." });
-  }
-
-  const temperature = Math.min(MAX_TEMPERATURE, Math.max(0, Number(body.temperature) || 0.65));
-  const max_tokens = Math.min(MAX_TOKENS, Math.max(1, Number(body.max_tokens) || 2048));
-  const stream = body.stream === true;
 
   // 4) Determine Routing Mode (Auto vs Manual Gemini vs Manual Groq)
   const isManualGroq = (body.provider === "groq" || (body.manual === true && !String(requestedModel).toLowerCase().includes("gemini"))) && body.allowFallback !== true;
@@ -202,7 +200,7 @@ module.exports = async function handler(req, res) {
 
       return res.status(err.statusCode || 502).json({
         error: {
-          message: err.message || "AI service temporarily unavailable. Please retry in a moment.",
+          message: "AI providers unavailable. Please try again in a moment.",
           code: err.failureCategory || "upstream_error",
         },
       });
@@ -309,7 +307,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(err.statusCode || 502).json({
       error: {
-        message: err.message || "AI service temporarily unavailable. Please retry in a moment.",
+        message: "AI providers unavailable. Please try again in a moment.",
         code: "upstream_error",
       },
     });

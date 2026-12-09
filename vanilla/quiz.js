@@ -1,5 +1,6 @@
 import { createLifecycle } from "./shared/lifecycle.js";
 import { renderTextWithMath } from "./shared/math-renderer.js";
+import { mountToast } from "./shared/toast.js";
 
 // Canonical subjects and topics for quiz selection
 // The actual question bank with answers is strictly maintained on the server in server/_quiz.js
@@ -42,6 +43,7 @@ export function mount(root, ctx) {
   if (!root) return undefined;
 
   const lifecycle = createLifecycle();
+  const toast = mountToast(root, lifecycle);
 
   const els = {
     setupPanel: root.querySelector("#setupPanel"),
@@ -348,7 +350,7 @@ export function mount(root, ctx) {
       showQuiz();
     } catch (err) {
       console.error("Failed to start standard quiz:", err);
-      alert(`Could not start quiz: ${err.message || "Network error"}`);
+      toast.show(`Could not start quiz: ${err.message || "Network error"}`, "error");
     } finally {
       if (els.startBtn) {
         els.startBtn.disabled = false;
@@ -395,7 +397,7 @@ export function mount(root, ctx) {
       showQuiz();
     } catch (err) {
       console.error("Failed to start AI quiz:", err);
-      alert(`Could not generate AI quiz: ${err.message || "Network error"}`);
+      toast.show(`Could not generate AI quiz: ${err.message || "Network error"}`, "error");
     } finally {
       if (els.startAIBtn) {
         els.startAIBtn.disabled = false;
@@ -514,7 +516,7 @@ export function mount(root, ctx) {
       }
     } catch (err) {
       console.error("AI answer evaluation error:", err);
-      alert(`Could not verify answer: ${err.message || "Network error"}`);
+      toast.show(`Could not verify answer: ${err.message || "Network error"}`, "error");
       if (els.submitBtn) {
         els.submitBtn.disabled = false;
         els.submitBtn.textContent = "Submit answer";
@@ -560,7 +562,7 @@ export function mount(root, ctx) {
         }
       } catch (err) {
         console.error("Failed to submit standard answer:", err);
-        alert(`Failed to save answer: ${err.message || "Network error"}`);
+        toast.show(`Failed to save answer: ${err.message || "Network error"}`, "error");
         if (els.nextBtn) els.nextBtn.disabled = false;
       } finally {
         submitting = false;

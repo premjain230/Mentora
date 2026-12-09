@@ -46,10 +46,12 @@ type TabType = "overview" | "inbox" | "ai_quality" | "learning" | "bugs" | "feat
 
 export function AdminDashboardClient() {
   const router = useRouter();
-  const { user, isAdmin, loading } = useAuth();
+  const { user, isAdmin, loading, refreshUserData } = useAuth();
 
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [fetching, setFetching] = useState(true);
+  const [serverAdminVerified, setServerAdminVerified] = useState(false);
+  const [actionNotice, setActionNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   // SEO & IndexNow State
   const [indexNowSubmitting, setIndexNowSubmitting] = useState(false);
@@ -93,20 +95,20 @@ export function AdminDashboardClient() {
       const token = await getAuthToken();
       const headers = { Authorization: `Bearer ${token}` };
 
-      const [resPlatform, resFeedback] = await Promise.all([
-        fetch("/api/growth?route=admin", { headers }).catch(() => null),
+      const [resPlatform, resFeedback, resCeo] = await Promise.all([
+        fetch("/api/growth?route=admin&view=overview", { headers }).catch(() => null),
         fetch("/api/growth?route=feedback/stats", { headers }).catch(() => null),
+        fetch("/api/admin/ceo", { headers }).catch(() => null),
       ]);
 
       if (resPlatform && resPlatform.ok) {
         const pData = await resPlatform.json();
         setPlatformStats(pData);
       }
-      // Pre-load AI CEO telemetry
-      fetch("/api/admin/ceo", { headers })
-        .then((r) => r.ok ? r.json() : null)
-        .then((res) => { if (res && res.data) setCeoData(res.data); })
-        .catch(() => {});
+      if (resCeo && resCeo.ok) {
+        const ceoRes = await resCeo.json().catch(() => null);
+        if (ceoRes && ceoRes.data) setCeoData(ceoRes.data);
+      }
       if (resFeedback && resFeedback.ok) {
         const fData = await resFeedback.json();
         setFeedbackStats(fData);
@@ -159,21 +161,60 @@ export function AdminDashboardClient() {
       return;
     }
 
-    if (!isAdmin) {
-      setFetching(false);
-      router.replace("/home");
-      return;
-    }
+    let cancelled = false;
+    (async () => {
+      if (isAdmin) {
+        setServerAdminVerified(true);
+        await loadDashboardData();
+        return;
+      }
+      // Fallback for server-allowlisted admins whose custom claim hasn't propagated yet
+      try {
+        const token = await getAuthToken();
+        const check = await fetch("/api/growth?route=admin", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (cancelled) return;
+        if (check.ok) {
+          setServerAdminVerified(true);
+          await refreshUserData();
+          await loadDashboardData();
+          return;
+        }
+      } catch {}
+      if (!cancelled) {
+        setFetching(false);
+        router.replace("/home");
+      }
+    })();
 
-    loadDashboardData();
-  }, [user, loading, isAdmin, router, loadDashboardData]);
+    return () => {
+      cancelled = true;
+    };
+  }, [user, loading, isAdmin, router, loadDashboardData, getAuthToken, refreshUserData]);
+
+  const effectiveAdmin = isAdmin || serverAdminVerified;
 
   // Load Feedback Items when inbox tab or filters change
   useEffect(() => {
-    if (user && isAdmin && (activeTab === "inbox" || activeTab === "bugs" || activeTab === "features")) {
+    if (user && effectiveAdmin && (activeTab === "inbox" || activeTab === "bugs" || activeTab === "features")) {
       loadFeedbackItems();
     }
-  }, [user, isAdmin, activeTab, loadFeedbackItems]);
+  }, [user, effectiveAdmin, activeTab, loadFeedbackItems]);
+
+  // Reset updateStatus when switching selectedItem and support Escape to close drawer
+  useEffect(() => {
+    if (!selectedItem) {
+      setUpdateStatus("");
+      return;
+    }
+    setUpdateStatus(selectedItem.status || "");
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedItem(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedItem]);
 
   const handleStatusUpdate = async (itemId: string, newStatus: string) => {
     setActionLoading(true);
@@ -207,11 +248,12 @@ export function AdminDashboardClient() {
           }));
         }
       } else {
-        const err = await res.json();
-        alert(err.error || "Update failed");
+        const err = await res.json().catch(() => ({}));
+        setActionNotice({ type: "err", text: err.error || "Update failed" });
       }
     } catch (err) {
       console.warn("Status update error:", err);
+      setActionNotice({ type: "err", text: "Could not update feedback status." });
     } finally {
       setActionLoading(false);
     }
@@ -250,9 +292,12 @@ export function AdminDashboardClient() {
         document.body.appendChild(a);
         a.click();
         a.remove();
+        window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+      } else {
+        setActionNotice({ type: "err", text: "Could not export CSV." });
       }
     } catch (err) {
-      alert("Could not export CSV: " + err);
+      setActionNotice({ type: "err", text: "Could not export CSV." });
     }
   };
 
@@ -260,7 +305,11 @@ export function AdminDashboardClient() {
     setIndexNowSubmitting(true);
     setIndexNowResult(null);
     try {
-      const res = await fetch("/api/indexnow", { method: "POST" });
+      const token = await getAuthToken();
+      const res = await fetch("/api/indexnow", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await res.json();
       setIndexNowResult(data);
     } catch (err: any) {
@@ -274,7 +323,7 @@ export function AdminDashboardClient() {
     return <Centered>Aggregating feedback intelligence and platform telemetry…</Centered>;
   }
 
-  if (!isAdmin) {
+  if (!effectiveAdmin) {
     return <Centered>Access restricted to verified administrators.</Centered>;
   }
 
@@ -307,71 +356,56 @@ export function AdminDashboardClient() {
       </header>
 
       {/* Main Tabs Navigation */}
-      <nav className="admin-tabs" role="tablist">
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "overview" ? "active" : ""}`}
-          onClick={() => setActiveTab("overview")}
-        >
-          Overview
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "inbox" ? "active" : ""}`}
-          onClick={() => setActiveTab("inbox")}
-        >
-          Feedback Inbox ({feedbackStats?.total || 0})
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "ai_quality" ? "active" : ""}`}
-          onClick={() => setActiveTab("ai_quality")}
-        >
-          AI Quality Analytics
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "learning" ? "active" : ""}`}
-          onClick={() => setActiveTab("learning")}
-        >
-          Learning Analytics
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "bugs" ? "active" : ""}`}
-          onClick={() => setActiveTab("bugs")}
-        >
-          Bug Management ({feedbackStats?.openBugs || 0})
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "features" ? "active" : ""}`}
-          onClick={() => setActiveTab("features")}
-        >
-          Feature Requests
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "reports" ? "active" : ""}`}
-          onClick={() => setActiveTab("reports")}
-        >
-          Reports &amp; Intelligence
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "seo_growth" ? "active" : ""}`}
-          onClick={() => setActiveTab("seo_growth")}
-        >
-          SEO &amp; Organic Growth (28 Pages)
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "ai_ceo" ? "active" : ""}`}
-          onClick={() => setActiveTab("ai_ceo")}
-        >
-          🏢 AI CEO Department OS
-        </button>
+      <nav className="admin-tabs" role="tablist" aria-label="Admin sections">
+        {(
+          [
+            ["overview", "Overview"],
+            ["inbox", `Feedback Inbox (${feedbackStats?.total ?? 0})`],
+            ["ai_quality", "AI Quality Analytics"],
+            ["learning", "Learning Analytics"],
+            ["bugs", `Bug Management (${feedbackStats?.openBugs ?? 0})`],
+            ["features", "Feature Requests"],
+            ["reports", "Reports & Intelligence"],
+            ["seo_growth", "SEO & Organic Growth (28 Pages)"],
+            ["ai_ceo", "AI CEO Department OS"],
+          ] as [TabType, string][]
+        ).map(([tabKey, label]) => (
+          <button
+            key={tabKey}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tabKey}
+            className={`tab-btn ${activeTab === tabKey ? "active" : ""}`}
+            onClick={() => setActiveTab(tabKey)}
+          >
+            {label}
+          </button>
+        ))}
       </nav>
+
+      {actionNotice && (
+        <div
+          role="status"
+          style={{
+            maxWidth: "1240px",
+            margin: "12px auto 0",
+            padding: "10px 16px",
+            borderRadius: "8px",
+            fontSize: "13px",
+            background: actionNotice.type === "err" ? "rgba(239,68,68,0.14)" : "rgba(34,197,94,0.14)",
+            border: `1px solid ${actionNotice.type === "err" ? "rgba(239,68,68,0.35)" : "rgba(34,197,94,0.35)"}`,
+            color: actionNotice.type === "err" ? "#fca5a5" : "#86efac",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <span>{actionNotice.text}</span>
+          <button type="button" onClick={() => setActionNotice(null)} aria-label="Dismiss notice" style={{ background: "none", border: "none", color: "inherit", cursor: "pointer" }}>
+            ×
+          </button>
+        </div>
+      )}
 
       {/* Content Area */}
       <main className="admin-main">
@@ -405,9 +439,13 @@ export function AdminDashboardClient() {
                 <div className="stat-sub">{feedbackStats?.resolvedBugs || 0} bugs resolved</div>
               </div>
               <div className="stat-card">
-                <div className="stat-label">Registered Students</div>
-                <div className="stat-val">{platformStats?.totalUsers || "1,248"}</div>
-                <div className="stat-sub">{platformStats?.dau || "312"} active today</div>
+                <div className="stat-label">Registered Signups (Window)</div>
+                <div className="stat-val">{platformStats?.metrics?.signups ?? "—"}</div>
+                <div className="stat-sub">
+                  {platformStats?.metrics
+                    ? `${platformStats.metrics.activated ?? 0} activated · ${platformStats.metrics.returning ?? 0} returning`
+                    : platformStats?.insufficient || "Awaiting minimum sample"}
+                </div>
               </div>
               <div className="stat-card">
                 <div className="stat-label">Pending Features</div>
@@ -1128,22 +1166,22 @@ export function AdminDashboardClient() {
             <div className="stats-grid">
               <div className="stat-card">
                 <div className="stat-label">Active AI Departments</div>
-                <div className="stat-val accent">{ceoData?.departmentCount || 12}</div>
-                <div className="stat-sub">100% operational roster</div>
+                <div className="stat-val accent">{ceoData?.departmentCount ?? 0}</div>
+                <div className="stat-sub">Operational roster</div>
               </div>
               <div className="stat-card">
                 <div className="stat-label">Roadmap Initiatives</div>
-                <div className="stat-val">{ceoData?.roadmapMetrics?.total || 7}</div>
-                <div className="stat-sub">{ceoData?.roadmapMetrics?.completed || 4} Completed, {ceoData?.roadmapMetrics?.inProgress || 2} In Progress</div>
+                <div className="stat-val">{ceoData?.roadmapMetrics?.total ?? 0}</div>
+                <div className="stat-sub">{ceoData?.roadmapMetrics?.completed ?? 0} Completed, {ceoData?.roadmapMetrics?.inProgress ?? 0} In Progress</div>
               </div>
               <div className="stat-card">
                 <div className="stat-label">Execution Velocity</div>
-                <div className="stat-val success">{ceoData?.roadmapMetrics?.velocityPercent || 71}%</div>
+                <div className="stat-val success">{ceoData?.roadmapMetrics?.velocityPercent ?? 0}%</div>
                 <div className="stat-sub">Autonomous delivery rate</div>
               </div>
               <div className="stat-card">
                 <div className="stat-label">Strategic Decisions Logged</div>
-                <div className="stat-val">{ceoData?.recentDecisions?.length || 2}</div>
+                <div className="stat-val">{ceoData?.recentDecisions?.length ?? 0}</div>
                 <div className="stat-sub">Full audit history preserved</div>
               </div>
             </div>
@@ -1272,14 +1310,27 @@ export function AdminDashboardClient() {
 
       {/* Item Inspection & Resolution Drawer / Modal */}
       {selectedItem && (
-        <div className="drawer-overlay" onClick={() => setSelectedItem(null)}>
+        <div
+          className="drawer-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Feedback details"
+          onClick={() => setSelectedItem(null)}
+        >
           <div className="drawer-card" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-head">
               <div>
                 <span className="badge-category">{selectedItem.category?.replace(/_/g, " ")}</span>
                 <h3>{selectedItem.details?.title || selectedItem.details?.topic || "Feedback Details"}</h3>
               </div>
-              <button type="button" className="close-btn" onClick={() => setSelectedItem(null)}>✕</button>
+              <button
+                type="button"
+                className="close-btn"
+                aria-label="Close details"
+                onClick={() => setSelectedItem(null)}
+              >
+                ✕
+              </button>
             </div>
 
             <div className="drawer-body">
@@ -1410,6 +1461,10 @@ export function AdminDashboardClient() {
       {/* Component Styles */}
       <style jsx>{`
         .admin-root {
+          --bg-elevated: #131316;
+          --border: rgba(255, 255, 255, 0.09);
+          --text-primary: #f1f5f9;
+          --text-muted: #94a3b8;
           min-height: 100vh;
           background: #09090b;
           color: #f1f5f9;

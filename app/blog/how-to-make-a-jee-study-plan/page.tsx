@@ -4,6 +4,7 @@ import { constructMetadata, SITE_URL } from "../../../lib/seo";
 import { PublicNavbar } from "../../../components/PublicNavbar";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { FaqAccordion } from "../../../components/FaqAccordion";
+import { CrossOriginLink } from "../../../components/CrossOriginLink";
 
 export const metadata = constructMetadata({
   title: "JEE Study Plan: How to Make One (with a Timetable)",
@@ -113,7 +114,7 @@ export default function JeeStudyPlanBlogPost() {
           <nav aria-label="Breadcrumb" className="blog-breadcrumb">
             <Link href="/">Home</Link>
             <span aria-hidden="true">/</span>
-            <Link href="/jee-preparation">JEE Preparation</Link>
+            <CrossOriginLink product="study" path="/jee-preparation">JEE Preparation</CrossOriginLink>
             <span aria-hidden="true">/</span>
             <span>Study Plan Guide</span>
           </nav>
@@ -188,9 +189,9 @@ export default function JeeStudyPlanBlogPost() {
               <Link href="/signup" className="btn btn-primary btn-lg">
                 Create Free JEE Study Plan
               </Link>
-              <Link href="/jee-preparation" className="btn btn-secondary btn-lg">
+              <CrossOriginLink product="study" path="/jee-preparation" className="btn btn-secondary btn-lg">
                 View JEE Curriculum Breakdown
-              </Link>
+              </CrossOriginLink>
             </div>
           </div>
         </article>

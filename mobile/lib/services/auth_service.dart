@@ -45,6 +45,16 @@ class AuthService extends ChangeNotifier {
   DateTime? _expiresAt;
   bool _initializing = true;
   String? _lastError;
+  Future<void>? _refreshInFlight;
+
+  Map<String, dynamic> _safeJsonMap(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    } catch (_) {
+      return <String, dynamic>{};
+    }
+  }
 
   AuthUser? get user => _user;
   bool get isSignedIn => _user != null && _idToken != null;
@@ -107,7 +117,7 @@ class AuthService extends ChangeNotifier {
         )
         .timeout(const Duration(seconds: 15));
 
-    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final body = _safeJsonMap(resp.body);
     if (resp.statusCode >= 400) {
       throw Exception(_friendlyAuthError(body['error']?['message']?.toString()));
     }
@@ -140,7 +150,7 @@ class AuthService extends ChangeNotifier {
         )
         .timeout(const Duration(seconds: 15));
 
-    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final body = _safeJsonMap(resp.body);
     if (resp.statusCode >= 400) {
       throw Exception(_friendlyAuthError(body['error']?['message']?.toString()));
     }
@@ -152,17 +162,19 @@ class AuthService extends ChangeNotifier {
 
     // Set displayName
     if (name.trim().isNotEmpty) {
-      await http.post(
-        Uri.parse(
-          'https://identitytoolkit.googleapis.com/v1/accounts:update?key=${cfg.apiKey}',
-        ),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'idToken': _idToken,
-          'displayName': name.trim(),
-          'returnSecureToken': false,
-        }),
-      );
+      await http
+          .post(
+            Uri.parse(
+              'https://identitytoolkit.googleapis.com/v1/accounts:update?key=${cfg.apiKey}',
+            ),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'idToken': _idToken,
+              'displayName': name.trim(),
+              'returnSecureToken': false,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
     }
 
     await _lookupAndSaveUser(cfg.apiKey);
@@ -175,36 +187,40 @@ class AuthService extends ChangeNotifier {
   Future<void> sendVerificationEmail() async {
     final cfg = await FirebaseConfigService.getConfig();
     final token = await getValidIdToken();
-    final resp = await http.post(
-      Uri.parse(
-        'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${cfg.apiKey}',
-      ),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'requestType': 'VERIFY_EMAIL',
-        'idToken': token,
-      }),
-    );
+    final resp = await http
+        .post(
+          Uri.parse(
+            'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${cfg.apiKey}',
+          ),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'requestType': 'VERIFY_EMAIL',
+            'idToken': token,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
     if (resp.statusCode >= 400) {
-      final body = jsonDecode(resp.body) as Map<String, dynamic>;
+      final body = _safeJsonMap(resp.body);
       throw Exception(_friendlyAuthError(body['error']?['message']?.toString()));
     }
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
     final cfg = await FirebaseConfigService.getConfig();
-    final resp = await http.post(
-      Uri.parse(
-        'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${cfg.apiKey}',
-      ),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'requestType': 'PASSWORD_RESET',
-        'email': email.trim(),
-      }),
-    );
+    final resp = await http
+        .post(
+          Uri.parse(
+            'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${cfg.apiKey}',
+          ),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'requestType': 'PASSWORD_RESET',
+            'email': email.trim(),
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
     if (resp.statusCode >= 400) {
-      final body = jsonDecode(resp.body) as Map<String, dynamic>;
+      final body = _safeJsonMap(resp.body);
       throw Exception(_friendlyAuthError(body['error']?['message']?.toString()));
     }
   }
@@ -219,17 +235,19 @@ class AuthService extends ChangeNotifier {
   Future<void> updateDisplayName(String displayName) async {
     final cfg = await FirebaseConfigService.getConfig();
     final token = await getValidIdToken();
-    final resp = await http.post(
-      Uri.parse(
-        'https://identitytoolkit.googleapis.com/v1/accounts:update?key=${cfg.apiKey}',
-      ),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'idToken': token,
-        'displayName': displayName.trim(),
-        'returnSecureToken': false,
-      }),
-    );
+    final resp = await http
+        .post(
+          Uri.parse(
+            'https://identitytoolkit.googleapis.com/v1/accounts:update?key=${cfg.apiKey}',
+          ),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'idToken': token,
+            'displayName': displayName.trim(),
+            'returnSecureToken': false,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
     if (resp.statusCode >= 400) {
       throw Exception('Failed to update profile name');
     }
@@ -237,6 +255,19 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> refreshSession() async {
+    if (_refreshInFlight != null) {
+      return _refreshInFlight!;
+    }
+    final fut = _doRefreshSession();
+    _refreshInFlight = fut;
+    try {
+      await fut;
+    } finally {
+      _refreshInFlight = null;
+    }
+  }
+
+  Future<void> _doRefreshSession() async {
     if (_refreshToken == null) {
       await signOut();
       return;
@@ -255,7 +286,7 @@ class AuthService extends ChangeNotifier {
       throw Exception('Session expired. Please sign in again.');
     }
 
-    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final body = _safeJsonMap(resp.body);
     _idToken = body['id_token'] as String?;
     _refreshToken = (body['refresh_token'] as String?) ?? _refreshToken;
     final expiresIn = int.tryParse('${body['expires_in'] ?? 3600}') ?? 3600;

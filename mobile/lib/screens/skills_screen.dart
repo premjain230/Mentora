@@ -118,7 +118,9 @@ class _SkillsScreenState extends State<SkillsScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const SkillsPortfolioScreen()),
-                      ).then((_) => _load());
+                      ).then((_) {
+                        if (mounted) _load();
+                      });
                     },
                     icon: const Icon(Icons.folder_outlined, size: 17),
                     label: const Text('Portfolio'),

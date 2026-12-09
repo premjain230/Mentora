@@ -10,6 +10,7 @@ import { initFirebase } from "../../lib/firebase";
 export default function PlannerOnboardingPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
   const [examDate, setExamDate] = useState("2027-01-20");
   const [studyDays, setStudyDays] = useState(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
   const [hoursPerDay, setHoursPerDay] = useState(4);
@@ -71,9 +72,12 @@ export default function PlannerOnboardingPage() {
   const handleSavePlan = async () => {
     if (!uid) return;
     setLoading(true);
+    setErrorMsg("");
     try {
       const { db } = await initFirebase();
-      if (!db) return;
+      if (!db) {
+        throw new Error("Database connection unavailable.");
+      }
 
       await setDoc(
         doc(db, "users", uid, "planner", "config"),
@@ -86,9 +90,10 @@ export default function PlannerOnboardingPage() {
         { merge: true }
       );
 
-      router.push("/planner");
+      router.replace("/planner");
     } catch (err) {
       console.error("Planner onboarding error:", err);
+      setErrorMsg("Could not save planner configuration. Please try again.");
       setLoading(false);
     }
   };
@@ -166,6 +171,12 @@ export default function PlannerOnboardingPage() {
           <p className="planner-desc">
             Generate an intelligent day-by-day roadmap tailored to your target exam date and weekly routine.
           </p>
+
+          {errorMsg && (
+            <div role="alert" style={{ marginBottom: "14px", padding: "10px 12px", borderRadius: "8px", background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.35)", color: "#f87171", fontSize: "13px" }}>
+              {errorMsg}
+            </div>
+          )}
 
           <div className="form-field">
             <label className="field-label" htmlFor="exam-date-input">

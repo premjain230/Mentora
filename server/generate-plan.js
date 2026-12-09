@@ -1,5 +1,5 @@
 const { applyCors, rateLimit, readJsonBody, sendError } = require("./_shared");
-const { verifyIdToken } = require("./_admin");
+const { verifyIdToken, checkAndIncrementAiAction } = require("./_admin");
 const { aiComplete } = require("./_ai");
 
 module.exports = async function handler(req, res) {
@@ -20,13 +20,44 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: "Not authenticated. Please sign in and try again." });
   }
 
+  if (typeof checkAndIncrementAiAction === "function" && (process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIREBASE_SERVICE_ACCOUNT_KEY || process.env.GOOGLE_ADMIN_SA)) {
+    try {
+      const gate = await checkAndIncrementAiAction(decoded.uid, decoded);
+      if (!gate.allowed) {
+        return res.status(gate.status || 429).json({ error: gate.error });
+      }
+    } catch (err) {
+      console.error("[generate-plan] quota check failed:", err?.message || err);
+      return res.status(503).json({ error: "Usage service temporarily unavailable. Please retry in a moment." });
+    }
+  }
+
   try {
     const body = await readJsonBody(req);
-    const { targetScore, subjects, weakTopics, dailyHours, startDate, examDate, examType } = body;
+    const rawSubjects = Array.isArray(body?.subjects)
+      ? body.subjects
+          .filter((s) => typeof s === "string" && s.trim())
+          .map((s) => s.trim().slice(0, 80))
+          .slice(0, 12)
+      : [];
 
-    if (!subjects || !Array.isArray(subjects) || subjects.length === 0) {
+    if (rawSubjects.length === 0) {
       return res.status(400).json({ error: "At least one subject is required." });
     }
+    const subjects = rawSubjects;
+    const weakTopics = Array.isArray(body?.weakTopics)
+      ? body.weakTopics
+          .filter((t) => typeof t === "string" && t.trim())
+          .map((t) => t.trim().slice(0, 120))
+          .slice(0, 20)
+      : [];
+    const targetScore = typeof body?.targetScore === "string" || typeof body?.targetScore === "number"
+      ? String(body.targetScore).trim().slice(0, 40)
+      : "";
+    const dailyHours = Math.min(16, Math.max(0.5, Number(body?.dailyHours) || 6));
+    const startDate = typeof body?.startDate === "string" ? body.startDate.trim().slice(0, 30) : "";
+    const examDate = typeof body?.examDate === "string" ? body.examDate.trim().slice(0, 30) : "";
+    const examType = typeof body?.examType === "string" ? body.examType.trim().slice(0, 60) : "academic";
 
     // Curriculum-aware prompt (full CBSE/JEE/NEET — 80+ topics, no hallucination)
     const CURRICULUM_SEED = {

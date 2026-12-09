@@ -6,7 +6,7 @@ import { PublicFooter } from "../../components/PublicFooter";
 import { LegalLayout, TocItem } from "../../components/legal/LegalLayout";
 
 export const metadata = constructMetadata({
-  title: "Privacy Policy | Learning Allied",
+  title: "Privacy Policy",
   description:
     "Read the Learning Allied Privacy Policy. Understand how we collect, safeguard, and process student learning data in compliance with India's DPDP Act 2023.",
   path: "/privacy-policy",

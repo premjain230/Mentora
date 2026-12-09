@@ -19,13 +19,37 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: "Not authenticated. Please sign in and try again." });
   }
 
+  if (typeof admin.checkAndIncrementAiAction === "function" && (process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIREBASE_SERVICE_ACCOUNT_KEY || process.env.GOOGLE_ADMIN_SA)) {
+    try {
+      const gate = await admin.checkAndIncrementAiAction(decoded.uid, decoded);
+      if (!gate.allowed) {
+        return res.status(gate.status || 429).json({ error: gate.error });
+      }
+    } catch (err) {
+      console.error("[replan] quota check failed:", err?.message || err);
+      return res.status(503).json({ error: "Usage service temporarily unavailable. Please retry in a moment." });
+    }
+  }
+
   try {
     const body = await readJsonBody(req);
-    const { missedTasks, dailyHours, examDate, examType } = body;
+    const rawMissed = Array.isArray(body?.missedTasks) ? body.missedTasks : [];
+    const missedTasks = rawMissed
+      .filter((t) => t && typeof t === "object")
+      .slice(0, 30)
+      .map((t) => ({
+        subject: typeof t.subject === "string" ? t.subject.trim().slice(0, 80) : "General",
+        topic: typeof t.topic === "string" ? t.topic.trim().slice(0, 200) : "Revision",
+        durationMinutes: Math.min(240, Math.max(5, Number(t.durationMinutes) || 30)),
+      }))
+      .filter((t) => t.subject && t.topic);
 
-    if (!missedTasks || !Array.isArray(missedTasks) || missedTasks.length === 0) {
+    if (missedTasks.length === 0) {
       return res.status(200).json({ message: "No missed tasks to replan.", adjustments: [] });
     }
+    const dailyHours = Math.min(16, Math.max(0.5, Number(body?.dailyHours) || 6));
+    const examDate = typeof body?.examDate === "string" ? body.examDate.trim().slice(0, 30) : "";
+    const examType = typeof body?.examType === "string" ? body.examType.trim().slice(0, 60) : "academic";
 
     const prompt = `I have ${missedTasks.length} missed study tasks that need to be rescheduled:
 ${missedTasks.map((t, i) => `${i + 1}. ${t.subject}: ${t.topic} (${t.durationMinutes || 30} min)`).join("\n")}

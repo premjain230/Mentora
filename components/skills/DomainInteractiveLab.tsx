@@ -542,7 +542,7 @@ export function DomainInteractiveLab({
               {[{ label: "Courses", val: 300 }, { label: "Studios", val: 180 }, { label: "Spike Row", val: dsThreshold < 1950 ? 0 : 1950 }].map((bar) => (
                 <div key={bar.label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
                   <span style={{ width: 70 }}>{bar.label}</span>
-                  <div style={{ flex: 1, height: 10, background: "rgba(255,255,255,0.08)", borderRadius: 99 }}>
+                  <div style={{ flex: 1, height: 10, background: "var(--bg-elevated)", border: "1px solid var(--border-subtle)", borderRadius: 99 }}>
                     <div style={{ width: `${Math.min(100, Math.round((bar.val / 2000) * 100))}%`, height: "100%", borderRadius: 99, background: bar.label === "Spike Row" ? "#f59e0b" : "#3b82f6", transition: "width 0.2s ease" }} />
                   </div>
                   <span>${bar.val}</span>
@@ -581,7 +581,7 @@ export function DomainInteractiveLab({
             )
               .slice(0, mlTopK)
               .map((doc, idx) => (
-                <div key={doc.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5, padding: "6px 10px", borderRadius: 8, background: "rgba(255,255,255,0.06)" }}>
+                <div key={doc.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5, padding: "6px 10px", borderRadius: 8, background: "var(--bg-elevated)", border: "1px solid var(--border-subtle)" }}>
                   <span>#{idx + 1} {doc.name}</span>
                   <span className="ws-pill ws-pill-ok">cos = {doc.sim.toFixed(2)}</span>
                 </div>

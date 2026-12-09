@@ -34,6 +34,7 @@ class VoiceSessionService extends ChangeNotifier {
   final AudioRecorder _recorder = AudioRecorder();
   StreamSubscription<Uint8List>? _micSub;
   bool _pcmInitialized = false;
+  bool _disposed = false;
 
   VoiceSessionService(this.svc);
 
@@ -45,7 +46,9 @@ class VoiceSessionService extends ChangeNotifier {
   void _setState(VoiceSessionState s, String msg) {
     _state = s;
     _statusMessage = msg;
-    notifyListeners();
+    if (!_disposed) {
+      notifyListeners();
+    }
   }
 
   Future<void> start() async {
@@ -84,7 +87,11 @@ class VoiceSessionService extends ChangeNotifier {
           _setState(VoiceSessionState.error, 'WebSocket error: $e');
           stop();
         },
-        onDone: () {
+        onDone: () async {
+          _wsSub = null;
+          _ws = null;
+          _setupComplete = false;
+          await _teardownAudio();
           if (_state != VoiceSessionState.error && _state != VoiceSessionState.idle) {
             _setState(VoiceSessionState.idle, 'Voice session ended');
           }
@@ -123,68 +130,70 @@ class VoiceSessionService extends ChangeNotifier {
   }
 
   Future<void> _onWsMessage(dynamic raw) async {
-    String text;
-    if (raw is String) {
-      text = raw;
-    } else if (raw is List<int>) {
-      text = utf8.decode(raw);
-    } else {
-      return;
-    }
-
-    Map<String, dynamic> msg;
     try {
-      msg = jsonDecode(text) as Map<String, dynamic>;
-    } catch (_) {
-      return;
-    }
-
-    if (msg.containsKey('setupComplete')) {
-      _setupComplete = true;
-      await _initAudio();
-      _setState(
-        _muted ? VoiceSessionState.muted : VoiceSessionState.listening,
-        _muted ? 'Muted' : 'Listening — speak now',
-      );
-      return;
-    }
-
-    if (msg['serverContent'] is Map) {
-      final sc = msg['serverContent'] as Map<String, dynamic>;
-      if (sc['interrupted'] == true) {
-        if (_pcmInitialized) {
-          try {
-            await FlutterPcmSound.release();
-          } catch (_) {}
-          _pcmInitialized = false;
-        }
-        if (!_muted) {
-          _setState(VoiceSessionState.listening, 'Listening — speak now');
-        }
+      String text;
+      if (raw is String) {
+        text = raw;
+      } else if (raw is List<int>) {
+        text = utf8.decode(raw);
+      } else {
+        return;
       }
 
-      final modelTurn = sc['modelTurn'];
-      if (modelTurn is Map && modelTurn['parts'] is List) {
-        for (final part in (modelTurn['parts'] as List)) {
-          if (part is Map && part['inlineData'] is Map) {
-            final inline = part['inlineData'] as Map;
-            final b64 = (inline['data'] ?? '').toString();
-            if (b64.isNotEmpty) {
-              await _playPcmBase64(b64);
+      final decoded = jsonDecode(text);
+      if (decoded is! Map<String, dynamic>) return;
+      final msg = decoded;
+
+      if (msg.containsKey('setupComplete')) {
+        _setupComplete = true;
+        await _initAudio();
+        _setState(
+          _muted ? VoiceSessionState.muted : VoiceSessionState.listening,
+          _muted ? 'Muted' : 'Listening — speak now',
+        );
+        return;
+      }
+
+      if (msg['serverContent'] is Map) {
+        final sc = Map<String, dynamic>.from(msg['serverContent'] as Map);
+        if (sc['interrupted'] == true) {
+          if (_pcmInitialized) {
+            try {
+              await FlutterPcmSound.release();
+            } catch (_) {}
+            _pcmInitialized = false;
+          }
+          if (!_muted) {
+            _setState(VoiceSessionState.listening, 'Listening — speak now');
+          }
+        }
+
+        final modelTurn = sc['modelTurn'];
+        if (modelTurn is Map && modelTurn['parts'] is List) {
+          for (final part in (modelTurn['parts'] as List)) {
+            if (part is Map && part['inlineData'] is Map) {
+              final inline = part['inlineData'] as Map;
+              final b64 = (inline['data'] ?? '').toString();
+              if (b64.isNotEmpty) {
+                await _playPcmBase64(b64);
+              }
             }
           }
         }
+
+        if (sc['turnComplete'] == true && !_muted) {
+          _setState(VoiceSessionState.listening, 'Listening — speak now');
+        }
+        return;
       }
 
-      if (sc['turnComplete'] == true && !_muted) {
-        _setState(VoiceSessionState.listening, 'Listening — speak now');
+      if (msg['error'] is Map) {
+        final errMsg = (msg['error']['message'] ?? 'Gemini Live error').toString();
+        _setState(VoiceSessionState.error, errMsg);
+        await stop();
       }
-      return;
-    }
-
-    if (msg['error'] is Map) {
-      final errMsg = (msg['error']['message'] ?? 'Gemini Live error').toString();
-      _setState(VoiceSessionState.error, errMsg);
+    } catch (e) {
+      _setState(VoiceSessionState.error, 'Voice stream error: $e');
       await stop();
     }
   }
@@ -257,11 +266,13 @@ class VoiceSessionService extends ChangeNotifier {
   Future<void> _teardownAudio() async {
     await _micSub?.cancel();
     _micSub = null;
-    try {
-      if (await _recorder.isRecording()) {
-        await _recorder.stop();
-      }
-    } catch (_) {}
+    if (!_disposed) {
+      try {
+        if (await _recorder.isRecording()) {
+          await _recorder.stop();
+        }
+      } catch (_) {}
+    }
     if (_pcmInitialized) {
       try {
         await FlutterPcmSound.release();
@@ -279,15 +290,19 @@ class VoiceSessionService extends ChangeNotifier {
     } catch (_) {}
     _ws = null;
     await _teardownAudio();
-    if (_state != VoiceSessionState.error) {
+    if (!_disposed && _state != VoiceSessionState.error) {
       _setState(VoiceSessionState.idle, 'Session ended');
     }
   }
 
   @override
   void dispose() {
-    stop();
-    _recorder.dispose();
+    _disposed = true;
+    stop().whenComplete(() {
+      try {
+        _recorder.dispose();
+      } catch (_) {}
+    });
     super.dispose();
   }
 }

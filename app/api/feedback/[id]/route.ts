@@ -12,7 +12,15 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   return runNodeHandler(handler, req, { route: `feedback/${params.id}` });
 }
 
+export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+  return runNodeHandler(handler, req, { route: `feedback/${params.id}` });
+}
+
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+  return runNodeHandler(handler, req, { route: `feedback/${params.id}` });
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   return runNodeHandler(handler, req, { route: `feedback/${params.id}` });
 }
 

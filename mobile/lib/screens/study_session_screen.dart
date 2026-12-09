@@ -127,16 +127,16 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
       setState(() => _running = true);
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
-        setState(() {
-          if (_remainingSeconds > 0) {
+        if (_remainingSeconds > 0) {
+          setState(() {
             _remainingSeconds--;
             _elapsedSeconds++;
-          } else {
-            _timer?.cancel();
-            _running = false;
-            _completeSession();
-          }
-        });
+          });
+        } else {
+          _timer?.cancel();
+          setState(() => _running = false);
+          _completeSession();
+        }
       });
     } else {
       setState(() => _running = false);
@@ -151,6 +151,7 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
     final subject = _subjectCtrl.text.trim();
     final topic = _topicCtrl.text.trim();
 
+    bool saved = true;
     if (uid != null && id != null) {
       final now = DateTime.now().toUtc().toIso8601String();
       try {
@@ -170,10 +171,16 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
             payload: {'durationSeconds': _elapsedSeconds},
           );
         }
-      } catch (_) {}
+      } catch (_) {
+        saved = false;
+      }
     }
 
     if (!mounted) return;
+    if (!saved) {
+      LAToast.show(context, 'Failed to save study session. Check your connection.', isError: true);
+      return;
+    }
     setState(() {
       _running = false;
       _plan = null;

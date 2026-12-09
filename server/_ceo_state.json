@@ -288,6 +288,42 @@
       "rationale": "Create composite index on learning_events collection for timestamp and subject",
       "impact": "Approved by authorized administrator",
       "approvedBy": "admin@learningallied.world"
+    },
+    {
+      "id": "dec-mxeqcjyp",
+      "timestamp": "2026-12-08T13:23:29.425Z",
+      "department": "architecture",
+      "title": "Standardize on Web Audio Synth",
+      "rationale": "Eliminates bandwidth bottlenecks and provides zero-latency focus soundscapes",
+      "impact": "Zero bandwidth overhead, 100% offline capability",
+      "approvedBy": "AI CEO Autonomous"
+    },
+    {
+      "id": "dec-mxeqcjyr",
+      "timestamp": "2026-12-08T13:23:29.427Z",
+      "department": "governance",
+      "title": "Human Approval: Production Database Index Migration",
+      "rationale": "Create composite index on learning_events collection for timestamp and subject",
+      "impact": "Approved by authorized administrator",
+      "approvedBy": "admin@learningallied.world"
+    },
+    {
+      "id": "dec-mxeqh0ho",
+      "timestamp": "2026-12-08T13:26:57.468Z",
+      "department": "architecture",
+      "title": "Standardize on Web Audio Synth",
+      "rationale": "Eliminates bandwidth bottlenecks and provides zero-latency focus soundscapes",
+      "impact": "Zero bandwidth overhead, 100% offline capability",
+      "approvedBy": "AI CEO Autonomous"
+    },
+    {
+      "id": "dec-mxeqh0hq",
+      "timestamp": "2026-12-08T13:26:57.470Z",
+      "department": "governance",
+      "title": "Human Approval: Production Database Index Migration",
+      "rationale": "Create composite index on learning_events collection for timestamp and subject",
+      "impact": "Approved by authorized administrator",
+      "approvedBy": "admin@learningallied.world"
     }
   ],
   "tasks": [
@@ -360,6 +396,34 @@
         "Completed: Threshold successfully updated in _ai-intelligence.js"
       ],
       "completedAt": "2026-11-24T14:25:33.962Z"
+    },
+    {
+      "id": "task-mxeqcjym",
+      "departmentId": "ai_engineer",
+      "title": "Calibrate Misconception Confidence Threshold",
+      "objective": "Increase sensitivity of misconception detection from 75% to 85%",
+      "priority": "P0",
+      "status": "completed",
+      "createdAt": "2026-12-08T13:23:29.422Z",
+      "logs": [
+        "Delegated to ai_engineer by AI CEO.",
+        "Completed: Threshold successfully updated in _ai-intelligence.js"
+      ],
+      "completedAt": "2026-12-08T13:23:29.424Z"
+    },
+    {
+      "id": "task-mxeqh0hl",
+      "departmentId": "ai_engineer",
+      "title": "Calibrate Misconception Confidence Threshold",
+      "objective": "Increase sensitivity of misconception detection from 75% to 85%",
+      "priority": "P0",
+      "status": "completed",
+      "createdAt": "2026-12-08T13:26:57.465Z",
+      "logs": [
+        "Delegated to ai_engineer by AI CEO.",
+        "Completed: Threshold successfully updated in _ai-intelligence.js"
+      ],
+      "completedAt": "2026-12-08T13:26:57.467Z"
     }
   ],
   "approvalQueue": [
@@ -417,7 +481,29 @@
       "requestedAt": "2026-11-24T14:25:33.965Z",
       "approvedBy": "admin@learningallied.world",
       "approvedAt": "2026-11-24T14:25:33.965Z"
+    },
+    {
+      "id": "req-mxeqcjyq",
+      "title": "Production Database Index Migration",
+      "description": "Create composite index on learning_events collection for timestamp and subject",
+      "riskAssessment": "Low risk, non-blocking online index build",
+      "payload": {},
+      "status": "approved",
+      "requestedAt": "2026-12-08T13:23:29.426Z",
+      "approvedBy": "admin@learningallied.world",
+      "approvedAt": "2026-12-08T13:23:29.427Z"
+    },
+    {
+      "id": "req-mxeqh0hp",
+      "title": "Production Database Index Migration",
+      "description": "Create composite index on learning_events collection for timestamp and subject",
+      "riskAssessment": "Low risk, non-blocking online index build",
+      "payload": {},
+      "status": "approved",
+      "requestedAt": "2026-12-08T13:26:57.469Z",
+      "approvedBy": "admin@learningallied.world",
+      "approvedAt": "2026-12-08T13:26:57.470Z"
     }
   ],
-  "lastUpdated": "2026-11-24T14:25:33.966Z"
+  "lastUpdated": "2026-12-08T13:26:57.471Z"
 }

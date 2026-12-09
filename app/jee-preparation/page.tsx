@@ -1,11 +1,11 @@
 import React from "react";
-import Link from "next/link";
 import { constructStudyMetadata, STUDY_SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
+import { CrossOriginLink } from "../../components/CrossOriginLink";
 
 export const metadata = constructStudyMetadata({
-  title: "JEE Main & Advanced Preparation — Free Study Hub | Learning Allied",
+  title: "JEE Main & Advanced Preparation — Free Study Hub",
   description:
     "Prepare for JEE Main and JEE Advanced with free practice quizzes, AI tutoring, study plans and chapter-wise resources from Learning Allied. Designed for Class 11 and 12 aspirants.",
   path: "/jee-preparation",
@@ -126,12 +126,12 @@ export default function JeePrepPage() {
               Deliberate practice, AI Socratic guidance, and spaced memory revision across Physics, Chemistry, and Mathematics. Built specifically for Class 11 and 12 aspirants targeting top percentiles.
             </p>
             <div className="page-hero-actions">
-              <Link href="/signup" className="btn btn-primary btn-lg">
+              <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                 Start preparing free
-              </Link>
-              <Link href="/blog/how-to-make-a-jee-study-plan" className="btn btn-secondary btn-lg">
+              </CrossOriginLink>
+              <CrossOriginLink product="main" path="/blog/how-to-make-a-jee-study-plan" className="btn btn-secondary btn-lg">
                 Read JEE Study Guide
-              </Link>
+              </CrossOriginLink>
             </div>
           </div>
         </section>
@@ -203,12 +203,12 @@ export default function JeePrepPage() {
                 Build your personalised syllabus timetable and start testing your recall today. No card required.
               </p>
               <div className="hero-actions">
-                <Link href="/signup" className="btn btn-primary btn-lg">
+                <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                   Start JEE practice free
-                </Link>
-                <Link href="/login" className="btn btn-secondary btn-lg">
+                </CrossOriginLink>
+                <CrossOriginLink product="main" path="/login" className="btn btn-secondary btn-lg">
                   Student login
-                </Link>
+                </CrossOriginLink>
               </div>
             </div>
           </div>

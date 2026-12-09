@@ -93,11 +93,13 @@ export function CodeStudioPageClient() {
   const [momentum, setMomentum] = useState(getDefaultMomentum);
   const [signedIn, setSignedIn] = useState(false);
   const [savedProjects, setSavedProjects] = useState<SkillProjectRecord[]>([]);
+  const [confirmDeleteProjId, setConfirmDeleteProjId] = useState<string | null>(null);
   const [statusBanner, setStatusBanner] = useState("");
   const [dockTab, setDockTab] = useState<"output" | "mentor">("output");
   const [mobileView, setMobileView] = useState<"editor" | "output" | "mentor">("editor");
   const [mentorTrigger, setMentorTrigger] = useState<MentorExternalTrigger | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const skipNextAutoSaveRef = useRef(false);
 
   const activeTemplate = useMemo(
     () => findStudioTemplate(selectedTemplateId),
@@ -134,6 +136,7 @@ export function CodeStudioPageClient() {
 
     const localDraft = loadLocalSkillDraft("studio_active");
     if (matchedTemplate) {
+      skipNextAutoSaveRef.current = true;
       setSelectedTemplateId(matchedTemplate.id);
       setRuntimeType(matchedTemplate.runtimeType);
       setProjectTitle(matchedTemplate.title);
@@ -223,6 +226,10 @@ export function CodeStudioPageClient() {
   }, [loadCloudProjects]);
 
   useEffect(() => {
+    if (skipNextAutoSaveRef.current) {
+      skipNextAutoSaveRef.current = false;
+      return;
+    }
     const timer = setTimeout(
       () =>
         saveLocalSkillDraft("studio_active", {
@@ -794,18 +801,30 @@ export function CodeStudioPageClient() {
                       </button>
                       <button
                         type="button"
-                        aria-label={`Delete project ${proj.title}`}
+                        aria-label={confirmDeleteProjId === proj.id ? `Confirm delete project ${proj.title}` : `Delete project ${proj.title}`}
                         onClick={async () => {
-                          await deleteSkillProject(proj.id).catch(() => {});
-                          if (projectId === proj.id) {
-                            setProjectId(undefined);
-                            syncUrlProjectParam(undefined);
+                          if (confirmDeleteProjId !== proj.id) {
+                            setConfirmDeleteProjId(proj.id);
+                            return;
                           }
-                          loadCloudProjects();
+                          setConfirmDeleteProjId(null);
+                          try {
+                            await deleteSkillProject(proj.id);
+                            if (projectId === proj.id) {
+                              setProjectId(undefined);
+                              syncUrlProjectParam(undefined);
+                            }
+                            loadCloudProjects();
+                          } catch (err: any) {
+                            setStatusBanner(err?.message || "Could not delete project.");
+                          }
                         }}
-                        style={{ color: "var(--text-muted)", fontSize: 13, padding: "0 4px" }}
+                        onBlur={() => {
+                          if (confirmDeleteProjId === proj.id) setConfirmDeleteProjId(null);
+                        }}
+                        style={{ color: confirmDeleteProjId === proj.id ? "#ef4444" : "var(--text-muted)", fontSize: confirmDeleteProjId === proj.id ? 11 : 13, fontWeight: confirmDeleteProjId === proj.id ? 700 : 400, padding: "0 4px" }}
                       >
-                        ×
+                        {confirmDeleteProjId === proj.id ? "Delete?" : "×"}
                       </button>
                     </div>
                   ))}

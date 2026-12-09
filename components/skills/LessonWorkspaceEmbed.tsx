@@ -6,6 +6,7 @@ import { initFirebase } from "@/lib/firebase";
 import { buildSandboxedJsSrcdoc, buildSandboxedWebSrcdoc } from "@/lib/skills/web-bundler";
 import { loadLocalSkillDraft, saveLocalSkillDraft, clearLocalSkillDraft } from "@/lib/skills/drafts";
 import { recordLessonCompletion, saveSkillProject } from "@/lib/skills/client";
+import { findSkillCategory } from "@/lib/skills/catalog";
 import { recordMomentumWin } from "@/lib/skills/engagement";
 import type { SkillFile, SkillLesson, SqlResultTable } from "@/lib/skills/types";
 import { CodeEditorField } from "./CodeEditorField";
@@ -64,7 +65,7 @@ export function LessonWorkspaceEmbed({
   const [leftTab, setLeftTab] = useState<LeftTab>("guide");
   const [dockTab, setDockTab] = useState<RightDockTab>("output");
   const [mobileTab, setMobileTab] = useState<MobileTab>(
-    isCodingNative ? "editor" : "editor"
+    isCodingNative ? "editor" : "lesson"
   );
 
   const draftKey = `${pathId}:${lesson.id}`;
@@ -312,7 +313,9 @@ export function LessonWorkspaceEmbed({
             categoryId,
             pathId,
             lessonId: lesson.id,
-          }).catch(() => {});
+          }).catch((err) => {
+            setSavingMsg(err?.message || "Completed locally; cloud sync will retry later.");
+          });
         }
       }
     } else {
@@ -638,7 +641,7 @@ export function LessonWorkspaceEmbed({
                   </Link>
                 ) : (
                   <Link href={`/skills/${categoryId}`} className="ws-btn ws-btn-primary ws-btn-sm">
-                    Back to {categoryId} →
+                    Back to {findSkillCategory(categoryId)?.name || categoryId} →
                   </Link>
                 )}
               </div>

@@ -4,6 +4,7 @@ import { constructMetadata, SHARED_JSONLD_GRAPH, createArticleJsonLd } from "@/l
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { CrossOriginLink } from "@/components/CrossOriginLink";
 
 export const metadata = constructMetadata({
   title: "CBSE Class 12 Board Strategy: Balancing NCERT with Competitive Prep",
@@ -130,9 +131,9 @@ export default function CbseClass12BoardStrategyBlog() {
                     Learning Allied provides interactive marking rubrics, Socratic AI tutoring, and NCERT exemplar drills to ensure you capture every single mark.
                   </p>
                   <div className="seo-cta-buttons">
-                    <Link href="/study-tools-cbse" className="btn btn-primary btn-lg">
+                    <CrossOriginLink product="study" path="/study-tools-cbse" className="btn btn-primary btn-lg">
                       Explore CBSE Study Hub
-                    </Link>
+                    </CrossOriginLink>
                   </div>
                 </div>
 

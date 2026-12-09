@@ -234,7 +234,16 @@ export default function SkillCategoryPage({ params }: CategoryPageProps) {
                     Launch {category.studioName} directly in Code Studio with preloaded interactive exercises for {category.name}.
                   </p>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <Link href={`/skills/studio?template=${category.slug}`} className="ws-btn ws-btn-primary ws-btn-sm">
+                    <Link
+                      href={
+                        category.slug === "data-science"
+                          ? "/skills/studio?template=sql"
+                          : category.slug === "programming"
+                          ? "/skills/studio?template=python"
+                          : "/skills/studio"
+                      }
+                      className="ws-btn ws-btn-primary ws-btn-sm"
+                    >
                       Open Interactive Studio →
                     </Link>
                   </div>

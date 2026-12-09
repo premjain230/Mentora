@@ -1,73 +1,89 @@
 const { applyCors, rateLimit, readJsonBody, sendError } = require("./_shared");
 const { verifyIdToken } = require("./_admin");
 
-// Note: In Vercel serverless, this in-memory store is per-instance and ephemeral.
-// For production, findings should be persisted to Firestore or a database.
-const FINDINGS_STORE = [];
+// Note: In-memory store scoped per uid and capped to prevent unbounded growth.
+const FINDINGS_BY_USER = new Map();
+const MAX_FINDINGS_PER_USER = 100;
+
+function getUserFindings(uid) {
+  let list = FINDINGS_BY_USER.get(uid);
+  if (!list) {
+    list = [];
+    FINDINGS_BY_USER.set(uid, list);
+  }
+  return list;
+}
 
 module.exports = async function handler(req, res) {
   if (!applyCors(req, res, ["POST", "GET", "OPTIONS"])) return;
 
-  if (req.method === "GET") {
-    return res.status(200).json({
-      findings: FINDINGS_STORE.slice(-20),
-      totalFindings: FINDINGS_STORE.length
-    });
-  }
-
-  if (req.method !== "POST") {
+  if (req.method !== "GET" && req.method !== "POST") {
     res.setHeader("Allow", "POST, GET, OPTIONS");
     return res.status(405).json({ error: "Method not allowed." });
   }
 
   if (!rateLimit(req, res, { name: "research-agent", limit: 20 })) return;
 
-  // POST requires auth to prevent quota abuse (P0-2)
-  if (req.method === "POST") {
-    const authHeader = req.headers.authorization || "";
-    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-    const decoded = await verifyIdToken(token);
-    if (!decoded || !decoded.uid) {
-      return res.status(401).json({ error: "Not authenticated. Please sign in and try again." });
-    }
+  const authHeader = req.headers.authorization || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  const decoded = await verifyIdToken(token);
+  if (!decoded || !decoded.uid) {
+    return res.status(401).json({ error: "Not authenticated. Please sign in and try again." });
+  }
+  const userFindings = getUserFindings(decoded.uid);
+
+  if (req.method === "GET") {
+    return res.status(200).json({
+      findings: userFindings.slice(-20),
+      totalFindings: userFindings.length,
+    });
   }
 
   try {
     const body = await readJsonBody(req);
-    const { action, finding } = body;
+    const { action, finding } = body || {};
 
-    if (action === "submit" && finding) {
-      const entry = {
-        id: `finding-${Date.now()}`,
-        ...finding,
+    if (action === "submit" && finding && typeof finding === "object") {
+      const sanitized = {
+        id: `finding-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        uid: decoded.uid,
+        title: typeof finding.title === "string" ? finding.title.trim().slice(0, 200) : "Untitled Finding",
+        keyClaim: typeof finding.keyClaim === "string" ? finding.keyClaim.trim().slice(0, 1000) : "",
+        evidenceLevel: typeof finding.evidenceLevel === "string" ? finding.evidenceLevel.trim().slice(0, 40) : "OBSERVATIONAL",
+        sampleSize: Number.isFinite(Number(finding.sampleSize)) ? Math.max(0, Number(finding.sampleSize)) : 0,
+        effectSize: Number.isFinite(Number(finding.effectSize)) ? Number(finding.effectSize) : 0,
+        reproducible: Boolean(finding.reproducible),
         submittedAt: new Date().toISOString(),
-        qualityRating: rateEvidence(finding)
       };
-      FINDINGS_STORE.push(entry);
-      return res.status(200).json({ success: true, finding: entry });
+      sanitized.qualityRating = rateEvidence(sanitized);
+      userFindings.push(sanitized);
+      if (userFindings.length > MAX_FINDINGS_PER_USER) {
+        userFindings.splice(0, userFindings.length - MAX_FINDINGS_PER_USER);
+      }
+      return res.status(200).json({ success: true, finding: sanitized });
     }
 
-    if (action === "assess" && body.claim) {
-      const claim = body.claim;
-      const relevant = FINDINGS_STORE.filter(f =>
+    if (action === "assess" && typeof body?.claim === "string" && body.claim.trim()) {
+      const claim = body.claim.trim().slice(0, 400);
+      const relevant = userFindings.filter((f) =>
         f.keyClaim?.toLowerCase().includes(claim.toLowerCase())
       );
       return res.status(200).json({
         claim,
         findingCount: relevant.length,
         consensus: relevant.length > 0 ? "Evidence found" : "No evidence found",
-        findings: relevant.slice(0, 10)
+        findings: relevant.slice(0, 10),
       });
     }
 
     if (action === "summary") {
       return res.status(200).json({
-        totalFindings: FINDINGS_STORE.length,
-        recentFindings: FINDINGS_STORE.slice(-5).map(f => ({
+        totalFindings: userFindings.length,
+        recentFindings: userFindings.slice(-5).map((f) => ({
           title: f.title,
           quality: f.qualityRating,
-          level: f.evidenceLevel
-        }))
+          level: f.evidenceLevel,
+        })),
       });
     }
 

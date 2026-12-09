@@ -77,8 +77,8 @@ class FirebaseConfigService {
           )
           .timeout(const Duration(seconds: 12));
     } catch (e) {
-      if (kIsWeb) {
-        // Fallback to local Next.js dev server when browser CORS blocks production origin
+      if (kIsWeb && !kReleaseMode) {
+        // Fallback to local Next.js dev server during debug web runs when CORS blocks production origin
         resp = await http
             .get(
               Uri.parse('http://localhost:3000/api/firebase-config'),

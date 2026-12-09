@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { CrossOriginLink } from "@/components/CrossOriginLink";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { FaqAccordion } from "@/components/FaqAccordion";
@@ -136,12 +137,12 @@ export function SeoLandingPage({
             <h1 className="ui-display page-hero-title">{title}</h1>
             <p className="ui-lede page-hero-lede">{lede}</p>
             <div className="page-hero-actions">
-              <Link href="/signup" className="btn btn-primary btn-lg">
+              <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                 Try Learning Allied Free
-              </Link>
-              <Link href="/about" className="btn btn-secondary btn-lg">
+              </CrossOriginLink>
+              <CrossOriginLink product="main" path="/about" className="btn btn-secondary btn-lg">
                 How Our Socratic AI Works
-              </Link>
+              </CrossOriginLink>
             </div>
           </div>
         </section>
@@ -395,13 +396,31 @@ export function SeoLandingPage({
                     Related Study Guides &amp; Resources
                   </h2>
                   <div className="seo-related-grid">
-                    {relatedPages.map((rel, rIdx) => (
-                      <Link key={rIdx} href={rel.href} className="seo-related-card">
-                        <div className="seo-related-title">{rel.label}</div>
-                        <div className="seo-related-desc">{rel.desc}</div>
-                        <span className="seo-related-arrow">Read guide &rarr;</span>
-                      </Link>
-                    ))}
+                    {relatedPages.map((rel, rIdx) => {
+                      const isMainRoute =
+                        rel.href.startsWith("/blog") ||
+                        rel.href.startsWith("/how-") ||
+                        rel.href === "/about" ||
+                        rel.href === "/founder" ||
+                        rel.href === "/privacy-policy" ||
+                        rel.href === "/terms-of-use";
+                      const content = (
+                        <>
+                          <div className="seo-related-title">{rel.label}</div>
+                          <div className="seo-related-desc">{rel.desc}</div>
+                          <span className="seo-related-arrow">Read guide &rarr;</span>
+                        </>
+                      );
+                      return isMainRoute ? (
+                        <CrossOriginLink key={rIdx} product="main" path={rel.href} className="seo-related-card">
+                          {content}
+                        </CrossOriginLink>
+                      ) : (
+                        <Link key={rIdx} href={rel.href} className="seo-related-card">
+                          {content}
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -422,12 +441,12 @@ export function SeoLandingPage({
                 Board exams with Learning Allied&apos;s adaptive AI tutor.
               </p>
               <div className="seo-cta-buttons">
-                <Link href="/signup" className="btn btn-primary btn-lg">
+                <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                   Start Free Account
-                </Link>
-                <Link href="/about" className="btn btn-secondary btn-lg">
+                </CrossOriginLink>
+                <CrossOriginLink product="main" path="/about" className="btn btn-secondary btn-lg">
                   Learn More About Prem Jain&apos;s Vision
-                </Link>
+                </CrossOriginLink>
               </div>
             </div>
           </div>

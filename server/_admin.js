@@ -10,6 +10,15 @@
 
 const DEFAULT_ADMIN_EMAILS = "premjains106@gmail.com";
 const crypto = require("crypto");
+const { timingSafeEqualStr, getClientIp, logSecurityEvent } = require("./_security");
+
+function hasServiceAccountConfigured() {
+  return Boolean(
+    process.env.FIREBASE_SERVICE_ACCOUNT ||
+      process.env.FIREBASE_SERVICE_ACCOUNT_KEY ||
+      process.env.GOOGLE_ADMIN_SA
+  );
+}
 
 let _admin = null;
 
@@ -43,6 +52,8 @@ function adminSdk() {
     admin.initializeApp({
       credential,
       projectId: process.env.FIREBASE_PROJECT_ID || "mentora-c6dca",
+      storageBucket:
+        process.env.FIREBASE_STORAGE_BUCKET || "mentora-c6dca.firebasestorage.app",
     });
   }
   _admin = admin;
@@ -157,20 +168,21 @@ function isRevocationError(err) {
 async function verifyIdToken(token) {
   if (!token) return null;
 
-  try {
-    const decoded = await adminSdk().auth().verifyIdToken(token, true);
-    return decoded;
-  } catch (adminErr) {
-    if (isRevocationError(adminErr)) {
-      // Do not fall back: signature verification cannot see revocations.
+  if (hasServiceAccountConfigured()) {
+    try {
+      const decoded = await adminSdk().auth().verifyIdToken(token, true);
+      return decoded;
+    } catch (adminErr) {
+      if (isRevocationError(adminErr)) {
+        logSecurityEvent({
+          type: "revoked_or_disabled_token",
+          severity: "warn",
+          detail: { code: adminErr?.code || "revoked" },
+        });
+      }
+      // Fail closed when Admin SDK is configured — never bypass checkRevoked=true
+      // via public-key fallback if a service account is present.
       return null;
-    }
-    // Admin SDK path failed (missing service account, bad env, transient).
-    // Only log the config-class failures; a plain invalid token is expected
-    // traffic and should not spam the logs.
-    const msg = String((adminErr && adminErr.message) || adminErr);
-    if (/not configured|FIREBASE_SERVICE_ACCOUNT|Service account|invalid credential/i.test(msg)) {
-      console.error("[verifyIdToken] Admin SDK unavailable, using public-key verification:", msg);
     }
   }
 
@@ -179,6 +191,43 @@ async function verifyIdToken(token) {
   } catch (pubErr) {
     console.error("[verifyIdToken] public-key verification failed:", pubErr && pubErr.message ? pubErr.message : pubErr);
     return null;
+  }
+}
+
+/**
+ * Optional Firebase App Check verification for API endpoints.
+ * Enforced when FIREBASE_APP_CHECK_ENFORCED === "true".
+ */
+async function verifyAppCheckToken(req) {
+  if (process.env.FIREBASE_APP_CHECK_ENFORCED !== "true") {
+    return { ok: true, enforced: false };
+  }
+  if (!hasServiceAccountConfigured()) {
+    return { ok: true, enforced: false };
+  }
+  const appCheckToken =
+    (req.headers && (req.headers["x-firebase-appcheck"] || req.headers["X-Firebase-AppCheck"])) || "";
+  if (!appCheckToken || typeof appCheckToken !== "string") {
+    logSecurityEvent({
+      type: "app_check_missing",
+      severity: "warn",
+      ip: getClientIp(req),
+      route: req.url || null,
+    });
+    return { ok: false, enforced: true };
+  }
+  try {
+    await adminSdk().appCheck().verifyToken(appCheckToken.trim());
+    return { ok: true, enforced: true };
+  } catch (err) {
+    logSecurityEvent({
+      type: "app_check_invalid",
+      severity: "warn",
+      ip: getClientIp(req),
+      route: req.url || null,
+      detail: { message: err?.message || "invalid" },
+    });
+    return { ok: false, enforced: true };
   }
 }
 
@@ -194,6 +243,12 @@ async function requireAdmin(req, res) {
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
   const decoded = await verifyIdToken(token);
   if (!decoded || !decoded.uid) {
+    logSecurityEvent({
+      type: "admin_unauthenticated",
+      severity: "warn",
+      ip: getClientIp(req),
+      route: req.url || "/api/admin",
+    });
     res.status(401).json({ error: "Not authenticated." });
     return null;
   }
@@ -213,6 +268,14 @@ async function requireAdmin(req, res) {
     }
   }
   if (!claimAdmin && !allowlisted) {
+    logSecurityEvent({
+      type: "admin_forbidden",
+      severity: "high",
+      uid: decoded.uid,
+      ip: getClientIp(req),
+      route: req.url || "/api/admin",
+      persist: true,
+    });
     res.status(403).json({ error: "Forbidden. Admin access required." });
     return null;
   }
@@ -222,13 +285,35 @@ async function requireAdmin(req, res) {
 /**
  * Gate for scheduled Vercel crons (Path-based). Verifies the
  * `x-vercel-cron` header Vercel injects AND an optional shared secret
- * (CRON_SECRET). Returns true when authenticated.
+ * (CRON_SECRET) using constant-time comparison.
  */
 function requireCron(req, res) {
-  const viaVercel = req.headers["x-vercel-cron"] === "1";
   const secret = process.env.CRON_SECRET;
-  const viaSecret = secret && req.headers["x-cron-secret"] === secret;
-  if (!viaVercel && !viaSecret) {
+  if (secret) {
+    const authHeader = req.headers.authorization || "";
+    const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    const headerSecret = String(req.headers["x-cron-secret"] || "");
+    if (!timingSafeEqualStr(bearer, secret) && !timingSafeEqualStr(headerSecret, secret)) {
+      logSecurityEvent({
+        type: "cron_unauthorized",
+        severity: "high",
+        ip: getClientIp(req),
+        route: req.url || "/api/cron",
+        persist: true,
+      });
+      res.status(403).json({ error: "Forbidden." });
+      return false;
+    }
+    return true;
+  }
+  const viaVercel = process.env.VERCEL === "1" && req.headers["x-vercel-cron"] === "1";
+  if (!viaVercel) {
+    logSecurityEvent({
+      type: "cron_unauthorized",
+      severity: "warn",
+      ip: getClientIp(req),
+      route: req.url || "/api/cron",
+    });
     res.status(403).json({ error: "Forbidden." });
     return false;
   }
@@ -597,10 +682,77 @@ async function checkAndIncrementSkillMentor(uid, decoded) {
   };
 }
 
+/**
+ * General per-user daily AI action quota for endpoints like generate-plan,
+ * replan, and study-session (prevents authenticated API budget exhaustion).
+ */
+async function checkAndIncrementAiAction(uid, decoded, { freeLimit = 25, proLimit = 250 } = {}) {
+  const entitlement = await getVerifiedEntitlement(uid, decoded);
+  const plan = entitlement.plan === "pro" ? "pro" : "free";
+  const limit = plan === "pro" ? proLimit : freeLimit + (entitlement.bonusChats || 0);
+
+  const db = firestore();
+  const usageRef = db.doc(`usage/${uid}`);
+  const today = serverTodayStr();
+
+  let previousUsed = 0;
+  let allowed = true;
+
+  await db.runTransaction(async (tx) => {
+    const usageSnap = await tx.get(usageRef);
+    let usage = usageSnap.exists ? usageSnap.data() : {};
+    if (!usage || usage.date !== today) {
+      usage = {
+        date: today,
+        dailyChatCount: 0,
+        dailyAnalysisCount: 0,
+        plannerUsageMinutes: 0,
+        dailySkillMentorCount: 0,
+      };
+    }
+    previousUsed = Number(usage.dailyAnalysisCount) || 0;
+    if (previousUsed >= limit) {
+      allowed = false;
+      return;
+    }
+    tx.set(
+      usageRef,
+      {
+        date: today,
+        dailyChatCount: Number(usage.dailyChatCount) || 0,
+        dailyAnalysisCount: previousUsed + 1,
+        plannerUsageMinutes: Number(usage.plannerUsageMinutes) || 0,
+        dailySkillMentorCount: Number(usage.dailySkillMentorCount) || 0,
+      },
+      { merge: false }
+    );
+  });
+
+  if (!allowed) {
+    logSecurityEvent({
+      type: "ai_quota_exhausted",
+      severity: "warn",
+      uid,
+      detail: { plan, used: previousUsed, limit },
+    });
+    return {
+      allowed: false,
+      status: 429,
+      plan,
+      used: previousUsed,
+      limit,
+      error: `Daily AI generation limit reached (${limit}). Please try again tomorrow.`,
+    };
+  }
+
+  return { allowed: true, plan, used: previousUsed + 1, limit };
+}
+
 module.exports = {
   adminSdk,
   firestore,
   verifyIdToken,
+  verifyAppCheckToken,
   isRevocationError,
   requireAdmin,
   requireCron,
@@ -611,6 +763,7 @@ module.exports = {
   checkAndIncrementChat,
   getSkillMentorQuota,
   checkAndIncrementSkillMentor,
+  checkAndIncrementAiAction,
   getVerifiedEntitlement,
   resolveEntitlement,
   entitlementDataIsPro,

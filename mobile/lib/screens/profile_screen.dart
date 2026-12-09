@@ -76,7 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() {
         _learningProfile = learnDoc;
-        _isPro = entDoc != null && entDoc['plan'] == 'pro' && entDoc['status'] != 'revoked';
+        _isPro = FirestoreService.isProEntitlement(entDoc);
         _chatCount = chats.length;
         _conceptCount = mastery.length;
         _streak = (progDoc?['currentStreak'] is num)

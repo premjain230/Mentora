@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
 type GoalChoice = "code" | "data-ai" | "design" | "growth";
@@ -78,6 +78,15 @@ export function SkillDiagnosticModal({
 }) {
   const [goal, setGoal] = useState<GoalChoice | null>(null);
   const [level, setLevel] = useState<LevelChoice | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 

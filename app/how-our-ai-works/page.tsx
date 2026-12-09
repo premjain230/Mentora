@@ -3,6 +3,7 @@ import Link from "next/link";
 import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "@/lib/seo";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
+import { CrossOriginLink } from "@/components/CrossOriginLink";
 
 export const metadata = constructMetadata({
   title: "How Our AI Works: Global Socratic Architecture & Resilient Multi-Model Failover",
@@ -182,12 +183,12 @@ export default function HowOurAiWorksPage() {
                 Explore subjects across 15 countries with zero lock-in.
               </p>
               <div className="seo-cta-buttons">
-                <Link href="/learning-hub" className="btn btn-primary btn-lg">
+                <CrossOriginLink product="study" path="/learning-hub" className="btn btn-primary btn-lg">
                   Explore Learning Hub
-                </Link>
-                <Link href="/for-parents" className="btn btn-secondary btn-lg">
+                </CrossOriginLink>
+                <CrossOriginLink product="study" path="/for-parents" className="btn btn-secondary btn-lg">
                   Parent Information
-                </Link>
+                </CrossOriginLink>
               </div>
             </div>
           </div>

@@ -162,7 +162,17 @@ export function mount(root, ctx) {
   void app.rail.refresh();
 
   const resumeId = readResumeId();
-  if (resumeId && user) void app.resumeSession(resumeId);
+  if (resumeId && user) {
+    void app.resumeSession(resumeId);
+  } else {
+    try {
+      const topicParam = new URLSearchParams(window.location.search).get("topic");
+      if (topicParam && els.input) {
+        els.input.value = `Help me review and master ${topicParam.trim()}: `;
+        app.composer.autoGrow();
+      }
+    } catch (_) {}
+  }
 
   const voiceUI = new VoiceUI({
     getAuthHeaders: async () => {

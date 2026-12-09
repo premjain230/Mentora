@@ -6,7 +6,7 @@ import { PublicFooter } from "../../components/PublicFooter";
 import { LegalLayout, TocItem } from "../../components/legal/LegalLayout";
 
 export const metadata = constructMetadata({
-  title: "Terms of Use | Learning Allied",
+  title: "Terms of Use",
   description:
     "Read the Learning Allied Terms of Use. Review platform rules, account eligibility, AI tutoring guidelines, and dispute resolution under Indian law.",
   path: "/terms-of-use",

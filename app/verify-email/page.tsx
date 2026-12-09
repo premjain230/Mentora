@@ -20,11 +20,11 @@ export default function VerifyEmailPage() {
       if (!auth) return;
       unsubscribe = onAuthStateChanged(auth, (user) => {
         if (!user) {
-          router.push("/login");
+          router.replace("/login");
         } else {
           setEmail(user.email || "");
           if (user.emailVerified) {
-            router.push("/home");
+            router.replace("/home");
           }
         }
       });
@@ -61,7 +61,8 @@ export default function VerifyEmailPage() {
       if (auth?.currentUser) {
         await auth.currentUser.reload();
         if (auth.currentUser.emailVerified) {
-          router.push("/home");
+          await auth.currentUser.getIdToken(true).catch(() => {});
+          router.replace("/home");
         } else {
           setErrorMsg("Your email is not verified yet. Please click the link in your email and try again.");
         }
@@ -77,7 +78,7 @@ export default function VerifyEmailPage() {
   const handleSignOut = async () => {
     const { auth } = await initFirebase();
     if (auth) await signOut(auth);
-    router.push("/login");
+    router.replace("/login");
   };
 
   return (

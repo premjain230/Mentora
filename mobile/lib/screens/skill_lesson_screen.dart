@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -35,6 +36,8 @@ class _SkillLessonScreenState extends State<SkillLessonScreen> {
   bool _askingMentor = false;
   String _mentorReply = '';
   String? _statusMsg;
+  bool _statusIsError = false;
+  StreamSubscription<String>? _mentorSub;
 
   @override
   void initState() {
@@ -44,6 +47,7 @@ class _SkillLessonScreenState extends State<SkillLessonScreen> {
 
   @override
   void dispose() {
+    _mentorSub?.cancel();
     _questionCtrl.dispose();
     super.dispose();
   }
@@ -60,6 +64,7 @@ class _SkillLessonScreenState extends State<SkillLessonScreen> {
     setState(() {
       _savingProgress = true;
       _statusMsg = null;
+      _statusIsError = false;
     });
     try {
       final svc = SkillsService(ApiClient(context.read<AuthService>()));
@@ -72,12 +77,14 @@ class _SkillLessonScreenState extends State<SkillLessonScreen> {
       setState(() {
         _completed = true;
         _savingProgress = false;
+        _statusIsError = false;
         _statusMsg = 'Step recorded in your learning progress.';
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _savingProgress = false;
+        _statusIsError = true;
         _statusMsg = e.toString();
       });
     }
@@ -86,38 +93,61 @@ class _SkillLessonScreenState extends State<SkillLessonScreen> {
   Future<void> _askMentor(String promptText) async {
     final q = promptText.trim();
     if (q.isEmpty) return;
+    final auth = context.read<AuthService>();
+    await _mentorSub?.cancel();
+    if (!mounted) return;
     setState(() {
       _askingMentor = true;
       _mentorReply = '';
     });
-    try {
-      final svc = SkillsService(ApiClient(context.read<AuthService>()));
-      final title = _readableLessonTitle(widget.lessonId);
-      await for (final chunk in svc.streamMentorHint(
-        categoryId: widget.category.id,
-        pathId: widget.path.id,
-        lessonId: widget.lessonId,
-        lessonTitle: title,
-        learningGoal: 'Practice step ${widget.stepNumber} in ${widget.path.title}',
-        runtimeType: widget.path.runtimeKind,
-        message: q,
-      )) {
+    final svc = SkillsService(ApiClient(auth));
+    final title = _readableLessonTitle(widget.lessonId);
+    final stream = svc.streamMentorHint(
+      categoryId: widget.category.id,
+      pathId: widget.path.id,
+      lessonId: widget.lessonId,
+      lessonTitle: title,
+      learningGoal: 'Practice step ${widget.stepNumber} in ${widget.path.title}',
+      runtimeType: widget.path.runtimeKind,
+      message: q,
+    );
+    _mentorSub = stream.listen(
+      (chunk) {
         if (!mounted) return;
-        setState(() => _mentorReply += chunk);
-      }
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _mentorReply = 'Mentor unavailable right now: $e');
-    } finally {
-      if (mounted) setState(() => _askingMentor = false);
-    }
+        setState(() {
+          if (chunk == '\x00RESET\x00') {
+            _mentorReply = '';
+          } else {
+            _mentorReply += chunk;
+          }
+        });
+      },
+      onError: (e) {
+        if (!mounted) return;
+        setState(() {
+          _askingMentor = false;
+          _mentorReply = 'Mentor unavailable right now: $e';
+        });
+      },
+      onDone: () {
+        if (mounted) setState(() => _askingMentor = false);
+      },
+      cancelOnError: true,
+    );
   }
 
   Future<void> _openWebLab() async {
     final uri = Uri.parse(
       'https://www.learningallied.world/skills/${widget.category.slug}/${widget.path.slug}',
     );
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && mounted) {
+        LAToast.show(context, 'Unable to open browser link', isError: true);
+      }
+    } catch (e) {
+      if (mounted) LAToast.show(context, 'Unable to open link: $e', isError: true);
+    }
   }
 
   @override
@@ -176,7 +206,13 @@ class _SkillLessonScreenState extends State<SkillLessonScreen> {
                 ),
                 if (_statusMsg != null) ...[
                   const SizedBox(height: 10),
-                  Text(_statusMsg!, style: TextStyle(fontSize: LATokens.fsXs, color: c.green)),
+                  Text(
+                    _statusMsg!,
+                    style: TextStyle(
+                      fontSize: LATokens.fsXs,
+                      color: _statusIsError ? c.red : c.green,
+                    ),
+                  ),
                 ],
               ],
             ),

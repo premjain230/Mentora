@@ -1,11 +1,12 @@
 import React from "react";
-import Link from "next/link";
 import { constructMetadata } from "@/lib/seo";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
+import { CrossOriginLink } from "@/components/CrossOriginLink";
+import { BlogArticlesExplorer } from "@/components/blog/BlogArticlesExplorer";
 
 export const metadata = constructMetadata({
-  title: "Educational Resources, Study Guides & Learning Science | Learning Allied",
+  title: "Educational Resources, Study Guides & Learning Science",
   description:
     "Evidence-based study guides, exam preparation blueprints, and cognitive learning techniques for JEE, NEET, CBSE, and Maharashtra State Board students.",
   path: "/blog",
@@ -51,7 +52,6 @@ const CATEGORIES = [
   "Study Techniques",
   "AI in Education",
   "Exam Preparation",
-  "Learning Science",
 ];
 
 export default function BlogHubPage() {
@@ -73,49 +73,7 @@ export default function BlogHubPage() {
           </div>
         </section>
 
-        {/* Categories Bar */}
-        <section className="blog-cats-section">
-          <div className="wrap">
-            <div className="blog-cats-bar">
-              {CATEGORIES.map((cat, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={`blog-cat-btn ${i === 0 ? "active" : ""}`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Articles Grid */}
-        <section className="ui-section">
-          <div className="wrap">
-            <div className="blog-articles-grid">
-              {ARTICLES.map((art) => (
-                <article key={art.slug} className="blog-card">
-                  <div className="blog-card-meta">
-                    <span className="blog-card-cat">{art.category}</span>
-                    <span className="blog-card-dot" aria-hidden="true">·</span>
-                    <span className="blog-card-time">{art.readTime}</span>
-                  </div>
-                  <h2 className="blog-card-title">
-                    <Link href={`/blog/${art.slug}`}>{art.title}</Link>
-                  </h2>
-                  <p className="blog-card-desc">{art.desc}</p>
-                  <div className="blog-card-footer">
-                    <span className="blog-card-date">{art.date}</span>
-                    <Link href={`/blog/${art.slug}`} className="blog-card-link">
-                      Read Guide &rarr;
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        <BlogArticlesExplorer articles={ARTICLES} categories={CATEGORIES} />
 
         {/* Dedicated Landing Pages Callout */}
         <section className="ui-section editorial-divider">
@@ -129,26 +87,26 @@ export default function BlogHubPage() {
                   Specialized Exam Preparation Hubs
                 </h2>
                 <div className="blog-hubs-grid">
-                  <Link href="/jee-preparation" className="blog-hub-card">
+                  <CrossOriginLink product="study" path="/jee-preparation" className="blog-hub-card">
                     <h3>JEE Main &amp; Advanced</h3>
                     <p>Physics, Chemistry, and Math chapter-wise practice and AI tutoring.</p>
                     <span className="blog-hub-arrow">Open JEE Hub &rarr;</span>
-                  </Link>
-                  <Link href="/neet-preparation" className="blog-hub-card">
+                  </CrossOriginLink>
+                  <CrossOriginLink product="study" path="/neet-preparation" className="blog-hub-card">
                     <h3>NEET UG Medical</h3>
                     <p>NCERT Biology line-by-line active recall and physics numerical drills.</p>
                     <span className="blog-hub-arrow">Open NEET Hub &rarr;</span>
-                  </Link>
-                  <Link href="/cbse-board" className="blog-hub-card">
+                  </CrossOriginLink>
+                  <CrossOriginLink product="study" path="/cbse-board" className="blog-hub-card">
                     <h3>CBSE Class 9–12</h3>
                     <p>NCERT-aligned practice, derivations, and board marking schemes.</p>
                     <span className="blog-hub-arrow">Open CBSE Hub &rarr;</span>
-                  </Link>
-                  <Link href="/maharashtra-board" className="blog-hub-card">
+                  </CrossOriginLink>
+                  <CrossOriginLink product="study" path="/maharashtra-board" className="blog-hub-card">
                     <h3>Maharashtra State Board</h3>
                     <p>Balbharati textbook aligned practice for SSC and HSC Science.</p>
                     <span className="blog-hub-arrow">Open State Board Hub &rarr;</span>
-                  </Link>
+                  </CrossOriginLink>
                 </div>
               </div>
             </div>

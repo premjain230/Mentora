@@ -9,7 +9,6 @@ import { FeedbackModal } from "./feedback/FeedbackModal";
 import { CommandPalette } from "./CommandPalette";
 
 function ShellInner({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -40,19 +39,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  if (!mounted) {
-    return (
-      <div className="shell">
-        <div id="sidebarMount">
-          <AppSidebar />
-        </div>
-        <main className="main" style={{ opacity: 0 }}>
-          {children}
-        </main>
-      </div>
-    );
-  }
-
   return (
     <div className="shell">
       <div id="sidebarMount">
@@ -61,9 +47,13 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       <main className="main">
         {children}
       </main>
-      <UpgradeModal />
-      <FeedbackModal />
-      <CommandPalette />
+      {mounted && (
+        <>
+          <UpgradeModal />
+          <FeedbackModal />
+          <CommandPalette />
+        </>
+      )}
     </div>
   );
 }

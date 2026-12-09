@@ -1,7 +1,7 @@
 "use client";
 
 import "@/lib/dom-guard";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthContext";
 import { initFirebase } from "@/lib/firebase";
@@ -64,6 +64,8 @@ export function VanillaPage({
   children: React.ReactNode;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const [mountError, setMountError] = useState<string | null>(null);
+  const [mountAttempt, setMountAttempt] = useState(0);
   const router = useRouter();
   const { user, userData, isPro, signOut, refreshUserData } = useAuth();
   const userRef = useRef(user);
@@ -122,8 +124,12 @@ export function VanillaPage({
 
       const result = mod.mount(hostRef.current, ctx);
       cleanup = typeof result === "function" ? result : undefined;
+      setMountError(null);
     })().catch((err) => {
       console.error(`[vanilla:${page}] mount failed`, err);
+      if (!disposed) {
+        setMountError("Could not initialize this page. Please retry.");
+      }
     });
 
     return () => {
@@ -136,7 +142,7 @@ export function VanillaPage({
       cleanup = undefined;
       authRef.current = null;
     };
-  }, [page, router]);
+  }, [page, router, mountAttempt]);
 
   return (
     <div
@@ -144,6 +150,36 @@ export function VanillaPage({
       className={fill ? "vanilla-page vanilla-page--fill" : "vanilla-page"}
       data-vanilla-page={page}
     >
+      {mountError && (
+        <div
+          role="alert"
+          style={{
+            margin: "12px 16px",
+            padding: "12px 16px",
+            borderRadius: "10px",
+            border: "1px solid rgba(239,68,68,0.35)",
+            background: "rgba(239,68,68,0.1)",
+            color: "var(--text-primary)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            fontSize: "13px",
+          }}
+        >
+          <span>{mountError}</span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              setMountError(null);
+              setMountAttempt((n) => n + 1);
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
       {children}
     </div>
   );

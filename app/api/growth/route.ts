@@ -12,6 +12,18 @@ export async function POST(req: NextRequest) {
   return runNodeHandler(handler, req);
 }
 
+export async function PUT(req: NextRequest) {
+  return runNodeHandler(handler, req);
+}
+
+export async function PATCH(req: NextRequest) {
+  return runNodeHandler(handler, req);
+}
+
+export async function DELETE(req: NextRequest) {
+  return runNodeHandler(handler, req);
+}
+
 export async function OPTIONS(req: NextRequest) {
   return runNodeHandler(handler, req);
 }

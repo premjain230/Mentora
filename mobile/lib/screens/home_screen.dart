@@ -60,7 +60,16 @@ class _HomeScreenState extends State<HomeScreen> {
         fs.listDocs('users/$uid/mastery', pageSize: 50).catchError((_) => <Map<String, dynamic>>[]),
         fs.listDocs('users/$uid/studySessions', pageSize: 50).catchError((_) => <Map<String, dynamic>>[]),
         fs.getDoc('users/$uid/learning/learningHub').catchError((_) => null),
-        fs.listDocs('users/$uid/quizAttempts', pageSize: 10).catchError((_) => <Map<String, dynamic>>[]),
+        fs
+            .queryCollection(
+              parentPath: 'users/$uid',
+              collectionId: 'quizAttempts',
+              orderByField: 'completedAt',
+              descending: true,
+              limit: 10,
+            )
+            .catchError((_) => fs.listDocs('users/$uid/quizAttempts', pageSize: 10))
+            .catchError((_) => <Map<String, dynamic>>[]),
         svc.fetchRecommendations().catchError((_) => <String, dynamic>{}),
       ]);
 
@@ -93,7 +102,6 @@ class _HomeScreenState extends State<HomeScreen> {
       final recsRaw = (recJson['recommendations'] as List<dynamic>?) ?? [];
       final filteredRecs = recsRaw
           .map((e) => Map<String, dynamic>.from(e as Map))
-          .where((r) => r['action'] != 'review')
           .toList();
 
       if (!mounted) return;
@@ -415,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 physics: const NeverScrollableScrollPhysics(),
                                 mainAxisSpacing: LATokens.space2,
                                 crossAxisSpacing: LATokens.space2,
-                                childAspectRatio: 1.38,
+                                childAspectRatio: MediaQuery.textScalerOf(context).scale(1.0) > 1.15 ? 1.12 : 1.38,
                                 children: [
                                   _actionTile(
                                     c,

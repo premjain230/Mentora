@@ -181,9 +181,11 @@ export function buildSandboxedWebSrcdoc(
 
   const cspMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https: blob:; font-src data: https:;">`;
 
-  // Inject CSP + bridge right after <head> if present, otherwise prepend
+  // Inject CSP + bridge right after <head>, or after <!DOCTYPE ...>/<html>, otherwise prepend
   if (/<head[^>]*>/i.test(html)) {
     html = html.replace(/<head([^>]*)>/i, `<head$1>\n${cspMeta}\n${bridgeScript}`);
+  } else if (/^\s*<!doctype[^>]*>/i.test(html)) {
+    html = html.replace(/^(\s*<!doctype[^>]*>)/i, `$1\n<head>${cspMeta}\n${bridgeScript}</head>`);
   } else {
     html = `${cspMeta}\n${bridgeScript}\n${html}`;
   }

@@ -186,7 +186,9 @@ class SkillsService {
     ],
     paths: [
       SkillPathItem(id: 'web-development', slug: 'web-development', categoryId: 'programming', title: 'Web Development Foundations: HTML, CSS & JS', level: 'Beginner', estimatedHours: 8, runtimeKind: 'web', lessonIds: ['web-html-structure', 'web-links-lists', 'web-forms-accessibility', 'web-box-model', 'web-flexbox-layout', 'web-responsive-grid', 'web-js-dom', 'web-js-events', 'web-capstone-tracker']),
+      SkillPathItem(id: 'javascript-algorithms', slug: 'javascript-algorithms', categoryId: 'programming', title: 'JavaScript Problem Solving & Data Logic', level: 'Beginner to Intermediate', estimatedHours: 6, runtimeKind: 'javascript', lessonIds: ['js-functions-scope', 'js-arrays-map-filter', 'js-objects-destructuring', 'js-defensive-edge-cases', 'js-reduce-summaries', 'js-capstone-task-engine']),
       SkillPathItem(id: 'python', slug: 'python', categoryId: 'programming', title: 'Python Programming Fundamentals', level: 'Beginner', estimatedHours: 8, runtimeKind: 'python', lessonIds: ['py-variables-types', 'py-strings-formatting', 'py-conditions', 'py-for-loops', 'py-while-loops', 'py-functions', 'py-lists', 'py-dictionaries', 'py-capstone-analyzer']),
+      SkillPathItem(id: 'sql-foundations', slug: 'sql-foundations', categoryId: 'data-science', title: 'SQL & Relational Data Querying', level: 'Beginner to Intermediate', estimatedHours: 5, runtimeKind: 'sql', lessonIds: ['sql-select-where', 'sql-order-limit', 'sql-groupby-aggregates', 'sql-inner-joins', 'sql-capstone-revenue-tier']),
       SkillPathItem(id: 'ai-ml-engineering', slug: 'ai-ml-engineering', categoryId: 'artificial-intelligence', title: 'Friendly Intro to How AI Works', level: 'Beginner', estimatedHours: 1, runtimeKind: 'python', lessonIds: ['ai-tokens', 'ai-cosine', 'ai-regression', 'ai-rag']),
       SkillPathItem(id: 'data-analytics-python', slug: 'data-analytics-python', categoryId: 'data-science', title: 'Everyday Data Science & Analytics', level: 'Beginner', estimatedHours: 1, runtimeKind: 'python', lessonIds: ['ds-csv-clean', 'ds-groupby', 'ds-joins', 'ds-outliers']),
       SkillPathItem(id: 'defensive-cybersecurity', slug: 'defensive-cybersecurity', categoryId: 'cybersecurity', title: 'Friendly Web Safety & Defense Basics', level: 'Beginner', estimatedHours: 1, runtimeKind: 'web', lessonIds: ['sec-xss-escape', 'sec-safe-url', 'sec-password-policy', 'sec-log-triage']),
@@ -313,6 +315,14 @@ class SkillsService {
         'projectManifest': const [],
       },
     })) {
+      if (ev['error'] != null) {
+        final err = ev['error'];
+        final msg = err is Map ? (err['message'] ?? err.toString()).toString() : err.toString();
+        throw ApiException(502, msg);
+      }
+      if (ev['provider_switch'] == true || ev['reset'] == true) {
+        yield '\x00RESET\x00';
+      }
       final choices = ev['choices'];
       if (choices is List && choices.isNotEmpty) {
         final delta = choices[0]['delta'];

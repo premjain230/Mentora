@@ -3,6 +3,7 @@ import Link from "next/link";
 import { constructStudyMetadata, STUDY_SITE_URL, SHARED_JSONLD_GRAPH, STUDY_JSONLD_GRAPH } from "@/lib/seo";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
+import { CrossOriginLink } from "@/components/CrossOriginLink";
 
 export const metadata = constructStudyMetadata({
   title: "For Parents: Safe, Supervised, and Socratic Learning AI",
@@ -81,9 +82,9 @@ export default function ForParentsPage() {
                 <Link href="/child-privacy" className="btn btn-secondary">
                   Read Child Privacy Policy
                 </Link>
-                <Link href="/how-our-ai-works" className="btn btn-primary">
+                <CrossOriginLink product="main" path="/how-our-ai-works" className="btn btn-primary">
                   How Our AI Works
-                </Link>
+                </CrossOriginLink>
               </div>
             </div>
           </div>
@@ -166,9 +167,9 @@ export default function ForParentsPage() {
                 Free to start. No credit card required during Early Access.
               </p>
               <div className="seo-cta-buttons">
-                <Link href="/signup" className="btn btn-primary btn-lg">
+                <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                   Get Started Free
-                </Link>
+                </CrossOriginLink>
                 <Link href="/child-privacy" className="btn btn-secondary btn-lg">
                   Review Privacy Standards
                 </Link>

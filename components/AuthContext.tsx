@@ -160,9 +160,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isPro = resolveIsPro({ claims, entitlement, userData });
   const isAdmin =
     claims?.admin === true ||
-    claims?.role === "admin" ||
-    (user?.emailVerified === true &&
-      user?.email?.toLowerCase() === "premjains106@gmail.com");
+    claims?.role === "admin";
 
   return (
     <AuthContext.Provider

@@ -458,7 +458,7 @@ async function writeCachedPlan(conceptId, plan) {
  *     does not spend the whole budget thinking out loud
  *   - a wall-clock deadline: once it passes, stop trying and answer cleanly
  */
-const FALLBACK_MODELS = ["llama-3.1-8b-instant", "qwen/qwen3.6-27b"];
+const FALLBACK_MODELS = ["llama-3.1-8b-instant", "qwen/qwen3-32b"];
 const CALL_BUDGET_MS = 22000;
 
 function overBudget(startedAt) {
@@ -466,11 +466,18 @@ function overBudget(startedAt) {
 }
 
 async function askJson(messages, { temperature, maxTokens }, startedAt = Date.now()) {
-  const primary = process.env.GROQ_MODEL || undefined;
-  const candidates = [...new Set([primary, ...FALLBACK_MODELS].filter(Boolean))];
-  let lastErr = null;
+  const attempts = [];
+  if (aiComplete) {
+    attempts.push({ provider: "auto", model: undefined });
+  }
+  const groqPrimary = process.env.GROQ_MODEL || undefined;
+  const groqCandidates = [...new Set([groqPrimary, ...FALLBACK_MODELS].filter(Boolean))];
+  for (const model of groqCandidates) {
+    attempts.push({ provider: "groq", model });
+  }
 
-  for (const model of candidates) {
+  let lastErr = null;
+  for (const { provider, model } of attempts) {
     const remaining = CALL_BUDGET_MS - (Date.now() - startedAt);
     if (remaining <= 500) {
       console.warn(`[learn-hub] ${CALL_BUDGET_MS}ms budget spent; stopping model attempts.`);
@@ -479,6 +486,7 @@ async function askJson(messages, { temperature, maxTokens }, startedAt = Date.no
     try {
       const runner = aiComplete || groqComplete;
       const raw = await runner({
+        provider,
         messages,
         json: true,
         temperature,
@@ -486,9 +494,6 @@ async function askJson(messages, { temperature, maxTokens }, startedAt = Date.no
         model,
         // gpt-oss models support this; harmless for models that ignore it.
         extra: { reasoning_effort: "low" },
-        // Cancel the request when the deadline passes. Without this the budget is
-        // only checked BETWEEN calls, so one slow provider plus the retry could
-        // still run past the platform limit and be killed (the 502 we saw).
         signal: AbortSignal.timeout(remaining),
       });
       return parseJson(raw);
@@ -501,10 +506,9 @@ async function askJson(messages, { temperature, maxTokens }, startedAt = Date.no
       }
       const modelGone = /does not exist|do not have access|decommissioned|deprecat|404/i.test(msg);
       if (modelGone) {
-        console.warn(`[learn-hub] model ${model} unavailable; trying one fallback.`);
+        console.warn(`[learn-hub] model ${model || "default"} unavailable; trying fallback.`);
         continue;
       }
-      // Any other provider error — try the fallback model if budget allows.
       continue;
     }
   }
@@ -564,7 +568,7 @@ async function handler(req, res) {
   try {
     // Checked here, after validation, so a malformed request never reveals
     // anything about the server's configuration.
-    if (!process.env.GROQ_API_KEY) {
+    if (!process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY) {
       return res.status(500).json({ error: "AI provider is not configured." });
     }
 

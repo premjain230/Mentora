@@ -5,7 +5,7 @@ import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
 
 export const metadata = constructMetadata({
-  title: "About Learning Allied | Founded by Prem Jain",
+  title: "About — Founded by Prem Jain",
   description:
     "Learn about Learning Allied, an AI study partner founded by Prem Jain to help students understand concepts, practise effectively and learn independently.",
   path: "/about",

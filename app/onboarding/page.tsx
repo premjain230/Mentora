@@ -29,6 +29,7 @@ export default function OnboardingPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [step, setStep] = useState(0);
   const [uid, setUid] = useState<string | null>(null);
 
@@ -49,6 +50,29 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
+
+    // Detect stored or browser country before Firestore profile load
+    try {
+      const storedCountry = localStorage.getItem("learning_allied_country")?.toUpperCase();
+      const langRegion =
+        typeof navigator !== "undefined" && navigator.language.includes("-")
+          ? navigator.language.split("-")[1]?.toUpperCase()
+          : undefined;
+      const candidate = storedCountry || langRegion;
+      if (candidate && COUNTRY_OPTIONS.some((c) => c.code === candidate)) {
+        const tracks = getTracksForCountry(candidate);
+        const firstTrack = tracks[0]?.id || "";
+        if (firstTrack) {
+          setCountry(candidate);
+          setTrackId(firstTrack);
+          const grades = getGradesForTrack(firstTrack);
+          setGrade(grades[grades.length - 1]?.id || grades[0]?.id || "");
+          const subs = getSubjectsForTrack(firstTrack);
+          if (subs.length) setPrioritySubjects(subs.slice(0, 3));
+        }
+      }
+    } catch {}
+
     initFirebase().then(({ auth, db }) => {
       if (!auth) {
         setLoading(false);
@@ -56,7 +80,7 @@ export default function OnboardingPage() {
       }
       unsubscribe = onAuthStateChanged(auth, async (user) => {
         if (!user) {
-          router.push("/login");
+          router.replace("/login");
           return;
         }
         setUid(user.uid);
@@ -114,10 +138,19 @@ export default function OnboardingPage() {
   };
 
   const toggleSubject = (sub: string) => {
+    setErrorMsg("");
+    const minSubjects = availableSubjects.length >= 2 ? 2 : 1;
     if (prioritySubjects.includes(sub)) {
-      if (prioritySubjects.length === 1) return; // Keep at least one subject
+      if (prioritySubjects.length <= minSubjects) {
+        setErrorMsg(`Please keep at least ${minSubjects} subject${minSubjects > 1 ? "s" : ""} selected.`);
+        return;
+      }
       setPrioritySubjects(prioritySubjects.filter((s) => s !== sub));
     } else {
+      if (prioritySubjects.length >= 5) {
+        setErrorMsg("You can select up to 5 priority subjects.");
+        return;
+      }
       setPrioritySubjects([...prioritySubjects, sub]);
     }
   };
@@ -125,9 +158,12 @@ export default function OnboardingPage() {
   const handleComplete = async () => {
     if (!uid || submitting) return;
     setSubmitting(true);
+    setErrorMsg("");
     try {
       const { auth, db } = await initFirebase();
-      if (!db) return;
+      if (!db) {
+        throw new Error("Database connection unavailable. Please refresh and try again.");
+      }
       const currentUser = auth?.currentUser;
 
       const trackInfo = availableTracks.find((t) => t.id === trackId) || availableTracks[0];
@@ -206,6 +242,7 @@ export default function OnboardingPage() {
       }
     } catch (err) {
       console.error("Onboarding completion error:", err);
+      setErrorMsg("Could not save your preferences. Please check your connection and try again.");
       setSubmitting(false);
     }
   };
@@ -295,6 +332,12 @@ export default function OnboardingPage() {
               <p className="step-desc">
                 Select your country and educational curriculum. Learning Allied dynamically adapts concepts, terminologies, and exam patterns.
               </p>
+
+              {errorMsg && (
+                <div role="alert" style={{ marginBottom: "12px", padding: "10px 12px", borderRadius: "8px", background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.35)", color: "#f87171", fontSize: "13px" }}>
+                  {errorMsg}
+                </div>
+              )}
 
               {/* Country Selection Dropdown */}
               <div className="field-group">

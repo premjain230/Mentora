@@ -1,5 +1,6 @@
 import React from "react";
 import { Metadata } from "next";
+import { AuthProvider } from "../../components/AuthContext";
 import { AdminDashboardClient } from "./AdminDashboardClient";
 
 export const metadata: Metadata = {
@@ -14,5 +15,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  return <AdminDashboardClient />;
+  return (
+    <AuthProvider>
+      <AdminDashboardClient />
+    </AuthProvider>
+  );
 }

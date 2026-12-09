@@ -103,7 +103,16 @@ class _BattleScreenState extends State<BattleScreen> {
         _lastCorrect = res['correct'] == true;
         _explanation = (res['explanation'] ?? '').toString();
         final ans = res['answer'];
-        _correctAnswerIdx = ans is num ? ans.toInt() : int.tryParse('$ans');
+        if (ans is num) {
+          _correctAnswerIdx = ans.toInt();
+        } else {
+          final s = (ans ?? '').toString().trim().toUpperCase();
+          if (s.length == 1 && s.codeUnitAt(0) >= 65 && s.codeUnitAt(0) <= 90) {
+            _correctAnswerIdx = s.codeUnitAt(0) - 65;
+          } else {
+            _correctAnswerIdx = int.tryParse(s);
+          }
+        }
       });
     } catch (e) {
       if (!mounted) return;
@@ -250,9 +259,9 @@ class _BattleScreenState extends State<BattleScreen> {
                                           ),
                                           const SizedBox(width: 12),
                                           Expanded(
-                                            child: Text(
-                                              opts[i].toString(),
-                                              style: TextStyle(fontSize: LATokens.fsBase, color: c.text),
+                                            child: MarkdownMathText(
+                                              text: opts[i].toString(),
+                                              baseStyle: TextStyle(fontSize: LATokens.fsBase, color: c.text),
                                             ),
                                           ),
                                         ],

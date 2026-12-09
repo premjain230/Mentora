@@ -135,7 +135,8 @@ service cloud.firestore {
           && request.resource.data.title is string
           && request.resource.data.title.size() <= 200;
 
-        allow update: if isOwner(userId);
+        allow update: if isOwner(userId)
+          && (!('title' in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() <= 200));
 
         allow delete: if isOwner(userId);
 
@@ -179,7 +180,7 @@ service cloud.firestore {
           && request.resource.data.maxScore > 0
           && request.resource.data.takenAt != null;
 
-        allow update: if isOwner(userId);
+        allow update: if false;
 
         allow delete: if isOwner(userId);
       }
@@ -383,7 +384,9 @@ service cloud.firestore {
         match /findings/{findingId} {
           allow read: if isOwner(userId);
           allow create, update: if isOwner(userId)
-            && request.resource.data.uid == request.auth.uid;
+            && request.resource.data.uid == request.auth.uid
+            && (!('title' in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() <= 300))
+            && (!('keyClaim' in request.resource.data) || (request.resource.data.keyClaim is string && request.resource.data.keyClaim.size() <= 2000));
           allow delete: if isOwner(userId);
         }
 
@@ -573,9 +576,11 @@ service cloud.firestore {
           'contactEmail',
           'contactName',
           'message',
+          'parentConsent',
           'requestedAt',
           'status'
         ])
+        && (!('parentConsent' in request.resource.data) || request.resource.data.parentConsent is bool)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.requestedAt == request.time
@@ -741,22 +746,41 @@ service cloud.firestore {
       allow read: if true;
 
       allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 1
         && request.resource.data.title.size() <= 100
         && request.resource.data.category is string
+        && request.resource.data.category.size() >= 1
+        && request.resource.data.category.size() <= 100
         && request.resource.data.body is string
         && request.resource.data.body.size() >= 1
         && request.resource.data.body.size() <= 5000
         && request.resource.data.readingTime is number
+        && request.resource.data.readingTime >= 0
         && request.resource.data.reactions is number
+        && request.resource.data.reactions >= 0
         && request.resource.data.comments is number
-        && request.resource.data.bookmarks is number;
+        && request.resource.data.comments >= 0
+        && request.resource.data.bookmarks is number
+        && request.resource.data.bookmarks >= 0;
 
       allow update: if isSignedIn()
+        && request.resource.data.uid == resource.data.uid
         && request.resource.data.title == resource.data.title
         && request.resource.data.body == resource.data.body
-        && request.resource.data.category == resource.data.category;
+        && request.resource.data.category == resource.data.category
+        && request.resource.data.readingTime == resource.data.readingTime
+        && request.resource.data.reactions is number
+        && request.resource.data.reactions >= 0
+        && request.resource.data.comments is number
+        && request.resource.data.comments >= 0
+        && request.resource.data.bookmarks is number
+        && request.resource.data.bookmarks >= 0
+        && (
+          resource.data.uid == request.auth.uid
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions', 'comments', 'bookmarks'])
+        );
 
       allow delete: if false;
 
@@ -851,6 +875,10 @@ service cloud.firestore {
     }
 
     match /product_analytics/{docId} {
+      allow read, write: if false;
+    }
+
+    match /security_events/{eventId} {
       allow read, write: if false;
     }
 

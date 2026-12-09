@@ -506,6 +506,111 @@ async function main() {
         })
       );
     });
+
+    await test("SECURITY: stories enforce uid binding on create and block cross-user tampering on update", async () => {
+      // Bob cannot create a story impersonating Alice
+      await assertFails(
+        setDoc(doc(bob, "stories/s_impersonate"), {
+          uid: "alice",
+          title: "Fake Story",
+          category: "stem",
+          body: "Spoofed body",
+          readingTime: 2,
+          reactions: 0,
+          comments: 0,
+          bookmarks: 0,
+        })
+      );
+
+      // Alice can create her own story with uid == request.auth.uid
+      await assertSucceeds(
+        setDoc(doc(alice, "stories/s1"), {
+          uid: "alice",
+          title: "My Learning Journey",
+          category: "stem",
+          body: "It started with curiosity.",
+          readingTime: 3,
+          reactions: 0,
+          comments: 0,
+          bookmarks: 0,
+        })
+      );
+
+      // Bob cannot tamper with arbitrary fields on Alice's story
+      await assertFails(
+        updateDoc(doc(bob, "stories/s1"), {
+          featured: true,
+        })
+      );
+
+      // Bob cannot modify immutable fields or set negative counters
+      await assertFails(
+        updateDoc(doc(bob, "stories/s1"), {
+          readingTime: 999,
+        })
+      );
+      await assertFails(
+        updateDoc(doc(bob, "stories/s1"), {
+          reactions: -1,
+        })
+      );
+
+      // Bob can perform a counter-only update with non-negative numbers
+      await assertSucceeds(
+        updateDoc(doc(bob, "stories/s1"), {
+          reactions: 1,
+        })
+      );
+
+      // Owner Alice cannot mutate immutable fields either
+      await assertFails(
+        updateDoc(doc(alice, "stories/s1"), {
+          title: "Changed Title",
+        })
+      );
+    });
+
+    await test("SECURITY: quizAttempts deny post-creation score tampering", async () => {
+      await assertSucceeds(
+        setDoc(doc(alice, "users/alice/quizAttempts/qa1"), {
+          subject: "Physics",
+          topic: "Kinematics",
+          title: "Quiz 1",
+          totalQ: 10,
+          correct: 6,
+          incorrect: 4,
+          score: 60,
+          maxScore: 100,
+          takenAt: new Date(),
+        })
+      );
+
+      await assertFails(
+        updateDoc(doc(alice, "users/alice/quizAttempts/qa1"), {
+          correct: 10,
+          incorrect: 0,
+          score: 100,
+        })
+      );
+    });
+
+    await test("SECURITY: security_events deny all client reads and writes", async () => {
+      await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        const adminDb = ctx.firestore();
+        await setDoc(doc(adminDb, "security_events/evt1"), {
+          type: "rate_limit",
+          uid: "alice",
+        });
+      });
+
+      await assertFails(getDoc(doc(alice, "security_events/evt1")));
+      await assertFails(getDoc(doc(anon, "security_events/evt1")));
+      await assertFails(
+        setDoc(doc(alice, "security_events/evt2"), {
+          type: "tamper",
+        })
+      );
+    });
   } finally {
     await testEnv.cleanup();
   }

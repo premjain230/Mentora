@@ -1,5 +1,5 @@
 const { applyCors, rateLimit, readJsonBody, sendError } = require("./_shared");
-const { verifyIdToken } = require("./_admin");
+const { verifyIdToken, checkAndIncrementAiAction } = require("./_admin");
 const { handler: learnHub } = require("./_learn-hub");
 const { aiComplete } = require("./_ai");
 
@@ -45,16 +45,34 @@ async function studySession(req, res) {
     return res.status(401).json({ error: "Not authenticated. Please sign in and try again." });
   }
 
+  if (typeof checkAndIncrementAiAction === "function" && (process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIREBASE_SERVICE_ACCOUNT_KEY || process.env.GOOGLE_ADMIN_SA)) {
+    try {
+      const gate = await checkAndIncrementAiAction(decoded.uid, decoded);
+      if (!gate.allowed) {
+        return res.status(gate.status || 429).json({ error: gate.error });
+      }
+    } catch (err) {
+      console.error("[study-session] quota check failed:", err?.message || err);
+      return res.status(503).json({ error: "Usage service temporarily unavailable. Please retry in a moment." });
+    }
+  }
+
   try {
     const body = await readJsonBody(req);
-    const { subject, topic, durationMinutes, goal } = body;
+    const rawSubject = body?.subject;
+    const rawTopic = body?.topic;
+    const durationMinutes = body?.durationMinutes;
+    const rawGoal = body?.goal;
 
-    if (!subject || typeof subject !== "string" || !subject.trim()) {
+    if (!rawSubject || typeof rawSubject !== "string" || !rawSubject.trim()) {
       return res.status(400).json({ error: "A subject is required." });
     }
-    if (!topic || typeof topic !== "string" || !topic.trim()) {
+    if (!rawTopic || typeof rawTopic !== "string" || !rawTopic.trim()) {
       return res.status(400).json({ error: "A topic is required." });
     }
+    const subject = rawSubject.trim().slice(0, 80);
+    const topic = rawTopic.trim().slice(0, 140);
+    const goal = typeof rawGoal === "string" ? rawGoal.trim().slice(0, 300) : "";
 
     const minutes = Math.min(Math.max(parseInt(durationMinutes, 10) || 25, 5), 120);
 

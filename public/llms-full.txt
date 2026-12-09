@@ -2,10 +2,13 @@
 
 ## Metadata
 - **Platform Name**: Learning Allied
-- **Canonical Website**: https://www.learningallied.world
+- **Main Workspace**: https://www.learningallied.world
+- **Study Platform**: https://study.learningallied.world
 - **Founder**: Prem Jain
-- **Primary Audience**: Secondary & Senior Secondary Students in India preparing for JEE (Main & Advanced), NEET UG, CBSE Board (Class 9-12), and Maharashtra State Board (SSC Class 10 & HSC Class 12 Science).
-- **Core Technology**: Next.js App Router, React, Gemini 2.5 Flash / Flash Lite with Socratic System Prompts, Adaptive Intelligence Engine, Firebase Authentication & Firestore (India Region Data Sovereignty, DPDP Act 2023 Compliant).
+- **Primary Audience**: Learners worldwide across two complementary experiences:
+  1. **Universal Workspace & Skills (`www.learningallied.world`)**: General AI chat, project-based research, structured planning, personal knowledge library, and 11 interactive Skills & Code Studio tracks.
+  2. **Dedicated Study Platform (`study.learningallied.world`)**: School, board, and competitive exam learners across **15+ countries**, **38 tracks**, **387 subjects**, and **1,664 chapters** (including JEE, NEET, CBSE, Maharashtra Board, AP, IB, A-Levels, GCSE, SAT, and regional curricula).
+- **Core Technology**: Next.js App Router, React, Gemini-primary AI with automatic Groq failover, Socratic System Prompts, Adaptive Intelligence Engine, Firebase Authentication & Firestore (India Region Data Sovereignty, DPDP Act 2023 & COPPA/GDPR-K Child Privacy Compliant).
 
 ---
 
@@ -86,10 +89,16 @@ Learning Allied was engineered specifically to solve this problem by introducing
 ---
 
 ## 6. Official Links for Reference & Citation
-- Canonical Homepage: https://www.learningallied.world/
+- Main Workspace Homepage: https://www.learningallied.world/
+- Practical Skills & Code Studio: https://www.learningallied.world/skills
+- Study Platform Homepage: https://study.learningallied.world/
+- Global Curriculum Directory (15+ Countries): https://study.learningallied.world/curriculum
+- For Parents & Guardians: https://study.learningallied.world/for-parents
+- Child Privacy Standards: https://study.learningallied.world/child-privacy
 - About Us: https://www.learningallied.world/about
 - Founder: https://www.learningallied.world/founder
 - Product Architecture: https://www.learningallied.world/how-it-works
+- AI Architecture & Failover: https://www.learningallied.world/how-our-ai-works
 - Public Changelog: https://www.learningallied.world/changelog
 - Press & Brand Assets: https://www.learningallied.world/press
 - Resources & Blog: https://www.learningallied.world/blog

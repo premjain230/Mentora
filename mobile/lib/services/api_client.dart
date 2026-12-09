@@ -84,14 +84,25 @@ class ApiClient {
     Map<String, dynamic> body, {
     bool requireAuth = true,
   }) async* {
-    final headers = await _headers(requireAuth: requireAuth);
-    final req = http.Request('POST', Uri.parse('$baseUrl$path'))
-      ..headers.addAll(headers)
-      ..body = jsonEncode(body);
-
     final client = http.Client();
     try {
-      final streamed = await client.send(req).timeout(const Duration(seconds: 60));
+      Future<http.StreamedResponse> sendWith({bool forceRefresh = false}) async {
+        final headers = await _headers(
+          requireAuth: requireAuth,
+          forceRefresh: forceRefresh,
+        );
+        final req = http.Request('POST', Uri.parse('$baseUrl$path'))
+          ..headers.addAll(headers)
+          ..body = jsonEncode(body);
+        return client.send(req).timeout(const Duration(seconds: 60));
+      }
+
+      var streamed = await sendWith();
+      if (streamed.statusCode == 401 && requireAuth) {
+        await streamed.stream.drain<void>();
+        streamed = await sendWith(forceRefresh: true);
+      }
+
       if (streamed.statusCode >= 400) {
         final text = await streamed.stream.bytesToString();
         Map<String, dynamic>? j;

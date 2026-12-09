@@ -180,6 +180,7 @@ module.exports = async function skillsMentorHandler(req, res) {
               event: "provider_switch",
               from,
               provider: to,
+              reset: true,
               reason,
             })}\n\n`
           );

@@ -3,32 +3,6 @@
 import React, { useMemo } from "react";
 import katex from "katex";
 
-function renderKatexInline(text: string): string {
-  // Replace display math $$...$$ first, then inline $...$
-  let out = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
-    try {
-      return `<span class="ws-math-block">${katex.renderToString(expr.trim(), {
-        displayMode: true,
-        throwOnError: false,
-      })}</span>`;
-    } catch {
-      return `$$${expr}$$`;
-    }
-  });
-
-  out = out.replace(/(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)/g, (_, expr) => {
-    try {
-      return katex.renderToString(expr.trim(), {
-        displayMode: false,
-        throwOnError: false,
-      });
-    } catch {
-      return `$${expr}$`;
-    }
-  });
-  return out;
-}
-
 function escapeHtml(raw: string): string {
   return raw
     .replace(/&/g, "&amp;")
@@ -38,7 +12,7 @@ function escapeHtml(raw: string): string {
 }
 
 function formatInline(raw: string): string {
-  // Extract inline code before formatting bold/italic/links
+  // 1. Extract inline code segments first
   const codeSegments: string[] = [];
   let text = raw.replace(/`([^`]+)`/g, (_, code) => {
     const idx = codeSegments.length;
@@ -46,24 +20,64 @@ function formatInline(raw: string): string {
     return `\u0000CODE${idx}\u0000`;
   });
 
-  text = escapeHtml(text);
-  text = renderKatexInline(text);
-
-  // Links [label](https://...)
+  // 2. Extract markdown links [label](https://...) before KaTeX so URLs containing $ are never mangled
+  const linkSegments: string[] = [];
   text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    const idx = linkSegments.length;
+    linkSegments.push(
+      `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`
+    );
+    return `\u0000LINK${idx}\u0000`;
   });
 
-  // Bold & italic
+  // 3. Extract and render KaTeX expressions before HTML-escaping so <, >, & inside LaTeX remain valid
+  const mathSegments: string[] = [];
+  text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
+    const idx = mathSegments.length;
+    try {
+      mathSegments.push(
+        `<span class="ws-math-block">${katex.renderToString(expr.trim(), {
+          displayMode: true,
+          throwOnError: false,
+        })}</span>`
+      );
+    } catch {
+      mathSegments.push(escapeHtml(`$$${expr}$$`));
+    }
+    return `\u0000MATH${idx}\u0000`;
+  });
+
+  text = text.replace(/(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)/g, (_, expr) => {
+    const idx = mathSegments.length;
+    try {
+      mathSegments.push(
+        katex.renderToString(expr.trim(), {
+          displayMode: false,
+          throwOnError: false,
+        })
+      );
+    } catch {
+      mathSegments.push(escapeHtml(`$${expr}$`));
+    }
+    return `\u0000MATH${idx}\u0000`;
+  });
+
+  // 4. Escape remaining plain text
+  text = escapeHtml(text);
+
+  // 5. Bold & italic
   text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
-  // Highlight source citations [S1], [W2]
+  // 6. Highlight source citations [S1], [W2]
   text = text.replace(
     /\[([SW]\d+)\]/g,
     '<span class="ws-pill ws-pill-accent" style="padding:0 5px;font-size:10.5px;vertical-align:baseline">[$1]</span>'
   );
 
+  // 7. Restore protected segments
+  text = text.replace(/\u0000MATH(\d+)\u0000/g, (_, idx) => mathSegments[Number(idx)] || "");
+  text = text.replace(/\u0000LINK(\d+)\u0000/g, (_, idx) => linkSegments[Number(idx)] || "");
   text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeSegments[Number(idx)] || "");
   return text;
 }
@@ -208,12 +222,15 @@ export function MarkdownView({
     const codeEl = wrap?.querySelector("pre code");
     const text = codeEl?.textContent ?? "";
     if (!text || !navigator.clipboard) return;
-    void navigator.clipboard.writeText(text).then(() => {
-      copyBtn.textContent = "Copied";
-      window.setTimeout(() => {
-        if (copyBtn.isConnected) copyBtn.textContent = "Copy";
-      }, 1500);
-    });
+    void navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        copyBtn.textContent = "Copied";
+        window.setTimeout(() => {
+          if (copyBtn.isConnected) copyBtn.textContent = "Copy";
+        }, 1500);
+      })
+      .catch(() => {});
   };
 
   return (

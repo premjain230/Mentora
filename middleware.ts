@@ -24,6 +24,12 @@ import {
  *      learningallied.world.
  */
 export function middleware(req: NextRequest) {
+  // Defense-in-depth against CVE-2025-29927 (GHSA-f82v-jwr5-mffw):
+  // reject any external request attempting to spoof Next.js internal subrequest header.
+  if (req.headers.has("x-middleware-subrequest")) {
+    return new NextResponse("Forbidden", { status: 403 });
+  }
+
   const host = getRequestHostFromHeaders(req.headers);
   const studyHost = isStudyHost(host);
   const { pathname, search } = req.nextUrl;

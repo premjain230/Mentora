@@ -62,6 +62,7 @@ export function GeneralChatView() {
   const scrollLogRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const justCreatedChatIdRef = useRef<string | null>(null);
+  const renamingLockRef = useRef<string | null>(null);
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -101,6 +102,12 @@ export function GeneralChatView() {
   }, [loadChats]);
 
   useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
     const idParam = searchParams?.get("id");
     const promptParam = searchParams?.get("prompt");
     if (idParam) {
@@ -109,8 +116,14 @@ export function GeneralChatView() {
         return;
       }
       void openChat(idParam);
-    } else if (promptParam) {
-      setInput(promptParam);
+    } else {
+      setActiveChat(null);
+      setMessages([]);
+      setStreamBuffer("");
+      setStreamSources([]);
+      if (promptParam) {
+        setInput(promptParam);
+      }
     }
   }, [searchParams, openChat]);
 
@@ -447,7 +460,11 @@ export function GeneralChatView() {
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
-                          void handleRenameSubmit(c.id);
+                          if (renamingLockRef.current === c.id) return;
+                          renamingLockRef.current = c.id;
+                          void handleRenameSubmit(c.id).finally(() => {
+                            renamingLockRef.current = null;
+                          });
                         }}
                       >
                         <input
@@ -455,7 +472,19 @@ export function GeneralChatView() {
                           style={{ padding: "4px 6px", fontSize: 12.5 }}
                           value={renameText}
                           onChange={(e) => setRenameText(e.target.value)}
-                          onBlur={() => void handleRenameSubmit(c.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Escape") {
+                              e.preventDefault();
+                              setRenamingId(null);
+                            }
+                          }}
+                          onBlur={() => {
+                            if (renamingLockRef.current === c.id) return;
+                            renamingLockRef.current = c.id;
+                            void handleRenameSubmit(c.id).finally(() => {
+                              renamingLockRef.current = null;
+                            });
+                          }}
                           autoFocus
                         />
                       </form>

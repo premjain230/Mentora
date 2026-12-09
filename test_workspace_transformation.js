@@ -278,7 +278,10 @@ async function main() {
     assert(signup.includes("Researcher / Scientist"), "Signup must include Researcher role");
     assert(signup.includes("Founder / Business Owner"), "Signup must include Founder role");
     assert(signup.includes("Professional / Knowledge Worker"), "Signup must include Professional role");
-    assert(signup.includes('router.push(isStudyFlow ? "/onboarding" : "/home")'), "General users should land on /home rather than forced Study onboarding");
+    assert(
+      /router\.(push|replace)\(isStudyFlow \? "\/onboarding" : "\/home"\)/.test(signup),
+      "General users should land on /home rather than forced Study onboarding"
+    );
     const login = fs.readFileSync(path.join(ROOT, "app/login/page.tsx"), "utf8");
     assert(!login.includes("Your study desk"), "Main login copy must not assume every user is an exam student");
   });

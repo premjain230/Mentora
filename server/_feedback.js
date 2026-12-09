@@ -91,9 +91,14 @@ function sanitizeText(str, maxLength = 2000) {
     .slice(0, maxLength);
 }
 
+function isSafeFeedbackId(id) {
+  return typeof id === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(id);
+}
+
 /**
  * Validates optional screenshot attachment.
- * Must be a base64 encoded image data URL (png, jpeg, webp) under 1.5MB.
+ * Must be a base64 encoded image data URL (png, jpeg, webp) under 700KB raw
+ * (~933KB base64) so the Firestore document stays below its 1 MiB limit.
  */
 function validateAttachment(attachment) {
   if (!attachment) return null;
@@ -104,10 +109,9 @@ function validateAttachment(attachment) {
   if (!match) {
     throw new Error("Invalid attachment format. Only PNG, JPEG, and WebP images are accepted.");
   }
-  // Rough byte size: length * 3/4
   const estimatedBytes = (match[2].length * 3) / 4;
-  if (estimatedBytes > 1.5 * 1024 * 1024) {
-    throw new Error("Attachment exceeds maximum allowed size (1.5 MB).");
+  if (estimatedBytes > 700 * 1024) {
+    throw new Error("Attachment exceeds maximum allowed size (700 KB).");
   }
   return attachment;
 }
@@ -273,6 +277,9 @@ async function toggleFeatureUpvote(feedbackId, user) {
   if (!user || !user.uid) {
     throw Object.assign(new Error("Sign in required to support feature requests."), { statusCode: 401 });
   }
+  if (!isSafeFeedbackId(feedbackId)) {
+    throw Object.assign(new Error("Invalid feedback ID."), { statusCode: 400 });
+  }
 
   const db = firestore();
   const docRef = db.collection("feedback").doc(feedbackId);
@@ -391,12 +398,40 @@ async function listFeedback({ category, status, severity, rating, search, limit 
   };
 }
 
+async function getFeedbackById(feedbackId, isAdmin = false, currentUid = null) {
+  if (!isSafeFeedbackId(feedbackId)) {
+    throw Object.assign(new Error("Invalid feedback ID."), { statusCode: 400 });
+  }
+  const db = firestore();
+  const snap = await db.collection("feedback").doc(feedbackId).get();
+  if (!snap.exists) {
+    throw Object.assign(new Error("Feedback record not found."), { statusCode: 404 });
+  }
+  const d = snap.data();
+  const isOwner = Boolean(currentUid && d.userId === currentUid);
+  if (!isAdmin && !isOwner && !(d.category === "feature_request" && d.isPublic === true)) {
+    throw Object.assign(new Error("Forbidden."), { statusCode: 403 });
+  }
+  return {
+    id: snap.id,
+    ...d,
+    createdAt: d.createdAt?.toDate ? d.createdAt.toDate().toISOString() : d.createdAt,
+    updatedAt: d.updatedAt?.toDate ? d.updatedAt.toDate().toISOString() : d.updatedAt,
+    hasUserUpvoted: currentUid && Array.isArray(d.upvotedBy) ? d.upvotedBy.includes(currentUid) : false,
+    userEmail: isAdmin || isOwner ? d.userEmail : undefined,
+    upvotedBy: isAdmin ? d.upvotedBy : undefined,
+  };
+}
+
 /**
  * Admin action: update feedback status and add audit note.
  */
 async function updateFeedbackAdmin(feedbackId, updates, adminUser) {
   if (!adminUser || !adminUser.isAdmin) {
     throw Object.assign(new Error("Admin access required."), { statusCode: 403 });
+  }
+  if (!isSafeFeedbackId(feedbackId)) {
+    throw Object.assign(new Error("Invalid feedback ID."), { statusCode: 400 });
   }
 
   const db = firestore();
@@ -698,6 +733,7 @@ module.exports = {
   validateFeedbackPayload,
   submitFeedback,
   toggleFeatureUpvote,
+  getFeedbackById,
   listFeedback,
   updateFeedbackAdmin,
   getFeedbackIntelligenceStats,

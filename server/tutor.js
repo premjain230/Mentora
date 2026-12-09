@@ -78,6 +78,18 @@ module.exports = async function handler(req, res) {
   const limit = ACTION_LIMITS[action];
   if (!rateLimit(req, res, limit)) return;
 
+  // Validate chat question BEFORE charging daily chat quota.
+  if (action === "chat") {
+    const q = typeof body?.question === "string"
+      ? body.question.trim()
+      : typeof body?.message === "string"
+      ? body.message.trim()
+      : "";
+    if (!q) {
+      return res.status(400).json({ error: "Please ask a question." });
+    }
+  }
+
   // Free-plan daily chat quota — same server-authoritative gate as /api/groq-proxy.
   if (action === "chat") {
     let gate;

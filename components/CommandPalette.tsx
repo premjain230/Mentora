@@ -19,6 +19,7 @@ export function CommandPalette() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [host, setHost] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const router = useRouter();
 
   useEffect(() => {
@@ -269,6 +270,14 @@ export function CommandPalette() {
       action: () => router.push("/settings"),
     },
     {
+      id: "study-subscription",
+      title: "Subscription & Pro Plan",
+      desc: "Manage your Learning Allied plan and limits",
+      category: "Action",
+      badge: "Pro",
+      action: () => router.push("/subscription"),
+    },
+    {
       id: "action-theme",
       title: "Toggle Light / Dark Theme",
       desc: "Switch between dark and light themes",
@@ -306,9 +315,11 @@ export function CommandPalette() {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         setIsOpen((prev) => !prev);
-      } else if (e.key === "Escape" && isOpen) {
-        e.preventDefault();
-        setIsOpen(false);
+      } else if (e.key === "Escape") {
+        setIsOpen((prev) => {
+          if (prev) e.preventDefault();
+          return false;
+        });
       }
     };
 
@@ -319,7 +330,7 @@ export function CommandPalette() {
       window.removeEventListener("open-command-palette", handleOpen);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -329,6 +340,11 @@ export function CommandPalette() {
       setQuery("");
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    itemRefs.current[selectedIndex]?.scrollIntoView({ block: "nearest" });
+  }, [isOpen, selectedIndex]);
 
   const handleInputKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
@@ -391,16 +407,23 @@ export function CommandPalette() {
           <span className="cmd-palette-kbd">ESC</span>
         </div>
 
-        <div className="cmd-palette-body">
+        <div className="cmd-palette-body" role="listbox" aria-label="Commands">
           {filtered.length === 0 ? (
             <div style={{ padding: "28px 16px", textAlign: "center", color: "var(--text-muted)" }}>
               No commands found for &ldquo;{query}&rdquo;
             </div>
           ) : (
             filtered.map((item, idx) => (
-              <div
+              <button
                 key={item.id}
+                ref={(el) => {
+                  itemRefs.current[idx] = el;
+                }}
+                type="button"
+                role="option"
+                aria-selected={idx === selectedIndex}
                 className={`cmd-palette-item ${idx === selectedIndex ? "active" : ""}`}
+                style={{ width: "100%", textAlign: "left", background: "transparent", border: "none" }}
                 onClick={() => {
                   item.action();
                   setIsOpen(false);
@@ -445,7 +468,7 @@ export function CommandPalette() {
                   </div>
                 </div>
                 {item.badge && <span className="cmd-palette-badge">{item.badge}</span>}
-              </div>
+              </button>
             ))
           )}
         </div>

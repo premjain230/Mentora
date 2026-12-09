@@ -140,6 +140,20 @@ export function initFirebase(): Promise<FirebaseBundle> {
     auth = getAuth(app);
     db = getFirestore(app);
 
+    // Initialize Firebase App Check when a reCAPTCHA site key is configured.
+    const appCheckKey = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+    if (appCheckKey) {
+      try {
+        const { initializeAppCheck, ReCaptchaV3Provider } = await import("firebase/app-check");
+        initializeAppCheck(app, {
+          provider: new ReCaptchaV3Provider(appCheckKey),
+          isTokenAutoRefreshEnabled: true,
+        });
+      } catch (appCheckErr) {
+        console.warn("[firebase] App Check initialization skipped:", appCheckErr);
+      }
+    }
+
     return { app, auth, db, googleProvider };
   })().catch((err) => {
     // Reset so a subsequent user action (for example retrying sign-in after a

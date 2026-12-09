@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { workspaceRequest } from "@/lib/workspace/client";
 import { prepareAndUploadLibraryFile } from "@/lib/workspace/storage-upload";
@@ -97,9 +97,12 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
   const [srcPub, setSrcPub] = useState("");
   const [srcSnippet, setSrcSnippet] = useState("");
   const [savingSource, setSavingSource] = useState(false);
+  const [uploadingSource, setUploadingSource] = useState(false);
   const [savingCandidateKeys, setSavingCandidateKeys] = useState<Record<string, boolean>>({});
   const [deletingSourceIds, setDeletingSourceIds] = useState<Record<string, boolean>>({});
   const [linkingResourceIds, setLinkingResourceIds] = useState<Record<string, boolean>>({});
+  const [pendingItemDelete, setPendingItemDelete] = useState<{ kind: "source" | "note"; id: string; title: string } | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
   const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
   const [libraryItems, setLibraryItems] = useState<LibraryResource[]>([]);
 
@@ -160,9 +163,16 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
     void loadWorkspace();
   }, [loadWorkspace]);
 
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
+
   const showTempNotice = (msg: string) => {
     setNotice(msg);
-    setTimeout(() => setNotice(""), 4000);
+    if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = window.setTimeout(() => setNotice(""), 4000);
   };
 
   const isSourceSaved = useCallback(
@@ -425,7 +435,8 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
 
   const handleFileUploadSource = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !data) return;
+    if (!file || !data || uploadingSource) return;
+    setUploadingSource(true);
     setError("");
     try {
       const prepared = await prepareAndUploadLibraryFile(file);
@@ -461,6 +472,7 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
     } catch (err: any) {
       setError(err?.message || "Upload failed.");
     } finally {
+      setUploadingSource(false);
       e.target.value = "";
     }
   };
@@ -1136,12 +1148,13 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                   >
                     Attach from Library
                   </button>
-                  <label className="ws-btn" style={{ cursor: "pointer" }}>
-                    Upload Document
+                  <label className="ws-btn" style={{ cursor: uploadingSource ? "wait" : "pointer", opacity: uploadingSource ? 0.7 : 1 }}>
+                    {uploadingSource ? "Uploading…" : "Upload Document"}
                     <input
                       type="file"
                       accept=".txt,.md,.csv,.json,.pdf,.docx,.png,.jpg,.jpeg,.webp"
                       style={{ display: "none" }}
+                      disabled={uploadingSource}
                       onChange={handleFileUploadSource}
                     />
                   </label>
@@ -1307,7 +1320,7 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                         type="button"
                         className="ws-btn ws-btn-sm ws-btn-danger"
                         disabled={Boolean(deletingSourceIds[src.id])}
-                        onClick={() => handleDeleteSource(src.id)}
+                        onClick={() => setPendingItemDelete({ kind: "source", id: src.id, title: src.title })}
                       >
                         {deletingSourceIds[src.id] ? "Removing…" : "Remove"}
                       </button>
@@ -1443,7 +1456,7 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                           <button
                             type="button"
                             className="ws-btn ws-btn-sm ws-btn-danger"
-                            onClick={() => handleDeleteNote(n.id)}
+                            onClick={() => setPendingItemDelete({ kind: "note", id: n.id, title: n.title })}
                           >
                             Delete
                           </button>
@@ -1727,6 +1740,25 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
         busy={deletingProject}
         onCancel={() => setDeleteConfirmOpen(false)}
         onConfirm={handleDeleteProject}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingItemDelete)}
+        title={`Remove ${pendingItemDelete?.kind === "note" ? "note" : "source"} "${pendingItemDelete?.title || ""}"?`}
+        description={
+          pendingItemDelete?.kind === "note"
+            ? "This permanently deletes this note from the research project."
+            : "This removes this source from the project. Linked Library resources stay in your Library."
+        }
+        confirmLabel={pendingItemDelete?.kind === "note" ? "Delete Note" : "Remove Source"}
+        onCancel={() => setPendingItemDelete(null)}
+        onConfirm={async () => {
+          const target = pendingItemDelete;
+          setPendingItemDelete(null);
+          if (!target) return;
+          if (target.kind === "note") await handleDeleteNote(target.id);
+          else await handleDeleteSource(target.id);
+        }}
       />
     </div>
   );

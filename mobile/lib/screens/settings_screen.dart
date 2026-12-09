@@ -71,8 +71,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         't': DateTime.now().millisecondsSinceEpoch,
       },
     ];
-    _memCtrl.clear();
-    await _saveMemories(next);
+    final saved = await _saveMemories(next);
+    if (saved && mounted) {
+      _memCtrl.clear();
+    }
   }
 
   Future<void> _deleteMemory(int idx) async {
@@ -80,18 +82,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _saveMemories(next);
   }
 
-  Future<void> _saveMemories(List<Map<String, dynamic>> next) async {
+  Future<bool> _saveMemories(List<Map<String, dynamic>> next) async {
     try {
       final auth = context.read<AuthService>();
       final uid = auth.user?.uid;
       if (uid == null) {
         if (mounted) setState(() => _loadingMemory = false);
-        return;
+        return false;
       }
       await FirestoreService(auth).setDoc('users/$uid/learning/memory', {'items': next});
       if (mounted) setState(() => _memories = next);
+      return true;
     } catch (e) {
       if (mounted) LAToast.show(context, 'Failed to update memory: $e', isError: true);
+      return false;
     }
   }
 

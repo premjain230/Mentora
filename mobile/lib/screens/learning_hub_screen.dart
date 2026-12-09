@@ -40,6 +40,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
   ];
 
   static const _stages = [
+    'Understand',
     'Explain',
     'Visualize',
     'Practice',
@@ -105,6 +106,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
   void initState() {
     super.initState();
     if (widget.initialConceptId != null) {
+      _loading = false;
       GlobalCurriculumService.ensureLoaded();
       _openConcept(widget.initialConceptId!, widget.initialConceptId!);
     } else {
@@ -408,7 +410,11 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
     }
   }
 
-  Future<void> _submitEvaluation(String question, String? cacheKey) async {
+  Future<void> _submitEvaluation(
+    String question,
+    String? cacheKey, {
+    String? questionId,
+  }) async {
     final ans = _answerCtrl.text.trim();
     if (ans.isEmpty || _conceptId == null) {
       LAToast.show(context, 'Enter your answer first', isError: true);
@@ -420,6 +426,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
         conceptId: _conceptId!,
         answer: ans,
         question: question,
+        questionId: questionId,
         track: _track,
         classNum: _classNum,
         subject: _subject,
@@ -427,12 +434,28 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
         cacheKey: cacheKey,
       );
       if (!mounted) return;
+      final evalMap = res['evaluation'] is Map
+          ? Map<String, dynamic>.from(res['evaluation'] as Map)
+          : res;
       setState(() {
-        _evaluation = res['evaluation'] is Map
-            ? Map<String, dynamic>.from(res['evaluation'] as Map)
-            : res;
+        _evaluation = evalMap;
         _evaluating = false;
       });
+      final verdict = (evalMap['verdict'] ?? '').toString().toUpperCase();
+      final eventType = verdict == 'CORRECT'
+          ? 'question_correct'
+          : (verdict == 'INCORRECT' ? 'question_incorrect' : 'practice_attempted');
+      _svc
+          .emitLearningEvent(
+            type: eventType,
+            conceptId: _conceptId,
+            subject: _subject,
+            topic: _chapterName,
+            source: 'study_session',
+            questionId: questionId,
+            payload: {'surface': 'learning_hub', 'verdict': verdict},
+          )
+          .catchError((_) => <String, dynamic>{});
     } catch (e) {
       if (!mounted) return;
       setState(() => _evaluating = false);
@@ -448,6 +471,9 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
         _evaluation = null;
         _subConceptId = null;
       });
+      if (_tracks.isEmpty && _subjects.isEmpty && _chapters.isEmpty) {
+        _loadInitial();
+      }
       return;
     }
     if (_subject != null) {
@@ -1102,9 +1128,11 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
             if (rawExample['answer'] != null) '**Answer:** ${rawExample['answer']}',
           ].join('\n')
         : (rawExample ?? '').toString();
-    final checkQ = lesson['check'] is Map
-        ? (lesson['check']['question'] ?? lesson['check']['prompt'] ?? '').toString()
+    final checkMap = lesson['check'] is Map ? lesson['check'] as Map : null;
+    final checkQ = checkMap != null
+        ? (checkMap['question'] ?? checkMap['prompt'] ?? '').toString()
         : (lesson['practiceQuestion'] ?? '').toString();
+    final checkQId = (checkMap?['questionId'] ?? checkMap?['id'] ?? lesson['questionId'])?.toString();
     final cacheKey = lesson['cacheKey']?.toString();
     final subConcepts = (_chapterOutline?['concepts'] as List<dynamic>?) ??
         (_chapterOutline?['subConcepts'] as List<dynamic>?) ??
@@ -1221,6 +1249,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
                       ...(lesson['sections'] as List).whereType<Map>().map((sec) {
                         final heading = (sec['heading'] ?? '').toString();
                         final body = (sec['body'] ?? '').toString();
+                        final equation = (sec['equation'] ?? '').toString();
                         return Padding(
                           padding: const EdgeInsets.only(bottom: LATokens.space3),
                           child: LACard(
@@ -1232,6 +1261,10 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
                                   const SizedBox(height: 6),
                                 ],
                                 if (body.isNotEmpty) MarkdownMathText(text: body),
+                                if (equation.isNotEmpty) ...[
+                                  const SizedBox(height: 6),
+                                  MarkdownMathText(text: '\$\$$equation\$\$'),
+                                ],
                               ],
                             ),
                           ),
@@ -1304,7 +1337,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
                             LAButton(
                               text: 'Check answer',
                               loading: _evaluating,
-                              onPressed: () => _submitEvaluation(checkQ, cacheKey),
+                              onPressed: () => _submitEvaluation(checkQ, cacheKey, questionId: checkQId),
                             ),
                             if (_evaluation != null) ...[
                               const SizedBox(height: 12),
@@ -1352,7 +1385,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: LATokens.space6),
+                    SizedBox(height: MediaQuery.paddingOf(context).bottom + 76),
                   ],
                 ),
         ),

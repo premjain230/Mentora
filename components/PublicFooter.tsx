@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { CrossOriginLink } from "@/components/CrossOriginLink";
 import {
   getMainOrigin,
   getStudyOrigin,
@@ -72,8 +73,8 @@ export function PublicFooter({
                 <li><Link href="/learning-allied-vs-chatgpt">Learning Allied vs ChatGPT</Link></li>
                 <li><Link href="/for-parents">For Parents &amp; Guardians</Link></li>
                 <li><Link href="/child-privacy">Child Privacy Standards</Link></li>
-                <li><Link href="/about">About Learning Allied</Link></li>
-                <li><Link href="/founder">Founder Story</Link></li>
+                <li><CrossOriginLink product="main" path="/about">About Learning Allied</CrossOriginLink></li>
+                <li><CrossOriginLink product="main" path="/founder">Founder Story</CrossOriginLink></li>
               </ul>
             </div>
 
@@ -82,10 +83,10 @@ export function PublicFooter({
               <ul className="footer-links">
                 <li><a href={`${mainOrigin}/skills`}>Practical Skills &amp; Code Lab ↗</a></li>
                 <li><a href={mainOrigin}>Main AI Workspace ↗</a></li>
-                <li><Link href="/login">Student Log in</Link></li>
-                <li><Link href="/signup">Create free account</Link></li>
-                <li><Link href="/privacy-policy">Privacy Policy</Link></li>
-                <li><Link href="/terms-of-use">Terms of Use</Link></li>
+                <li><CrossOriginLink product="main" path="/login">Student Log in</CrossOriginLink></li>
+                <li><CrossOriginLink product="main" path="/signup">Create free account</CrossOriginLink></li>
+                <li><CrossOriginLink product="main" path="/privacy-policy">Privacy Policy</CrossOriginLink></li>
+                <li><CrossOriginLink product="main" path="/terms-of-use">Terms of Use</CrossOriginLink></li>
               </ul>
             </div>
           </div>
@@ -93,9 +94,9 @@ export function PublicFooter({
           <div className="footer-bottom">
             <div>© 2026 Learning Allied Study. Dedicated Personal Education Platform.</div>
             <div className="footer-legal-links">
-              <Link href="/privacy-policy">Privacy Policy</Link>
+              <CrossOriginLink product="main" path="/privacy-policy">Privacy Policy</CrossOriginLink>
               <span aria-hidden="true">·</span>
-              <Link href="/terms-of-use">Terms of Use</Link>
+              <CrossOriginLink product="main" path="/terms-of-use">Terms of Use</CrossOriginLink>
               <span aria-hidden="true">·</span>
               <Link href="/child-privacy">Child Privacy</Link>
             </div>

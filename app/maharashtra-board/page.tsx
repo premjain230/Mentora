@@ -1,11 +1,11 @@
 import React from "react";
-import Link from "next/link";
 import { constructStudyMetadata, STUDY_SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
+import { CrossOriginLink } from "../../components/CrossOriginLink";
 
 export const metadata = constructStudyMetadata({
-  title: "Maharashtra State Board (SSC & HSC) — Free Study Hub | Learning Allied",
+  title: "Maharashtra State Board (SSC & HSC) — Free Study Hub",
   description:
     "Free Maharashtra Board study resources, practice quizzes and AI tutoring for Classes 9–12 across Science, Mathematics, Physics, Chemistry and Biology streams.",
   path: "/maharashtra-board",
@@ -81,12 +81,12 @@ export default function MaharashtraBoardPage() {
               Balbharati textbook-aligned learning for Class 10 (SSC) and Class 12 (HSC) state board exams. Clarify numericals, definitions, theorems, and end-of-chapter exercises with patient AI assistance.
             </p>
             <div className="page-hero-actions">
-              <Link href="/signup" className="btn btn-primary btn-lg">
+              <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                 Start state board prep free
-              </Link>
-              <Link href="/login" className="btn btn-secondary btn-lg">
+              </CrossOriginLink>
+              <CrossOriginLink product="main" path="/login" className="btn btn-secondary btn-lg">
                 Student login
-              </Link>
+              </CrossOriginLink>
             </div>
           </div>
         </section>
@@ -125,12 +125,12 @@ export default function MaharashtraBoardPage() {
                 Begin testing your recall with Balbharati-aligned quizzes and Socratic tutor explanations.
               </p>
               <div className="hero-actions">
-                <Link href="/signup" className="btn btn-primary btn-lg">
+                <CrossOriginLink product="main" path="/signup" className="btn btn-primary btn-lg">
                   Get started free
-                </Link>
-                <Link href="/login" className="btn btn-secondary btn-lg">
+                </CrossOriginLink>
+                <CrossOriginLink product="main" path="/login" className="btn btn-secondary btn-lg">
                   Student login
-                </Link>
+                </CrossOriginLink>
               </div>
             </div>
           </div>

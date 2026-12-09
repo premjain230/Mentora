@@ -170,6 +170,7 @@ export async function streamSkillMentor(args: {
   history: Array<{ role: "user" | "assistant"; content: string }>;
   context: WorkspaceContextPayload;
   onToken: (chunk: string) => void;
+  onReset?: () => void;
   onQuota?: (quota: MentorQuotaInfo) => void;
   signal?: AbortSignal;
 }): Promise<string> {
@@ -228,6 +229,18 @@ export async function streamSkillMentor(args: {
       if (dataStr === "[DONE]") continue;
       try {
         const parsed = JSON.parse(dataStr);
+        if (parsed.error) {
+          throw new Error(
+            typeof parsed.error === "string"
+              ? parsed.error
+              : parsed.error.message || "AI Mentor stream interrupted."
+          );
+        }
+        if (parsed.event === "provider_switch" && parsed.reset) {
+          fullText = "";
+          args.onReset?.();
+          continue;
+        }
         if (parsed.quota && args.onQuota) {
           args.onQuota(parsed.quota);
         }
@@ -236,8 +249,12 @@ export async function streamSkillMentor(args: {
           fullText += delta;
           args.onToken(delta);
         }
-      } catch {
-        // Ignore partial keepalive lines
+      } catch (err) {
+        if (err instanceof SyntaxError) {
+          // Ignore partial keepalive lines
+        } else {
+          throw err;
+        }
       }
     }
   }

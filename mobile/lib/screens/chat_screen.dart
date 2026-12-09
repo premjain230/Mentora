@@ -34,6 +34,7 @@ class _ChatScreenState extends State<ChatScreen> {
   String? _chatId;
   String _model = 'auto';
   bool _streaming = false;
+  int _requestGen = 0;
   String? _conceptId;
 
   static const _models = [
@@ -41,7 +42,7 @@ class _ChatScreenState extends State<ChatScreen> {
     ('gemini-2.5-flash', 'Gemini 2.5 Flash'),
     ('llama-3.3-70b-versatile', 'Llama 3.3 70B'),
     ('openai/gpt-oss-120b', 'GPT-OSS 120B'),
-    ('qwen/qwen3.6-27b', 'Qwen 3.6 27B'),
+    ('qwen/qwen3-32b', 'Qwen 3 32B'),
   ];
 
   static const _suggestions = [
@@ -141,6 +142,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _runTutorChat(String question) async {
+    final gen = ++_requestGen;
     try {
       final completed = _messages
           .where((m) => m['streaming'] != true && (m['content'] ?? '').toString().isNotEmpty)
@@ -163,22 +165,24 @@ class _ChatScreenState extends State<ChatScreen> {
       final reply = res['reply'] as Map<String, dynamic>?;
       final formatted = _formatTutorReply(reply, res);
 
-      if (!mounted) return;
+      if (!mounted || gen != _requestGen) return;
       setState(() {
-        _messages.last = {
-          'role': 'assistant',
-          'content': formatted,
-          'meta': res['meta'],
-          'streaming': false,
-        };
+        if (_messages.isNotEmpty) {
+          _messages.last = {
+            'role': 'assistant',
+            'content': formatted,
+            'meta': res['meta'],
+            'streaming': false,
+          };
+        }
         _streaming = false;
       });
       _persistMessage('assistant', formatted);
       _scrollToBottom();
     } on ApiException catch (e) {
-      _handleApiError(e);
+      if (gen == _requestGen) _handleApiError(e);
     } catch (e) {
-      _handleGenericError(e);
+      if (gen == _requestGen) _handleGenericError(e);
     }
   }
 
@@ -218,9 +222,15 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _stopStreaming() {
+    _requestGen++;
     if (mounted) {
       setState(() {
-        if (_messages.isNotEmpty) _messages.last['streaming'] = false;
+        if (_messages.isNotEmpty) {
+          _messages.last['streaming'] = false;
+          if ((_messages.last['content'] ?? '').toString().isEmpty) {
+            _messages.last['content'] = 'Response stopped.';
+          }
+        }
         _streaming = false;
       });
     }
@@ -664,16 +674,20 @@ class _ChatHistorySheetState extends State<_ChatHistorySheet> {
   }
 
   Future<void> _togglePin(Map<String, dynamic> ch) async {
-    final auth = context.read<AuthService>();
-    final uid = auth.user?.uid;
-    final id = (ch['_id'] ?? '').toString();
-    if (uid == null || id.isEmpty) return;
-    final nextPinned = ch['pinned'] != true;
-    await FirestoreService(auth).setDoc('users/$uid/chats/$id', {
-      'pinned': nextPinned,
-      if (nextPinned) 'pinnedAt': DateTime.now().toUtc().toIso8601String(),
-    });
-    _load();
+    try {
+      final auth = context.read<AuthService>();
+      final uid = auth.user?.uid;
+      final id = (ch['_id'] ?? '').toString();
+      if (uid == null || id.isEmpty) return;
+      final nextPinned = ch['pinned'] != true;
+      await FirestoreService(auth).setDoc('users/$uid/chats/$id', {
+        'pinned': nextPinned,
+        if (nextPinned) 'pinnedAt': DateTime.now().toUtc().toIso8601String(),
+      });
+      if (mounted) _load();
+    } catch (e) {
+      if (mounted) LAToast.show(context, 'Failed to update pin: $e', isError: true);
+    }
   }
 
   Future<void> _renameChat(Map<String, dynamic> ch) async {
@@ -691,12 +705,25 @@ class _ChatHistorySheetState extends State<_ChatHistorySheet> {
     );
     ctrl.dispose();
     if (nextTitle == null || nextTitle.isEmpty || !mounted) return;
-    final auth = context.read<AuthService>();
-    final uid = auth.user?.uid;
-    final id = (ch['_id'] ?? '').toString();
-    if (uid == null || id.isEmpty) return;
-    await FirestoreService(auth).setDoc('users/$uid/chats/$id', {'title': nextTitle});
-    _load();
+    try {
+      final auth = context.read<AuthService>();
+      final uid = auth.user?.uid;
+      final id = (ch['_id'] ?? '').toString();
+      if (uid == null || id.isEmpty) return;
+      await FirestoreService(auth).setDoc('users/$uid/chats/$id', {'title': nextTitle});
+      if (mounted) _load();
+    } catch (e) {
+      if (mounted) LAToast.show(context, 'Rename failed: $e', isError: true);
+    }
+  }
+
+  Future<void> _deleteChat(String id) async {
+    try {
+      await widget.onDeleteChat(id);
+      if (mounted) _load();
+    } catch (e) {
+      if (mounted) LAToast.show(context, 'Delete failed: $e', isError: true);
+    }
   }
 
   @override
@@ -773,8 +800,7 @@ class _ChatHistorySheetState extends State<_ChatHistorySheet> {
                                       ),
                                     );
                                     if (confirm == true) {
-                                      await widget.onDeleteChat(id);
-                                      _load();
+                                      await _deleteChat(id);
                                     }
                                   }
                                 },

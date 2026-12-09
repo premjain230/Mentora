@@ -86,8 +86,9 @@ test('app/sitemap.ts separates main workspace and study subdomain URLs cleanly',
   ];
   const expectedStudyRoutes = [
     '${studyBase}/',
-    '${studyBase}/learning-hub',
-    '${studyBase}/arena',
+    '${studyBase}/curriculum',
+    '${studyBase}/for-parents',
+    '${studyBase}/child-privacy',
     '${studyBase}/jee-preparation',
     '${studyBase}/neet-preparation',
     '${studyBase}/cbse-board',
@@ -99,6 +100,8 @@ test('app/sitemap.ts separates main workspace and study subdomain URLs cleanly',
   expectedStudyRoutes.forEach((route) => {
     assert(sitemapContent.includes(route), `Study sitemap missing route: ${route}`);
   });
+  assert(!sitemapContent.includes('${studyBase}/learning-hub'), 'Sitemap must not include private /learning-hub');
+  assert(!sitemapContent.includes('${studyBase}/arena'), 'Sitemap must not include private /arena');
   assert(!sitemapContent.includes('/admin'), 'Sitemap must not include /admin');
   assert(!sitemapContent.includes('/home'), 'Sitemap must not include /home');
   assert(!sitemapContent.includes('/api/'), 'Sitemap must not include /api/');

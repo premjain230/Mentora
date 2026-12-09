@@ -89,6 +89,13 @@ export function PlanningListView() {
 
   const openCreateModal = () => {
     setCreateError("");
+    setName("");
+    setObjective("");
+    setOverview("");
+    setDescription("");
+    setTimeframe("");
+    setTargetDate("");
+    setProjectInstructions("");
     setIdempotencyKey(`plan_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
     setCreateOpen(true);
   };
@@ -361,7 +368,7 @@ export function PlanningListView() {
               <div className="ws-grid-2">
                 <div className="ws-field-group">
                   <label className="ws-label" htmlFor="plan-type">
-                    5. Plan Type
+                    2. Plan Type
                   </label>
                   <select
                     id="plan-type"
@@ -382,7 +389,7 @@ export function PlanningListView() {
 
                 <div className="ws-field-group">
                   <label className="ws-label" htmlFor="plan-cat">
-                    6. Plan Category
+                    3. Plan Category
                   </label>
                   <select
                     id="plan-cat"
@@ -401,7 +408,7 @@ export function PlanningListView() {
 
               <div className="ws-field-group">
                 <label className="ws-label" htmlFor="plan-obj">
-                  2. What is this plan about? (Objective)
+                  4. What is this plan about? (Objective)
                 </label>
                 <input
                   id="plan-obj"
@@ -414,7 +421,7 @@ export function PlanningListView() {
 
               <div className="ws-field-group">
                 <label className="ws-label" htmlFor="plan-overview">
-                  3. Short Overview
+                  5. Short Overview
                 </label>
                 <input
                   id="plan-overview"
@@ -454,7 +461,7 @@ export function PlanningListView() {
 
               <div className="ws-field-group">
                 <label className="ws-label" htmlFor="plan-desc">
-                  4. Detailed Description
+                  6. Detailed Description
                 </label>
                 <textarea
                   id="plan-desc"

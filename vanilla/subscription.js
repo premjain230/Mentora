@@ -258,6 +258,10 @@ export function mount(root, ctx) {
       showRequestStatus("Please enter a valid email address.", "error");
       return;
     }
+    if (els.cfParentConsent && !els.cfParentConsent.checked) {
+      showRequestStatus("Please confirm age or parent/guardian permission.", "error");
+      return;
+    }
 
     requestBusy = true;
     if (els.submitRequest) {

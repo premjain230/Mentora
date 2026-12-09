@@ -161,6 +161,13 @@ export function SkillsMentorPanel({
           context: ctx,
           signal: controller.signal,
           onQuota: (q) => setQuota(q),
+          onReset: () => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, content: "" } : m
+              )
+            );
+          },
           onToken: (delta) => {
             setMessages((prev) =>
               prev.map((m) =>

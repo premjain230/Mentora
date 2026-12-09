@@ -77,8 +77,12 @@ const nextConfig = {
         destination: '/api/growth?route=admin',
       },
       {
-        source: '/api/admin/:path*',
-        destination: '/api/growth?route=admin/:path*',
+        source: '/api/admin/:sub(settings|content|campaigns|analyst|experiments|research|feedback)',
+        destination: '/api/growth?route=admin/:sub',
+      },
+      {
+        source: '/api/admin/:sub(settings|content|campaigns|analyst|experiments|research|feedback)/:path*',
+        destination: '/api/growth?route=admin/:sub/:path*',
       },
       {
         source: '/api/cron/growth',
@@ -93,8 +97,24 @@ const nextConfig = {
         destination: '/api/learning-event?route=arena',
       },
       {
+        source: '/api/quiz',
+        destination: '/api/learning-event?route=quiz',
+      },
+      {
+        source: '/api/chat/manage',
+        destination: '/api/learning-event?route=chat-manage',
+      },
+      {
         source: '/api/learn-hub',
         destination: '/api/study-session?route=learn-hub',
+      },
+      {
+        source: '/api/feedback',
+        destination: '/api/growth?route=feedback',
+      },
+      {
+        source: '/api/feedback/:path*',
+        destination: '/api/growth?route=feedback/:path*',
       },
     ];
   },
@@ -124,6 +144,7 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(), payment=()' },
           { key: 'Cache-Control', value: 'no-store' },
         ],
       },
@@ -135,6 +156,25 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(), payment=()' },
+          {
+            key: 'Content-Security-Policy',
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com https://www.gstatic.com https://va.vercel-scripts.com",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+              "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+              "img-src 'self' data: blob: https:",
+              "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.firebasestorage.app wss://*.firebaseio.com wss://generativelanguage.googleapis.com https://cdn.jsdelivr.net https://vitals.vercel-insights.com",
+              "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
+              "worker-src 'self' blob:",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+              "frame-ancestors 'self'",
+              "upgrade-insecure-requests",
+            ].join('; '),
+          },
         ],
       },
     ];
