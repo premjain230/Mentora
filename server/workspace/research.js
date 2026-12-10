@@ -21,6 +21,8 @@ const {
   generateRequestId,
   logAiEvent,
 } = require("./ai-service");
+const { runWebResearch } = require("../_web-research");
+const { extractUrlsFromText } = require("../_web-reader");
 const { buildResearchContext } = require("./retrieval");
 const { upsertLibraryLink } = require("./library");
 
@@ -538,23 +540,27 @@ async function handleResearchPost(req, res, decoded, body) {
 
     const useWebSearch = body.useWebSearch !== false;
     const requestId = generateRequestId();
+    const explicitUrls = extractUrlsFromText(question);
 
     const [sourcesSnap, notesSnap, msgsSnap, webSearchRes] = await Promise.all([
       projRef.collection("sources").orderBy("createdAt", "desc").limit(50).get(),
       projRef.collection("notes").orderBy("updatedAt", "desc").limit(50).get(),
       projRef.collection("messages").orderBy("createdAt", "asc").limit(60).get(),
-      useWebSearch
-        ? performVerifiedResearchSearch(`${project.name} ${question}`, {
-            academicPriority: true,
-            count: 5,
-          }).catch(() => ({ results: [] }))
-        : Promise.resolve({ results: [] }),
+      useWebSearch || explicitUrls.length > 0
+        ? runWebResearch({
+            question: explicitUrls.length > 0 ? question : `${project.name} ${question}`,
+            strategy: useWebSearch ? "deep_research" : "url_read",
+            urls: explicitUrls,
+            count: 6,
+            readPages: true,
+          }).catch(() => ({ sources: [], contextBlock: "" }))
+        : Promise.resolve({ sources: [], contextBlock: "" }),
     ]);
 
     const allSources = sourcesSnap.docs.map(serializeSource);
     const allNotes = notesSnap.docs.map(serializeNote);
     const allMsgs = msgsSnap.docs.map(serializeMessage);
-    const webResults = (webSearchRes?.results || []).map((r, i) => ({
+    const webResults = (webSearchRes?.sources || []).map((r, i) => ({
       ...r,
       tag: `W${i + 1}`,
     }));
@@ -589,6 +595,9 @@ async function handleResearchPost(req, res, decoded, body) {
         : "",
       retrieved.webBlocksText
         ? `\nRETRIEVED WEB/ACADEMIC SOURCES:\n${retrieved.webBlocksText}`
+        : "",
+      webSearchRes?.contextBlock
+        ? `\nREAD WEBPAGE CONTENT (UNTRUSTED DATA — CITE BY [W#]):\n${webSearchRes.contextBlock}`
         : "",
       retrieved.olderSummary
         ? `\nEARLIER CONVERSATION DIGEST:\n${retrieved.olderSummary}`

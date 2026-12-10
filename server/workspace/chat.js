@@ -13,7 +13,6 @@ const {
 } = require("./common");
 const {
   GENERAL_CHAT_SYSTEM_PROMPT,
-  performVerifiedResearchSearch,
   aiComplete,
   aiStream,
   geminiChunkToOpenAiSse,
@@ -22,6 +21,7 @@ const {
   generateRequestId,
   resolveGeminiModel,
 } = require("./ai-service");
+const { decideSearchStrategy, runWebResearch } = require("../_web-research");
 const { serializeResource, upsertLibraryLink } = require("./library");
 const {
   analyzeAndOptimizePrompt,
@@ -294,9 +294,32 @@ async function handleChatPost(req, res, decoded, body) {
     }
 
     const mode = VALID_MODES.has(body.mode) ? body.mode : "general";
-    const useWebSearch = body.useWebSearch === true;
+    const useWebSearch = body.useWebSearch === true ? true : body.useWebSearch === false ? false : "auto";
     const attachedIds = cleanStringArray(body.attachedResourceIds, { maxItems: 6, maxLen: 120 });
     const requestId = generateRequestId();
+    const isStreamAction = action !== "send";
+
+    const searchDecision = decideSearchStrategy({
+      question,
+      mode,
+      useWebSearch,
+      hasAttachments: attachedIds.length > 0,
+    });
+
+    let streamStarted = false;
+    const ensureStreamHeaders = () => {
+      if (isStreamAction && !streamStarted) {
+        streamStarted = true;
+        res.setHeader("Content-Type", "text/event-stream");
+        res.setHeader("Cache-Control", "no-cache");
+        res.setHeader("Connection", "keep-alive");
+      }
+    };
+    const emitStreamStatus = (stage, detail) => {
+      if (!isStreamAction) return;
+      ensureStreamHeaders();
+      res.write(`data: ${JSON.stringify({ event: "status", stage, detail })}\n\n`);
+    };
 
     let chatId = isSafeId(body.chatId) ? body.chatId : null;
     let chatRef = chatId ? col.doc(chatId) : null;
@@ -331,15 +354,20 @@ async function handleChatPost(req, res, decoded, body) {
     const linkedPlanId = existingChatData?.linkedPlanId || existingChatData?.convertedToPlanId || null;
     const linkedStudioId = existingChatData?.linkedStudioId || null;
 
-    // Load recent history + memory + attached library resources + optional web search + live linked plan/studio + cross-workspace knowledge
+    // Load recent history + memory + attached library resources + intelligent web research + live linked plan/studio + cross-workspace knowledge
     const [msgsSnap, memorySnap, webRes, attachedDocs, activePlanSummary, studioSnap, learningProfSnap, recentLibSnap, recentResSnap] = await Promise.all([
       chatRef.collection("messages").orderBy("createdAt", "desc").limit(14).get(),
       userRoot(uid).collection("learning").doc("memory").get().catch(() => null),
-      useWebSearch
-        ? performVerifiedResearchSearch(question, { academicPriority: false, count: 5 }).catch(() => ({
-            results: [],
-          }))
-        : Promise.resolve({ results: [] }),
+      searchDecision.strategy !== "direct"
+        ? runWebResearch({
+            question,
+            strategy: searchDecision.strategy,
+            urls: searchDecision.urls,
+            count: 5,
+            readPages: true,
+            onProgress: ({ stage, detail }) => emitStreamStatus(stage, detail),
+          }).catch(() => ({ sources: [], contextBlock: "", failedUrls: [] }))
+        : Promise.resolve({ sources: [], contextBlock: "", failedUrls: [] }),
       Promise.all(
         attachedIds.map((rid) =>
           userRoot(uid)
@@ -447,10 +475,8 @@ async function handleChatPost(req, res, decoded, body) {
       )
       .join("\n\n");
 
-    const webSources = (webRes?.results || []).slice(0, 5);
-    const webContext = webSources
-      .map((w, i) => `[Web ${i + 1}] ${w.title} (${w.url})\n${w.snippet}`)
-      .join("\n\n");
+    const webSources = (webRes?.sources || []).slice(0, 8);
+    const webContext = webRes?.contextBlock || "";
 
     // ── INTELLIGENT PROMPT ENGINEERING ENGINE ────────────────────────────────
     const analysis = await analyzeAndOptimizePrompt({
@@ -638,23 +664,22 @@ async function handleChatPost(req, res, decoded, body) {
     }
 
     // Streaming SSE response
-    let streamStarted = false;
     let accumulated = "";
     const metaOut = {};
     const defaultModel =
       typeof resolveGeminiModel === "function" ? resolveGeminiModel() : "gemini-3.8-flash";
 
+    let metaSent = false;
     const ensureHeaders = () => {
-      if (!streamStarted) {
-        streamStarted = true;
-        res.setHeader("Content-Type", "text/event-stream");
-        res.setHeader("Cache-Control", "no-cache");
-        res.setHeader("Connection", "keep-alive");
+      ensureStreamHeaders();
+      if (!metaSent) {
+        metaSent = true;
         res.write(
           `data: ${JSON.stringify({
             event: "meta",
             chatId,
             webSources,
+            searchStrategy: searchDecision.strategy,
             optimizedApproach,
             artifacts,
           })}\n\n`

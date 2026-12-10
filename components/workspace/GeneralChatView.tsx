@@ -44,7 +44,7 @@ export function GeneralChatView() {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<WorkspaceChatMode>("general");
   const [userLevel, setUserLevel] = useState<"beginner" | "intermediate" | "advanced">("beginner");
-  const [useWebSearch, setUseWebSearch] = useState(false);
+  const [useWebSearch, setUseWebSearch] = useState<"auto" | boolean>("auto");
   const [memoryOpen, setMemoryOpen] = useState(false);
   const [memoryGoal, setMemoryGoal] = useState("");
   const [memoryDecisions, setMemoryDecisions] = useState("");
@@ -53,6 +53,7 @@ export function GeneralChatView() {
   const [savingMemory, setSavingMemory] = useState(false);
   const [streaming, setStreaming] = useState(false);
   const [streamBuffer, setStreamBuffer] = useState("");
+  const [streamStatus, setStreamStatus] = useState<{ stage: string; detail: string } | null>(null);
   const [streamSources, setStreamSources] = useState<any[]>([]);
   const [streamApproach, setStreamApproach] = useState<OptimizedApproach | null>(null);
   const [streamArtifacts, setStreamArtifacts] = useState<ChatArtifact[]>([]);
@@ -206,6 +207,7 @@ export function GeneralChatView() {
     setMessages((prev) => [...prev, optimisticUser]);
     setStreaming(true);
     setStreamBuffer("");
+    setStreamStatus(null);
     setStreamSources([]);
     setStreamApproach(null);
     setStreamArtifacts([]);
@@ -224,8 +226,12 @@ export function GeneralChatView() {
           attachedResourceIds: attachedDocs.map((d) => d.id),
         },
         {
-          onDelta: (chunk) => setStreamBuffer((prev) => prev + chunk),
+          onDelta: (chunk) => {
+            setStreamStatus(null);
+            setStreamBuffer((prev) => prev + chunk);
+          },
           onReset: () => setStreamBuffer(""),
+          onStatus: (status) => setStreamStatus(status),
           onMeta: (meta) => {
             if (meta.webSources?.length) setStreamSources(meta.webSources);
             if (meta.optimizedApproach) setStreamApproach(meta.optimizedApproach);
@@ -249,6 +255,7 @@ export function GeneralChatView() {
       };
       setMessages((prev) => [...prev, finalMsg]);
       setStreamBuffer("");
+      setStreamStatus(null);
       setStreamApproach(null);
       setStreamArtifacts([]);
 
@@ -861,7 +868,11 @@ export function GeneralChatView() {
                     <div className="ws-chat-msg is-assistant">
                       <div className="ws-chat-msg-head">
                         <span className="ws-pill ws-pill-accent">
-                          {streamArtifacts.length > 0 ? "Building workspace & answering…" : "Thinking…"}
+                          {streamStatus?.detail
+                            ? streamStatus.detail
+                            : streamArtifacts.length > 0
+                            ? "Building workspace & answering…"
+                            : "Thinking…"}
                         </span>
                       </div>
                       {streamBuffer ? (
@@ -873,7 +884,7 @@ export function GeneralChatView() {
                         />
                       ) : (
                         <span style={{ fontSize: 13.5, color: "var(--text-muted)" }}>
-                          Optimizing approach &amp; generating response…
+                          {streamStatus?.detail || "Optimizing approach & generating response…"}
                         </span>
                       )}
                     </div>
@@ -940,15 +951,20 @@ export function GeneralChatView() {
                   <div className="ws-chat-composer-tools">
                     <button
                       type="button"
-                      className={`ws-chat-tool-btn ${useWebSearch ? "active" : ""}`}
-                      aria-pressed={useWebSearch}
-                      onClick={() => setUseWebSearch((v) => !v)}
+                      className={`ws-chat-tool-btn ${useWebSearch !== false ? "active" : ""}`}
+                      aria-pressed={useWebSearch !== false}
+                      title="Cycle Web Access: Smart Auto -> Always On -> Off"
+                      onClick={() =>
+                        setUseWebSearch((v) => (v === "auto" ? true : v === true ? false : "auto"))
+                      }
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="9" />
                         <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
                       </svg>
-                      <span>Search</span>
+                      <span>
+                        {useWebSearch === "auto" ? "Smart Web" : useWebSearch ? "Always Web" : "Web Off"}
+                      </span>
                     </button>
                     <button
                       type="button"

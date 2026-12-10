@@ -35,7 +35,14 @@ export function AdaptiveAnswerView({
 }: {
   content: string;
   optimizedApproach?: OptimizedApproach | null;
-  webSources?: { title: string; url: string; source?: string; snippet?: string }[];
+  webSources?: {
+    title: string;
+    url: string;
+    source?: string;
+    snippet?: string;
+    credibility?: string;
+    fetched?: boolean;
+  }[];
   provider?: string | null;
   model?: string | null;
   isStreaming?: boolean;
@@ -118,7 +125,7 @@ export function AdaptiveAnswerView({
 
       {Array.isArray(webSources) && webSources.length > 0 ? (
         <div className="ws-answer-sources">
-          <div className="ws-answer-sources-title">Verified Web Sources</div>
+          <div className="ws-answer-sources-title">Verified Web Sources ({webSources.length})</div>
           <div className="ws-answer-sources-list">
             {webSources.map((w, i) => (
               <a
@@ -132,6 +139,20 @@ export function AdaptiveAnswerView({
                   W{i + 1}
                 </span>
                 <span>{w.title}</span>
+                {w.source ? (
+                  <span style={{ fontSize: 11, color: "var(--text-muted)", marginLeft: 4 }}>
+                    ({w.source})
+                  </span>
+                ) : null}
+                {w.credibility === "peer_reviewed" ? (
+                  <span className="ws-pill" style={{ fontSize: 10, padding: "0 5px" }}>
+                    Peer-reviewed
+                  </span>
+                ) : w.credibility === "authoritative" ? (
+                  <span className="ws-pill" style={{ fontSize: 10, padding: "0 5px" }}>
+                    Authoritative
+                  </span>
+                ) : null}
               </a>
             ))}
           </div>

@@ -1246,15 +1246,17 @@
 .ws-answer-source-link {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 4px 9px;
-  border-radius: 9999px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   color: var(--text-secondary);
   font-size: 12px;
   text-decoration: none;
   max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .ws-chat-msg-foot {

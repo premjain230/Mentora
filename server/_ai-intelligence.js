@@ -13,6 +13,7 @@
 // ─────────────────────────────────────────────────────────────
 
 const { searchWeb, searchImages } = require("./search");
+const { decideSearchStrategy, runWebResearch } = require("./_web-research");
 
 /**
  * 1. Comprehensive Intent & Task Detection
@@ -195,20 +196,40 @@ function evaluateVisualRequirement(question, concept, intent) {
  * 3. Autonomous Research & Verification Workflow
  */
 async function performResearchWorkflow(question, intent) {
-  const shouldSearch = intent === INTENT_TYPES.RESEARCH || needsInternetResearch(question);
+  const decision = decideSearchStrategy({ question, useWebSearch: "auto" });
+  const shouldSearch =
+    intent === INTENT_TYPES.RESEARCH ||
+    needsInternetResearch(question) ||
+    decision.strategy !== "direct";
   if (!shouldSearch) {
     return { didSearch: false, citations: [], researchSummary: null };
   }
 
   try {
-    const searchRes = await searchWeb(question, 4);
-    const results = searchRes?.results || [];
+    const strategy =
+      decision.strategy !== "direct"
+        ? decision.strategy
+        : intent === INTENT_TYPES.RESEARCH
+        ? "deep_research"
+        : "web_search";
+
+    const researchRes = await runWebResearch({
+      question,
+      strategy,
+      urls: decision.urls,
+      count: 4,
+      readPages: true,
+    });
+    const results = researchRes?.sources || [];
 
     if (!results.length) {
       return {
         didSearch: true,
         citations: [],
-        researchSummary: "Searched authoritative sources, but no high-confidence verified external documents were retrieved.",
+        researchSummary:
+          researchRes?.failedUrls?.length > 0
+            ? `Attempted to read provided URL(s), but access failed: ${researchRes.failedUrls.map((f) => `${f.url} (${f.error})`).join("; ")}`
+            : "Searched authoritative sources, but no high-confidence verified external documents were retrieved.",
       };
     }
 
@@ -221,9 +242,9 @@ async function performResearchWorkflow(question, intent) {
       sourceLabel: r.source || "web",
     }));
 
-    const researchSummary = citations
-      .map((c) => `[${c.refNumber}] ${c.title} (${c.sourceLabel}): ${c.snippet}`)
-      .join("\n");
+    const researchSummary = researchRes.contextBlock
+      ? researchRes.contextBlock
+      : citations.map((c) => `[${c.refNumber}] ${c.title} (${c.sourceLabel}): ${c.snippet}`).join("\n");
 
     return {
       didSearch: true,

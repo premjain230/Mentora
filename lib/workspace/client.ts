@@ -85,8 +85,10 @@ export async function workspaceRequest<T = any>(
 export interface StreamWorkspaceChatCallbacks {
   onDelta: (chunk: string) => void;
   onReset?: () => void;
+  onStatus?: (status: { stage: string; detail: string }) => void;
   onMeta?: (meta: {
     webSources?: any[];
+    searchStrategy?: string;
     provider?: string;
     model?: string;
     chatId?: string;
@@ -105,7 +107,7 @@ export async function streamWorkspaceChat(
     question: string;
     mode?: string;
     userLevel?: string;
-    useWebSearch?: boolean;
+    useWebSearch?: boolean | "auto";
     attachedResourceIds?: string[];
   },
   callbacks: StreamWorkspaceChatCallbacks,
@@ -197,6 +199,16 @@ export async function streamWorkspaceChat(
       try {
         parsed = JSON.parse(dataStr);
       } catch {
+        continue;
+      }
+
+      if (parsed?.event === "status") {
+        if (parsed.stage || parsed.detail) {
+          callbacks.onStatus?.({
+            stage: String(parsed.stage || "searching"),
+            detail: String(parsed.detail || "Searching…"),
+          });
+        }
         continue;
       }
 

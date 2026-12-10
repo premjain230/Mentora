@@ -1,5 +1,7 @@
 const { applyCors, rateLimit, readJsonBody, sendError } = require("./_shared");
 const { verifyIdToken } = require("./_admin");
+const { searchWithProviders } = require("./_web-providers");
+const { readWebPage } = require("./_web-reader");
 
 function searchCredentials() {
   const key = process.env.SEARCH_API_KEY || process.env.GOOGLE_SEARCH_API_KEY;
@@ -191,41 +193,10 @@ async function fallbackWebSearch(query, count = 5) {
 }
 
 /**
- * Web search with primary Google Programmable Search and live fallback.
+ * Web search via pluggable provider chain (Tavily / Serper / Brave / Google CSE / Open-Web fallback).
  */
-async function searchWeb(query, count = 5) {
-  const credentials = searchCredentials();
-  if (credentials) {
-    try {
-      const params = new URLSearchParams({
-        key: credentials.key,
-        cx: credentials.cx,
-        q: String(query || "").slice(0, 400),
-        num: String(Math.min(10, Math.max(1, count))),
-      });
-      const response = await fetch(`https://www.googleapis.com/customsearch/v1?${params}`, {
-        signal: AbortSignal.timeout(6000),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok && Array.isArray(data.items) && data.items.length > 0) {
-        const results = data.items.map((item) => ({
-          title: String(item.title || "").slice(0, 200),
-          snippet: String(item.snippet || "").slice(0, 400),
-          url: httpsUrl(item.link),
-          source: (() => {
-            try { return new URL(item.link).hostname.replace(/^www\./, ""); } catch (_) { return "google"; }
-          })(),
-        })).filter((r) => Boolean(r.url));
-        if (results.length > 0) {
-          return { results: results.slice(0, count), source: "google" };
-        }
-      }
-    } catch (err) {
-      // Fall through to fallbackWebSearch
-    }
-  }
-
-  return await fallbackWebSearch(query, count);
+async function searchWeb(query, count = 5, options = {}) {
+  return await searchWithProviders(query, { count, ...options });
 }
 
 /**
@@ -340,6 +311,23 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = await readJsonBody(req);
+
+    if (body.type === "read" || body.action === "read") {
+      const targetUrl = String(body.url || "").trim();
+      if (!targetUrl) {
+        return res.status(400).json({ error: "URL is required." });
+      }
+      const page = await readWebPage(targetUrl);
+      if (!page.ok) {
+        return res.status(page.reason === "blocked_ssrf" || page.reason === "invalid_url" ? 400 : 502).json({
+          ok: false,
+          reason: page.reason,
+          error: page.error,
+        });
+      }
+      return res.status(200).json(page);
+    }
+
     const query = String(body.query || "").trim().slice(0, 400);
     if (!query) {
       return res.status(400).json({ error: "Query is required." });
