@@ -51,7 +51,7 @@ function cleanText(text) {
 function cleanSearchQuery(query) {
   let q = String(query || "").trim();
   q = q.replace(
-    /^(?:please\s+)?(?:can you\s+)?(?:search\s+(?:the\s+)?(?:web|internet|online)?\s*(?:for)?|google|look\s*up|find\s+(?:me\s+)?(?:online|on the web)?|browse\s+(?:the\s+)?web\s+for)\s+/i,
+    /^(?:please\s+)?(?:can\s+you\s+|could\s+you\s+|can\s+u\s+)?(?:(?:do|run|perform)\s+(?:an?\s+)?(?:internet|web|online)\s+search\s+(?:to\s+(?:find|check|get|see)\s+|for\s+|about\s+|on\s+)?|search\s+(?:the\s+)?(?:web|internet|online)?\s*(?:for|about|on)?\s+|check\s+(?:online|the\s+web|the\s+internet)\s+(?:for|about|on)?\s+|google\s+|look\s*up\s+|find\s+(?:me\s+)?(?:out\s+)?(?:online|on\s+the\s+web)?\s*|browse\s+(?:the\s+)?web\s+(?:for|to\s+find)\s+)/i,
     ""
   );
   return q.slice(0, 350).trim();

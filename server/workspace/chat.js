@@ -22,6 +22,7 @@ const {
   resolveGeminiModel,
 } = require("./ai-service");
 const { decideSearchStrategy, runWebResearch } = require("../_web-research");
+const { getOrganizationContextForQuery } = require("../_org-knowledge");
 const { serializeResource, upsertLibraryLink } = require("./library");
 const {
   analyzeAndOptimizePrompt,
@@ -366,7 +367,20 @@ async function handleChatPost(req, res, decoded, body) {
             count: 5,
             readPages: true,
             onProgress: ({ stage, detail }) => emitStreamStatus(stage, detail),
-          }).catch(() => ({ sources: [], contextBlock: "", failedUrls: [] }))
+          }).catch((err) => {
+            logAiEvent("warn", "WORKSPACE_CHAT_WEB_RESEARCH_ERR", {
+              requestId,
+              strategy: searchDecision.strategy,
+              error: String(err?.message || err).slice(0, 140),
+            });
+            return {
+              sources: [],
+              contextBlock:
+                "WEB SEARCH ERROR: Live web search encountered a temporary error. Inform the user honestly that live search could not complete and do NOT invent sources.",
+              failedUrls: [],
+              searchError: true,
+            };
+          })
         : Promise.resolve({ sources: [], contextBlock: "", failedUrls: [] }),
       Promise.all(
         attachedIds.map((rid) =>
@@ -477,6 +491,7 @@ async function handleChatPost(req, res, decoded, body) {
 
     const webSources = (webRes?.sources || []).slice(0, 8);
     const webContext = webRes?.contextBlock || "";
+    const orgContext = getOrganizationContextForQuery(question, history);
 
     // ── INTELLIGENT PROMPT ENGINEERING ENGINE ────────────────────────────────
     const analysis = await analyzeAndOptimizePrompt({
@@ -489,6 +504,9 @@ async function handleChatPost(req, res, decoded, body) {
       projectMemorySummary,
       crossWorkspaceSummary,
       learningProfileSummary,
+      searchStrategy: searchDecision.strategy,
+      webSourceCount: webSources.length,
+      hasOrgContext: Boolean(orgContext),
     });
 
     // Execute embedded workspace actions (Plan Create, Plan Update, or Skill Studio) if triggered
@@ -581,6 +599,7 @@ async function handleChatPost(req, res, decoded, body) {
       analysis,
       userLevel,
       modeDirective,
+      orgContext,
       memories,
       projectMemoryContext: projectMemorySummary,
       crossWorkspaceContext: crossWorkspaceSummary,

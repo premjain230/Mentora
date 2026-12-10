@@ -2402,5 +2402,6 @@ module.exports = {
   resolveGroqModel,
   resolveGeminiModel,
   GEMINI_DEFAULT_MODEL,
+  GEMINI_FALLBACK_MODELS,
   convertMessagesToGemini,
 };
