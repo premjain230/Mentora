@@ -153,5 +153,6 @@ function buildResearchContext({
 
 module.exports = {
   tokenize,
+  scoreOverlap,
   buildResearchContext,
 };

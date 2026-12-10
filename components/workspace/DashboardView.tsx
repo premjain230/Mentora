@@ -10,6 +10,7 @@ import type {
   LibraryResource,
   PlanningProject,
   ResearchProject,
+  SkillStudioRecord,
   WorkspaceActivityItem,
   WorkspaceChat,
 } from "@/lib/workspace/types";
@@ -34,6 +35,7 @@ interface DashboardData {
     runtimeType: string;
     updatedAt: string | null;
   }>;
+  recentStudios?: SkillStudioRecord[];
   skillsSummary?: {
     completedLessonsCount: number;
     activeProjectsCount: number;
@@ -106,7 +108,8 @@ export function DashboardView() {
       router.push(encoded ? `/research?new=1&seed=${encoded}` : "/research?new=1");
       return;
     }
-    router.push(encoded ? `/planning?new=1&seed=${encoded}` : "/planning?new=1");
+    const planPrompt = q ? `Help me plan: ${q}` : "I want to plan a new project. Help me structure it.";
+    router.push(`/chat?prompt=${encodeURIComponent(planPrompt)}`);
   };
 
   const studyHref = getStudyUrl("/home", host);
@@ -120,8 +123,11 @@ export function DashboardView() {
             <Link href="/research?new=1" className="ws-btn ws-btn-sm">
               + New Research
             </Link>
-            <Link href="/planning?new=1" className="ws-btn ws-btn-primary ws-btn-sm">
-              + New Plan
+            <Link
+              href="/chat?prompt=I%20want%20to%20plan%20a%20new%20project.%20Help%20me%20structure%20it."
+              className="ws-btn ws-btn-primary ws-btn-sm"
+            >
+              + Plan in Chat
             </Link>
           </>
         }
@@ -209,23 +215,23 @@ export function DashboardView() {
                 </p>
               </Link>
 
-              <Link href="/planning" className="ws-panel-interactive">
+              <Link href="/skills" className="ws-panel-interactive">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Planning</strong>
-                  <span className="ws-pill">{data?.recentPlans.length ?? 0} active</span>
+                  <strong style={{ fontSize: 14 }}>Skill Studios</strong>
+                  <span className="ws-pill">{data?.recentStudios?.length ?? 0} active</span>
                 </div>
                 <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Roadmaps, schedules, strategies, and tasks with reviewable AI adjustments.
+                  Learn coding, prompt engineering, and practical skills in interactive studios.
                 </p>
               </Link>
 
               <Link href="/chat" className="ws-panel-interactive">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>General Chat</strong>
+                  <strong style={{ fontSize: 14 }}>AI Chat &amp; Planning</strong>
                   <span className="ws-pill">{data?.recentChats.length ?? 0} recent</span>
                 </div>
                 <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Think, write, brainstorm, analyze documents, and convert threads into projects.
+                  Adaptive answers, embedded planning workspaces, and on-demand skill studios.
                 </p>
               </Link>
 
@@ -332,6 +338,51 @@ export function DashboardView() {
 
                 <section>
                   <div className="ws-section-head">
+                    <h2 className="ws-section-title">Skill Studios &amp; Mastery</h2>
+                    <Link href="/chat?prompt=I%20want%20to%20learn%20a%20new%20skill." className="ws-link-muted">
+                      Start new skill →
+                    </Link>
+                  </div>
+
+                  {!data.recentStudios || data.recentStudios.length === 0 ? (
+                    <EmptyState
+                      title="No active skill studios yet"
+                      description="Ask AI in Chat to learn Python, Prompt Engineering, Marketing, or any skill to launch an interactive studio."
+                      action={
+                        <Link
+                          href="/chat?prompt=I%20want%20to%20learn%20Python%20from%20scratch."
+                          className="ws-btn ws-btn-primary ws-btn-sm"
+                        >
+                          Launch a Skill Studio
+                        </Link>
+                      }
+                    />
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                      {data.recentStudios.map((studio) => (
+                        <Link
+                          key={studio.id}
+                          href={studio.chatId ? `/chat?id=${studio.chatId}` : "/skills/studio"}
+                          className="ws-panel-interactive"
+                        >
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                            <strong style={{ fontSize: 14 }}>{studio.skillName}</strong>
+                            <span className="ws-pill ws-pill-accent">{studio.masteryPct}% mastery</span>
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, fontSize: 11.5, color: "var(--text-muted)", marginTop: 6 }}>
+                            <span style={{ textTransform: "capitalize" }}>
+                              {studio.archetype.replace("_", " ")} · {studio.level}
+                            </span>
+                            <span>Resume in Chat →</span>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section>
+                  <div className="ws-section-head">
                     <h2 className="ws-section-title">Active Plans &amp; Roadmaps</h2>
                     <Link href="/planning" className="ws-link-muted">
                       View all →
@@ -341,10 +392,13 @@ export function DashboardView() {
                   {data.recentPlans.length === 0 ? (
                     <EmptyState
                       title="No active plans yet"
-                      description="Build a roadmap, schedule, strategy, or project plan with editable tasks and milestones."
+                      description="Start planning naturally inside AI Chat to build interactive roadmaps, schedules, and milestones."
                       action={
-                        <Link href="/planning?new=1" className="ws-btn ws-btn-primary ws-btn-sm">
-                          New Plan
+                        <Link
+                          href="/chat?prompt=I%20want%20to%20plan%20a%20new%20project.%20Help%20me%20structure%20it."
+                          className="ws-btn ws-btn-primary ws-btn-sm"
+                        >
+                          Plan in Chat
                         </Link>
                       }
                     />

@@ -391,8 +391,104 @@ export interface WorkspaceChat {
   messageCount: number;
   convertedToResearchId?: string | null;
   convertedToPlanId?: string | null;
+  linkedPlanId?: string | null;
+  linkedStudioId?: string | null;
+  projectMemory?: ProjectMemory | null;
   createdAt: string | null;
   updatedAt: string | null;
+}
+
+export interface OptimizedApproach {
+  intent: string;
+  confidence?: number;
+  answerFormat: string;
+  understoodGoal: string;
+  strategySummary: string[];
+  contextUsed?: string[];
+  suggestedAction?: {
+    type: "launch_studio" | "create_plan";
+    label: string;
+    payload: Record<string, unknown>;
+  } | null;
+}
+
+export interface ProjectMemory {
+  goal: string;
+  decisions: string[];
+  completedWork: string[];
+  openIssues: string[];
+  activeFiles: string[];
+  updatedAt?: string;
+}
+
+export interface ChatArtifact {
+  type: "plan_workspace" | "skill_studio";
+  planId?: string;
+  studioId?: string;
+  title?: string;
+  planType?: string;
+  skillName?: string;
+  archetype?: string;
+  runtime?: string;
+}
+
+export interface SkillStudioRecord {
+  id: string;
+  uid: string;
+  chatId?: string | null;
+  skillName: string;
+  archetype: "coding" | "prompt_engineering" | "universal_practice";
+  runtime: "python" | "javascript" | "html_css_js" | "sql" | "prompt" | "general";
+  level: "beginner" | "intermediate" | "advanced";
+  goal: string;
+  masteryPct: number;
+  roadmap: { id: string; title: string; summary: string; status: "pending" | "in_progress" | "completed" }[];
+  files: { path: string; language: string; content: string }[];
+  activeFilePath?: string | null;
+  promptDraft: string;
+  promptVersions: { id: string; version: number; promptText: string; score: number; createdAt: string }[];
+  activeChallenge?: {
+    id: string;
+    title: string;
+    prompt: string;
+    successCriteria: string[];
+    difficulty: string;
+  } | null;
+  completedChallenges: string[];
+  projectMilestones: { id: string; title: string; completed: boolean }[];
+  lastAssessment?: {
+    scorePct: number;
+    correct: number;
+    total: number;
+    breakdown: {
+      id: string;
+      question: string;
+      userChoice: number;
+      correctIndex: number;
+      isCorrect: boolean;
+      explanation: string;
+    }[];
+    completedAt: string;
+  } | null;
+  notes?: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface PromptEvaluation {
+  totalScore: number;
+  clarity: number;
+  context: number;
+  specificity: number;
+  instructionQuality: number;
+  dimensionReasons: Record<string, string>;
+  missingInfo: string[];
+  hallucinationRisk: { level: "low" | "medium" | "high"; reasons: string[] };
+  suggestedImprovements: string[];
+  improvedPrompt: string;
+  structureSignals?: Record<string, unknown>;
+  testOutput?: string | null;
+  evaluatedAt: string;
 }
 
 export interface WorkspaceChatMessage {
@@ -402,6 +498,8 @@ export interface WorkspaceChatMessage {
   content: string;
   attachments?: { resourceId: string; title: string; resourceType: string }[];
   webSources?: { title: string; url: string; source: string; snippet?: string }[];
+  optimizedApproach?: OptimizedApproach | null;
+  artifacts?: ChatArtifact[];
   provider?: string | null;
   model?: string | null;
   createdAt: string | null;

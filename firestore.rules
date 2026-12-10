@@ -530,6 +530,20 @@ service cloud.firestore {
           allow create, update, delete: if false;
         }
       }
+
+      match /skillStudios/{studioId} {
+        allow read: if isOwner(userId);
+        // Skill studio state is server-authoritative and written exclusively
+        // via Admin SDK (/api/workspace/studio and /api/workspace/chat).
+        allow create, update, delete: if false;
+      }
+
+      match /learningProfile/{docId} {
+        allow read: if isOwner(userId);
+        // Learning profile state is server-authoritative and written exclusively
+        // via Admin SDK.
+        allow create, update, delete: if false;
+      }
     }
 
     /* ──────────────────────────────────────────────

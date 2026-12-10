@@ -4,12 +4,17 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { streamWorkspaceChat, workspaceRequest, WorkspaceApiError } from "@/lib/workspace/client";
 import type {
+  ChatArtifact,
   LibraryResource,
+  OptimizedApproach,
   WorkspaceChat,
   WorkspaceChatMessage,
   WorkspaceChatMode,
 } from "@/lib/workspace/types";
 import { MarkdownView } from "./MarkdownView";
+import { AdaptiveAnswerView } from "./AdaptiveAnswerView";
+import { EmbeddedPlanCard } from "./EmbeddedPlanCard";
+import { EmbeddedSkillStudio } from "./EmbeddedSkillStudio";
 import {
   ConfirmDialog,
   ErrorBanner,
@@ -18,10 +23,10 @@ import {
 } from "./UiPrimitives";
 
 const STARTERS = [
-  { label: "Synthesize a complex topic", prompt: "Break down the key principles and trade-offs of " },
-  { label: "Brainstorm product or project ideas", prompt: "Help me brainstorm structured approaches for " },
-  { label: "Draft & refine writing", prompt: "Help me structure and write a clear document about " },
-  { label: "Analyze a problem step-by-step", prompt: "Walk me through analyzing and solving this problem: " },
+  { label: "Plan a startup or project", prompt: "I want to start a project. Help me plan everything: " },
+  { label: "Learn Python in Interactive Studio", prompt: "I want to learn Python from scratch. Open a Python studio for me." },
+  { label: "Master Prompt Engineering", prompt: "I want to learn prompt engineering and test my prompts." },
+  { label: "Compare & analyze a topic", prompt: "Compare the trade-offs and key principles of " },
 ];
 
 export function GeneralChatView() {
@@ -38,10 +43,20 @@ export function GeneralChatView() {
 
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<WorkspaceChatMode>("general");
+  const [userLevel, setUserLevel] = useState<"beginner" | "intermediate" | "advanced">("beginner");
   const [useWebSearch, setUseWebSearch] = useState(false);
+  const [memoryOpen, setMemoryOpen] = useState(false);
+  const [memoryGoal, setMemoryGoal] = useState("");
+  const [memoryDecisions, setMemoryDecisions] = useState("");
+  const [memoryCompleted, setMemoryCompleted] = useState("");
+  const [memoryIssues, setMemoryIssues] = useState("");
+  const [savingMemory, setSavingMemory] = useState(false);
   const [streaming, setStreaming] = useState(false);
   const [streamBuffer, setStreamBuffer] = useState("");
   const [streamSources, setStreamSources] = useState<any[]>([]);
+  const [streamApproach, setStreamApproach] = useState<OptimizedApproach | null>(null);
+  const [streamArtifacts, setStreamArtifacts] = useState<ChatArtifact[]>([]);
+  const [savedMsgIds, setSavedMsgIds] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -192,6 +207,8 @@ export function GeneralChatView() {
     setStreaming(true);
     setStreamBuffer("");
     setStreamSources([]);
+    setStreamApproach(null);
+    setStreamArtifacts([]);
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -202,6 +219,7 @@ export function GeneralChatView() {
           chatId: activeChat?.id || null,
           question: text,
           mode,
+          userLevel,
           useWebSearch,
           attachedResourceIds: attachedDocs.map((d) => d.id),
         },
@@ -210,6 +228,8 @@ export function GeneralChatView() {
           onReset: () => setStreamBuffer(""),
           onMeta: (meta) => {
             if (meta.webSources?.length) setStreamSources(meta.webSources);
+            if (meta.optimizedApproach) setStreamApproach(meta.optimizedApproach);
+            if (meta.artifacts?.length) setStreamArtifacts(meta.artifacts);
           },
         },
         controller.signal
@@ -221,12 +241,16 @@ export function GeneralChatView() {
         role: "assistant",
         content: result.content,
         webSources: result.webSources,
+        optimizedApproach: result.optimizedApproach,
+        artifacts: result.artifacts,
         provider: result.provider,
         model: result.model,
         createdAt: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, finalMsg]);
       setStreamBuffer("");
+      setStreamApproach(null);
+      setStreamArtifacts([]);
 
       if (result.chatId && result.chatId !== activeChat?.id) {
         justCreatedChatIdRef.current = result.chatId;
@@ -314,6 +338,151 @@ export function GeneralChatView() {
     }
   };
 
+  const handleChangeLevel = async (nextLevel: "beginner" | "intermediate" | "advanced") => {
+    setUserLevel(nextLevel);
+    try {
+      await workspaceRequest("chat", {
+        method: "POST",
+        body: { action: "set_learning_level", level: nextLevel },
+      });
+    } catch {
+      // Non-fatal
+    }
+  };
+
+  const handleOpenMemory = () => {
+    const pm = activeChat?.projectMemory;
+    setMemoryGoal(pm?.goal || "");
+    setMemoryDecisions((pm?.decisions || []).join("\n"));
+    setMemoryCompleted((pm?.completedWork || []).join("\n"));
+    setMemoryIssues((pm?.openIssues || []).join("\n"));
+    setMemoryOpen(true);
+  };
+
+  const handleSaveMemory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeChat?.id || savingMemory) return;
+    setSavingMemory(true);
+    try {
+      const splitLines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+      const res = await workspaceRequest<{ chat: WorkspaceChat }>("chat", {
+        method: "POST",
+        body: {
+          action: "update_project_memory",
+          chatId: activeChat.id,
+          goal: memoryGoal,
+          decisions: splitLines(memoryDecisions),
+          completedWork: splitLines(memoryCompleted),
+          openIssues: splitLines(memoryIssues),
+        },
+      });
+      if (res?.chat) setActiveChat(res.chat);
+      setMemoryOpen(false);
+      setNotice("Project memory updated.");
+    } catch (err: any) {
+      setError(err?.message || "Could not save project memory.");
+    } finally {
+      setSavingMemory(false);
+    }
+  };
+
+  const handleLaunchSuggestedAction = async (
+    action: NonNullable<OptimizedApproach["suggestedAction"]>
+  ) => {
+    if (!activeChat?.id) return;
+    setError("");
+    try {
+      const res = await workspaceRequest<{ message: WorkspaceChatMessage; chat?: WorkspaceChat }>("chat", {
+        method: "POST",
+        body: {
+          action: "launch_suggested_action",
+          chatId: activeChat.id,
+          type: action.type,
+          payload: action.payload,
+        },
+      });
+      if (res?.message) {
+        setMessages((prev) => [...prev, res.message]);
+      }
+      void openChat(activeChat.id);
+    } catch (err: any) {
+      setError(err?.message || "Could not launch workspace.");
+    }
+  };
+
+  const handleSaveAnswerToLibrary = async (msg: WorkspaceChatMessage) => {
+    try {
+      await workspaceRequest("chat", {
+        method: "POST",
+        body: {
+          action: "save_to_library",
+          title: activeChat?.title ? `Note: ${activeChat.title}` : "Saved AI Insight",
+          content: msg.content,
+          resourceType: "saved_reference",
+        },
+      });
+      setSavedMsgIds((prev) => ({ ...prev, [msg.id]: true }));
+      setNotice("Saved response to your Resource Library.");
+    } catch (err: any) {
+      setError(err?.message || "Could not save to Library.");
+    }
+  };
+
+  const handleOpenCodeInStudio = async (lang: string, code: string) => {
+    const runtime =
+      lang === "py" || lang === "python"
+        ? "python"
+        : lang === "sql"
+        ? "sql"
+        : lang === "html"
+        ? "html_css_js"
+        : "javascript";
+    try {
+      const res = await workspaceRequest<{ studio: { id: string; skillName: string; archetype: string; runtime: string } }>("studio", {
+        method: "POST",
+        body: {
+          action: "create_or_open",
+          skillName: `${runtime.toUpperCase()} Practice`,
+          archetype: "coding",
+          runtime,
+          chatId: activeChat?.id || null,
+          goal: "Experiment with and run code from chat",
+        },
+      });
+      if (res?.studio?.id) {
+        await workspaceRequest("studio", {
+          method: "POST",
+          body: {
+            action: "save_state",
+            studioId: res.studio.id,
+            files: [{ path: runtime === "python" ? "main.py" : runtime === "sql" ? "query.sql" : "index.js", language: runtime === "html_css_js" ? "html" : runtime, content: code }],
+          },
+        });
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `local_studio_${Date.now()}`,
+            uid: "",
+            role: "assistant",
+            content: `Opened an interactive **${res.studio.skillName}** with your code loaded below.`,
+            artifacts: [
+              {
+                type: "skill_studio",
+                studioId: res.studio.id,
+                skillName: res.studio.skillName,
+                archetype: res.studio.archetype,
+                runtime: res.studio.runtime,
+              },
+            ],
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+      }
+    } catch (err: any) {
+      setError(err?.message || "Could not open Code Studio.");
+    }
+  };
+
   const handleConvert = async (target: "research" | "plan") => {
     if (!activeChat?.id || converting) return;
     setConverting(target);
@@ -362,18 +531,17 @@ export function GeneralChatView() {
                 <button
                   type="button"
                   className="ws-btn ws-btn-sm"
-                  disabled={converting !== null}
-                  onClick={() => handleConvert("research")}
+                  onClick={handleOpenMemory}
                 >
-                  {converting === "research" ? "Creating…" : "To Research"}
+                  Memory
                 </button>
                 <button
                   type="button"
                   className="ws-btn ws-btn-sm"
                   disabled={converting !== null}
-                  onClick={() => handleConvert("plan")}
+                  onClick={() => handleConvert("research")}
                 >
-                  {converting === "plan" ? "Creating…" : "To Plan"}
+                  {converting === "research" ? "Creating…" : "To Research"}
                 </button>
               </>
             ) : null}
@@ -589,6 +757,27 @@ export function GeneralChatView() {
                 </div>
               ) : (
                 <>
+                  {activeChat && (activeChat.linkedPlanId || activeChat.linkedStudioId || activeChat.projectMemory?.goal) ? (
+                    <div className="ws-continuation-bar">
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                        <span className="ws-embed-badge">Active Session</span>
+                        {activeChat.projectMemory?.goal ? (
+                          <span style={{ fontSize: 12.5, color: "var(--text-primary)" }}>
+                            {activeChat.projectMemory.goal}
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
+                            {activeChat.linkedPlanId ? "Interactive Plan" : ""}
+                            {activeChat.linkedPlanId && activeChat.linkedStudioId ? " & " : ""}
+                            {activeChat.linkedStudioId ? "Skill Studio" : ""} synced to this thread.
+                          </span>
+                        )}
+                      </div>
+                      <button type="button" className="ws-chat-action-mini" onClick={handleOpenMemory}>
+                        Edit Memory
+                      </button>
+                    </div>
+                  ) : null}
                   {messages.map((m) =>
                     m.role === "user" ? (
                       <div key={m.id} className="ws-chat-msg is-user">
@@ -609,17 +798,6 @@ export function GeneralChatView() {
                       <div key={m.id} className="ws-chat-msg is-assistant">
                         <div className="ws-chat-msg-head">
                           <span className="ws-chat-sender">Learning Allied</span>
-                          <button
-                            type="button"
-                            className="ws-btn ws-btn-ghost ws-btn-sm"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(m.content);
-                              setCopiedId(m.id);
-                              window.setTimeout(() => setCopiedId((cur) => (cur === m.id ? null : cur)), 1500);
-                            }}
-                          >
-                            {copiedId === m.id ? "Copied" : "Copy"}
-                          </button>
                         </div>
 
                         {m.attachments && m.attachments.length > 0 ? (
@@ -632,25 +810,47 @@ export function GeneralChatView() {
                           </div>
                         ) : null}
 
-                        <MarkdownView content={m.content} />
+                        <AdaptiveAnswerView
+                          content={m.content}
+                          optimizedApproach={m.optimizedApproach}
+                          webSources={m.webSources}
+                          provider={m.provider}
+                          model={m.model}
+                          copied={copiedId === m.id}
+                          saved={Boolean(savedMsgIds[m.id])}
+                          onCopy={() => {
+                            navigator.clipboard?.writeText(m.content);
+                            setCopiedId(m.id);
+                            window.setTimeout(() => setCopiedId((cur) => (cur === m.id ? null : cur)), 1500);
+                          }}
+                          onSaveToLibrary={() => void handleSaveAnswerToLibrary(m)}
+                          onOpenInStudio={(lang, code) => void handleOpenCodeInStudio(lang, code)}
+                          onLaunchSuggestedAction={(act) => void handleLaunchSuggestedAction(act)}
+                        />
 
-                        {m.webSources && m.webSources.length > 0 ? (
-                          <div className="ws-chat-sources">
-                            <div className="ws-chat-sources-label">SOURCES</div>
-                            <div className="ws-chat-sources-row">
-                              {m.webSources.map((ws, i) => (
-                                <a
-                                  key={i}
-                                  href={ws.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="ws-pill"
-                                  style={{ textDecoration: "none" }}
-                                >
-                                  {ws.title.slice(0, 44)}
-                                </a>
-                              ))}
-                            </div>
+                        {Array.isArray(m.artifacts) && m.artifacts.length > 0 ? (
+                          <div className="ws-chat-artifacts">
+                            {m.artifacts.map((art, idx) =>
+                              art.type === "plan_workspace" && art.planId ? (
+                                <EmbeddedPlanCard
+                                  key={`plan-${art.planId}-${idx}`}
+                                  planId={art.planId}
+                                  onAskAiToModify={(p) => {
+                                    setInput(p);
+                                    textareaRef.current?.focus();
+                                  }}
+                                />
+                              ) : art.type === "skill_studio" && art.studioId ? (
+                                <EmbeddedSkillStudio
+                                  key={`studio-${art.studioId}-${idx}`}
+                                  studioId={art.studioId}
+                                  onAskMentor={(p) => {
+                                    setInput(p);
+                                    textareaRef.current?.focus();
+                                  }}
+                                />
+                              ) : null
+                            )}
                           </div>
                         ) : null}
                       </div>
@@ -660,30 +860,22 @@ export function GeneralChatView() {
                   {streaming ? (
                     <div className="ws-chat-msg is-assistant">
                       <div className="ws-chat-msg-head">
-                        <span className="ws-pill ws-pill-accent">Thinking…</span>
+                        <span className="ws-pill ws-pill-accent">
+                          {streamArtifacts.length > 0 ? "Building workspace & answering…" : "Thinking…"}
+                        </span>
                       </div>
                       {streamBuffer ? (
-                        <MarkdownView content={streamBuffer} />
+                        <AdaptiveAnswerView
+                          content={streamBuffer}
+                          optimizedApproach={streamApproach}
+                          webSources={streamSources}
+                          isStreaming
+                        />
                       ) : (
                         <span style={{ fontSize: 13.5, color: "var(--text-muted)" }}>
-                          Generating response…
+                          Optimizing approach &amp; generating response…
                         </span>
                       )}
-                      {streamSources.length > 0 ? (
-                        <div className="ws-chat-sources-row" style={{ marginTop: 10 }}>
-                          {streamSources.map((ws, i) => (
-                            <a
-                              key={i}
-                              href={ws.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="ws-pill"
-                            >
-                              {ws.title.slice(0, 40)}
-                            </a>
-                          ))}
-                        </div>
-                      ) : null}
                     </div>
                   ) : null}
                 </>
@@ -768,6 +960,16 @@ export function GeneralChatView() {
                       </svg>
                       <span>Docs{attachedDocs.length > 0 ? ` (${attachedDocs.length})` : ""}</span>
                     </button>
+                    <select
+                      className="ws-chat-tool-btn"
+                      aria-label="Explanation depth level"
+                      value={userLevel}
+                      onChange={(e) => void handleChangeLevel(e.target.value as "beginner" | "intermediate" | "advanced")}
+                    >
+                      <option value="beginner">Level: Beginner</option>
+                      <option value="intermediate">Level: Intermediate</option>
+                      <option value="advanced">Level: Advanced</option>
+                    </select>
                   </div>
                   {streaming ? (
                     <button
@@ -798,6 +1000,75 @@ export function GeneralChatView() {
           </div>
         </div>
       </div>
+
+      {/* Project Memory Modal */}
+      {memoryOpen ? (
+        <div
+          className="ws-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMemoryOpen(false);
+          }}
+        >
+          <div className="ws-modal">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <h3 style={{ margin: 0, fontSize: 16 }}>Persistent Project Memory</h3>
+              <button type="button" className="ws-btn ws-btn-sm" onClick={() => setMemoryOpen(false)}>
+                Close
+              </button>
+            </div>
+            <form onSubmit={handleSaveMemory} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <label style={{ fontSize: 12.5, fontWeight: 500 }}>
+                Project Goal
+                <input
+                  type="text"
+                  className="ws-input"
+                  style={{ marginTop: 4 }}
+                  placeholder="What are you building or achieving?"
+                  value={memoryGoal}
+                  onChange={(e) => setMemoryGoal(e.target.value)}
+                />
+              </label>
+              <label style={{ fontSize: 12.5, fontWeight: 500 }}>
+                Key Decisions (one per line)
+                <textarea
+                  className="ws-textarea"
+                  rows={2}
+                  style={{ marginTop: 4 }}
+                  value={memoryDecisions}
+                  onChange={(e) => setMemoryDecisions(e.target.value)}
+                />
+              </label>
+              <label style={{ fontSize: 12.5, fontWeight: 500 }}>
+                Completed Work (one per line)
+                <textarea
+                  className="ws-textarea"
+                  rows={2}
+                  style={{ marginTop: 4 }}
+                  value={memoryCompleted}
+                  onChange={(e) => setMemoryCompleted(e.target.value)}
+                />
+              </label>
+              <label style={{ fontSize: 12.5, fontWeight: 500 }}>
+                Open Issues / Next Steps (one per line)
+                <textarea
+                  className="ws-textarea"
+                  rows={2}
+                  style={{ marginTop: 4 }}
+                  value={memoryIssues}
+                  onChange={(e) => setMemoryIssues(e.target.value)}
+                />
+              </label>
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+                <button type="submit" className="ws-btn ws-btn-primary ws-btn-sm" disabled={savingMemory}>
+                  {savingMemory ? "Saving…" : "Save Memory"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
 
       {/* Attach Library Document Modal */}
       {pickerOpen ? (

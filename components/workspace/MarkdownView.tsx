@@ -12,7 +12,6 @@ function escapeHtml(raw: string): string {
 }
 
 function formatInline(raw: string): string {
-  // 1. Extract inline code segments first
   const codeSegments: string[] = [];
   let text = raw.replace(/`([^`]+)`/g, (_, code) => {
     const idx = codeSegments.length;
@@ -20,7 +19,6 @@ function formatInline(raw: string): string {
     return `\u0000CODE${idx}\u0000`;
   });
 
-  // 2. Extract markdown links [label](https://...) before KaTeX so URLs containing $ are never mangled
   const linkSegments: string[] = [];
   text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
     const idx = linkSegments.length;
@@ -30,7 +28,6 @@ function formatInline(raw: string): string {
     return `\u0000LINK${idx}\u0000`;
   });
 
-  // 3. Extract and render KaTeX expressions before HTML-escaping so <, >, & inside LaTeX remain valid
   const mathSegments: string[] = [];
   text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
     const idx = mathSegments.length;
@@ -62,27 +59,104 @@ function formatInline(raw: string): string {
     return `\u0000MATH${idx}\u0000`;
   });
 
-  // 4. Escape remaining plain text
   text = escapeHtml(text);
-
-  // 5. Bold & italic
   text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
-  // 6. Highlight source citations [S1], [W2]
   text = text.replace(
     /\[([SW]\d+)\]/g,
     '<span class="ws-pill ws-pill-accent" style="padding:0 5px;font-size:10.5px;vertical-align:baseline">[$1]</span>'
   );
 
-  // 7. Restore protected segments
   text = text.replace(/\u0000MATH(\d+)\u0000/g, (_, idx) => mathSegments[Number(idx)] || "");
   text = text.replace(/\u0000LINK(\d+)\u0000/g, (_, idx) => linkSegments[Number(idx)] || "");
   text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeSegments[Number(idx)] || "");
   return text;
 }
 
-function markdownToHtml(md: string): string {
+/**
+ * Renders lightweight, zero-dependency visual flowcharts for mermaid flowchart/graph blocks,
+ * with a clean fallback to source code for unsupported diagram syntaxes.
+ */
+function renderMermaidBlock(source: string): string {
+  const lines = source.trim().split("\n").map((l) => l.trim()).filter(Boolean);
+  const header = lines[0] || "";
+  const isFlow = /^(flowchart|graph)\s+(LR|TD|TB)/i.test(header);
+  const direction = /LR/i.test(header) ? "lr" : "td";
+
+  if (!isFlow || lines.length < 2) {
+    return `<div class="ws-code-wrap"><div class="ws-code-head"><span class="ws-code-lang">diagram</span><button type="button" class="ws-code-copy" data-copy-code="1">Copy</button></div><pre><code>${escapeHtml(source)}</code></pre></div>`;
+  }
+
+  const nodes = new Map<string, string>();
+  const edges: { from: string; to: string; label?: string }[] = [];
+
+  const parseNodeToken = (tok: string): string => {
+    const clean = tok.trim();
+    const match = clean.match(/^([A-Za-z0-9_-]+)\s*(?:\["?([^"\]]+)"?\]|\("?([^")]+)"?\)|\{\{?"?([^"}]+)"?\}?\})?$/);
+    if (!match) {
+      const id = clean.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24) || "node";
+      if (!nodes.has(id)) nodes.set(id, clean.replace(/["[\]()]/g, ""));
+      return id;
+    }
+    const id = match[1];
+    const label = match[2] || match[3] || match[4] || nodes.get(id) || id;
+    nodes.set(id, label.trim());
+    return id;
+  };
+
+  for (let idx = 1; idx < lines.length; idx++) {
+    const line = lines[idx];
+    if (line.startsWith("%%") || /^(subgraph|end|style|classDef|class)\b/i.test(line)) continue;
+    const arrowMatch = line.match(/^(.+?)\s*(?:-->|==>|-.->|--\s*([^->]+?)\s*-->)\s*(.+)$/);
+    if (arrowMatch) {
+      const fromId = parseNodeToken(arrowMatch[1]);
+      const edgeLabel = arrowMatch[2]?.trim();
+      const toId = parseNodeToken(arrowMatch[3]);
+      edges.push({ from: fromId, to: toId, label: edgeLabel });
+    }
+  }
+
+  if (nodes.size === 0 || edges.length === 0) {
+    return `<div class="ws-code-wrap"><div class="ws-code-head"><span class="ws-code-lang">diagram</span><button type="button" class="ws-code-copy" data-copy-code="1">Copy</button></div><pre><code>${escapeHtml(source)}</code></pre></div>`;
+  }
+
+  // Build ordered sequence from nodes
+  const orderedIds: string[] = [];
+  for (const e of edges) {
+    if (!orderedIds.includes(e.from)) orderedIds.push(e.from);
+    if (!orderedIds.includes(e.to)) orderedIds.push(e.to);
+  }
+  for (const id of Array.from(nodes.keys())) {
+    if (!orderedIds.includes(id)) orderedIds.push(id);
+  }
+
+  const flowHtml = orderedIds
+    .slice(0, 14)
+    .map((id, i) => {
+      const label = escapeHtml(nodes.get(id) || id);
+      const outEdge = edges.find((e) => e.from === id);
+      const arrow =
+        i < orderedIds.length - 1
+          ? `<div class="ws-diagram-arrow" aria-hidden="true">${
+              outEdge?.label ? `<span class="ws-diagram-edge-label">${escapeHtml(outEdge.label)}</span>` : ""
+            }<span>${direction === "lr" ? "→" : "↓"}</span></div>`
+          : "";
+      return `<div class="ws-diagram-step"><div class="ws-diagram-node">${label}</div>${arrow}</div>`;
+    })
+    .join("");
+
+  return `<div class="ws-diagram-wrap">
+    <div class="ws-diagram-head">
+      <span class="ws-code-lang">Visual Flow</span>
+      <button type="button" class="ws-code-copy" data-toggle-diagram="1">Source</button>
+    </div>
+    <div class="ws-diagram-canvas ws-diagram-${direction}">${flowHtml}</div>
+    <pre class="ws-diagram-source" hidden><code>${escapeHtml(source)}</code></pre>
+  </div>`;
+}
+
+function markdownToHtml(md: string, allowOpenInStudio = false): string {
   const lines = String(md || "").replace(/\r/g, "").split("\n");
   const blocks: string[] = [];
   let i = 0;
@@ -90,7 +164,27 @@ function markdownToHtml(md: string): string {
   while (i < lines.length) {
     const line = lines[i];
 
-    // Code block
+    // Collapsible :::details Title ... :::
+    const detailsMatch = line.trim().match(/^:::details\s+(.+)$/i);
+    if (detailsMatch) {
+      const summaryText = detailsMatch[1].trim();
+      const innerLines: string[] = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== ":::") {
+        innerLines.push(lines[i]);
+        i += 1;
+      }
+      i += 1;
+      blocks.push(
+        `<details class="ws-details"><summary>${formatInline(summaryText)}</summary><div class="ws-details-body">${markdownToHtml(
+          innerLines.join("\n"),
+          allowOpenInStudio
+        )}</div></details>`
+      );
+      continue;
+    }
+
+    // Code block or Mermaid diagram
     if (line.trim().startsWith("```")) {
       const lang = line.trim().slice(3).trim();
       const codeLines: string[] = [];
@@ -100,17 +194,33 @@ function markdownToHtml(md: string): string {
         i += 1;
       }
       i += 1;
+      const codeStr = codeLines.join("\n");
+      if (lang.toLowerCase() === "mermaid") {
+        blocks.push(renderMermaidBlock(codeStr));
+        continue;
+      }
       const langLabel = lang ? escapeHtml(lang) : "code";
+      const runnable =
+        allowOpenInStudio && /^(python|py|javascript|js|html|sql)$/i.test(lang);
+      const studioBtn = runnable
+        ? `<button type="button" class="ws-code-copy" data-open-studio-code="${escapeHtml(lang.toLowerCase())}">Open in Studio</button>`
+        : "";
       blocks.push(
-        `<div class="ws-code-wrap"><div class="ws-code-head"><span class="ws-code-lang">${langLabel}</span><button type="button" class="ws-code-copy" data-copy-code="1">Copy</button></div><pre><code${
+        `<div class="ws-code-wrap"><div class="ws-code-head"><span class="ws-code-lang">${langLabel}</span><div class="ws-code-actions">${studioBtn}<button type="button" class="ws-code-copy" data-copy-code="1">Copy</button></div></div><pre><code${
           lang ? ` data-lang="${escapeHtml(lang)}"` : ""
-        }>${escapeHtml(codeLines.join("\n"))}</code></pre></div>`
+        }>${escapeHtml(codeStr)}</code></pre></div>`
       );
       continue;
     }
 
-    // Blank line
     if (!line.trim()) {
+      i += 1;
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^\s*([-*_])\1{2,}\s*$/.test(line)) {
+      blocks.push("<hr class=\"ws-hr\" />");
       i += 1;
       continue;
     }
@@ -124,14 +234,27 @@ function markdownToHtml(md: string): string {
       continue;
     }
 
-    // Blockquote
+    // Blockquote or GitHub-style Callout (> [!TIP], > [!NOTE], > [!IMPORTANT], > [!WARNING])
     if (line.trim().startsWith(">")) {
       const quoteLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith(">")) {
         quoteLines.push(lines[i].trim().replace(/^>\s?/, ""));
         i += 1;
       }
-      blocks.push(`<blockquote>${quoteLines.map(formatInline).join("<br/>")}</blockquote>`);
+      const firstLine = quoteLines[0] || "";
+      const calloutMatch = firstLine.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|KEY)\]\s*(.*)$/i);
+      if (calloutMatch) {
+        const kind = calloutMatch[1].toUpperCase();
+        const restFirst = calloutMatch[2] ? [calloutMatch[2]] : [];
+        const bodyLines = [...restFirst, ...quoteLines.slice(1)].filter(Boolean);
+        blocks.push(
+          `<div class="ws-callout ws-callout-${kind.toLowerCase()}"><div class="ws-callout-title">${kind}</div><div class="ws-callout-body">${bodyLines
+            .map(formatInline)
+            .join("<br/>")}</div></div>`
+        );
+      } else {
+        blocks.push(`<blockquote>${quoteLines.map(formatInline).join("<br/>")}</blockquote>`);
+      }
       continue;
     }
 
@@ -191,6 +314,7 @@ function markdownToHtml(md: string): string {
       i < lines.length &&
       lines[i].trim() &&
       !lines[i].trim().startsWith("```") &&
+      !lines[i].trim().startsWith(":::details") &&
       !/^(#{1,4})\s+/.test(lines[i]) &&
       !/^\s*[-*+]\s+/.test(lines[i]) &&
       !/^\s*\d+\.\s+/.test(lines[i]) &&
@@ -208,14 +332,41 @@ function markdownToHtml(md: string): string {
 export function MarkdownView({
   content,
   className = "",
+  onOpenInStudio,
 }: {
   content: string;
   className?: string;
+  onOpenInStudio?: (lang: string, code: string) => void;
 }) {
-  const html = useMemo(() => markdownToHtml(content), [content]);
+  const html = useMemo(() => markdownToHtml(content, Boolean(onOpenInStudio)), [content, onOpenInStudio]);
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;
+
+    const toggleDiagBtn = target?.closest<HTMLButtonElement>("[data-toggle-diagram]");
+    if (toggleDiagBtn) {
+      const wrap = toggleDiagBtn.closest(".ws-diagram-wrap");
+      const canvas = wrap?.querySelector<HTMLElement>(".ws-diagram-canvas");
+      const sourceEl = wrap?.querySelector<HTMLElement>(".ws-diagram-source");
+      if (canvas && sourceEl) {
+        const showingSource = !sourceEl.hidden;
+        sourceEl.hidden = showingSource;
+        canvas.hidden = !showingSource;
+        toggleDiagBtn.textContent = showingSource ? "Source" : "Visual";
+      }
+      return;
+    }
+
+    const studioBtn = target?.closest<HTMLButtonElement>("[data-open-studio-code]");
+    if (studioBtn && onOpenInStudio) {
+      const lang = studioBtn.getAttribute("data-open-studio-code") || "python";
+      const wrap = studioBtn.closest(".ws-code-wrap");
+      const codeEl = wrap?.querySelector("pre code");
+      const text = codeEl?.textContent ?? "";
+      if (text) onOpenInStudio(lang, text);
+      return;
+    }
+
     const copyBtn = target?.closest<HTMLButtonElement>("[data-copy-code]");
     if (!copyBtn) return;
     const wrap = copyBtn.closest(".ws-code-wrap");

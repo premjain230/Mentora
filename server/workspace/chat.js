@@ -22,7 +22,20 @@ const {
   generateRequestId,
   resolveGeminiModel,
 } = require("./ai-service");
-const { serializeResource } = require("./library");
+const { serializeResource, upsertLibraryLink } = require("./library");
+const {
+  analyzeAndOptimizePrompt,
+  buildAdaptiveAnswerSystemPrompt,
+  reviewDraftAnswer,
+  VALID_LEVELS,
+} = require("./prompt-engine");
+const {
+  createAndGeneratePlanForChat,
+  summarizePlanStateForAI,
+  applyChatPlanMutation,
+} = require("./planning");
+const { createSkillStudioForUser } = require("./studio");
+const { tokenize, scoreOverlap } = require("./retrieval");
 
 const VALID_MODES = new Set(["general", "brainstorm", "writing", "analysis"]);
 
@@ -39,6 +52,9 @@ function serializeChat(docSnap) {
     messageCount: Number(d.messageCount) || 0,
     convertedToResearchId: d.convertedToResearchId || null,
     convertedToPlanId: d.convertedToPlanId || null,
+    linkedPlanId: d.linkedPlanId || null,
+    linkedStudioId: d.linkedStudioId || null,
+    projectMemory: d.projectMemory || null,
     createdAt: toIso(d.createdAt),
     updatedAt: toIso(d.updatedAt),
   };
@@ -53,6 +69,8 @@ function serializeMessage(docSnap) {
     content: d.content || "",
     attachments: Array.isArray(d.attachments) ? d.attachments : [],
     webSources: Array.isArray(d.webSources) ? d.webSources : [],
+    optimizedApproach: d.optimizedApproach || null,
+    artifacts: Array.isArray(d.artifacts) ? d.artifacts : [],
     provider: d.provider || null,
     model: d.model || null,
     createdAt: toIso(d.createdAt),
@@ -282,9 +300,11 @@ async function handleChatPost(req, res, decoded, body) {
 
     let chatId = isSafeId(body.chatId) ? body.chatId : null;
     let chatRef = chatId ? col.doc(chatId) : null;
+    let existingChatData = null;
     if (chatRef) {
       const existingSnap = await chatRef.get();
       if (!existingSnap.exists) chatRef = null;
+      else existingChatData = existingSnap.data();
     }
 
     if (!chatRef) {
@@ -301,13 +321,18 @@ async function handleChatPost(req, res, decoded, body) {
         messageCount: 0,
         convertedToResearchId: null,
         convertedToPlanId: null,
+        linkedPlanId: null,
+        linkedStudioId: null,
         createdAt: serverTs(),
         updatedAt: serverTs(),
       });
     }
 
-    // Load recent history + memory + attached library resources + optional web search
-    const [msgsSnap, memorySnap, webRes, attachedDocs] = await Promise.all([
+    const linkedPlanId = existingChatData?.linkedPlanId || existingChatData?.convertedToPlanId || null;
+    const linkedStudioId = existingChatData?.linkedStudioId || null;
+
+    // Load recent history + memory + attached library resources + optional web search + live linked plan/studio + cross-workspace knowledge
+    const [msgsSnap, memorySnap, webRes, attachedDocs, activePlanSummary, studioSnap, learningProfSnap, recentLibSnap, recentResSnap] = await Promise.all([
       chatRef.collection("messages").orderBy("createdAt", "desc").limit(14).get(),
       userRoot(uid).collection("learning").doc("memory").get().catch(() => null),
       useWebSearch
@@ -325,7 +350,79 @@ async function handleChatPost(req, res, decoded, body) {
             .catch(() => null)
         )
       ),
+      linkedPlanId ? summarizePlanStateForAI(uid, linkedPlanId).catch(() => null) : Promise.resolve(null),
+      linkedStudioId
+        ? userRoot(uid).collection("skillStudios").doc(linkedStudioId).get().catch(() => null)
+        : Promise.resolve(null),
+      userRoot(uid).collection("learningProfile").doc("state").get().catch(() => null),
+      userRoot(uid).collection("libraryResources").orderBy("updatedAt", "desc").limit(12).get().catch(() => ({ docs: [] })),
+      userRoot(uid).collection("researchProjects").orderBy("updatedAt", "desc").limit(6).get().catch(() => ({ docs: [] })),
     ]);
+
+    const userLevel = VALID_LEVELS.has(body.userLevel)
+      ? body.userLevel
+      : VALID_LEVELS.has(learningProfSnap?.data()?.preferredLevel)
+      ? learningProfSnap.data().preferredLevel
+      : "beginner";
+
+    const activeStudioSummary = studioSnap?.exists
+      ? (() => {
+          const s = studioSnap.data();
+          return `Skill: ${s.skillName} (${s.archetype}, ${s.level}, ${s.masteryPct || 0}% mastery)\nGoal: ${s.goal || ""}\nActive Challenge: ${s.activeChallenge?.title || "None"}`;
+        })()
+      : null;
+
+    const learningProfileSummary = learningProfSnap?.exists
+      ? (() => {
+          const skills = learningProfSnap.data()?.skills || {};
+          const entries = Object.values(skills).slice(0, 6);
+          return entries.length
+            ? entries.map((sk) => `- ${sk.skillName} (${sk.level}, ${sk.masteryPct || 0}%)`).join("\n")
+            : null;
+        })()
+      : null;
+
+    const projMem = existingChatData?.projectMemory;
+    const projectMemorySummary = projMem
+      ? [
+          projMem.goal ? `Goal: ${projMem.goal}` : "",
+          Array.isArray(projMem.decisions) && projMem.decisions.length
+            ? `Key Decisions: ${projMem.decisions.slice(0, 5).join("; ")}`
+            : "",
+          Array.isArray(projMem.completedWork) && projMem.completedWork.length
+            ? `Completed: ${projMem.completedWork.slice(0, 5).join("; ")}`
+            : "",
+          Array.isArray(projMem.openIssues) && projMem.openIssues.length
+            ? `Open Issues: ${projMem.openIssues.slice(0, 4).join("; ")}`
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : null;
+
+    // Cross-Workspace Context: score user's Library & Research against current question (strictly owner-scoped)
+    const qTokens = tokenize(question);
+    const crossItems = [];
+    if (qTokens.length >= 2) {
+      for (const docSnap of recentLibSnap.docs || []) {
+        const d = docSnap.data();
+        if (d.archived || attachedIds.includes(d.id)) continue;
+        const sc = scoreOverlap(qTokens, `${d.title || ""} ${d.summary || ""} ${(d.tags || []).join(" ")}`, 0.2, 0);
+        if (sc >= 3.5) {
+          crossItems.push({ score: sc, text: `[Library: ${d.title}] ${clipInline(d.summary || d.textContent, 300)}` });
+        }
+      }
+      for (const docSnap of recentResSnap.docs || []) {
+        const d = docSnap.data();
+        if (d.status === "archived") continue;
+        const sc = scoreOverlap(qTokens, `${d.name || ""} ${d.objective || ""} ${d.overview || ""}`, 0.2, 0);
+        if (sc >= 3.5) {
+          crossItems.push({ score: sc, text: `[Research Project: ${d.name}] ${clipInline(d.objective || d.overview, 260)}` });
+        }
+      }
+    }
+    crossItems.sort((a, b) => b.score - a.score);
+    const crossWorkspaceSummary = crossItems.slice(0, 2).map((x) => x.text).join("\n");
 
     const history = msgsSnap.docs
       .reverse()
@@ -355,6 +452,97 @@ async function handleChatPost(req, res, decoded, body) {
       .map((w, i) => `[Web ${i + 1}] ${w.title} (${w.url})\n${w.snippet}`)
       .join("\n\n");
 
+    // ── INTELLIGENT PROMPT ENGINEERING ENGINE ────────────────────────────────
+    const analysis = await analyzeAndOptimizePrompt({
+      question,
+      history,
+      mode,
+      userLevel,
+      activePlanSummary,
+      activeStudioSummary,
+      projectMemorySummary,
+      crossWorkspaceSummary,
+      learningProfileSummary,
+    });
+
+    // Execute embedded workspace actions (Plan Create, Plan Update, or Skill Studio) if triggered
+    const artifacts = [];
+    const outcomeLogs = [];
+    let newLinkedPlanId = linkedPlanId;
+    let newLinkedStudioId = linkedStudioId;
+    let refreshedPlanSummary = activePlanSummary;
+
+    if (analysis.shouldCreatePlan && analysis.planBrief) {
+      try {
+        const transcript = [...history.slice(-6), { role: "user", content: question }]
+          .map((m) => `${m.role.toUpperCase()}: ${m.content}`)
+          .join("\n");
+        const createdFull = await createAndGeneratePlanForChat(uid, decoded, analysis.planBrief, transcript);
+        if (createdFull?.plan?.id) {
+          newLinkedPlanId = createdFull.plan.id;
+          artifacts.push({
+            type: "plan_workspace",
+            planId: createdFull.plan.id,
+            title: createdFull.plan.name,
+            planType: createdFull.plan.planType,
+          });
+          outcomeLogs.push(`PLAN_CREATED: Successfully created interactive plan "${createdFull.plan.name}" (id: ${createdFull.plan.id}).`);
+        } else {
+          outcomeLogs.push("PLAN_CREATE_FAILED: Could not persist the new plan.");
+        }
+      } catch (planErr) {
+        logAiEvent("warn", "CHAT_EMBEDDED_PLAN_ERR", { error: String(planErr?.message || planErr).slice(0, 120) });
+        outcomeLogs.push("PLAN_CREATE_FAILED: Plan generation encountered an error.");
+      }
+    } else if (analysis.intent === "plan_update" && linkedPlanId) {
+      const mutRes = await applyChatPlanMutation(uid, linkedPlanId, question);
+      if (mutRes.ok) {
+        refreshedPlanSummary = await summarizePlanStateForAI(uid, linkedPlanId).catch(() => activePlanSummary);
+        artifacts.push({ type: "plan_workspace", planId: linkedPlanId });
+        outcomeLogs.push(`PLAN_UPDATED: ${mutRes.summary}`);
+      } else {
+        artifacts.push({ type: "plan_workspace", planId: linkedPlanId });
+        outcomeLogs.push(`PLAN_UPDATE_FAILED: ${mutRes.error || "Could not apply update."}`);
+      }
+    }
+
+    if (analysis.shouldLaunchStudio && analysis.studioBrief) {
+      try {
+        const studio = await createSkillStudioForUser(uid, analysis.studioBrief, chatId);
+        if (studio?.id) {
+          newLinkedStudioId = studio.id;
+          artifacts.push({
+            type: "skill_studio",
+            studioId: studio.id,
+            skillName: studio.skillName,
+            archetype: studio.archetype,
+            runtime: studio.runtime,
+          });
+          outcomeLogs.push(`STUDIO_CREATED: Launched ${studio.skillName} Studio (${studio.archetype}, id: ${studio.id}).`);
+        } else {
+          outcomeLogs.push("STUDIO_CREATE_FAILED: Could not initialize Skill Studio.");
+        }
+      } catch (studioErr) {
+        logAiEvent("warn", "CHAT_EMBEDDED_STUDIO_ERR", { error: String(studioErr?.message || studioErr).slice(0, 120) });
+        outcomeLogs.push("STUDIO_CREATE_FAILED: Studio creation encountered an error.");
+      }
+    } else if ((analysis.intent === "studio_assist" || analysis.intent === "continuing" || analysis.intent === "practicing") && linkedStudioId) {
+      artifacts.push({
+        type: "skill_studio",
+        studioId: linkedStudioId,
+      });
+    }
+
+    const optimizedApproach = {
+      intent: analysis.intent,
+      confidence: analysis.confidence,
+      answerFormat: analysis.answerFormat,
+      understoodGoal: analysis.understoodGoal,
+      strategySummary: analysis.strategySummary,
+      contextUsed: analysis.contextUsed,
+      suggestedAction: analysis.suggestedAction || null,
+    };
+
     const modeDirective = {
       general: "Mode: General Workspace Assistant — balanced clarity and depth.",
       brainstorm: "Mode: Brainstorming — explore diverse, creative, structured angles and actionable possibilities.",
@@ -362,15 +550,20 @@ async function handleChatPost(req, res, decoded, body) {
       analysis: "Mode: Document & Problem Analysis — analytical rigor, trade-offs, structured synthesis.",
     }[mode];
 
-    const systemContext = [
-      GENERAL_CHAT_SYSTEM_PROMPT,
+    const systemContext = buildAdaptiveAnswerSystemPrompt({
+      baseSystemPrompt: GENERAL_CHAT_SYSTEM_PROMPT,
+      analysis,
+      userLevel,
       modeDirective,
-      memories ? `USER SAVED PREFERENCES / MEMORY:\n${memories}` : "",
-      attachmentContext ? `ATTACHED LIBRARY DOCUMENTS:\n${attachmentContext}` : "",
-      webContext ? `LIVE WEB SEARCH RESULTS (cite exact URLs if used):\n${webContext}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n\n");
+      memories,
+      projectMemoryContext: projectMemorySummary,
+      crossWorkspaceContext: crossWorkspaceSummary,
+      attachmentContext,
+      webContext,
+      activePlanContext: refreshedPlanSummary,
+      activeStudioContext: activeStudioSummary,
+      actionOutcomes: outcomeLogs.join("\n"),
+    });
 
     const messages = [
       { role: "system", content: systemContext },
@@ -396,7 +589,7 @@ async function handleChatPost(req, res, decoded, body) {
 
     if (action === "send") {
       const metaOut = {};
-      const replyText = await aiComplete({
+      const rawReply = await aiComplete({
         messages,
         temperature: mode === "brainstorm" ? 0.75 : 0.55,
         maxTokens: 3200,
@@ -404,6 +597,14 @@ async function handleChatPost(req, res, decoded, body) {
         requestId,
         apiRoute: "/api/workspace/chat:send",
       });
+      const replyText =
+        analysis.answerFormat !== "conversational" && rawReply.length > 350
+          ? await reviewDraftAnswer({
+              question,
+              draft: rawReply,
+              answerFormat: analysis.answerFormat,
+            })
+          : rawReply;
       const aiMsgId = newId("wmsg");
       await chatRef.collection("messages").doc(aiMsgId).set({
         id: aiMsgId,
@@ -412,12 +613,16 @@ async function handleChatPost(req, res, decoded, body) {
         content: clip(replyText, 48000),
         attachments: [],
         webSources,
+        optimizedApproach,
+        artifacts,
         provider: metaOut.provider || null,
         model: metaOut.model || null,
         createdAt: serverTs(),
       });
       await chatRef.update({
         mode,
+        linkedPlanId: newLinkedPlanId || null,
+        linkedStudioId: newLinkedStudioId || null,
         messageCount: history.length + 2,
         updatedAt: serverTs(),
       });
@@ -425,6 +630,8 @@ async function handleChatPost(req, res, decoded, body) {
         chatId,
         reply: replyText,
         webSources,
+        optimizedApproach,
+        artifacts,
         provider: metaOut.provider || null,
         model: metaOut.model || null,
       });
@@ -448,6 +655,8 @@ async function handleChatPost(req, res, decoded, body) {
             event: "meta",
             chatId,
             webSources,
+            optimizedApproach,
+            artifacts,
           })}\n\n`
         );
       }
@@ -492,12 +701,16 @@ async function handleChatPost(req, res, decoded, body) {
           content: finalContent,
           attachments: [],
           webSources,
+          optimizedApproach,
+          artifacts,
           provider: metaOut?.diagnostics?.finalProvider || metaOut?.provider || null,
           model: metaOut?.model || null,
           createdAt: serverTs(),
         });
         await chatRef.update({
           mode,
+          linkedPlanId: newLinkedPlanId || null,
+          linkedStudioId: newLinkedStudioId || null,
           messageCount: history.length + 2,
           updatedAt: serverTs(),
         });
@@ -517,6 +730,8 @@ async function handleChatPost(req, res, decoded, body) {
             event: "meta",
             chatId,
             webSources,
+            optimizedApproach,
+            artifacts,
             provider: metaOut?.diagnostics?.finalProvider || metaOut?.provider || null,
             model: metaOut?.model || null,
           })}\n\n`
@@ -553,6 +768,110 @@ async function handleChatPost(req, res, decoded, body) {
         },
       });
     }
+  }
+
+  if (action === "save_to_library") {
+    const title = clipInline(body.title || "Saved AI Note", 200);
+    const content = clip(body.content, 30000);
+    if (!content) return res.status(400).json({ error: "Content is required." });
+    const saved = await upsertLibraryLink(uid, {
+      title,
+      resourceType: clipInline(body.resourceType || "saved_reference", 32),
+      textContent: content,
+      tags: Array.isArray(body.tags) ? body.tags : ["chat"],
+      folder: "Chat Insights",
+      originWorkspace: "chat",
+      originEntityId: isSafeId(body.chatId) ? body.chatId : null,
+    });
+    return res.status(201).json({ resourceId: saved.id, title: saved.title, resource: saved });
+  }
+
+  if (action === "update_project_memory") {
+    const chatId = String(body.chatId || "").trim();
+    if (!isSafeId(chatId)) return res.status(400).json({ error: "Invalid chatId." });
+    const ref = col.doc(chatId);
+    if (!(await ref.get()).exists) return res.status(404).json({ error: "Conversation not found." });
+    const projectMemory = {
+      goal: clip(body.goal || "", 400),
+      decisions: cleanStringArray(body.decisions, { maxItems: 10, maxLen: 200 }),
+      completedWork: cleanStringArray(body.completedWork, { maxItems: 10, maxLen: 200 }),
+      openIssues: cleanStringArray(body.openIssues, { maxItems: 10, maxLen: 200 }),
+      activeFiles: cleanStringArray(body.activeFiles, { maxItems: 10, maxLen: 120 }),
+      updatedAt: new Date().toISOString(),
+    };
+    await ref.update({ projectMemory, updatedAt: serverTs() });
+    return res.status(200).json({ chat: serializeChat(await ref.get()), projectMemory });
+  }
+
+  if (action === "set_learning_level") {
+    const level = VALID_LEVELS.has(body.level) ? body.level : null;
+    if (!level) return res.status(400).json({ error: "Valid level (beginner|intermediate|advanced) is required." });
+    await userRoot(uid).collection("learningProfile").doc("state").set(
+      { uid, preferredLevel: level, updatedAt: serverTs() },
+      { merge: true }
+    );
+    return res.status(200).json({ preferredLevel: level });
+  }
+
+  if (action === "launch_suggested_action") {
+    const chatId = String(body.chatId || "").trim();
+    const type = String(body.type || "").trim();
+    const payload = body.payload && typeof body.payload === "object" ? body.payload : {};
+    if (!isSafeId(chatId)) return res.status(400).json({ error: "Invalid chatId." });
+    const chatRef = col.doc(chatId);
+    const chatSnap = await chatRef.get();
+    if (!chatSnap.exists) return res.status(404).json({ error: "Conversation not found." });
+
+    if (type === "launch_studio") {
+      const studio = await createSkillStudioForUser(uid, payload, chatId);
+      const artifact = {
+        type: "skill_studio",
+        studioId: studio.id,
+        skillName: studio.skillName,
+        archetype: studio.archetype,
+        runtime: studio.runtime,
+      };
+      const aiMsgId = newId("wmsg");
+      const msgDoc = {
+        id: aiMsgId,
+        uid,
+        role: "assistant",
+        content: `Launched your interactive **${studio.skillName} Studio** below.`,
+        attachments: [],
+        webSources: [],
+        artifacts: [artifact],
+        createdAt: serverTs(),
+      };
+      await chatRef.collection("messages").doc(aiMsgId).set(msgDoc);
+      await chatRef.update({ linkedStudioId: studio.id, updatedAt: serverTs() });
+      return res.status(201).json({ studio, artifact, message: serializeMessage(await chatRef.collection("messages").doc(aiMsgId).get()) });
+    }
+
+    if (type === "create_plan") {
+      const createdFull = await createAndGeneratePlanForChat(uid, decoded, payload, "");
+      if (!createdFull?.plan?.id) return res.status(500).json({ error: "Could not create plan." });
+      const artifact = {
+        type: "plan_workspace",
+        planId: createdFull.plan.id,
+        title: createdFull.plan.name,
+        planType: createdFull.plan.planType,
+      };
+      const aiMsgId = newId("wmsg");
+      await chatRef.collection("messages").doc(aiMsgId).set({
+        id: aiMsgId,
+        uid,
+        role: "assistant",
+        content: `Created your interactive **${createdFull.plan.name}** planning workspace below.`,
+        attachments: [],
+        webSources: [],
+        artifacts: [artifact],
+        createdAt: serverTs(),
+      });
+      await chatRef.update({ linkedPlanId: createdFull.plan.id, updatedAt: serverTs() });
+      return res.status(201).json({ plan: createdFull.plan, artifact, message: serializeMessage(await chatRef.collection("messages").doc(aiMsgId).get()) });
+    }
+
+    return res.status(400).json({ error: "Unknown suggested action type." });
   }
 
   return res.status(400).json({ error: "Unknown chat action." });

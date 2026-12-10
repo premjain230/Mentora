@@ -1093,9 +1093,262 @@ Return strict JSON (no markdown fences):
   return res.status(400).json({ error: "Unknown planning action." });
 }
 
+/**
+ * Summarizes the live state of a persisted plan for the Chat AI so it always knows
+ * completed tasks, deadlines, milestones, and current progress across sessions.
+ */
+async function summarizePlanStateForAI(uid, planId) {
+  if (!isSafeId(planId)) return null;
+  const planRef = userRoot(uid).collection("planningProjects").doc(planId);
+  const full = await loadFullPlan(planRef);
+  if (!full) return null;
+
+  const { plan, phases, milestones, tasks } = full;
+  const phaseMap = new Map(phases.map((p) => [p.id, p.title]));
+  const tasksSummary = tasks.slice(0, 30).map((t) => {
+    const phaseLabel = t.phaseId && phaseMap.get(t.phaseId) ? ` [${phaseMap.get(t.phaseId)}]` : "";
+    const due = t.dueDate ? ` due ${t.dueDate}` : "";
+    return `- (${t.status}, ${t.priority}${due})${phaseLabel} ${t.title} [id:${t.id}]`;
+  });
+  const msSummary = milestones.slice(0, 12).map((m) => `- (${m.status}) ${m.title}${m.dueDate ? ` due ${m.dueDate}` : ""}`);
+
+  return [
+    `Plan: "${plan.name}" (${plan.planType}, ${plan.category}) — ${plan.progressPct}% complete (${plan.completedTaskCount}/${plan.taskCount} tasks)`,
+    `Objective: ${plan.objective || "(none)"}`,
+    plan.timeframe ? `Timeframe: ${plan.timeframe}` : "",
+    msSummary.length ? `Milestones:\n${msSummary.join("\n")}` : "",
+    tasksSummary.length ? `Tasks:\n${tasksSummary.join("\n")}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/**
+ * Creates and AI-populates a real, persistent PlanningProject directly from a chat conversation.
+ */
+async function createAndGeneratePlanForChat(uid, decoded, brief = {}, conversationContext = "") {
+  const col = userRoot(uid).collection("planningProjects");
+  const id = newId("plan");
+  const planRef = col.doc(id);
+
+  const name = clipInline(brief.name || "Personalized Action Plan", 200) || "Personalized Action Plan";
+  const objective = clip(brief.objective || name, 1000);
+  const planType = clipInline(brief.planType || "roadmap", 48);
+  const category = clipInline(brief.category || "personal", 48);
+  const timeframe = brief.timeframe ? clipInline(brief.timeframe, 120) : null;
+
+  await planRef.set({
+    id,
+    uid,
+    schemaVersion: 1,
+    name,
+    objective,
+    overview: clip(brief.overview || objective, 1000),
+    description: clip(conversationContext.slice(0, 2500), 4000),
+    planType,
+    category,
+    projectInstructions: clip(brief.projectInstructions || "", 2000),
+    status: "active",
+    progressPct: 0,
+    timeframe,
+    startDate: null,
+    targetDate: null,
+    linkedResearchId: null,
+    strategyMetadata: null,
+    scheduleMetadata: null,
+    phaseCount: 0,
+    milestoneCount: 0,
+    taskCount: 0,
+    completedTaskCount: 0,
+    idempotencyKey: null,
+    createdAt: serverTs(),
+    updatedAt: serverTs(),
+  });
+
+  // Reuse handlePlanningPost's generate_plan flow via an internal capture response
+  let generatedFull = null;
+  const captureRes = {
+    status() {
+      return this;
+    },
+    json(data) {
+      generatedFull = data;
+      return data;
+    },
+  };
+
+  await handlePlanningPost(
+    { headers: {}, method: "POST" },
+    captureRes,
+    decoded,
+    {
+      action: "generate_plan",
+      planId: id,
+      contextNote: clip(conversationContext, 2000),
+    }
+  );
+
+  if (generatedFull?.plan?.id) {
+    return generatedFull;
+  }
+  return await loadFullPlan(planRef);
+}
+
+/**
+ * Applies a targeted, natural-language update requested in Chat directly to an existing plan
+ * (e.g. changing a milestone deadline, adding a task, marking a task completed).
+ * Returns { ok, summary, appliedCount, error }.
+ */
+async function applyChatPlanMutation(uid, planId, instruction) {
+  if (!isSafeId(planId)) return { ok: false, error: "Invalid plan ID.", appliedCount: 0 };
+  const planRef = userRoot(uid).collection("planningProjects").doc(planId);
+  const full = await loadFullPlan(planRef);
+  if (!full) return { ok: false, error: "Plan not found.", appliedCount: 0 };
+
+  const summaryState = await summarizePlanStateForAI(uid, planId);
+  const mutationPrompt = `Current Plan State:
+${summaryState}
+
+User's requested change:
+"${clip(instruction, 1200)}"
+
+Return STRICT JSON describing ONLY the targeted changes to existing IDs or new items to add:
+{
+  "summary": "1-sentence summary of what changed",
+  "changes": [
+    {
+      "entity": "task | milestone",
+      "operation": "update | add | remove",
+      "targetId": "existing id if update/remove, else null",
+      "data": {
+        "title": "optional string",
+        "dueDate": "optional YYYY-MM-DD or null",
+        "status": "optional todo|in_progress|completed|blocked (for task) or pending|in_progress|completed (for milestone)",
+        "priority": "optional low|medium|high|urgent"
+      }
+    }
+  ]
+}`;
+
+  let parsed = null;
+  try {
+    parsed = await aiComplete({
+      messages: [
+        { role: "system", content: PLANNING_SYSTEM_PROMPT },
+        { role: "user", content: mutationPrompt },
+      ],
+      json: true,
+      temperature: 0.2,
+      maxTokens: 1200,
+      requestId: generateRequestId(),
+      apiRoute: "/api/workspace/chat:plan_mutation",
+    });
+  } catch (err) {
+    return { ok: false, error: err?.message || "AI could not compute plan update.", appliedCount: 0 };
+  }
+
+  const changes = Array.isArray(parsed?.changes) ? parsed.changes.slice(0, 15) : [];
+  if (!changes.length) {
+    return { ok: false, error: "No concrete plan changes were identified.", appliedCount: 0 };
+  }
+
+  const validTaskIds = new Set(full.tasks.map((t) => t.id));
+  const validMsIds = new Set(full.milestones.map((m) => m.id));
+  const batch = firestore().batch();
+  let appliedCount = 0;
+
+  for (const ch of changes) {
+    if (!ch || typeof ch !== "object") continue;
+    const data = ch.data && typeof ch.data === "object" ? ch.data : {};
+
+    if (ch.entity === "milestone") {
+      if (ch.operation === "update" && isSafeId(ch.targetId) && validMsIds.has(ch.targetId)) {
+        const u = { updatedAt: serverTs() };
+        if (typeof data.title === "string" && data.title.trim()) u.title = clipInline(data.title, 240);
+        if (data.dueDate !== undefined) u.dueDate = data.dueDate ? clipInline(data.dueDate, 20) : null;
+        if (["pending", "in_progress", "completed"].includes(data.status)) u.status = data.status;
+        batch.update(planRef.collection("milestones").doc(ch.targetId), u);
+        appliedCount += 1;
+      } else if (ch.operation === "add" && typeof data.title === "string" && data.title.trim()) {
+        const id = newId("ms");
+        batch.set(planRef.collection("milestones").doc(id), {
+          id,
+          uid,
+          phaseId: null,
+          title: clipInline(data.title, 240),
+          description: "",
+          dueDate: data.dueDate ? clipInline(data.dueDate, 20) : null,
+          status: "pending",
+          criteria: null,
+          order: full.milestones.length + appliedCount + 1,
+          createdAt: serverTs(),
+          updatedAt: serverTs(),
+        });
+        appliedCount += 1;
+      } else if (ch.operation === "remove" && isSafeId(ch.targetId) && validMsIds.has(ch.targetId)) {
+        batch.delete(planRef.collection("milestones").doc(ch.targetId));
+        appliedCount += 1;
+      }
+    } else if (ch.entity === "task") {
+      if (ch.operation === "update" && isSafeId(ch.targetId) && validTaskIds.has(ch.targetId)) {
+        const u = { updatedAt: serverTs() };
+        if (typeof data.title === "string" && data.title.trim()) u.title = clipInline(data.title, 300);
+        if (data.dueDate !== undefined) u.dueDate = data.dueDate ? clipInline(data.dueDate, 20) : null;
+        if (VALID_TASK_STATUSES.has(data.status)) u.status = data.status;
+        if (VALID_PRIORITIES.has(data.priority)) u.priority = data.priority;
+        batch.update(planRef.collection("tasks").doc(ch.targetId), u);
+        appliedCount += 1;
+      } else if (ch.operation === "add" && typeof data.title === "string" && data.title.trim()) {
+        const id = newId("task");
+        batch.set(planRef.collection("tasks").doc(id), {
+          id,
+          uid,
+          phaseId: null,
+          milestoneId: null,
+          title: clipInline(data.title, 300),
+          description: "",
+          priority: VALID_PRIORITIES.has(data.priority) ? data.priority : "medium",
+          status: "todo",
+          dueDate: data.dueDate ? clipInline(data.dueDate, 20) : null,
+          scheduledDate: null,
+          timeBlock: null,
+          estimatedMinutes: null,
+          dependsOnTaskIds: [],
+          subtasks: [],
+          order: full.tasks.length + appliedCount + 1,
+          createdAt: serverTs(),
+          updatedAt: serverTs(),
+        });
+        appliedCount += 1;
+      } else if (ch.operation === "remove" && isSafeId(ch.targetId) && validTaskIds.has(ch.targetId)) {
+        batch.delete(planRef.collection("tasks").doc(ch.targetId));
+        appliedCount += 1;
+      }
+    }
+  }
+
+  if (appliedCount === 0) {
+    return { ok: false, error: "Target task or milestone ID was not found in your plan.", appliedCount: 0 };
+  }
+
+  await batch.commit();
+  await recalculatePlanProgress(planRef);
+  const summary = clipInline(parsed?.summary || `Applied ${appliedCount} plan update(s).`, 240);
+  await addPlanHistory(planRef, uid, {
+    action: "chat_plan_updated",
+    summary,
+    actor: "ai_user_approved",
+  });
+
+  return { ok: true, summary, appliedCount };
+}
+
 module.exports = {
   handlePlanningGet,
   handlePlanningPost,
   serializePlan,
   PLAN_TYPE_CONFIG,
+  summarizePlanStateForAI,
+  createAndGeneratePlanForChat,
+  applyChatPlanMutation,
 };

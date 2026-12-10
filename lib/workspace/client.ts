@@ -29,7 +29,7 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
 }
 
 export async function workspaceRequest<T = any>(
-  domain: "dashboard" | "research" | "planning" | "chat" | "library" | "profile",
+  domain: "dashboard" | "research" | "planning" | "chat" | "library" | "profile" | "studio",
   options: {
     method?: "GET" | "POST" | "PATCH" | "DELETE";
     query?: Record<string, string | number | boolean | undefined | null>;
@@ -85,7 +85,14 @@ export async function workspaceRequest<T = any>(
 export interface StreamWorkspaceChatCallbacks {
   onDelta: (chunk: string) => void;
   onReset?: () => void;
-  onMeta?: (meta: { webSources?: any[]; provider?: string; model?: string; chatId?: string }) => void;
+  onMeta?: (meta: {
+    webSources?: any[];
+    provider?: string;
+    model?: string;
+    chatId?: string;
+    optimizedApproach?: any;
+    artifacts?: any[];
+  }) => void;
 }
 
 /**
@@ -97,6 +104,7 @@ export async function streamWorkspaceChat(
     chatId?: string | null;
     question: string;
     mode?: string;
+    userLevel?: string;
     useWebSearch?: boolean;
     attachedResourceIds?: string[];
   },
@@ -106,6 +114,8 @@ export async function streamWorkspaceChat(
   chatId: string;
   content: string;
   webSources: any[];
+  optimizedApproach: any | null;
+  artifacts: any[];
   provider: string | null;
   model: string | null;
 }> {
@@ -152,6 +162,8 @@ export async function streamWorkspaceChat(
       chatId: data?.chatId || payload.chatId || "",
       content,
       webSources: data?.webSources || [],
+      optimizedApproach: data?.optimizedApproach || null,
+      artifacts: data?.artifacts || [],
       provider: data?.provider || null,
       model: data?.model || null,
     };
@@ -163,6 +175,8 @@ export async function streamWorkspaceChat(
   let fullContent = "";
   let resolvedChatId = payload.chatId || "";
   let webSources: any[] = [];
+  let optimizedApproach: any | null = null;
+  let artifacts: any[] = [];
   let provider: string | null = null;
   let model: string | null = null;
 
@@ -189,9 +203,18 @@ export async function streamWorkspaceChat(
       if (parsed?.event === "meta") {
         if (parsed.chatId) resolvedChatId = parsed.chatId;
         if (Array.isArray(parsed.webSources)) webSources = parsed.webSources;
+        if (parsed.optimizedApproach) optimizedApproach = parsed.optimizedApproach;
+        if (Array.isArray(parsed.artifacts)) artifacts = parsed.artifacts;
         if (parsed.provider) provider = parsed.provider;
         if (parsed.model) model = parsed.model;
-        callbacks.onMeta?.({ chatId: resolvedChatId, webSources, provider, model });
+        callbacks.onMeta?.({
+          chatId: resolvedChatId,
+          webSources,
+          optimizedApproach,
+          artifacts,
+          provider,
+          model,
+        });
         continue;
       }
 
@@ -222,6 +245,8 @@ export async function streamWorkspaceChat(
     chatId: resolvedChatId,
     content: fullContent,
     webSources,
+    optimizedApproach,
+    artifacts,
     provider,
     model,
   };

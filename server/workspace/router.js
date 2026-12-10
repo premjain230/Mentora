@@ -11,6 +11,7 @@ const { handlePlanningGet, handlePlanningPost } = require("./planning");
 const { handleChatGet, handleChatPost } = require("./chat");
 const { handleLibraryGet, handleLibraryPost } = require("./library");
 const { handleProfileGet, handleProfilePost } = require("./profile");
+const { handleStudioGet, handleStudioPost } = require("./studio");
 
 const VALID_DOMAINS = new Set([
   "dashboard",
@@ -19,6 +20,7 @@ const VALID_DOMAINS = new Set([
   "chat",
   "library",
   "profile",
+  "studio",
 ]);
 
 module.exports = async function workspaceHandler(req, res) {
@@ -43,6 +45,7 @@ module.exports = async function workspaceHandler(req, res) {
       if (domain === "chat") return await handleChatGet(req, res, decoded);
       if (domain === "library") return await handleLibraryGet(req, res, decoded);
       if (domain === "profile") return await handleProfileGet(req, res, decoded);
+      if (domain === "studio") return await handleStudioGet(req, res, decoded);
     }
 
     if (req.method === "POST") {
@@ -52,6 +55,7 @@ module.exports = async function workspaceHandler(req, res) {
       if (domain === "chat") return await handleChatPost(req, res, decoded, body);
       if (domain === "library") return await handleLibraryPost(req, res, decoded, body);
       if (domain === "profile") return await handleProfilePost(req, res, decoded, body);
+      if (domain === "studio") return await handleStudioPost(req, res, decoded, body);
       return res.status(405).json({ error: "Method not allowed for this domain." });
     }
 

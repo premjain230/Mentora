@@ -268,21 +268,6 @@ export function AppSidebar() {
               </Link>
 
               <Link
-                href="/planning"
-                data-nav="planning"
-                className={`nav-item ${isActivePath(pathname, "/planning") ? "active" : ""}`}
-              >
-                <span className="nav-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3.5" y="4.5" width="17" height="16" rx="2.5" />
-                    <path d="M3.5 9.5h17M8 2.5v4M16 2.5v4" />
-                    <path d="m9 15 2 2 4-4" />
-                  </svg>
-                </span>
-                <span className="nav-text">Planning</span>
-              </Link>
-
-              <Link
                 href="/chat"
                 data-nav="chat"
                 className={`nav-item ${isActivePath(pathname, "/chat") ? "active" : ""}`}

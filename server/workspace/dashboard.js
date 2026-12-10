@@ -5,6 +5,7 @@ const { serializeChat } = require("./chat");
 const { serializeResource } = require("./library");
 const { serializeSkillProject } = require("../skills/projects");
 const { serializeProgress } = require("../skills/progress");
+const { serializeStudio } = require("./studio");
 
 async function handleDashboardGet(req, res, decoded) {
   const uid = decoded.uid;
@@ -18,6 +19,7 @@ async function handleDashboardGet(req, res, decoded) {
     activitySnap,
     skillProjectsSnap,
     skillProgressSnap,
+    skillStudiosSnap,
     studyMasteryCount,
     studyPlansCount,
     prefsSnap,
@@ -30,6 +32,7 @@ async function handleDashboardGet(req, res, decoded) {
     root.collection("workspaceActivity").orderBy("createdAt", "desc").limit(12).get(),
     root.collection("skillProjects").orderBy("updatedAt", "desc").limit(6).get().catch(() => ({ docs: [] })),
     root.collection("skillProgress").get().catch(() => ({ docs: [] })),
+    root.collection("skillStudios").orderBy("updatedAt", "desc").limit(6).get().catch(() => ({ docs: [] })),
     root.collection("mastery").count().get().catch(() => ({ data: () => ({ count: 0 }) })),
     root.collection("learning").doc("profile").get().catch(() => null),
     root.collection("preferences").doc("workspace").get().catch(() => null),
@@ -85,6 +88,8 @@ async function handleDashboardGet(req, res, decoded) {
     0
   );
 
+  const recentStudios = (skillStudiosSnap?.docs || []).map(serializeStudio).slice(0, 6);
+
   return res.status(200).json({
     recentResearch,
     recentPlans,
@@ -92,6 +97,7 @@ async function handleDashboardGet(req, res, decoded) {
     recentLibrary,
     recentActivity,
     recentSkillProjects,
+    recentStudios,
     skillsSummary: {
       completedLessonsCount,
       activeProjectsCount: recentSkillProjects.length,
