@@ -83,7 +83,7 @@ function decideSearchStrategy({ question, mode = "general", useWebSearch = "auto
     /\b(latest|recent|recently|today|yesterday|this\s+week|this\s+month|this\s+year|current|currently|now|up-?to-?date|breaking|news|announcement|released?|launch(?:ed)?|update[ds]?|version|price|pricing|stock|weather|score|standings|election|president|prime\s+minister|ceo|law|regulation|guideline|syllabus\s+changes?|exam\s+date|schedule|202[4-9]|203\d)\b/i.test(
       q
     ) ||
-    /\b(search\s+(?:the\s+)?(?:web|internet|online)|look\s+up|google|find\s+online|browse\s+for|verify|fact[- ]?check|is\s+it\s+true\s+that|real[- ]?time|live\s+data)\b/i.test(
+    /\b((?:do\s+an?\s+)?(?:internet|web|online)\s+search|search\s+(?:the\s+)?(?:web|internet|online)|search\s+(?:for|about|on)\b|check\s+(?:online|the\s+web|the\s+internet)|look\s+up|google|find\s+online|browse\s+(?:the\s+)?(?:web|for)|verify|fact[- ]?check|is\s+it\s+true\s+that|real[- ]?time|live\s+data)\b/i.test(
       q
     );
 
@@ -212,6 +212,27 @@ async function runWebResearch({
   }
 
   // ── Step 2: Run web search if strategy requires it ────────────────────────
+  const strippedTopic = cleanSearchQuery(question)
+    .replace(/^(?:please\s+)?(?:can\s+you\s+)?(?:do\s+(?:an?\s+)?)?(?:internet|web|online)\s+search(?:\s+(?:for|on|about))?\s*$/i, "")
+    .trim();
+
+  if (
+    (strategy === "web_search" || strategy === "url_and_search" || strategy === "deep_research") &&
+    !strippedTopic &&
+    urls.length === 0
+  ) {
+    return {
+      strategy,
+      sources: [],
+      failedUrls: [],
+      contextBlock:
+        "WEB SEARCH CAPABILITY ACTIVE: Learning Allied has real-time internet search and webpage reading enabled, but the user has not specified a topic, question, or URL yet. Ask the user what topic, question, or URL they would like you to search or read. NEVER claim you cannot browse the web or cite a knowledge cutoff.",
+      searchQueries: [],
+      providerUsed: null,
+      fetchedPageCount: 0,
+    };
+  }
+
   if (strategy === "web_search" || strategy === "url_and_search" || strategy === "deep_research") {
     const queries =
       strategy === "deep_research"

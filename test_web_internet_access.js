@@ -104,6 +104,16 @@ async function run() {
       "direct",
       "Web Off (useWebSearch=false) must disable ALL web access including URL reading"
     );
+    assert.strictEqual(
+      decideSearchStrategy({ question: "do an internet search" }).strategy,
+      "web_search",
+      "Generic 'do an internet search' must route to web_search"
+    );
+    const emptyTopicRes = await runWebResearch({ question: "do an internet search", strategy: "web_search" });
+    assert(
+      emptyTopicRes.contextBlock.includes("WEB SEARCH CAPABILITY ACTIVE"),
+      "Empty search topic must instruct AI that live search is enabled and ask for a topic"
+    );
     const { extractUrlsFromText } = require("./server/_web-reader");
     assert.deepStrictEqual(
       extractUrlsFromText("Check (https://en.wikipedia.org/wiki/CRISPR_(gene_editing))."),
