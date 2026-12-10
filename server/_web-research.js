@@ -78,12 +78,48 @@ function decideSearchStrategy({ question, mode = "general", useWebSearch = "auto
     return { strategy: "direct", reason: "creative_or_writing", urls: [] };
   }
 
-  // Explicit search / verification / recency / live-info triggers -> web_search
+  // Capability meta-questions ("can you access internet?") -> answer directly without wasting a search call
+  if (
+    /^(?:can\s+(?:you|u)|do\s+(?:you|u)|are\s+(?:you|u)\s+able\s+to)\s+(?:access|browse|search|use)\s+(?:the\s+)?(?:internet|web|online)(?:\s+search)?\??$/i.test(
+      q
+    ) ||
+    /^(?:you|u)\s+can\s+(?:do\s+)?(?:internet|web)\s+search\??$/i.test(q)
+  ) {
+    return { strategy: "direct", reason: "capability_question", urls: [] };
+  }
+
+  // Domain-name detection (e.g. "learningallied.world") when no explicit https:// URL was typed
+  const bareDomainMatches =
+    urls.length === 0
+      ? q.match(/\b(?:[a-z0-9-]+\.)+(?:com|org|net|io|ai|dev|app|world|co|edu|gov|uk|in|us|de|fr)\b/gi) || []
+      : [];
+  if (bareDomainMatches.length > 0) {
+    const primaryDomain = bareDomainMatches[0].toLowerCase();
+    const inferredUrls = [`https://${primaryDomain}`];
+    if (/\bfounder\b/i.test(q)) {
+      inferredUrls.push(`https://${primaryDomain}/founder`);
+    } else if (/\babout\b/i.test(q)) {
+      inferredUrls.push(`https://${primaryDomain}/about`);
+    }
+    for (const d of bareDomainMatches.slice(1, 2)) {
+      inferredUrls.push(`https://${d.toLowerCase()}`);
+    }
+    return {
+      strategy: "url_and_search",
+      reason: "domain_lookup_and_search",
+      urls: [...new Set(inferredUrls)],
+    };
+  }
+
+  // Explicit search / verification / recency / entity-lookup triggers -> web_search
   const needsLiveSearch =
     /\b(latest|recent|recently|today|yesterday|this\s+week|this\s+month|this\s+year|current|currently|now|up-?to-?date|breaking|news|announcement|released?|launch(?:ed)?|update[ds]?|version|price|pricing|stock|weather|score|standings|election|president|prime\s+minister|ceo|law|regulation|guideline|syllabus\s+changes?|exam\s+date|schedule|202[4-9]|203\d)\b/i.test(
       q
     ) ||
-    /\b((?:do\s+an?\s+)?(?:internet|web|online)\s+search|search\s+(?:the\s+)?(?:web|internet|online)|search\s+(?:for|about|on)\b|check\s+(?:online|the\s+web|the\s+internet)|look\s+up|google|find\s+online|browse\s+(?:the\s+)?(?:web|for)|verify|fact[- ]?check|is\s+it\s+true\s+that|real[- ]?time|live\s+data)\b/i.test(
+    /\b(who\s+(?:is|are|founded|created|owns?|runs?|leads?|built)|founder\s+of|ceo\s+of|owner\s+of|creator\s+of|headquarters\s+of|official\s+website)\b/i.test(
+      q
+    ) ||
+    /\b((?:do\s+(?:an?\s+)?)?(?:internet|web|online)\s+search|search\s+(?:the\s+)?(?:web|internet|online)|search\s+(?:for|about|on)\b|check\s+(?:online|the\s+web|the\s+internet)|look\s+up|google|find\s+online|browse\s+(?:the\s+)?(?:web|for)|verify|fact[- ]?check|is\s+it\s+true\s+that|real[- ]?time|live\s+data)\b/i.test(
       q
     );
 
@@ -198,7 +234,8 @@ async function runWebResearch({
           snippet: page.description || page.text.slice(0, 360),
           content: page.text,
           credibility: formatCredibilityLabel(page.url, page.hostname),
-          authorityScore: scoreAuthority(page.url),
+          authorityScore: 100,
+          isExplicitUrl: true,
           fetched: true,
         });
       } else {
@@ -273,8 +310,12 @@ async function runWebResearch({
       }
     }
 
-    // Sort by authorityScore descending while preserving relevance
-    candidateResults.sort((a, b) => (b.authorityScore || 60) - (a.authorityScore || 60));
+    // Sort by explicit user URLs first, then authorityScore descending
+    candidateResults.sort(
+      (a, b) =>
+        Number(Boolean(b.isExplicitUrl)) - Number(Boolean(a.isExplicitUrl)) ||
+        (b.authorityScore || 60) - (a.authorityScore || 60)
+    );
 
     // ── Step 3: Read top webpages for deeper content (respecting Vercel time budget) ──
     const maxPagesToRead = strategy === "deep_research" ? 4 : 2;

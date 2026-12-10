@@ -109,6 +109,25 @@ async function run() {
       "web_search",
       "Generic 'do an internet search' must route to web_search"
     );
+    assert.deepStrictEqual(
+      decideSearchStrategy({ question: "who is founder of learningallied.world" }),
+      {
+        strategy: "url_and_search",
+        reason: "domain_lookup_and_search",
+        urls: ["https://learningallied.world", "https://learningallied.world/founder"],
+      },
+      "Domain-containing founder query must read domain and search web"
+    );
+    assert.strictEqual(
+      decideSearchStrategy({ question: "who is the CEO of Anthropic" }).strategy,
+      "web_search",
+      "Entity/founder/CEO lookup must route to web_search"
+    );
+    assert.strictEqual(
+      decideSearchStrategy({ question: "can u access internet" }).strategy,
+      "direct",
+      "Capability meta-question must answer directly without wasting search calls"
+    );
     const emptyTopicRes = await runWebResearch({ question: "do an internet search", strategy: "web_search" });
     assert(
       emptyTopicRes.contextBlock.includes("WEB SEARCH CAPABILITY ACTIVE"),
