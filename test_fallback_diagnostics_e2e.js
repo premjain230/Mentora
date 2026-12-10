@@ -481,6 +481,39 @@ async function runTests() {
     }
     console.log("  ✓ Groq 404 retries bounded (no infinite loop / 504).");
 
+    // ── 9. Gemini 401 + Groq 429 on openai/gpt-oss-120b -> Groq retries alternate model and succeeds ──
+    console.log("[9] Testing Gemini 401 + Groq 429 on openai/gpt-oss-120b -> Groq model fallback...");
+    const groqModelsTried = [];
+    global.fetch = async (url, init) => {
+      const u = String(url);
+      if (u.includes("generativelanguage.googleapis.com")) {
+        return new Response(JSON.stringify({ error: { code: 401, message: "API key not valid." } }), { status: 401 });
+      }
+      if (u.includes("api.groq.com/openai/v1/chat/completions")) {
+        const parsed = JSON.parse(init?.body || "{}");
+        groqModelsTried.push(parsed.model);
+        if (parsed.model === "openai/gpt-oss-120b") {
+          return new Response(JSON.stringify({ error: { message: "Rate limit reached for model `openai/gpt-oss-120b`" } }), { status: 429 });
+        }
+        return makeSseResponse([
+          `data: ${JSON.stringify({ choices: [{ delta: { content: "Recovered via alternate Groq model." } }] })}\n\n`,
+          "data: [DONE]\n\n",
+        ]);
+      }
+      throw new Error(`Unexpected fetch to ${u}`);
+    };
+    {
+      const { req, res, result } = createMockReqRes({
+        body: { model: "openai/gpt-oss-120b", stream: true, messages: [{ role: "user", content: "Explain Newton's first law" }] },
+      });
+      await captureLogs(() => groqProxyHandler(req, res));
+      const r = result();
+      assert.strictEqual(r.statusCode, 200);
+      assert(r.bodyText.includes("Recovered via alternate Groq model."), `Expected recovered stream, got: ${r.bodyText}`);
+      assert.deepStrictEqual(groqModelsTried, ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]);
+    }
+    console.log("  ✓ Groq 429 on openai/gpt-oss-120b retried with llama-3.3-70b-versatile and succeeded.");
+
     console.log("\n============================================================");
     console.log("ALL E2E FALLBACK, STREAMING & DIAGNOSTIC TESTS PASSED!");
     console.log("============================================================");

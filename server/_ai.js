@@ -1097,10 +1097,10 @@ async function groqComplete({
     const status = resp.status;
     const failureCategory = classifyFailure(status, { message: safeError });
 
-    // Automatic resilience: If Groq returns 404 (model decommissioned or not allowed), discover & retry with an allowed model
+    // Automatic resilience: If Groq returns 404 (model decommissioned/not allowed) or 429 (per-model rate limit), discover & retry with an allowed model
     const triedSet = _triedModels instanceof Set ? new Set(_triedModels) : new Set();
     triedSet.add(targetModel);
-    if (status === 404 && _retryCount < 2 && triedSet.size < 3) {
+    if ((status === 404 || status === 429) && _retryCount < 2 && triedSet.size < 3) {
       const staticFallback = targetModel !== GROQ_DEFAULT_MODEL ? GROQ_DEFAULT_MODEL : GROQ_FAST_MODEL;
       const fallbackTarget = !triedSet.has(staticFallback) && _retryCount === 0
         ? staticFallback
@@ -1113,7 +1113,7 @@ async function groqComplete({
           providerAttempted: "groq",
           fromModel: targetModel,
           toModel: fallbackTarget,
-          status: 404,
+          status,
         });
         return groqComplete({
           messages,
@@ -1422,7 +1422,7 @@ async function groqStream({
 
     const triedSet = _triedModels instanceof Set ? new Set(_triedModels) : new Set();
     triedSet.add(targetModel);
-    if (status === 404 && _retryCount < 2 && triedSet.size < 3) {
+    if ((status === 404 || status === 429) && _retryCount < 2 && triedSet.size < 3) {
       const staticFallback = targetModel !== GROQ_DEFAULT_MODEL ? GROQ_DEFAULT_MODEL : GROQ_FAST_MODEL;
       const fallbackTarget = !triedSet.has(staticFallback) && _retryCount === 0
         ? staticFallback
@@ -1435,7 +1435,7 @@ async function groqStream({
           providerAttempted: "groq",
           fromModel: targetModel,
           toModel: fallbackTarget,
-          status: 404,
+          status,
           stream: true,
         });
         return groqStream({
