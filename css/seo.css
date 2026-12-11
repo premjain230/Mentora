@@ -367,8 +367,8 @@
   margin-bottom: 16px;
 }
 .light-mode .seo-cta-badge {
-  background: rgba(91, 78, 230, 0.12);
-  color: #5B4EE6;
+  background: rgba(82, 82, 91, 0.12);
+  color: #52525B;
 }
 .seo-cta-heading {
   font-size: clamp(24px, 3.5vw, 36px);

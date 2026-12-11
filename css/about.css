@@ -4,7 +4,7 @@
   --la-bg:#07080A; --la-surface:#0E1014; --la-surface-2:#161920;
   --la-line:#222630; --la-line-strong:#313644;
   --la-text:#F4F5F7; --la-muted:#A1A8B8; --la-faint:#6E7687;
-  --la-accent:#38BDF8; --la-accent-ink:#07080A; --la-accent-soft:rgba(56,189,248,.12);
+  --la-accent:#A1A1AA; --la-accent-ink:#07080A; --la-accent-soft:rgba(161, 161, 170,.12);
   --la-r:14px; --la-r-sm:9999px;
   --la-font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 }
@@ -12,7 +12,7 @@
   --la-bg:#F6F8FB; --la-surface:#FFFFFF; --la-surface-2:#F1F5F9;
   --la-line:#E5EAF0; --la-line-strong:#D0D7E2;
   --la-text:#141518; --la-muted:#5B6472; --la-faint:#8B94A2;
-  --la-accent:#5B4EE6; --la-accent-ink:#FFFFFF; --la-accent-soft:rgba(10,127,245,.10);
+  --la-accent:#52525B; --la-accent-ink:#FFFFFF; --la-accent-soft:rgba(10,127,245,.10);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}

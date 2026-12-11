@@ -151,7 +151,7 @@
 
 .light-mode .dashboard-page .dash-card:hover {
   border-color: var(--border-hover);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), 0 16px 32px -8px rgba(91, 78, 230, 0.12);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), 0 16px 32px -8px rgba(82, 82, 91, 0.12);
 }
 
 /* ── States: Empty, Loading, Error ─────────────────────────────────────────── */
@@ -381,7 +381,7 @@
 .dashboard-page .dash-textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft, rgba(139, 124, 246, 0.2));
+  box-shadow: 0 0 0 3px var(--accent-soft, rgba(161, 161, 170, 0.2));
 }
 
 .dashboard-page .dash-label {

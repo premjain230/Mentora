@@ -497,8 +497,8 @@
 }
 
 .page-planner .planner-week-day.today {
-  border-color: rgba(139, 124, 246, 0.45);
-  box-shadow: 0 0 0 1px rgba(139, 124, 246, 0.2) inset;
+  border-color: rgba(161, 161, 170, 0.45);
+  box-shadow: 0 0 0 1px rgba(161, 161, 170, 0.2) inset;
 }
 
 .page-planner .planner-week-label {
@@ -882,8 +882,8 @@
 }
 
 .light-mode .page-planner .planner-tab.active {
-  color: #5B4EE6;
-  border-bottom-color: #5B4EE6;
+  color: #52525B;
+  border-bottom-color: #52525B;
 }
 
 .light-mode .page-planner .planner-modal {

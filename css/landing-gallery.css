@@ -14,9 +14,9 @@
   --land-text: #fafafa;
   --land-muted: #a1a1aa;
   --land-faint: #71717a;
-  --land-accent: #38bdf8;
-  --land-accent-strong: #0ea5e9;
-  --land-accent-soft: rgba(56, 189, 248, 0.12);
+  --land-accent: #A1A1AA;
+  --land-accent-strong: #71717A;
+  --land-accent-soft: rgba(161, 161, 170, 0.12);
   --land-mint: #34d399;
   --land-mint-soft: rgba(52, 211, 153, 0.12);
   --land-warn: #fbbf24;
@@ -47,7 +47,7 @@
   --land-text: #0a0a0a;
   --land-muted: #52525b;
   --land-faint: #71717a;
-  --land-accent: #5B4EE6;
+  --land-accent: #52525B;
   --land-accent-strong: #0669ce;
   --land-accent-soft: rgba(10, 127, 245, 0.08);
   --land-mint: #16a34a;
@@ -292,7 +292,7 @@
 }
 
 .deck-float-pill.blue {
-  background: #5B4EE6;
+  background: #52525B;
   color: #ffffff;
   transform: rotate(-3deg);
 }
@@ -362,7 +362,7 @@
 .deck-card--tutor {
   background: #0D0D0D;
   color: #fafafa;
-  border-color: rgba(56, 189, 248, 0.25);
+  border-color: rgba(161, 161, 170, 0.25);
 }
 
 .light-mode .deck-card--tutor {
@@ -374,7 +374,7 @@
 .deck-card--visual {
   background: #0B0D0F;
   color: #fafafa;
-  border-color: rgba(14, 165, 233, 0.25);
+  border-color: rgba(113, 113, 122, 0.25);
 }
 
 .light-mode .deck-card--visual {
@@ -1924,7 +1924,7 @@
 
 .ws-stage-msg.user {
   background: var(--land-accent-soft);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  border: 1px solid rgba(161, 161, 170, 0.25);
   color: var(--land-text);
 }
 
@@ -2145,7 +2145,7 @@
 
 .study-chat-bubble.tutor {
   background: var(--land-accent-soft);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  border: 1px solid rgba(161, 161, 170, 0.25);
   color: var(--land-text);
 }
 

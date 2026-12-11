@@ -499,6 +499,6 @@
 .light-mode .page-quiz .field input:focus,
 .light-mode .page-quiz .field select:focus {
   background: #ffffff;
-  border-color: #5B4EE6;
-  box-shadow: 0 0 0 3px rgba(91, 78, 230, 0.15);
+  border-color: #52525B;
+  box-shadow: 0 0 0 3px rgba(82, 82, 91, 0.15);
 }

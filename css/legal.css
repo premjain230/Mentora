@@ -241,7 +241,7 @@
 }
 
 .legal-toc-link.active .legal-toc-num {
-  color: var(--la-accent, #8B7CF6);
+  color: var(--la-accent, #A1A1AA);
 }
 
 .legal-toc-aside-box {
@@ -263,7 +263,7 @@
 }
 
 .legal-toc-aside-box a {
-  color: var(--la-accent, #8B7CF6);
+  color: var(--la-accent, #A1A1AA);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -360,7 +360,7 @@
   font-family: var(--font-mono, "JetBrains Mono", monospace);
   font-size: 12px;
   font-weight: 700;
-  color: var(--la-accent, #8B7CF6);
+  color: var(--la-accent, #A1A1AA);
   letter-spacing: 0.04em;
   margin-bottom: 8px;
 }
@@ -408,7 +408,7 @@
 }
 
 .legal-prose a:hover {
-  color: var(--la-accent, #8B7CF6);
+  color: var(--la-accent, #A1A1AA);
 }
 
 .legal-prose ul,
@@ -439,8 +439,8 @@
 }
 
 .legal-callout.highlight-blue {
-  border-left-color: var(--la-accent, #8B7CF6);
-  background: rgba(139, 124, 246, 0.04);
+  border-left-color: var(--la-accent, #A1A1AA);
+  background: rgba(161, 161, 170, 0.04);
 }
 
 .legal-callout.highlight-green {
