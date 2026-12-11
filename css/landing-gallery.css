@@ -47,7 +47,7 @@
   --land-text: #0a0a0a;
   --land-muted: #52525b;
   --land-faint: #71717a;
-  --land-accent: #0a7ff5;
+  --land-accent: #5B4EE6;
   --land-accent-strong: #0669ce;
   --land-accent-soft: rgba(10, 127, 245, 0.08);
   --land-mint: #16a34a;
@@ -292,7 +292,7 @@
 }
 
 .deck-float-pill.blue {
-  background: #2563eb;
+  background: #5B4EE6;
   color: #ffffff;
   transform: rotate(-3deg);
 }

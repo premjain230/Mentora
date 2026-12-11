@@ -145,13 +145,13 @@
 
 .light-mode .dashboard-page .dash-card {
   background: #ffffff;
-  border-color: #E5E5E5;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 20px -8px rgba(0, 0, 0, 0.06);
+  border-color: var(--border);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 20px -8px rgba(15, 23, 42, 0.06);
 }
 
 .light-mode .dashboard-page .dash-card:hover {
-  border-color: rgba(0, 0, 0, 0.14);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 16px 32px -8px #E5E5E5;
+  border-color: var(--border-hover);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), 0 16px 32px -8px rgba(91, 78, 230, 0.12);
 }
 
 /* ── States: Empty, Loading, Error ─────────────────────────────────────────── */
@@ -215,13 +215,13 @@
   border-color: transparent;
   background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 32%, transparent);
 }
 
 .dashboard-page .dash-btn.primary:hover:not(:disabled) {
   background: var(--accent-strong);
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 42%, transparent);
 }
 
 .dashboard-page .dash-btn.ghost {
@@ -381,7 +381,7 @@
 .dashboard-page .dash-textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft, rgba(59, 130, 246, 0.2));
+  box-shadow: 0 0 0 3px var(--accent-soft, rgba(139, 124, 246, 0.2));
 }
 
 .dashboard-page .dash-label {

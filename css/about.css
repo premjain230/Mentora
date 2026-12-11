@@ -12,7 +12,7 @@
   --la-bg:#F6F8FB; --la-surface:#FFFFFF; --la-surface-2:#F1F5F9;
   --la-line:#E5EAF0; --la-line-strong:#D0D7E2;
   --la-text:#141518; --la-muted:#5B6472; --la-faint:#8B94A2;
-  --la-accent:#0A7FF5; --la-accent-ink:#FFFFFF; --la-accent-soft:rgba(10,127,245,.10);
+  --la-accent:#5B4EE6; --la-accent-ink:#FFFFFF; --la-accent-soft:rgba(10,127,245,.10);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}

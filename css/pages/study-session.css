@@ -578,8 +578,8 @@
 .light-mode .page-study-session .study-input:focus,
 .light-mode .page-study-session .study-textarea:focus {
   background: #ffffff;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: #5B4EE6;
+  box-shadow: 0 0 0 3px rgba(91, 78, 230, 0.15);
 }
 
 .light-mode .page-study-session .study-duration-chip {

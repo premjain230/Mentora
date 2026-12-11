@@ -200,8 +200,8 @@
 }
 
 .nav-item.active {
-  background: var(--nav-active, #2A2A2A);
-  border-color: var(--nav-border, #363636);
+  background: var(--accent-muted, rgba(139, 124, 246, 0.08));
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
   color: var(--nav-active-ink, #FFFFFF);
   font-weight: 600;
 }
@@ -365,7 +365,7 @@
   border-radius: 999px;
   color: var(--accent);
   background: var(--accent-soft);
-  border: 1px solid rgba(59, 130, 246, 0.45);
+  border: 1px solid rgba(139, 124, 246, 0.45);
   white-space: nowrap;
 }
 .signout-btn {

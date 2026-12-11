@@ -566,7 +566,7 @@
   letter-spacing: 0.05em;
   color: var(--accent);
   background: var(--accent-soft);
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  border: 1px solid rgba(139, 124, 246, 0.25);
   border-radius: var(--radius-xs, 4px);
   padding: 3px 8px;
   margin-bottom: 14px;
@@ -702,7 +702,7 @@
 }
 
 .home-page .hub-action-primary {
-  border-color: rgba(59, 130, 246, 0.3);
+  border-color: rgba(139, 124, 246, 0.3);
   background: var(--bg-card);
 }
 
@@ -791,7 +791,7 @@
 }
 
 .light-mode .home-page .hub-action-primary {
-  border-color: rgba(59, 130, 246, 0.3);
+  border-color: rgba(139, 124, 246, 0.3);
   background: var(--bg-card);
 }
 
@@ -803,13 +803,13 @@
 .light-mode .home-page .hub-action-icon {
   background: #f1f5f9;
   border-color: rgba(0, 0, 0, 0.06);
-  color: #2563eb;
+  color: #5B4EE6;
 }
 
 .light-mode .home-page .hub-link-pill {
   background: #ffffff;
   border-color: rgba(0, 0, 0, 0.1);
-  color: #2563eb;
+  color: #5B4EE6;
 }
 
 .light-mode .home-page .hub-link-pill:hover {

@@ -1,6 +1,6 @@
 ﻿/* Learning Allied — base styles (Orbit theme: reset, type, shared components)
    Canvas: true black. Panels: #0a0a0a with hairline border. No shadows, no glows.
-   One accent: classic royal blue #3b82f6. Space Grotesk headings, Inter body. */
+   One accent: classic royal blue #8B7CF6. Space Grotesk headings, Inter body. */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -214,7 +214,7 @@ p { color: var(--text-secondary); line-height: var(--lh-relaxed); }
 .hub-pulse-subtitle { color: var(--text-muted); }
 
 .light-mode .hub-pulse-banner {
-  background: var(--hero-gradient, linear-gradient(135deg, #0A7FF5 0%, #3E9BF7 55%, #83C0FA 100%));
+  background: var(--hero-gradient, linear-gradient(135deg, #5B4EE6 0%, #3E9BF7 55%, #83C0FA 100%));
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: var(--radius-card, 18px);
   box-shadow: 0 10px 28px rgba(10, 127, 245, 0.18);
