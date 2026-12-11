@@ -195,6 +195,27 @@ service cloud.firestore {
         allow read, write: if isOwner(userId);
       }
 
+      /* AI learning & memory (user-scoped) */
+      match /memories/{memoryId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.layer in ['long_term', 'knowledge', 'procedural']
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 800
+          && (!('confidence' in request.resource.data) || (request.resource.data.confidence is number && request.resource.data.confidence >= 0 && request.resource.data.confidence <= 1))
+          && (!('status' in request.resource.data) || request.resource.data.status in ['active', 'superseded']);
+
+        allow update: if isOwner(userId)
+          && (!('uid' in request.resource.data) || request.resource.data.uid == resource.data.uid)
+          && (!('layer' in request.resource.data) || request.resource.data.layer in ['long_term', 'knowledge', 'procedural'])
+          && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 800))
+          && (!('confidence' in request.resource.data) || (request.resource.data.confidence is number && request.resource.data.confidence >= 0 && request.resource.data.confidence <= 1))
+          && (!('status' in request.resource.data) || request.resource.data.status in ['active', 'superseded']);
+      }
+
       /* memory cards */
       match /cards/{cardId} {
         allow read, write: if isOwner(userId);
@@ -893,6 +914,72 @@ service cloud.firestore {
     }
 
     match /security_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    /* ──────────────────────────────────────────────
+       AI Learning & Memory System — server-side only collections.
+       Clients never read/write these directly; all writes and reads
+       go through trusted server code (Admin SDK).
+    ────────────────────────────────────────────── */
+
+    match /ai_interactions/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_learning_budgets/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_memory_stats/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_knowledge_memory/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_procedural_memory/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_eval_runs/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_improvement_proposals/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_runtime_config/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_runtime_config_history/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_learning_runs/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_training_examples/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_training_jobs/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_model_versions/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_audit_logs/{docId} {
+      allow read, write: if false;
+    }
+
+    match /ai_learning_history/{docId} {
       allow read, write: if false;
     }
 

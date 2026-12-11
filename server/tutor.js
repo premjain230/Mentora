@@ -16,6 +16,7 @@
 const { applyCors, rateLimit, readJsonBody, sendError } = require("./_shared");
 const { verifyIdToken, checkAndIncrementChat } = require("./_admin");
 const { generateRequestId, logAiEvent } = require("./_ai");
+const { recordAiInteraction } = require("./ai-learning/telemetry");
 const {
   chatTutor,
   lessonTutor,
@@ -151,6 +152,20 @@ module.exports = async function handler(req, res) {
       model: payload?.meta?.model || "none",
       latencyMs: Date.now() - reqStart,
     });
+    recordAiInteraction({
+      requestId,
+      uid,
+      capability: "learning_education",
+      workspace: "tutor",
+      intent: "learning",
+      provider: payload?.meta?.provider || "gemini",
+      model: payload?.meta?.model || "gemini-3.8-flash",
+      fallbackTriggered: Boolean(payload?.meta?.fallbackTriggered),
+      latencyMs: Date.now() - reqStart,
+      prompt: body?.question || body?.message || "",
+      response: payload?.answer || payload?.reply || JSON.stringify(payload?.explanation || "").slice(0, 1800),
+      success: true,
+    }).catch(() => {});
     return res.status(200).json({ ok: true, ...payload });
   } catch (err) {
     const statusCode = err && err.statusCode ? err.statusCode : 500;

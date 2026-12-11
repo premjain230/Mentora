@@ -611,6 +611,48 @@ async function main() {
         })
       );
     });
+
+    await test("SECURITY: users/{uid}/memories enforces owner-only isolation & schema validation", async () => {
+      await assertSucceeds(
+        setDoc(doc(alice, "users/alice/memories/m1"), {
+          uid: "alice",
+          layer: "long_term",
+          text: "Prefer TypeScript examples",
+          confidence: 0.9,
+          status: "active",
+        })
+      );
+      await assertFails(getDoc(doc(bob, "users/alice/memories/m1")));
+      await assertFails(deleteDoc(doc(bob, "users/alice/memories/m1")));
+      await assertFails(
+        setDoc(doc(bob, "users/alice/memories/m2"), {
+          uid: "alice",
+          layer: "long_term",
+          text: "Injected memory",
+        })
+      );
+      await assertFails(
+        setDoc(doc(alice, "users/alice/memories/m3"), {
+          uid: "alice",
+          layer: "invalid_layer",
+          text: "Bad layer",
+        })
+      );
+    });
+
+    await test("SECURITY: AI learning, training, runtime config & audit collections deny all client access", async () => {
+      for (const col of [
+        "ai_interactions",
+        "ai_knowledge_memory",
+        "ai_runtime_config",
+        "ai_training_examples",
+        "ai_model_versions",
+        "ai_audit_logs",
+      ]) {
+        await assertFails(getDoc(doc(alice, `${col}/doc1`)));
+        await assertFails(setDoc(doc(alice, `${col}/doc1`), { tampered: true }));
+      }
+    });
   } finally {
     await testEnv.cleanup();
   }

@@ -180,7 +180,20 @@ async function routeCron(req, res) {
       ts: serverTs(),
     });
 
-    return res.status(200).json({ ok: true, day: today, published });
+    let learningSummary = null;
+    let retentionSummary = null;
+    try {
+      const { runLearningCycle, runWithRetry, runRetentionCleanup } = require("./ai-learning/learning-engine");
+      learningSummary = await runWithRetry(
+        () => runLearningCycle({ maxBatch: 25, useLlmJudge: false, actorUid: "daily_cron" }),
+        { maxRetries: 2, baseDelayMs: 200 }
+      );
+      retentionSummary = await runRetentionCleanup({ maxDeletes: 100 });
+    } catch (learnErr) {
+      console.warn("[cron/growth] AI learning cycle skipped:", learnErr?.message || learnErr);
+    }
+
+    return res.status(200).json({ ok: true, day: today, published, learningSummary, retentionSummary });
   } catch (err) {
     console.error("[cron/growth]", err);
     return res.status(500).json({ error: "Cron run failed." });

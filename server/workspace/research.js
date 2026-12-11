@@ -648,6 +648,24 @@ Return strict JSON (no markdown fences) with this exact shape:
         : "I reviewed your research project context, but could not format a structured synthesis. Please refine or retry your query.";
 
     const verifiedCitations = verifyCitationsAgainstPool(parsed?.citations, citationPool);
+    const { recordAiInteraction } = require("../ai-learning/telemetry");
+    recordAiInteraction({
+      requestId,
+      uid,
+      capability: "research_workspace",
+      workspace: "research",
+      intent: "research",
+      provider: metaOut.provider || "gemini",
+      model: metaOut.model || "gemini-3.8-flash",
+      fallbackTriggered: Boolean(metaOut.diagnostics?.fallbackTriggered),
+      latencyMs: Number(metaOut.durationMs) || 0,
+      prompt: question,
+      response: answerMarkdown,
+      usage: metaOut.usage || null,
+      toolCalls: verifiedCitations.length ? ["research_search"] : [],
+      webSourcesCount: verifiedCitations.length,
+      success: true,
+    }).catch(() => {});
     const epistemicSummary = {
       establishedFacts: cleanStringArray(parsed?.establishedFindings, { maxItems: 6, maxLen: 260 }),
       interpretations: cleanStringArray(parsed?.interpretations, { maxItems: 6, maxLen: 260 }),

@@ -37,6 +37,14 @@ const {
 } = require("./planning");
 const { createSkillStudioForUser } = require("./studio");
 const { tokenize, scoreOverlap } = require("./retrieval");
+const {
+  buildShortTermMemory,
+  retrieveRelevantMemories,
+  extractAndStoreMemories,
+} = require("../ai-learning/memory-engine");
+const { recordAiInteraction } = require("../ai-learning/telemetry");
+const { getActiveRuntimeConfig } = require("../ai-learning/learning-engine");
+const { callFineTunedModelOverride } = require("../ai-learning/training-pipeline");
 
 const VALID_MODES = new Set(["general", "brainstorm", "writing", "analysis"]);
 
@@ -470,13 +478,33 @@ async function handleChatPost(req, res, decoded, body) {
       .reverse()
       .map((d) => ({ role: d.data().role, content: d.data().content }));
 
-    const memories = Array.isArray(memorySnap?.data()?.items)
+    const reqStartMs = Date.now();
+    const runtimeConfig = await getActiveRuntimeConfig().catch(() => ({ version: 1, promptDirectives: [], memoryRetrieval: {} }));
+    const shortTermMem = buildShortTermMemory({
+      messages: history,
+      projectMemory: projMem,
+      activeTask: question,
+    });
+    const retrievedMem = await retrieveRelevantMemories({
+      uid,
+      query: question,
+      workspace: "chat",
+      history,
+      maxTotal: runtimeConfig.memoryRetrieval?.maxTotal || 8,
+      minScore: runtimeConfig.memoryRetrieval?.minScore || 2.2,
+      maxCharBudget: runtimeConfig.memoryRetrieval?.maxCharBudget || 2400,
+    }).catch(() => ({ items: [], formatted: "", stats: { retrieved: 0 } }));
+
+    const legacyMemories = Array.isArray(memorySnap?.data()?.items) && !retrievedMem.formatted
       ? memorySnap
           .data()
-          .items.slice(0, 12)
+          .items.slice(0, 6)
           .map((m) => `- ${clipInline(m.text, 240)}`)
           .join("\n")
       : "";
+    const memories = [shortTermMem.formatted, retrievedMem.formatted || legacyMemories]
+      .filter(Boolean)
+      .join("\n");
 
     const validAttachments = attachedDocs.filter(Boolean);
     const attachmentContext = validAttachments
@@ -594,7 +622,7 @@ async function handleChatPost(req, res, decoded, body) {
       analysis: "Mode: Document & Problem Analysis — analytical rigor, trade-offs, structured synthesis.",
     }[mode];
 
-    const systemContext = buildAdaptiveAnswerSystemPrompt({
+    const baseSystemContext = buildAdaptiveAnswerSystemPrompt({
       baseSystemPrompt: GENERAL_CHAT_SYSTEM_PROMPT,
       analysis,
       userLevel,
@@ -609,6 +637,11 @@ async function handleChatPost(req, res, decoded, body) {
       activeStudioContext: activeStudioSummary,
       actionOutcomes: outcomeLogs.join("\n"),
     });
+    const directivesBlock =
+      Array.isArray(runtimeConfig.promptDirectives) && runtimeConfig.promptDirectives.length
+        ? `\n\nLEARNED QUALITY GUARDRAILS (v${runtimeConfig.version}):\n${runtimeConfig.promptDirectives.map((d) => `- ${d}`).join("\n")}`
+        : "";
+    const systemContext = `${baseSystemContext}${directivesBlock}`;
 
     const messages = [
       { role: "system", content: systemContext },
@@ -634,14 +667,28 @@ async function handleChatPost(req, res, decoded, body) {
 
     if (action === "send") {
       const metaOut = {};
-      const rawReply = await aiComplete({
-        messages,
-        temperature: mode === "brainstorm" ? 0.75 : 0.55,
-        maxTokens: 3200,
-        metaOut,
-        requestId,
-        apiRoute: "/api/workspace/chat:send",
-      });
+      let rawReply = null;
+      if (runtimeConfig.activeModelOverride?.provider === "openai_compatible" && runtimeConfig.activeModelOverride?.modelId) {
+        rawReply = await callFineTunedModelOverride({
+          modelId: runtimeConfig.activeModelOverride.modelId,
+          messages,
+          temperature: mode === "brainstorm" ? 0.75 : 0.55,
+          maxTokens: 3200,
+          metaOut,
+        });
+      }
+      if (!rawReply) {
+        rawReply = await aiComplete({
+          messages,
+          model: runtimeConfig.activeModelOverride?.provider !== "openai_compatible" ? runtimeConfig.activeModelOverride?.modelId || undefined : undefined,
+          allowFallback: true,
+          temperature: mode === "brainstorm" ? 0.75 : 0.55,
+          maxTokens: 3200,
+          metaOut,
+          requestId,
+          apiRoute: "/api/workspace/chat:send",
+        });
+      }
       const replyText =
         analysis.answerFormat !== "conversational" && rawReply.length > 350
           ? await reviewDraftAnswer({
@@ -671,6 +718,26 @@ async function handleChatPost(req, res, decoded, body) {
         messageCount: history.length + 2,
         updatedAt: serverTs(),
       });
+      recordAiInteraction({
+        requestId,
+        uid,
+        capability: mode === "general" ? "general_chat" : `chat_${mode}`,
+        workspace: "chat",
+        intent: analysis.intent,
+        provider: metaOut.provider || "gemini",
+        model: metaOut.model || "gemini-3.8-flash",
+        fallbackTriggered: Boolean(metaOut.diagnostics?.fallbackTriggered),
+        latencyMs: Date.now() - reqStartMs,
+        prompt: question,
+        response: replyText,
+        usage: metaOut.usage || null,
+        toolCalls: webSources.length ? ["web_search"] : [],
+        webSourcesCount: webSources.length,
+        memoriesUsedCount: retrievedMem.stats?.retrieved || 0,
+        success: true,
+        configVersion: runtimeConfig.version,
+      }).catch(() => {});
+      extractAndStoreMemories({ uid, question, answer: replyText, workspace: "chat", mode }).catch(() => {});
       return res.status(200).json({
         chatId,
         reply: replyText,
@@ -709,6 +776,8 @@ async function handleChatPost(req, res, decoded, body) {
     try {
       await aiStream({
         messages,
+        model: runtimeConfig.activeModelOverride?.modelId || undefined,
+        allowFallback: true,
         temperature: mode === "brainstorm" ? 0.75 : 0.55,
         maxTokens: 3200,
         requestId,
@@ -766,6 +835,26 @@ async function handleChatPost(req, res, decoded, body) {
           summary: clipInline(question, 160),
           href: `/chat?id=${chatId}`,
         });
+        recordAiInteraction({
+          requestId,
+          uid,
+          capability: mode === "general" ? "general_chat" : `chat_${mode}`,
+          workspace: "chat",
+          intent: analysis.intent,
+          provider: metaOut?.diagnostics?.finalProvider || metaOut?.provider || "gemini",
+          model: metaOut?.model || defaultModel,
+          fallbackTriggered: Boolean(metaOut?.diagnostics?.fallbackTriggered),
+          latencyMs: Date.now() - reqStartMs,
+          prompt: question,
+          response: finalContent,
+          usage: metaOut?.usage || null,
+          toolCalls: webSources.length ? ["web_search"] : [],
+          webSourcesCount: webSources.length,
+          memoriesUsedCount: retrievedMem.stats?.retrieved || 0,
+          success: true,
+          configVersion: runtimeConfig.version,
+        }).catch(() => {});
+        extractAndStoreMemories({ uid, question, answer: finalContent, workspace: "chat", mode }).catch(() => {});
       }
 
       if (streamStarted) {

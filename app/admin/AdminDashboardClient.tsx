@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../components/AuthContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { AiIntelligencePanel } from "./AiIntelligencePanel";
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
@@ -42,7 +43,7 @@ function Centered({ children }: { children: React.ReactNode }) {
   );
 }
 
-type TabType = "overview" | "inbox" | "ai_quality" | "learning" | "bugs" | "features" | "reports" | "seo_growth" | "ai_ceo";
+type TabType = "overview" | "inbox" | "ai_quality" | "learning" | "bugs" | "features" | "reports" | "seo_growth" | "ai_ceo" | "ai_intelligence";
 
 export function AdminDashboardClient() {
   const router = useRouter();
@@ -367,6 +368,7 @@ export function AdminDashboardClient() {
             ["features", "Feature Requests"],
             ["reports", "Reports & Intelligence"],
             ["seo_growth", "SEO & Organic Growth (28 Pages)"],
+            ["ai_intelligence", "AI Intelligence"],
             ["ai_ceo", "AI CEO Department OS"],
           ] as [TabType, string][]
         ).map(([tabKey, label]) => (
@@ -1154,7 +1156,12 @@ export function AdminDashboardClient() {
           </div>
         )}
 
-        {/* 9. AI CEO DEPARTMENT OS TAB */}
+        {/* 9. AI INTELLIGENCE & CONTINUOUS LEARNING TAB */}
+        {activeTab === "ai_intelligence" && (
+          <AiIntelligencePanel getAuthToken={getAuthToken} onNotice={setActionNotice} />
+        )}
+
+        {/* 10. AI CEO DEPARTMENT OS TAB */}
         {activeTab === "ai_ceo" && (
           <div className="tab-pane">
             <div className="pane-header">
