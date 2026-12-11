@@ -22,12 +22,129 @@ import {
   formatRelativeDate,
 } from "./UiPrimitives";
 
-const STARTERS = [
-  { label: "Plan a startup or project", prompt: "I want to start a project. Help me plan everything: " },
-  { label: "Learn Python in Interactive Studio", prompt: "I want to learn Python from scratch. Open a Python studio for me." },
-  { label: "Master Prompt Engineering", prompt: "I want to learn prompt engineering and test my prompts." },
-  { label: "Compare & analyze a topic", prompt: "Compare the trade-offs and key principles of " },
+type StarterItem = {
+  label: string;
+  prompt?: string;
+  action?: "upload";
+  icon: "rocket" | "code" | "sparkles" | "layers" | "compass" | "book" | "upload" | "bulb";
+};
+
+const STARTERS: StarterItem[] = [
+  {
+    label: "Plan a Project",
+    prompt: "I want to start a project. Help me plan everything: ",
+    icon: "rocket",
+  },
+  {
+    label: "Python Studio",
+    prompt: "I want to learn Python from scratch. Open a Python studio for me.",
+    icon: "code",
+  },
+  {
+    label: "Prompt Lab",
+    prompt: "I want to learn prompt engineering and test my prompts.",
+    icon: "sparkles",
+  },
+  {
+    label: "Compare & Analyze",
+    prompt: "Compare the trade-offs and key principles of ",
+    icon: "layers",
+  },
+  {
+    label: "Study Roadmap",
+    prompt: "Build a structured study roadmap to master ",
+    icon: "compass",
+  },
+  {
+    label: "Deep Research",
+    prompt: "Give me a clear, source-backed deep dive on ",
+    icon: "book",
+  },
+  {
+    label: "Upload Docs",
+    action: "upload",
+    icon: "upload",
+  },
+  {
+    label: "Explain Concept",
+    prompt: "Explain this concept simply with a real-world analogy: ",
+    icon: "bulb",
+  },
 ];
+
+function StarterIcon({ icon }: { icon: StarterItem["icon"] }) {
+  const common = {
+    width: 14,
+    height: 14,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.85,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  switch (icon) {
+    case "code":
+      return (
+        <svg {...common}>
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+      );
+    case "rocket":
+      return (
+        <svg {...common}>
+          <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+          <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+        </svg>
+      );
+    case "layers":
+      return (
+        <svg {...common}>
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </svg>
+      );
+    case "sparkles":
+      return (
+        <svg {...common}>
+          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+        </svg>
+      );
+    case "compass":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+        </svg>
+      );
+    case "book":
+      return (
+        <svg {...common}>
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        </svg>
+      );
+    case "upload":
+      return (
+        <svg {...common}>
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+          <polyline points="14 2 14 8 20 8" />
+          <path d="M12 18v-6" />
+          <path d="m9 15 3-3 3 3" />
+        </svg>
+      );
+    case "bulb":
+      return (
+        <svg {...common}>
+          <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+          <path d="M9 18h6" />
+          <path d="M10 22h4" />
+        </svg>
+      );
+  }
+}
 
 export function GeneralChatView() {
   const router = useRouter();
@@ -521,12 +638,122 @@ export function GeneralChatView() {
     !railSearch.trim() ? true : c.title.toLowerCase().includes(railSearch.toLowerCase())
   );
 
+  const isEmptyState = !loadingMessages && messages.length === 0 && !streaming;
+
+  const renderComposer = (isHero: boolean) => (
+    <form onSubmit={handleSend} className="ws-chat-composer-form">
+      {attachedDocs.length > 0 ? (
+        <div className="ws-chat-attachments-row">
+          {attachedDocs.map((docItem) => (
+            <span key={docItem.id} className="ws-pill ws-pill-accent">
+              {docItem.title}
+              <button
+                type="button"
+                aria-label={`Remove ${docItem.title}`}
+                onClick={() =>
+                  setAttachedDocs((prev) => prev.filter((x) => x.id !== docItem.id))
+                }
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      <div className={`ws-chat-composer-box ${isHero ? "is-hero" : ""}`}>
+        <textarea
+          ref={textareaRef}
+          className="ws-chat-textarea"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={isHero ? "Type your request..." : "Ask a follow-up..."}
+          rows={1}
+          disabled={streaming}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              void handleSend();
+            }
+          }}
+        />
+        <div className="ws-chat-composer-bar">
+          <div className="ws-chat-composer-tools">
+            <button
+              type="button"
+              className={`la-chat-icon-btn ${attachedDocs.length > 0 ? "active" : ""}`}
+              aria-label="Attach from Knowledge Library"
+              title="Attach from Knowledge Library"
+              onClick={handleOpenPicker}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+              </svg>
+              {attachedDocs.length > 0 ? <span>{attachedDocs.length}</span> : null}
+            </button>
+            <button
+              type="button"
+              className={`ws-chat-tool-btn ${useWebSearch !== false ? "active" : ""}`}
+              aria-pressed={useWebSearch !== false}
+              title="Cycle Web Access: Smart Auto -> Always On -> Off"
+              onClick={() =>
+                setUseWebSearch((v) => (v === "auto" ? true : v === true ? false : "auto"))
+              }
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
+              </svg>
+              <span>
+                {useWebSearch === "auto" ? "Smart Web" : useWebSearch ? "Always Web" : "Web Off"}
+              </span>
+            </button>
+            <select
+              className="ws-chat-tool-btn"
+              aria-label="Explanation depth level"
+              value={userLevel}
+              onChange={(e) => void handleChangeLevel(e.target.value as "beginner" | "intermediate" | "advanced")}
+            >
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+          {streaming ? (
+            <button
+              type="button"
+              className="ws-chat-send-btn is-stop"
+              aria-label="Stop generating"
+              onClick={() => abortRef.current?.abort()}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+              </svg>
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="ws-chat-send-btn"
+              aria-label="Send message"
+              disabled={!input.trim()}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </div>
+    </form>
+  );
+
   return (
-    <div className="ws-shell" style={{ height: "100%", overflow: "hidden" }}>
+    <div className="ws-shell la-chat-shell" style={{ height: "100%", overflow: "hidden" }}>
       <WorkspaceTopbar
         breadcrumbs={[
-          { label: "Workspace", href: "/home" },
-          { label: activeChat ? activeChat.title : "General AI Chat" },
+          { label: "Learning Allied", href: "/home" },
+          { label: activeChat ? activeChat.title : "AI Chat" },
         ]}
         actions={
           <>
@@ -534,6 +761,7 @@ export function GeneralChatView() {
               type="button"
               className="ws-btn ws-btn-sm"
               onClick={() => setRailOpen((v) => !v)}
+              aria-label="Toggle conversation history"
             >
               History
             </button>
@@ -722,11 +950,15 @@ export function GeneralChatView() {
         </aside>
 
         {/* Main Conversation Pane */}
-        <div className="ws-split-main" style={{ position: "relative" }}>
+        <div className="ws-split-main la-chat-stage" style={{ position: "relative" }}>
+          <div
+            className={`la-chat-horizon ${isEmptyState ? "" : "is-dimmed"}`}
+            aria-hidden="true"
+          />
           <div
             ref={scrollLogRef}
             onScroll={handleLogScroll}
-            className="ws-chat-log"
+            className={`ws-chat-log ${isEmptyState ? "is-empty" : ""}`}
           >
             <div className="ws-chat-thread">
               {error ? <ErrorBanner message={error} /> : null}
@@ -738,30 +970,38 @@ export function GeneralChatView() {
 
               {loadingMessages ? (
                 <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Loading conversation…</div>
-              ) : messages.length === 0 && !streaming ? (
-                <div className="ws-chat-empty">
-                  <div>
-                    <h1 className="ws-h1">How can I help today?</h1>
-                    <p className="ws-subtitle">
-                      Ask general questions, brainstorm ideas, draft writing, analyze Library documents, or turn any thread into a Research project or Plan.
+              ) : isEmptyState ? (
+                <div className="la-chat-empty-stage">
+                  <div className="la-chat-hero">
+                    <h1 className="la-chat-hero-title">Learning Allied AI</h1>
+                    <p className="la-chat-hero-subtitle">
+                      Learn faster, explore ideas, and build — just start typing below.
                     </p>
                   </div>
-                  <div className="ws-grid-2">
+
+                  <div className="la-chat-empty-composer">
+                    {renderComposer(true)}
+                  </div>
+
+                  <div className="la-chat-starters">
                     {STARTERS.map((st) => (
                       <button
                         key={st.label}
                         type="button"
-                        className="ws-panel-interactive"
-                        style={{ textAlign: "left" }}
+                        className="la-chat-starter-pill"
                         onClick={() => {
-                          setInput(st.prompt);
-                          textareaRef.current?.focus();
+                          if (st.action === "upload") {
+                            void handleOpenPicker();
+                            return;
+                          }
+                          if (st.prompt) {
+                            setInput(st.prompt);
+                            textareaRef.current?.focus();
+                          }
                         }}
                       >
-                        <strong style={{ fontSize: 13.5 }}>{st.label}</strong>
-                        <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>
-                          {st.prompt}…
-                        </div>
+                        <StarterIcon icon={st.icon} />
+                        <span>{st.label}</span>
                       </button>
                     ))}
                   </div>
@@ -912,112 +1152,12 @@ export function GeneralChatView() {
             </button>
           ) : null}
 
-          {/* Composer Dock */}
-          <div className="ws-chat-dock">
-            <form onSubmit={handleSend} className="ws-chat-composer-form">
-              {attachedDocs.length > 0 ? (
-                <div className="ws-chat-attachments-row">
-                  {attachedDocs.map((docItem) => (
-                    <span key={docItem.id} className="ws-pill ws-pill-accent">
-                      {docItem.title}
-                      <button
-                        type="button"
-                        aria-label={`Remove ${docItem.title}`}
-                        onClick={() =>
-                          setAttachedDocs((prev) => prev.filter((x) => x.id !== docItem.id))
-                        }
-                        style={{ marginLeft: 4, fontWeight: 700 }}
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-
-              <div className="ws-chat-composer-box">
-                <textarea
-                  ref={textareaRef}
-                  className="ws-chat-textarea"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask anything…"
-                  rows={1}
-                  disabled={streaming}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      void handleSend();
-                    }
-                  }}
-                />
-                <div className="ws-chat-composer-bar">
-                  <div className="ws-chat-composer-tools">
-                    <button
-                      type="button"
-                      className={`ws-chat-tool-btn ${useWebSearch !== false ? "active" : ""}`}
-                      aria-pressed={useWebSearch !== false}
-                      title="Cycle Web Access: Smart Auto -> Always On -> Off"
-                      onClick={() =>
-                        setUseWebSearch((v) => (v === "auto" ? true : v === true ? false : "auto"))
-                      }
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
-                      </svg>
-                      <span>
-                        {useWebSearch === "auto" ? "Smart Web" : useWebSearch ? "Always Web" : "Web Off"}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`ws-chat-tool-btn ${attachedDocs.length > 0 ? "active" : ""}`}
-                      onClick={handleOpenPicker}
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                      </svg>
-                      <span>Docs{attachedDocs.length > 0 ? ` (${attachedDocs.length})` : ""}</span>
-                    </button>
-                    <select
-                      className="ws-chat-tool-btn"
-                      aria-label="Explanation depth level"
-                      value={userLevel}
-                      onChange={(e) => void handleChangeLevel(e.target.value as "beginner" | "intermediate" | "advanced")}
-                    >
-                      <option value="beginner">Level: Beginner</option>
-                      <option value="intermediate">Level: Intermediate</option>
-                      <option value="advanced">Level: Advanced</option>
-                    </select>
-                  </div>
-                  {streaming ? (
-                    <button
-                      type="button"
-                      className="ws-chat-send-btn is-stop"
-                      aria-label="Stop generating"
-                      onClick={() => abortRef.current?.abort()}
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <rect x="6" y="6" width="12" height="12" rx="2" />
-                      </svg>
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      className="ws-chat-send-btn"
-                      aria-label="Send message"
-                      disabled={!input.trim()}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M12 19V5M5 12l7-7 7 7" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </form>
-          </div>
+          {/* Composer Dock (shown when conversation is active) */}
+          {!isEmptyState ? (
+            <div className="ws-chat-dock">
+              {renderComposer(false)}
+            </div>
+          ) : null}
         </div>
       </div>
 
