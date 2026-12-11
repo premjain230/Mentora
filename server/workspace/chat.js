@@ -87,12 +87,62 @@ function serializeMessage(docSnap) {
 }
 
 function titleFromQuestion(text) {
-  const clean = clipInline(text, 80);
+  const clean = clipInline(text, 120)
+    .replace(/^(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+)?(?:please\s+)?/i, "")
+    .replace(/^(?:help\s+me\s+(?:with\s+)?|explain\s+(?:to\s+me\s+)?|tell\s+me\s+(?:about\s+)?|what\s+(?:is|are)\s+|how\s+(?:do\s+i|to|does)\s+)/i, "")
+    .replace(/[?!.]+$/, "")
+    .trim();
   if (!clean) return "New Chat";
-  if (clean.length <= 52) return clean;
-  const cut = clean.slice(0, 48);
+  const titled = clean.charAt(0).toUpperCase() + clean.slice(1);
+  if (titled.length <= 48) return titled;
+  const cut = titled.slice(0, 44);
   const space = cut.lastIndexOf(" ");
-  return space > 16 ? `${cut.slice(0, space)}…` : `${cut}…`;
+  return space > 14 ? `${cut.slice(0, space)}…` : `${cut}…`;
+}
+
+/**
+ * Generates a concise 2-6 word AI chat title based on the user's question
+ * (and optional assistant reply), falling back cleanly to `titleFromQuestion`.
+ */
+async function generateAiChatTitle({ question, answer = "", mode = "general" } = {}) {
+  const fallback = titleFromQuestion(question);
+  const cleanQ = clipInline(question, 300);
+  if (!cleanQ || cleanQ.length < 4) return fallback;
+
+  try {
+    const raw = await aiComplete({
+      messages: [
+        {
+          role: "system",
+          content:
+            "Generate a concise, clear 2 to 6 word title summarizing the user's chat topic. Return ONLY the plain title text with no quotes, no prefix, and no trailing punctuation.",
+        },
+        {
+          role: "user",
+          content: `Mode: ${mode}\nUser question: ${cleanQ}${answer ? `\nAssistant summary: ${clipInline(answer, 220)}` : ""}`,
+        },
+      ],
+      model: "llama-3.1-8b-instant",
+      temperature: 0.25,
+      maxTokens: 24,
+      timeoutMs: 3500,
+      apiRoute: "/api/workspace/chat:title",
+    });
+
+    const cleaned = clipInline(
+      String(raw || "")
+        .replace(/^title\s*:\s*/i, "")
+        .replace(/^["'`*#]+|["'`*#]+$/g, "")
+        .replace(/[.!?]+$/, ""),
+      64
+    );
+    if (cleaned && cleaned.length >= 3 && !/^(new chat|untitled)$/i.test(cleaned)) {
+      return cleaned;
+    }
+  } catch {
+    // Non-fatal: fall back to cleaned question title
+  }
+  return fallback;
 }
 
 async function handleChatGet(req, res, decoded) {
@@ -362,6 +412,11 @@ async function handleChatPost(req, res, decoded, body) {
 
     const linkedPlanId = existingChatData?.linkedPlanId || existingChatData?.convertedToPlanId || null;
     const linkedStudioId = existingChatData?.linkedStudioId || null;
+    const shouldGenerateAiTitle =
+      !existingChatData ||
+      existingChatData.messageCount === 0 ||
+      !existingChatData.title ||
+      existingChatData.title === "New Chat";
 
     // Load recent history + memory + attached library resources + intelligent web research + live linked plan/studio + cross-workspace knowledge
     const [msgsSnap, memorySnap, webRes, attachedDocs, activePlanSummary, studioSnap, learningProfSnap, recentLibSnap, recentResSnap] = await Promise.all([
@@ -711,7 +766,12 @@ async function handleChatPost(req, res, decoded, body) {
         model: metaOut.model || null,
         createdAt: serverTs(),
       });
+      const aiTitle = shouldGenerateAiTitle
+        ? await generateAiChatTitle({ question, answer: replyText, mode })
+        : existingChatData?.title;
+
       await chatRef.update({
+        ...(shouldGenerateAiTitle && aiTitle ? { title: aiTitle } : {}),
         mode,
         linkedPlanId: newLinkedPlanId || null,
         linkedStudioId: newLinkedStudioId || null,
@@ -740,6 +800,7 @@ async function handleChatPost(req, res, decoded, body) {
       extractAndStoreMemories({ uid, question, answer: replyText, workspace: "chat", mode }).catch(() => {});
       return res.status(200).json({
         chatId,
+        chatTitle: aiTitle,
         reply: replyText,
         webSources,
         optimizedApproach,
@@ -805,7 +866,11 @@ async function handleChatPost(req, res, decoded, body) {
       });
 
       const finalContent = clip(accumulated, 48000);
+      let aiTitle = existingChatData?.title || titleFromQuestion(question);
       if (finalContent.trim()) {
+        if (shouldGenerateAiTitle) {
+          aiTitle = await generateAiChatTitle({ question, answer: finalContent, mode });
+        }
         const aiMsgId = newId("wmsg");
         await chatRef.collection("messages").doc(aiMsgId).set({
           id: aiMsgId,
@@ -821,6 +886,7 @@ async function handleChatPost(req, res, decoded, body) {
           createdAt: serverTs(),
         });
         await chatRef.update({
+          ...(shouldGenerateAiTitle && aiTitle ? { title: aiTitle } : {}),
           mode,
           linkedPlanId: newLinkedPlanId || null,
           linkedStudioId: newLinkedStudioId || null,
@@ -831,7 +897,7 @@ async function handleChatPost(req, res, decoded, body) {
           workspace: "chat",
           action: "chatted",
           entityId: chatId,
-          entityTitle: titleFromQuestion(question),
+          entityTitle: aiTitle,
           summary: clipInline(question, 160),
           href: `/chat?id=${chatId}`,
         });
@@ -862,6 +928,7 @@ async function handleChatPost(req, res, decoded, body) {
           `data: ${JSON.stringify({
             event: "meta",
             chatId,
+            chatTitle: aiTitle,
             webSources,
             optimizedApproach,
             artifacts,
@@ -1007,6 +1074,21 @@ async function handleChatPost(req, res, decoded, body) {
     return res.status(400).json({ error: "Unknown suggested action type." });
   }
 
+  if (action === "generate_title") {
+    const question = clip(body.question || "", 1000);
+    const answer = clip(body.answer || "", 1000);
+    if (!question) return res.status(400).json({ error: "Question is required." });
+    const title = await generateAiChatTitle({ question, answer, mode: VALID_MODES.has(body.mode) ? body.mode : "general" });
+    if (isSafeId(body.chatId)) {
+      const ref = col.doc(String(body.chatId).trim());
+      const snap = await ref.get().catch(() => null);
+      if (snap?.exists) {
+        await ref.update({ title, updatedAt: serverTs() }).catch(() => {});
+      }
+    }
+    return res.status(200).json({ title });
+  }
+
   return res.status(400).json({ error: "Unknown chat action." });
 }
 
@@ -1014,4 +1096,6 @@ module.exports = {
   handleChatGet,
   handleChatPost,
   serializeChat,
+  titleFromQuestion,
+  generateAiChatTitle,
 };

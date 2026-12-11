@@ -236,6 +236,10 @@ export function GeneralChatView() {
             if (meta.webSources?.length) setStreamSources(meta.webSources);
             if (meta.optimizedApproach) setStreamApproach(meta.optimizedApproach);
             if (meta.artifacts?.length) setStreamArtifacts(meta.artifacts);
+            if (meta.chatTitle && meta.chatId) {
+              setActiveChat((prev) => (prev && prev.id === meta.chatId ? { ...prev, title: meta.chatTitle } : prev));
+              setChats((prev) => prev.map((c) => (c.id === meta.chatId ? { ...c, title: meta.chatTitle } : c)));
+            }
           },
         },
         controller.signal
