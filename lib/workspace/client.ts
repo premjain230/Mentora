@@ -92,6 +92,7 @@ export interface StreamWorkspaceChatCallbacks {
     provider?: string;
     model?: string;
     chatId?: string;
+    chatTitle?: string;
     optimizedApproach?: any;
     artifacts?: any[];
   }) => void;
