@@ -74,10 +74,6 @@ export function constructMetadata({
     metadataBase: new URL(baseUrl),
     alternates: {
       canonical: canonicalUrl,
-      languages: {
-        en: canonicalUrl,
-        "x-default": canonicalUrl,
-      },
     },
     robots: noIndex
       ? {
@@ -193,14 +189,9 @@ export const SHARED_JSONLD_GRAPH = {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
-      category: "Free / Freemium",
     },
-    featureList: [
-      "Project-based Deep Research with verified citations and retrieval memory",
-      "Structured Planning across Roadmaps, Goal Plans, Schedules, Project Plans, and Strategies",
-      "General AI Chat with document analysis and project conversion",
-      "Central Knowledge Library synced across workspaces without file duplication",
-    ],
+    featureList:
+      "Project-based Deep Research with verified citations and retrieval memory, Structured Planning across Roadmaps and Schedules, General AI Chat with document analysis, Central Knowledge Library synced across workspaces",
   },
 };
 
@@ -235,14 +226,9 @@ export const STUDY_JSONLD_GRAPH = {
       "@type": "Offer",
       price: "0",
       priceCurrency: "INR",
-      category: "Free / Freemium",
     },
-    featureList: [
-      "Socratic AI Tutor for guided step-by-step understanding",
-      "Learning Hub with interactive concept roadmaps across 15+ countries",
-      "Concept Mastery Arena with chapter battles and adaptive quizzes",
-      "Spaced Review Queue and adaptive Study Planner tracking retention",
-    ],
+    featureList:
+      "Socratic AI Tutor for guided step-by-step understanding, Learning Hub with interactive concept roadmaps across 15+ countries, Concept Mastery Arena with chapter battles and adaptive quizzes, Spaced Review Queue and adaptive Study Planner",
   },
 };
 
@@ -443,9 +429,15 @@ export function createLearningResourceJsonLd({
       description,
       url,
       inLanguage: "en",
-      ...(programmingLanguage ? { programmingLanguage } : {}),
+      datePublished: "2026-11-01",
+      dateModified: "2026-12-01",
+      image: `${baseUrl}/skills/opengraph-image`,
       author: SHARED_JSONLD_GRAPH.organization,
       publisher: SHARED_JSONLD_GRAPH.organization,
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": url,
+      },
       isPartOf: { "@id": `${baseUrl}/#website` },
     },
     {
@@ -458,6 +450,7 @@ export function createLearningResourceJsonLd({
       isAccessibleForFree: true,
       educationalLevel,
       learningResourceType,
+      ...(programmingLanguage ? { programmingLanguage } : {}),
       ...(teaches ? { teaches } : {}),
       ...(aboutNames.length > 0
         ? {
@@ -505,6 +498,15 @@ export function createSkillItemListJsonLd({
           "@type": "Organization",
           name: "Learning Allied",
           sameAs: SITE_URL,
+        },
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        hasCourseInstance: {
+          "@type": "CourseInstance",
+          courseMode: "online",
         },
       },
     })),

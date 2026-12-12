@@ -74,10 +74,6 @@ export async function generateMetadata(): Promise<Metadata> {
       },
       alternates: {
         canonical: `${STUDY_SITE_URL}/`,
-        languages: {
-          en: `${STUDY_SITE_URL}/`,
-          "x-default": `${STUDY_SITE_URL}/`,
-        },
       },
       openGraph: {
         title: "Learning Allied Study — Understand, Practise & Master What You Study",
@@ -142,10 +138,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     alternates: {
       canonical: SITE_URL,
-      languages: {
-        en: SITE_URL,
-        "x-default": SITE_URL,
-      },
     },
     openGraph: {
       title: "Learning Allied — Universal AI Learning, Research & Productivity Workspace",
@@ -190,7 +182,6 @@ const ROOT_JSON_LD = {
     SHARED_JSONLD_GRAPH.organization,
     SHARED_JSONLD_GRAPH.founder,
     SHARED_JSONLD_GRAPH.website,
-    SHARED_JSONLD_GRAPH.softwareApplication,
   ],
 };
 
@@ -200,7 +191,6 @@ const STUDY_ROOT_JSON_LD = {
     SHARED_JSONLD_GRAPH.organization,
     SHARED_JSONLD_GRAPH.founder,
     STUDY_JSONLD_GRAPH.website,
-    STUDY_JSONLD_GRAPH.softwareApplication,
   ],
 };
 

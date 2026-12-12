@@ -170,6 +170,20 @@ clean_name = raw_name.strip().title()
 print(f"Welcome, {clean_name}!")`,
           },
         },
+        {
+          heading: "Chaining string methods and formatting numbers",
+          paragraphs: [
+            "Because Python strings are immutable, methods like `.strip()`, `.lower()`, `.upper()`, and `.replace()` always return a new string rather than modifying the original in place. You can chain multiple methods together in one readable expression, such as `email.strip().lower()`, to normalize messy form data before storing or comparing it.",
+            "Inside an f-string, you can also add format specifiers after a colon to control decimal precision, alignment, and thousand separators. For example, `f\"{price:.2f}\"` formats a float to exactly two decimal places, which is essential when printing currency totals, percentages, or scientific measurements.",
+          ],
+          codeExample: {
+            language: "python",
+            title: "Formatting prices and normalizing text",
+            code: `item = "  notebook  ".strip().title()
+price = 4.5
+print(f"{item}: \${price:.2f}")`,
+          },
+        },
       ],
       commonMistakes: [
         "Forgetting the `f` prefix before the opening quote, causing `{variable}` to print literally.",
@@ -313,6 +327,19 @@ for n in range(1, 11):
     if n % 2 == 0:
         total += n
 print("Sum of evens:", total)`,
+          },
+        },
+        {
+          heading: "Accumulator pattern and step values",
+          paragraphs: [
+            "The accumulator pattern is one of the most common building blocks in programming: initialize a tracking variable such as `total = 0` or `count = 0` before the loop begins, update it inside the loop body when a condition holds, and read the final result after the loop finishes.",
+            "You can also pass a third step argument to `range(start, stop, step)` to jump by twos, fives, or even count backward with a negative step like `range(10, 0, -1)`. Whenever you iterate over a list and need both the position and the value, prefer `enumerate(items)` over manual index counters.",
+          ],
+          codeExample: {
+            language: "python",
+            title: "Using step values and enumerate()",
+            code: `for step in range(0, 11, 5):
+    print("Checkpoint:", step)`,
           },
         },
       ],
@@ -516,6 +543,21 @@ passing = [s for s in scores if s >= 70]
 print(passing)`,
           },
         },
+        {
+          heading: "Slicing sublists without mutating data",
+          paragraphs: [
+            "Python slicing uses the syntax `items[start:stop]` where `start` is inclusive and `stop` is exclusive. Omitting `start` (`items[:3]`) takes the first three elements, omitting `stop` (`items[2:]`) takes everything from index 2 onward, and `items[-2:]` grabs the last two elements safely.",
+            "Slicing always returns a brand-new list copy, leaving the original sequence untouched. Combining slicing with list comprehensions lets you clean, transform, and filter datasets without accidental side effects.",
+          ],
+          codeExample: {
+            language: "python",
+            title: "Slicing top and recent items",
+            code: `scores = [55, 82, 91, 64, 88]
+first_two = scores[:2]
+last_two = scores[-2:]
+print(first_two, last_two)`,
+          },
+        },
       ],
       commonMistakes: [
         "Mutating a list while looping directly over it, causing skipped elements.",
@@ -577,6 +619,20 @@ counts = {}
 for tag in tags:
     counts[tag] = counts.get(tag, 0) + 1
 print(counts)`,
+          },
+        },
+        {
+          heading: "Iterating over keys, values, and items",
+          paragraphs: [
+            "Unlike lists, which look up elements by integer position, dictionaries map hashable keys to values in constant average time. Once you have built a frequency table or lookup map, you can iterate over `.keys()`, `.values()`, or `.items()` to unpack both the key and its value simultaneously.",
+            "This pattern powers real-world tasks such as word frequency counters, gradebook averages, inventory trackers, and grouping records by category without nested loops.",
+          ],
+          codeExample: {
+            language: "python",
+            title: "Looping over dictionary items",
+            code: `counts = {"python": 2, "sql": 1}
+for topic, total in counts.items():
+    print(f"{topic}: {total}")`,
           },
         },
       ],

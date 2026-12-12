@@ -5,7 +5,7 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
 export const metadata = constructMetadata({
-  title: "Learning Allied Changelog: New Features, Upgrades & Syllabus Updates",
+  title: "Product Changelog & Releases",
   description:
     "Follow the latest updates, AI model upgrades, new syllabus chapters, and feature releases from the Learning Allied engineering team.",
   path: "/changelog",

@@ -130,14 +130,14 @@ export function PublicFooter({
           <div>
             <h4 className="footer-col-title">Skills &amp; Workspace</h4>
             <ul className="footer-links">
-              <li><Link href="/skills">Skills Hub (All 11 Tracks)</Link></li>
-              <li><Link href="/skills/programming">Programming &amp; Code Studio</Link></li>
-              <li><Link href="/skills/programming/python">Learn Python Interactively</Link></li>
-              <li><Link href="/skills/programming/web-development">HTML, CSS &amp; JavaScript</Link></li>
-              <li><Link href="/research">Project Research</Link></li>
-              <li><Link href="/planning">Structured Planning</Link></li>
+              <li><CrossOriginLink product="main" path="/skills">Skills Hub (All 11 Tracks)</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/skills/programming">Programming &amp; Code Studio</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/skills/programming/python">Learn Python Interactively</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/skills/programming/web-development">HTML, CSS &amp; JavaScript</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/research">Project Research</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/planning">Structured Planning</CrossOriginLink></li>
               <li><Link href="/chat">General AI Chat</Link></li>
-              <li><Link href="/library">Knowledge Library</Link></li>
+              <li><CrossOriginLink product="main" path="/library">Knowledge Library</CrossOriginLink></li>
             </ul>
           </div>
 

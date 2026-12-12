@@ -6,7 +6,7 @@ import { CrossOriginLink } from "@/components/CrossOriginLink";
 import { BlogArticlesExplorer } from "@/components/blog/BlogArticlesExplorer";
 
 export const metadata = constructMetadata({
-  title: "Educational Resources, Study Guides & Learning Science",
+  title: "Study Guides & Learning Science Blog",
   description:
     "Evidence-based study guides, exam preparation blueprints, and cognitive learning techniques for JEE, NEET, CBSE, and Maharashtra State Board students.",
   path: "/blog",

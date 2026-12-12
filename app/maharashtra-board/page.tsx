@@ -1,24 +1,54 @@
 import React from "react";
-import { constructStudyMetadata, STUDY_SITE_URL } from "../../lib/seo";
+import Link from "next/link";
+import { constructStudyMetadata, createFaqJsonLd, STUDY_SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
 import { CrossOriginLink } from "../../components/CrossOriginLink";
+import { FaqAccordion } from "../../components/FaqAccordion";
 
 export const metadata = constructStudyMetadata({
-  title: "Maharashtra State Board (SSC & HSC) — Free Study Hub",
+  title: "Maharashtra State Board (SSC & HSC)",
   description:
-    "Free Maharashtra Board study resources, practice quizzes and AI tutoring for Classes 9–12 across Science, Mathematics, Physics, Chemistry and Biology streams.",
+    "Free Maharashtra State Board (MSBSHSE) study hub for Class 10 SSC & Class 12 HSC. Balbharati-aligned notes, practice quizzes, solutions & AI tutor.",
   path: "/maharashtra-board",
+  keywords: [
+    "maharashtra state board",
+    "maharashtra ssc board",
+    "maha ssc",
+    "maharashtra hsc board",
+    "msbshse",
+    "balbharati solutions",
+    "maharashtra state board books solutions",
+  ],
 });
+
+const FAQ_ITEMS = [
+  {
+    q: "Does Learning Allied follow the Maharashtra State Board (MSBSHSE) Balbharati syllabus?",
+    a: "Yes. All concepts, definitions, numericals, and practice quizzes for Class 10 SSC and Class 12 HSC are aligned with official Maharashtra State Board (MSBSHSE) Balbharati textbooks and marking schemes.",
+  },
+  {
+    q: "Which subjects are covered for Maharashtra SSC Board (Class 10)?",
+    a: "Learning Allied covers Science & Technology Part 1 and Part 2, Mathematics Part 1 (Algebra), Mathematics Part 2 (Geometry), and Social Sciences with step-by-step Socratic AI explanations.",
+  },
+  {
+    q: "Can Class 12 HSC students use this for MHT-CET preparation as well?",
+    a: "Yes. Class 12 HSC Physics, Chemistry, Mathematics & Statistics, and Biology chapters include both descriptive board-pattern practice and objective MCQ drills tailored for MHT-CET.",
+  },
+  {
+    q: "Is the Maharashtra State Board study hub free?",
+    a: "Yes. You can start free with chapter roadmaps, diagnostic quizzes, and Socratic AI tutoring without a credit card.",
+  },
+];
 
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebPage",
-      "name": "Maharashtra State Board — Learning Allied",
+      "name": "Maharashtra State Board (SSC & HSC) — Learning Allied Study",
       "description":
-        "Free Maharashtra Board study resources, practice quizzes and AI tutoring for Classes 9–12.",
+        "Free Maharashtra State Board (MSBSHSE) study resources, Balbharati-aligned practice quizzes, and AI tutoring for Class 10 SSC and Class 12 HSC.",
       "url": `${STUDY_SITE_URL}/maharashtra-board`,
       "breadcrumb": {
         "@type": "BreadcrumbList",
@@ -30,7 +60,7 @@ const JSON_LD = {
     },
     {
       "@type": "Course",
-      "name": "Maharashtra State Board (MSBSHSE)",
+      "name": "Maharashtra State Board (MSBSHSE) SSC & HSC",
       "description":
         "Free Maharashtra State Board of Secondary and Higher Secondary Education study resources, practice quizzes and AI tutoring for Classes 9–12 across Science, Mathematics, Physics, Chemistry and Biology streams.",
       "provider": { "@type": "Organization", "name": "Learning Allied", "url": `${STUDY_SITE_URL}/` },
@@ -38,7 +68,10 @@ const JSON_LD = {
       "educationalLevel": "Class 9 to Class 12",
       "courseCode": "MSBSHSE",
       "url": `${STUDY_SITE_URL}/maharashtra-board`,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
     },
+    createFaqJsonLd(FAQ_ITEMS),
   ],
 };
 
@@ -113,6 +146,28 @@ export default function MaharashtraBoardPage() {
                 </div>
               ))}
             </div>
+
+            <div style={{ marginTop: 28, display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <Link href="/curriculum/in/in_maharashtra" className="btn btn-secondary">
+                Explore Full MSBSHSE Curriculum
+              </Link>
+              <Link href="/study-tools-maharashtra-board" className="btn btn-secondary">
+                Maharashtra Board Study Tools
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section className="ui-section">
+          <div className="wrap">
+            <div className="ui-section-head">
+              <p className="ui-eyebrow">FAQ</p>
+              <h2 className="ui-display ui-section-title">
+                Maharashtra State Board Questions
+              </h2>
+            </div>
+            <FaqAccordion items={FAQ_ITEMS} />
           </div>
         </section>
 

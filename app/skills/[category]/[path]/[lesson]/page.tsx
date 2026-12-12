@@ -47,7 +47,7 @@ export function generateMetadata({ params }: LessonPageProps) {
 
   const { category, path, lesson } = found;
   return constructMetadata({
-    title: `${lesson.title} — ${path.title}`,
+    title: lesson.title,
     description: lesson.summary,
     path: `/skills/${category.slug}/${path.slug}/${lesson.slug}`,
     ogImage: `${SITE_URL}/skills/opengraph-image`,

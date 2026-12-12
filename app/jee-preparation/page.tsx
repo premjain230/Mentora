@@ -5,7 +5,7 @@ import { PublicFooter } from "../../components/PublicFooter";
 import { CrossOriginLink } from "../../components/CrossOriginLink";
 
 export const metadata = constructStudyMetadata({
-  title: "JEE Main & Advanced Preparation — Free Study Hub",
+  title: "JEE Main & Advanced Study Hub",
   description:
     "Prepare for JEE Main and JEE Advanced with free practice quizzes, AI tutoring, study plans and chapter-wise resources from Learning Allied. Designed for Class 11 and 12 aspirants.",
   path: "/jee-preparation",
@@ -38,6 +38,8 @@ const JSON_LD = {
       "educationalLevel": "Class 11 & Class 12",
       "courseCode": "JEE-Main-Advanced",
       "url": `${STUDY_SITE_URL}/jee-preparation`,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
     },
   ],
 };

@@ -95,7 +95,7 @@ export function PublicNavbar({
             </nav>
           ) : (
             <nav className="nav-links" aria-label="Primary">
-              <Link href="/skills" className="nav-link" aria-current={pathname?.startsWith("/skills") ? "page" : undefined}>Skills</Link>
+              <a href={`${mainOrigin}/skills`} className="nav-link" aria-current={pathname?.startsWith("/skills") ? "page" : undefined}>Skills</a>
               <Link href="/#workspace" className="nav-link">Workspace</Link>
               <Link href="/#audiences" className="nav-link">Who It&apos;s For</Link>
               <Link href="/how-it-works" className="nav-link" aria-current={pathname === "/how-it-works" ? "page" : undefined}>How It Works</Link>
@@ -186,9 +186,9 @@ export function PublicNavbar({
         ) : (
           <nav className="mnav-links">
             <div className="mnav-label">Skills &amp; Interactive Labs</div>
-            <Link href="/skills" onClick={() => setMobileMenuOpen(false)}>Skills Hub (11 Categories)</Link>
-            <Link href="/skills/programming/web-development" onClick={() => setMobileMenuOpen(false)}>Web Dev (HTML/CSS/JS)</Link>
-            <Link href="/skills/programming/python" onClick={() => setMobileMenuOpen(false)}>Python Fundamentals</Link>
+            <a href={`${mainOrigin}/skills`} onClick={() => setMobileMenuOpen(false)}>Skills Hub (11 Categories)</a>
+            <a href={`${mainOrigin}/skills/programming/web-development`} onClick={() => setMobileMenuOpen(false)}>Web Dev (HTML/CSS/JS)</a>
+            <a href={`${mainOrigin}/skills/programming/python`} onClick={() => setMobileMenuOpen(false)}>Python Fundamentals</a>
             <div className="mnav-label">Universal Workspace</div>
             <Link href="/#workspace" onClick={() => setMobileMenuOpen(false)}>Research, Planning, Chat &amp; Library</Link>
             <Link href="/#audiences" onClick={() => setMobileMenuOpen(false)}>Who Uses Learning Allied</Link>

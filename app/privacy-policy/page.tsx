@@ -125,7 +125,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <p>
                   This Privacy Policy applies to personal data collected through our website (accessible at{" "}
-                  <a href={SITE_URL}>{SITE_URL}</a>), our web application, AI tutor chat modules, adaptive quiz engine, revision planner,
+                  <a href={SITE_URL}>Learning Allied</a>), our web application, AI tutor chat modules, adaptive quiz engine, revision planner,
                   and related interactive educational features (collectively, the &ldquo;<strong>Platform</strong>&rdquo;).
                 </p>
                 <p>
@@ -482,7 +482,7 @@ export default function PrivacyPolicyPage() {
                   <p>
                     <strong>Platform:</strong> Learning Allied (Founded by Prem Jain)<br />
                     <strong>Primary Contact Email:</strong> <a href="mailto:hello@learningallied.com">hello@learningallied.com</a><br />
-                    <strong>Official Domain:</strong> <a href="https://www.learningallied.world">https://www.learningallied.world</a><br />
+                    <strong>Official Domain:</strong> <a href="https://www.learningallied.world">Learning Allied (www.learningallied.world)</a><br />
                     <strong>Jurisdiction:</strong> Maharashtra, India<br />
                     <strong>Subject Line for Requests:</strong> &ldquo;Privacy &amp; Data Protection Request&rdquo; or &ldquo;Grievance Officer&rdquo;
                   </p>

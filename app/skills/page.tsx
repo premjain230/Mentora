@@ -18,7 +18,7 @@ import {
 import { SkillsDiscoveryClient } from "@/components/skills/SkillsDiscoveryClient";
 
 export const metadata = constructMetadata({
-  title: "Skills — Interactive Learning Paths & Code Studio",
+  title: "Skills Hub — Interactive Coding & Labs",
   description:
     "Explore 11 skill categories, follow structured learning paths, and write and run HTML, CSS, JavaScript, and Python in your browser with an AI Mentor.",
   path: "/skills",

@@ -7,7 +7,7 @@ import { FaqAccordion } from "@/components/FaqAccordion";
 import { CrossOriginLink } from "@/components/CrossOriginLink";
 
 export const metadata = constructMetadata({
-  title: "CBSE Class 12 Board Strategy: Balancing NCERT with Competitive Prep",
+  title: "CBSE Class 12 Board Study Strategy",
   description:
     "How to score 95%+ in CBSE Class 12 Boards while preparing for JEE Main or NEET UG. Practical timetables, derivation rubrics, and NCERT Exemplar drills.",
   path: "/blog/cbse-class-12-board-study-strategy",
@@ -139,6 +139,14 @@ export default function CbseClass12BoardStrategyBlog() {
 
                 <h2 style={{ marginTop: "48px" }}>Frequently Asked Questions</h2>
                 <FaqAccordion items={FAQ_ITEMS} />
+
+                <h2 style={{ marginTop: "40px" }}>Related Study Guides</h2>
+                <ul>
+                  <li><Link href="/blog/how-to-make-a-jee-study-plan">JEE Study Plan: How to Make One (with a Timetable)</Link></li>
+                  <li><Link href="/blog/active-recall-spaced-repetition-guide">Active Recall &amp; Spaced Repetition Guide</Link></li>
+                  <li><Link href="/blog/how-to-study-smarter-using-ai">How to Study Smarter Using AI: 7 Cognitive Rules for Students</Link></li>
+                  <li><Link href="/blog">Browse All Study Guides</Link></li>
+                </ul>
               </div>
             </div>
           </div>

@@ -6,7 +6,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
 export const metadata = constructMetadata({
-  title: "Active Recall & Spaced Repetition: The Science of Exam Retention",
+  title: "Active Recall & Spaced Repetition Guide",
   description:
     "Master the two most powerful learning techniques in cognitive psychology. How to use active recall and the Ebbinghaus forgetting curve for competitive exams.",
   path: "/blog/active-recall-spaced-repetition-guide",
@@ -150,6 +150,14 @@ export default function ActiveRecallSpacedRepetitionBlog() {
 
                 <h2 style={{ marginTop: "48px" }}>Frequently Asked Questions</h2>
                 <FaqAccordion items={FAQ_ITEMS} />
+
+                <h2 style={{ marginTop: "40px" }}>Related Study Guides</h2>
+                <ul>
+                  <li><Link href="/blog/how-to-make-a-jee-study-plan">JEE Study Plan: How to Make One (with a Timetable)</Link></li>
+                  <li><Link href="/blog/how-to-study-smarter-using-ai">How to Study Smarter Using AI: 7 Cognitive Rules for Students</Link></li>
+                  <li><Link href="/blog/cbse-class-12-board-study-strategy">CBSE Class 12 Board Strategy: Balancing NCERT with Competitive Prep</Link></li>
+                  <li><Link href="/blog">Browse All Study Guides</Link></li>
+                </ul>
               </div>
             </div>
           </div>

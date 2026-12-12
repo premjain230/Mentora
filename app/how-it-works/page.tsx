@@ -6,7 +6,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { CrossOriginLink } from "@/components/CrossOriginLink";
 
 export const metadata = constructMetadata({
-  title: "How Learning Allied Works: Socratic AI & Cognitive Architecture",
+  title: "How Learning Allied Works",
   description:
     "Explore the technology and cognitive psychology behind Learning Allied: Socratic dialogue, prerequisite knowledge graphs, active retrieval, and spaced repetition.",
   path: "/how-it-works",
@@ -17,7 +17,6 @@ const JSON_LD = {
   "@graph": [
     SHARED_JSONLD_GRAPH.organization,
     SHARED_JSONLD_GRAPH.founder,
-    SHARED_JSONLD_GRAPH.softwareApplication,
     {
       "@type": "WebPage",
       "@id": `${SITE_URL}/how-it-works#webpage`,

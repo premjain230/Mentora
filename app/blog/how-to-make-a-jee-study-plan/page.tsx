@@ -7,7 +7,7 @@ import { FaqAccordion } from "../../../components/FaqAccordion";
 import { CrossOriginLink } from "../../../components/CrossOriginLink";
 
 export const metadata = constructMetadata({
-  title: "JEE Study Plan: How to Make One (with a Timetable)",
+  title: "JEE Study Plan & Daily Timetable (2026)",
   description:
     "Learn how to make a JEE study plan that actually works. Step-by-step guide with a sample daily timetable, subject weightage, mock tests, and revision tips.",
   path: "/blog/how-to-make-a-jee-study-plan",
@@ -194,6 +194,16 @@ export default function JeeStudyPlanBlogPost() {
               </CrossOriginLink>
             </div>
           </div>
+
+          <section style={{ marginTop: 40 }} aria-label="Related Study Guides">
+            <h2 className="blog-h2">Related Study Guides</h2>
+            <ul>
+              <li><Link href="/blog/active-recall-spaced-repetition-guide">Active Recall &amp; Spaced Repetition: The Science of Exam Retention</Link></li>
+              <li><Link href="/blog/cbse-class-12-board-study-strategy">CBSE Class 12 Board Strategy: Balancing NCERT with Competitive Prep</Link></li>
+              <li><Link href="/blog/how-to-study-smarter-using-ai">How to Study Smarter Using AI: 7 Cognitive Rules for Students</Link></li>
+              <li><Link href="/blog">Browse All Study Guides</Link></li>
+            </ul>
+          </section>
         </article>
       </main>
 

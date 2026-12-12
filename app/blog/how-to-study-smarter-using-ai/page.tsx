@@ -6,7 +6,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
 export const metadata = constructMetadata({
-  title: "How to Study Smarter Using AI: 7 Cognitive Rules for Students",
+  title: "How to Study Smarter Using AI (7 Rules)",
   description:
     "Discover the 7 cognitive science rules for using artificial intelligence to study effectively without becoming dependent on instant answers.",
   path: "/blog/how-to-study-smarter-using-ai",
@@ -153,6 +153,14 @@ export default function HowToStudySmarterUsingAiBlog() {
 
                 <h2 style={{ marginTop: "48px" }}>Frequently Asked Questions</h2>
                 <FaqAccordion items={FAQ_ITEMS} />
+
+                <h2 style={{ marginTop: "40px" }}>Related Study Guides</h2>
+                <ul>
+                  <li><Link href="/blog/active-recall-spaced-repetition-guide">Active Recall &amp; Spaced Repetition Guide</Link></li>
+                  <li><Link href="/blog/how-to-make-a-jee-study-plan">JEE Study Plan: How to Make One (with a Timetable)</Link></li>
+                  <li><Link href="/blog/cbse-class-12-board-study-strategy">CBSE Class 12 Board Strategy: Balancing NCERT with Competitive Prep</Link></li>
+                  <li><Link href="/blog">Browse All Study Guides</Link></li>
+                </ul>
               </div>
             </div>
           </div>

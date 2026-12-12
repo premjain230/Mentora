@@ -120,7 +120,7 @@ export default function TermsOfUsePage() {
                   These Terms of Use (&ldquo;<strong>Terms</strong>&rdquo;) constitute a legally binding agreement between you
                   (&ldquo;<strong>User</strong>&rdquo;, &ldquo;<strong>Student</strong>&rdquo;, or &ldquo;<strong>you</strong>&rdquo;) and
                   <strong>Learning Allied</strong> (&ldquo;<strong>Learning Allied</strong>&rdquo;, &ldquo;<strong>we</strong>&rdquo;, &ldquo;<strong>our</strong>&rdquo;, or &ldquo;<strong>us</strong>&rdquo;),
-                  founded by Prem Jain, regarding your access to and use of our web platform (<a href={SITE_URL}>{SITE_URL}</a>),
+                  founded by Prem Jain, regarding your access to and use of our web platform (<a href={SITE_URL}>Learning Allied</a>),
                   interactive study dashboard, AI tutoring interfaces, adaptive quizzes, study planners, and associated services (collectively, the &ldquo;<strong>Service</strong>&rdquo;).
                 </p>
                 <p>
@@ -380,7 +380,7 @@ export default function TermsOfUsePage() {
                   <p>
                     <strong>Platform:</strong> Learning Allied (Founded by Prem Jain)<br />
                     <strong>Email:</strong> <a href="mailto:hello@learningallied.com">hello@learningallied.com</a><br />
-                    <strong>Domain:</strong> <a href="https://www.learningallied.world">https://www.learningallied.world</a><br />
+                    <strong>Domain:</strong> <a href="https://www.learningallied.world">Learning Allied (www.learningallied.world)</a><br />
                     <strong>Jurisdiction:</strong> Maharashtra, India<br />
                     <strong>Inquiries:</strong> Account rules, terms interpretation, or platform governance
                   </p>

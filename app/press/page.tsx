@@ -5,7 +5,7 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
 export const metadata = constructMetadata({
-  title: "Press & Media Kit: About Learning Allied & Founder Prem Jain",
+  title: "Press & Media Kit",
   description:
     "Official media kit, press releases, company boilerplate, brand assets, and founder background for journalists, educational publications, and edtech directories.",
   path: "/press",

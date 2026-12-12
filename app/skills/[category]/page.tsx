@@ -39,7 +39,7 @@ export function generateMetadata({ params }: CategoryPageProps) {
   }
 
   return constructMetadata({
-    title: `${category.name} — Skills`,
+    title: `${category.shortName} Skills & Practice`,
     description: category.description,
     path: `/skills/${category.slug}`,
     ogImage: `${SITE_URL}/skills/opengraph-image`,

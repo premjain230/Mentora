@@ -37,7 +37,7 @@ export function generateMetadata({ params }: PathPageProps) {
 
   const { category, path } = found;
   return constructMetadata({
-    title: `${path.title} — Skills`,
+    title: path.title,
     description: path.description,
     path: `/skills/${category.slug}/${path.slug}`,
     ogImage: `${SITE_URL}/skills/opengraph-image`,
@@ -73,6 +73,15 @@ export default function SkillPathPage({ params }: PathPageProps) {
         educationalLevel: path.level,
         inLanguage: "en",
         provider: SHARED_JSONLD_GRAPH.organization,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        hasCourseInstance: {
+          "@type": "CourseInstance",
+          courseMode: "online",
+        },
         hasPart: path.lessons.map((l) => ({
           "@type": "LearningResource",
           name: l.title,

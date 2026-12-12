@@ -5,7 +5,7 @@ import { PublicFooter } from "../../components/PublicFooter";
 import { CrossOriginLink } from "../../components/CrossOriginLink";
 
 export const metadata = constructStudyMetadata({
-  title: "CBSE Board Classes 9–12 — Free Study Hub",
+  title: "CBSE Board Classes 9–12 Study Hub",
   description:
     "Free CBSE Board study resources, practice quizzes and AI tutoring for Classes 9–12 across Science, Mathematics, Commerce and Humanities streams.",
   path: "/cbse-board",
@@ -38,6 +38,8 @@ const JSON_LD = {
       "educationalLevel": "Class 9 to Class 12",
       "courseCode": "CBSE",
       "url": `${STUDY_SITE_URL}/cbse-board`,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
     },
   ],
 };

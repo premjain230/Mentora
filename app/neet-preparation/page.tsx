@@ -5,7 +5,7 @@ import { PublicFooter } from "../../components/PublicFooter";
 import { CrossOriginLink } from "../../components/CrossOriginLink";
 
 export const metadata = constructStudyMetadata({
-  title: "NEET UG Preparation — Free High-Yield Study Hub",
+  title: "NEET UG Prep, Mock Tests & PYQs",
   description:
     "Free NEET practice quizzes, NCERT-focused AI tutoring, study plans and chapter-wise resources from Learning Allied. Designed for medical aspirants.",
   path: "/neet-preparation",
@@ -38,6 +38,8 @@ const JSON_LD = {
       "educationalLevel": "Class 11 & Class 12",
       "courseCode": "NEET-UG",
       "url": `${STUDY_SITE_URL}/neet-preparation`,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
     },
   ],
 };
