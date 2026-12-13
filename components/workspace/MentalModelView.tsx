@@ -15,6 +15,7 @@ import {
   WorkspaceTopbar,
   formatRelativeDate,
 } from "./UiPrimitives";
+import { IconLivePractice, IconPlus, IconUpload } from "./WorkspaceSvgs";
 
 type ActiveTab = "overview" | "concepts" | "socratic" | "whatif" | "followup";
 
@@ -331,39 +332,50 @@ export function MentalModelView() {
           { label: "Mental Model Builder" },
         ]}
         actions={
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "nowrap", alignItems: "center" }}>
             {active ? (
               <>
                 <button
                   type="button"
                   className="ws-btn ws-btn-sm"
+                  aria-label={active.savedLibraryId ? "Sync to Library" : "Save to Library"}
+                  title={active.savedLibraryId ? "Sync to Library" : "Save to Library"}
                   onClick={handleSaveToLibrary}
                   disabled={savingLibrary}
                 >
-                  {savingLibrary
-                    ? "Saving..."
-                    : active.savedLibraryId
-                    ? "Sync to Library"
-                    : "Save to Library"}
+                  <IconUpload size={14} />
+                  <span className="ws-btn-label">
+                    {savingLibrary
+                      ? "Saving..."
+                      : active.savedLibraryId
+                      ? "Sync to Library"
+                      : "Save to Library"}
+                  </span>
                 </button>
                 <Link
                   href={`/crucible?fromMentalModel=${active.id}`}
                   className="ws-btn ws-btn-sm ws-btn-primary"
+                  aria-label="Practice in Live Practice"
+                  title="Practice in Live Practice"
                 >
-                  Practice in Live Practice
+                  <IconLivePractice size={14} />
+                  <span className="ws-btn-label">Live Practice</span>
                 </Link>
               </>
             ) : null}
             <button
               type="button"
               className="ws-btn ws-btn-sm"
+              aria-label="New Analysis"
+              title="New Analysis"
               onClick={() => {
                 setShowBuilder(true);
                 setActive(null);
                 router.replace("/mental-model");
               }}
             >
-              + New Analysis
+              <IconPlus size={14} />
+              <span className="ws-btn-label">New Analysis</span>
             </button>
           </div>
         }

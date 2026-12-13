@@ -78,10 +78,16 @@ export function CrucibleView() {
   const [replyInput, setReplyInput] = useState("");
   const [sendingTurn, setSendingTurn] = useState(false);
   const [completing, setCompleting] = useState(false);
-  const [railOpen, setRailOpen] = useState(true);
+  const [railOpen, setRailOpen] = useState(false);
   const [railSearch, setRailSearch] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth > 860) {
+      setRailOpen(true);
+    }
+  }, []);
 
   // Voice mode state
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(false);
@@ -449,21 +455,41 @@ export function CrucibleView() {
 
     return (
       <div className="ws-shell la-lp-shell">
+        {railOpen ? (
+          <button
+            type="button"
+            className="la-lp-rail-scrim"
+            aria-label="Close sessions sidebar"
+            onClick={() => setRailOpen(false)}
+          />
+        ) : null}
+
         {/* Left Session Rail */}
         <aside className={`la-lp-rail ${railOpen ? "is-open" : "is-collapsed"}`} aria-label="Practice sessions">
           <div className="la-lp-rail-top">
-            <button
-              type="button"
-              className="ws-btn ws-btn-sm la-lp-new-btn"
-              onClick={() => {
-                setShowSetup(true);
-                setActive(null);
-                router.replace("/crucible");
-              }}
-            >
-              <IconPlus size={14} />
-              <span>New Practice</span>
-            </button>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <button
+                type="button"
+                className="ws-btn ws-btn-sm la-lp-new-btn"
+                style={{ flex: 1 }}
+                onClick={() => {
+                  setShowSetup(true);
+                  setActive(null);
+                  router.replace("/crucible");
+                }}
+              >
+                <IconPlus size={14} />
+                <span>New Practice</span>
+              </button>
+              <button
+                type="button"
+                className="ws-btn ws-btn-sm la-lp-rail-close"
+                aria-label="Close sessions sidebar"
+                onClick={() => setRailOpen(false)}
+              >
+                ×
+              </button>
+            </div>
             <div className="la-lp-rail-search">
               <IconSearch size={13} />
               <input
@@ -580,12 +606,12 @@ export function CrucibleView() {
                   className="ws-pill ws-pill-accent"
                   title="Average AI rating across your responses in this session"
                 >
-                  Avg: {avgScore}/100
+                  {avgScore}/100
                 </span>
               ) : null}
               <button
                 type="button"
-                className={`ws-btn ws-btn-sm ${voiceOutputEnabled ? "ws-btn-primary" : ""}`}
+                className={`ws-btn ws-btn-sm la-icon-action-btn ${voiceOutputEnabled ? "ws-btn-primary" : ""}`}
                 onClick={() => {
                   const next = !voiceOutputEnabled;
                   setVoiceOutputEnabled(next);
@@ -593,32 +619,40 @@ export function CrucibleView() {
                     window.speechSynthesis.cancel();
                   }
                 }}
+                aria-label={voiceOutputEnabled ? "Mute AI voice" : "Read AI responses aloud"}
                 title={voiceOutputEnabled ? "Mute AI voice" : "Read AI responses aloud"}
               >
                 <IconVolume size={14} muted={!voiceOutputEnabled} />
-                <span>{voiceOutputEnabled ? "Audio On" : "Audio"}</span>
+                <span className="ws-btn-label">{voiceOutputEnabled ? "Audio On" : "Audio"}</span>
               </button>
               {active.status === "active" ? (
                 <button
                   type="button"
-                  className="ws-btn ws-btn-sm ws-btn-primary"
+                  className="ws-btn ws-btn-sm ws-btn-primary la-icon-action-btn"
                   disabled={completing || userTurns.length === 0}
+                  aria-label="End & Get Feedback"
+                  title="End & Get Feedback"
                   onClick={handleComplete}
                 >
-                  {completing ? "Evaluating..." : "End & Get Feedback"}
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.5 8.5l3 3 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="ws-btn-label">{completing ? "Evaluating..." : "End & Get Feedback"}</span>
                 </button>
               ) : (
                 <button
                   type="button"
-                  className="ws-btn ws-btn-sm ws-btn-primary"
+                  className="ws-btn ws-btn-sm ws-btn-primary la-icon-action-btn"
+                  aria-label="New Session"
+                  title="New Session"
                   onClick={() => {
                     setShowSetup(true);
                     setActive(null);
                     router.replace("/crucible");
                   }}
                 >
-                  <IconPlus size={13} />
-                  <span>New Session</span>
+                  <IconPlus size={14} />
+                  <span className="ws-btn-label">New Session</span>
                 </button>
               )}
             </div>
@@ -931,19 +965,16 @@ export function CrucibleView() {
           { label: "Live Practice" },
         ]}
         actions={
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "nowrap", alignItems: "center" }}>
             <button
               type="button"
               className="ws-btn ws-btn-sm"
-              style={{
-                borderColor: "rgba(6, 182, 212, 0.55)",
-                background: "rgba(6, 182, 212, 0.1)",
-                color: "var(--text-primary)",
-                fontWeight: 600,
-              }}
+              aria-label="Talk to a Human"
+              title="Talk to a Human"
               onClick={() => setHumanModalOpen(true)}
             >
-              Talk to a Human
+              <IconHuman size={14} />
+              <span className="ws-btn-label">Talk to a Human</span>
             </button>
           </div>
         }

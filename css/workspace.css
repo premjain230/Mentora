@@ -3841,8 +3841,8 @@
 }
 
 @media (max-width: 720px) {
-  .la-bento-topbar {
-    padding: 10px 14px;
+  .la-user-chip {
+    padding: 3px;
   }
 
   .la-user-chip-name {
@@ -3878,13 +3878,30 @@
 
   .la-bento-topbar {
     min-height: calc(56px + env(safe-area-inset-top));
-    padding: calc(10px + env(safe-area-inset-top)) 14px 10px 56px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px 56px;
     flex-wrap: nowrap;
-    gap: 10px;
+    gap: 8px;
+  }
+
+  .la-bento-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .la-bento-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .la-bento-sub {
-    max-width: 185px;
+    max-width: 100%;
+  }
+
+  .la-bento-actions {
+    flex-shrink: 0;
+    gap: 6px;
   }
 
   .la-mobile-dash-controls {
@@ -3922,6 +3939,8 @@
   .la-bento-card {
     padding: 14px;
     border-radius: 15px;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .la-kpi-strip {
@@ -3957,5 +3976,79 @@
   .la-quick-ask .ws-input {
     min-width: 0;
     flex: 1;
+  }
+}
+
+/* ── Mental Model & Live Practice Mobile Enhancements ── */
+.la-lp-rail-scrim,
+.la-lp-rail-close {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .la-lp-rail-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.52);
+    z-index: 24;
+    cursor: pointer;
+  }
+
+  .la-lp-rail-close {
+    display: inline-flex;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .la-lp-topbar {
+    height: calc(56px + env(safe-area-inset-top));
+    min-height: calc(56px + env(safe-area-inset-top));
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px 56px;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .la-lp-topbar-actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 720px) {
+  .la-tab-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+
+  .la-tab-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .la-tab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .la-lp-turn-ai,
+  .la-lp-turn-user {
+    max-width: 96%;
+  }
+
+  .la-lp-hero-title {
+    font-size: 18px;
+  }
+
+  .la-lp-composer-card {
+    border-radius: 16px;
+    padding: 10px 12px 8px;
   }
 }
