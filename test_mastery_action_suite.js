@@ -127,11 +127,11 @@ async function runTests() {
       const real = origLoad.apply(this, arguments);
       return {
         ...real,
-        aiComplete: async ({ messages }) => {
+        aiComplete: async ({ messages, json }) => {
           lastAiPrompt = messages.map((m) => m.content).join("\n");
+          const wrap = (obj) => (json ? obj : JSON.stringify(obj));
           if (lastAiPrompt.includes("build a complete interactive Mental Model")) {
-            return {
-              content: JSON.stringify({
+            return wrap({
                 title: "Event Loop & Async Queue",
                 domain: "software",
                 summary: "Explains non-blocking I/O in JavaScript.",
@@ -166,33 +166,27 @@ async function runTests() {
                   },
                 ],
                 whatIfPrompts: ["What happens if a microtask recursively queues itself?"],
-              }),
-            };
+              });
           }
           if (lastAiPrompt.includes("Evaluate the learner's answer")) {
-            return {
-              content: JSON.stringify({
+            return wrap({
                 understood: false,
                 misunderstanding: "Confused macrotasks with microtasks.",
                 explanation: "Microtasks drain completely before the next timer.",
                 example: "Promise.then runs before setTimeout(0).",
                 nextPrompt: "Try explaining which queue drains first.",
-              }),
-            };
+              });
           }
           if (lastAiPrompt.includes("Explore a hypothetical change")) {
-            return {
-              content: JSON.stringify({
+            return wrap({
                 directImpact: "Infinite microtask loop starves rendering and timers.",
                 rippleEffects: ["UI freezes", "setTimeout never fires"],
                 mitigations: ["Yield with setTimeout or queueMacrotask"],
                 affectedNodeIds: ["n2"],
-              }),
-            };
+              });
           }
           if (lastAiPrompt.includes("Analyze the following source and extract structured knowledge")) {
-            return {
-              content: JSON.stringify({
+            return wrap({
                 title: "SaaS Pricing Takeaways",
                 summary: "Value-based pricing outperforms cost-plus.",
                 mainIdeas: ["Price on ROI, not compute cost"],
@@ -201,12 +195,10 @@ async function runTests() {
                 usefulExamples: ["Usage tiers"],
                 importantQuestions: ["What is the churn impact?"],
                 connectionsToExisting: [],
-              }),
-            };
+              });
           }
           if (lastAiPrompt.includes("Synthesize the following")) {
-            return {
-              content: JSON.stringify({
+            return wrap({
                 title: "Launch Pricing Digest",
                 whatMatters: "Anchor pricing to measurable customer ROI.",
                 whyItMatters: "Protects margins against AI inference costs.",
@@ -220,31 +212,25 @@ async function runTests() {
                   { action: "Interview 5 target buyers on pricing", priority: "high", rationale: "Validates WTP" },
                 ],
                 suggestedFollowUpResearch: ["Benchmark competitor seat pricing"],
-              }),
-            };
+              });
           }
           if (lastAiPrompt.includes("setting up a realistic live simulation")) {
-            return {
-              content: JSON.stringify({
+            return wrap({
                 personaName: "Maya Chen",
                 personaRole: "Seed VC Partner",
                 personaBrief: "Focused on unit economics and distribution.",
                 openingMessage: "Walk me through your CAC payback in 60 seconds.",
                 challengeTag: "Unit Economics",
-              }),
-            };
+              });
           }
           if (lastAiPrompt.includes("Stay 100% in character")) {
-            return {
-              content: JSON.stringify({
+            return wrap({
                 reply: "That assumes 5% conversion—what if it is 1.5%?",
                 challengeTag: "Conversion Risk",
-              }),
-            };
+              });
           }
           if (lastAiPrompt.includes("Evaluate the user's performance")) {
-            return {
-              content: JSON.stringify({
+            return wrap({
                 overallScore: 78,
                 overallAssessment: "Clear framing, needs sharper downside numbers.",
                 communicationClarity: { score: 82, notes: "Concise." },
@@ -260,10 +246,9 @@ async function runTests() {
                   reason: "Builds pricing firmness",
                 },
                 weakConcepts: ["CAC Payback Sensitivity"],
-              }),
-            };
+              });
           }
-          return { content: "{}" };
+          return "{}";
         },
       };
     }

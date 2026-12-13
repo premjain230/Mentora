@@ -133,9 +133,10 @@ export function CrucibleView() {
     }
   };
 
-  // Delete confirm
+  // Delete confirm & Human mentor modal
   const [deleteTarget, setDeleteTarget] = useState<CrucibleSession | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [humanModalOpen, setHumanModalOpen] = useState(false);
 
   const loadList = useCallback(async () => {
     setLoadingList(true);
@@ -294,6 +295,13 @@ export function CrucibleView() {
         ]}
         actions={
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="ws-btn ws-btn-sm"
+              onClick={() => setHumanModalOpen(true)}
+            >
+              Talk to a Human
+            </button>
             {active && active.status === "completed" ? (
               <Link
                 href={`/mental-model?fromCrucible=${active.id}`}
@@ -685,6 +693,89 @@ export function CrucibleView() {
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />
+
+      {humanModalOpen ? (
+        <div
+          className="ws-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="human-modal-title"
+          onClick={() => setHumanModalOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0, 0, 0, 0.65)",
+            display: "grid",
+            placeItems: "center",
+            padding: 16,
+            zIndex: 60,
+          }}
+        >
+          <div
+            className="ws-panel"
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: "100%", maxWidth: 440, padding: 22, display: "flex", flexDirection: "column", gap: 14 }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+              <h3 id="human-modal-title" style={{ margin: 0, fontSize: 16.5 }}>
+                Talk to a Human Instead
+              </h3>
+              <button
+                type="button"
+                className="ws-btn ws-btn-sm"
+                aria-label="Close"
+                onClick={() => setHumanModalOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+            <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.55 }}>
+              Want real human feedback on your pitch, interview, or strategy? Reach out directly to the Learning Allied team:
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <a
+                href="https://www.instagram.com/learningallied/"
+                target="_blank"
+                rel="noreferrer"
+                className="la-node-card"
+                style={{ textDecoration: "none", color: "inherit" }}
+              >
+                <strong style={{ fontSize: 13.5, display: "block" }}>Instagram</strong>
+                <span style={{ fontSize: 12.5, color: "#06b6d4" }}>
+                  https://www.instagram.com/learningallied/
+                </span>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/prem-jain-603173426"
+                target="_blank"
+                rel="noreferrer"
+                className="la-node-card"
+                style={{ textDecoration: "none", color: "inherit" }}
+              >
+                <strong style={{ fontSize: 13.5, display: "block" }}>LinkedIn (Prem Jain)</strong>
+                <span style={{ fontSize: 12.5, color: "#06b6d4" }}>
+                  https://www.linkedin.com/in/prem-jain-603173426
+                </span>
+              </a>
+              <a
+                href="mailto:founder@learningallied.world"
+                className="la-node-card"
+                style={{ textDecoration: "none", color: "inherit" }}
+              >
+                <strong style={{ fontSize: 13.5, display: "block" }}>Email</strong>
+                <span style={{ fontSize: 12.5, color: "#06b6d4" }}>
+                  founder@learningallied.world
+                </span>
+              </a>
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <button type="button" className="ws-btn ws-btn-sm" onClick={() => setHumanModalOpen(false)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

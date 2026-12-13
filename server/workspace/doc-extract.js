@@ -130,7 +130,7 @@ function extractPdfText(buffer) {
   const rawLatin = buffer.toString("latin1");
   const collected = [];
 
-  const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  const streamRe = /stream\s*[\r\n]+([\s\S]*?)[\r\n]*endstream/g;
   let match;
   while ((match = streamRe.exec(rawLatin)) !== null) {
     const streamStr = match[1];

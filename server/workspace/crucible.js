@@ -20,6 +20,14 @@ const {
 } = require("./common");
 const { aiComplete, extractJson } = require("./ai-service");
 
+function coerceAiJson(res) {
+  if (res && typeof res === "object" && !Array.isArray(res) && typeof res.content !== "string") {
+    return res;
+  }
+  const text = typeof res === "string" ? res : res?.content || "";
+  return extractJson(text);
+}
+
 const MAX_CONTEXT_CHARS = 18_000;
 
 const CATEGORY_CATALOG = {
@@ -202,15 +210,16 @@ ${
     : ""
 }
 
-Create a realistic counterparty persona and deliver the opening prompt/question IN CHARACTER.
-Do NOT act like a helpful AI assistant. Speak directly as the person in the room (e.g., investor, interviewer, examiner, buyer, client). Keep the opening crisp (2-4 sentences).
+Create a realistic human counterparty persona and deliver the opening prompt/question IN CHARACTER.
+- Speak like a real person in a real meeting (natural contractions, human cadence, zero robotic "Certainly!" or AI-sounding formality).
+- Do NOT act like a helpful AI assistant. Jump straight into the conversation as the person in the room (2-3 crisp, natural sentences).
 
 Return ONLY valid JSON:
 {
-  "personaName": "Realistic name",
-  "personaRole": "Specific title/role",
+  "personaName": "Realistic full name",
+  "personaRole": "Specific title/role and company/institution style",
   "personaBrief": "1-sentence description of their mindset and what they care about",
-  "openingMessage": "Their opening statement/question in character",
+  "openingMessage": "Their natural opening statement/question in character",
   "challengeTag": "Short 2-3 word focus tag (e.g. 'Opening Pitch', 'Core Mechanism', 'Scope Boundary')"
 }`;
 
@@ -219,17 +228,17 @@ Return ONLY valid JSON:
         {
           role: "system",
           content:
-            "You are a simulation director creating authentic, domain-accurate roleplay scenarios. Always return valid JSON without markdown fences.",
+            "You are a simulation director creating authentic, human-sounding roleplay scenarios. Always return valid JSON without markdown fences.",
         },
         { role: "user", content: initPrompt },
       ],
       maxTokens: 900,
-      temperature: 0.45,
-      jsonMode: true,
+      temperature: 0.55,
+      json: true,
       timeoutMs: 20000,
     });
 
-    const parsed = extractJson(aiRes?.content || "");
+    const parsed = coerceAiJson(aiRes);
     if (!parsed || !parsed.openingMessage) {
       return res.status(502).json({ error: "Failed to initialize simulation persona. Please try again." });
     }
@@ -322,15 +331,16 @@ Conversation so far:
 ${transcript}
 
 Instructions:
-- Respond directly to what the candidate just said.
-- NEVER break character, never give generic AI praise ("Great answer!"), and never coach them mid-simulation.
-- If they gave a vague, hand-wavy, or flawed answer, call it out and press for specifics, numbers, or concrete reasoning.
-- If they gave a strong answer, escalate naturally to the next realistic objection or deeper follow-up.
-- Keep your response concise and natural (2-5 sentences).
+- Sound 100% like a real human in the room: use natural contractions, direct reactions ("Hold on—", "Wait, let me push back on that", "Okay, fair enough, but..."), and vary sentence rhythm.
+- Quote or reference specific claims, numbers, or phrasing from what the user just said.
+- NEVER break character, never give generic AI praise ("Great answer!", "That's a really interesting point!"), never use bullet lists, and never coach them mid-simulation.
+- If they gave a vague, hand-wavy, or evasive answer, call it out bluntly and press for concrete numbers, examples, or tradeoffs.
+- If they gave a strong answer, acknowledge briefly in-character and escalate naturally to the next harder objection or follow-up.
+- Keep your response tight and spoken-feeling (1-4 sentences).
 
 Return ONLY valid JSON:
 {
-  "reply": "Your in-character response",
+  "reply": "Your in-character spoken response",
   "challengeTag": "Short 2-3 word tag for this probe (e.g. 'Unit Economics', 'Edge Case', 'Price Pushback')"
 }`;
 
@@ -339,18 +349,19 @@ Return ONLY valid JSON:
         {
           role: "system",
           content:
-            "You are an authentic human counterparty in a live simulation. Stay strictly in character and never act as an AI assistant. Return valid JSON only.",
+            "You are an authentic human counterparty in a live high-stakes conversation. Stay strictly in character, never sound like an AI assistant, and return valid JSON only.",
         },
         { role: "user", content: turnPrompt },
       ],
       maxTokens: 900,
-      temperature: 0.45,
-      jsonMode: true,
+      temperature: 0.6,
+      json: true,
       timeoutMs: 20000,
     });
 
-    const parsed = extractJson(aiRes?.content || "");
-    const aiReply = clip(parsed?.reply || aiRes?.content || "Can you be more specific about how you would execute that?", 2000);
+    const parsed = coerceAiJson(aiRes);
+    const fallbackText = typeof aiRes === "string" ? aiRes : aiRes?.content || "";
+    const aiReply = clip(parsed?.reply || fallbackText || "Hold on—can you be more specific about how you'd actually pull that off?", 2000);
     const aiTurn = {
       id: newId("turn"),
       role: "ai",
@@ -431,11 +442,11 @@ Return ONLY valid JSON:
       ],
       maxTokens: 2200,
       temperature: 0.25,
-      jsonMode: true,
+      json: true,
       timeoutMs: 25000,
     });
 
-    const fb = extractJson(aiRes?.content || "");
+    const fb = coerceAiJson(aiRes);
     if (!fb || typeof fb !== "object") {
       return res.status(502).json({ error: "Failed to generate simulation feedback. Please try again." });
     }

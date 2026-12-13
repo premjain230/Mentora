@@ -90,6 +90,14 @@ function serializeDigestResource(docSnap) {
   };
 }
 
+function coerceAiJson(res) {
+  if (res && typeof res === "object" && !Array.isArray(res) && typeof res.content !== "string") {
+    return res;
+  }
+  const text = typeof res === "string" ? res : res?.content || "";
+  return extractJson(text);
+}
+
 async function runDigestJsonAi(prompt, { maxTokens = 2400, temperature = 0.25 } = {}) {
   const res = await aiComplete({
     messages: [
@@ -98,10 +106,10 @@ async function runDigestJsonAi(prompt, { maxTokens = 2400, temperature = 0.25 } 
     ],
     maxTokens,
     temperature,
-    jsonMode: true,
+    json: true,
     timeoutMs: 25000,
   });
-  const parsed = extractJson(res?.content || "");
+  const parsed = coerceAiJson(res);
   if (!parsed || typeof parsed !== "object") {
     throw Object.assign(new Error("AI returned an unreadable digest structure. Please try again."), {
       statusCode: 502,

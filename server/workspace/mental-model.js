@@ -83,6 +83,14 @@ function serializeMentalModel(docSnap, includeFull = true) {
   };
 }
 
+function coerceAiJson(res) {
+  if (res && typeof res === "object" && !Array.isArray(res) && typeof res.content !== "string") {
+    return res;
+  }
+  const text = typeof res === "string" ? res : res?.content || "";
+  return extractJson(text);
+}
+
 async function runJsonAi(userPrompt, { maxTokens = 2600, temperature = 0.25 } = {}) {
   const res = await aiComplete({
     messages: [
@@ -91,10 +99,10 @@ async function runJsonAi(userPrompt, { maxTokens = 2600, temperature = 0.25 } = 
     ],
     maxTokens,
     temperature,
-    jsonMode: true,
+    json: true,
     timeoutMs: 25000,
   });
-  const parsed = extractJson(res?.content || "");
+  const parsed = coerceAiJson(res);
   if (!parsed || typeof parsed !== "object") {
     throw Object.assign(new Error("AI returned an unreadable structure. Please try again."), {
       statusCode: 502,
@@ -532,11 +540,12 @@ Return ONLY valid JSON:
     ];
 
     const aiRes = await aiComplete({ messages, maxTokens: 1200, temperature: 0.35, timeoutMs: 20000 });
+    const replyText = typeof aiRes === "string" ? aiRes : aiRes?.content || "";
     const nowIso = new Date().toISOString();
     const nextFollowups = [
       ...(Array.isArray(session.followups) ? session.followups : []),
       { id: newId("msg"), role: "user", content: cleanQ, createdAt: nowIso },
-      { id: newId("msg"), role: "assistant", content: clip(aiRes?.content || "", 6000), createdAt: nowIso },
+      { id: newId("msg"), role: "assistant", content: clip(replyText, 6000), createdAt: nowIso },
     ].slice(-30);
 
     await ref.update({ followups: nextFollowups, updatedAt: serverTs() });
