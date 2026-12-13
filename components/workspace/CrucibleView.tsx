@@ -169,12 +169,19 @@ export function CrucibleView() {
 
   useEffect(() => {
     const id = searchParams?.get("id");
+    const catParam = searchParams?.get("category");
     const fromMentalModel = searchParams?.get("fromMentalModel");
     const fromDigest = searchParams?.get("fromDigest");
 
     if (id) {
       void openSession(id);
       return;
+    }
+
+    if (catParam && CATEGORIES.some((c) => c.id === catParam)) {
+      setCategory(catParam as CrucibleCategory);
+      setShowSetup(true);
+      setActive(null);
     }
 
     if (fromMentalModel) {

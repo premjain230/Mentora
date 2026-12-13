@@ -120,9 +120,12 @@ export function DashboardView() {
         breadcrumbs={[{ label: "Learning Allied" }, { label: "Dashboard" }]}
         actions={
           <>
+            <Link href="/crucible" className="ws-btn ws-btn-primary ws-btn-sm">
+              Start Live Practice
+            </Link>
             <Link
               href="/chat?prompt=I%20want%20to%20plan%20a%20new%20project.%20Help%20me%20structure%20it."
-              className="ws-btn ws-btn-primary ws-btn-sm"
+              className="ws-btn ws-btn-sm"
             >
               + Plan in Chat
             </Link>
@@ -190,6 +193,59 @@ export function DashboardView() {
                 </div>
               </div>
             </form>
+          </section>
+
+          {/* Primary Feature Spotlight: Live Practice */}
+          <section
+            aria-label="Live Practice Spotlight"
+            className="ws-panel"
+            style={{
+              padding: "22px 24px",
+              borderColor: "rgba(6, 182, 212, 0.45)",
+              background: "linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(6, 182, 212, 0.05))",
+              display: "flex",
+              flexDirection: "column",
+              gap: 14,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+              <div style={{ maxWidth: 640 }}>
+                <span className="ws-pill ws-pill-accent" style={{ marginBottom: 8, display: "inline-block" }}>
+                  Featured • Real-World Simulation
+                </span>
+                <h2 style={{ margin: "0 0 6px", fontSize: 19, fontWeight: 700, color: "var(--text-primary)" }}>
+                  Live Practice — Rehearse High-Stakes Conversations Before They Count
+                </h2>
+                <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.55 }}>
+                  Face realistic AI interviewers, skeptical investors, tough clients, or viva examiners in text or voice—get blunt feedback, or switch to a human mentor anytime.
+                </p>
+              </div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <Link href="/crucible" className="ws-btn ws-btn-primary">
+                  Open Live Practice →
+                </Link>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {[
+                { id: "job_interview", label: "Job Interview" },
+                { id: "technical_interview", label: "Technical Interview" },
+                { id: "investor_pitch", label: "Investor Pitch" },
+                { id: "negotiation", label: "Negotiation" },
+                { id: "sales", label: "Sales Call" },
+                { id: "academic_viva", label: "Academic Viva" },
+                { id: "client_meeting", label: "Client Meeting" },
+              ].map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/crucible?category=${cat.id}`}
+                  className="ws-btn ws-btn-sm"
+                >
+                  {cat.label}
+                </Link>
+              ))}
+            </div>
           </section>
 
           {/* Quick Workspace Switcher */}
