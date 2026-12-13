@@ -314,13 +314,18 @@ Return ONLY valid JSON:
       createdAt: nowIso,
     };
 
+    const turnNumber = Math.floor(existingTurns.length / 2) + 1;
+    const catFocus = CATEGORY_CATALOG[session.category]?.focus || "clarity, specificity, and sound reasoning";
+
     const transcript = [...existingTurns, userTurn]
       .slice(-12)
-      .map((t) => `${t.role === "ai" ? session.personaName : "Candidate"}: ${t.content}`)
+      .map((t) => `${t.role === "ai" ? `${session.personaName} (Interviewer)` : "Candidate"}: ${t.content}`)
       .join("\n\n");
 
     const turnPrompt = `Stay 100% in character as ${session.personaName} (${session.personaRole}).
 Scenario: ${session.categoryLabel} — Objective: ${session.objective}
+Core Pillars to Cover: ${catFocus}
+Turn: ${turnNumber}
 Difficulty: ${session.difficulty} — ${DIFFICULTY_BEHAVIOR[session.difficulty] || DIFFICULTY_BEHAVIOR.realistic}
 ${
   session.contextExcerpt
@@ -332,28 +337,34 @@ Conversation so far:
 ${transcript}
 
 Instructions:
-- Sound 100% like a real human in the room: use natural contractions, direct reactions ("Hold on—", "Wait, let me push back on that", "Okay, fair enough, but..."), and vary sentence rhythm.
-- Quote or reference specific claims, numbers, or phrasing from what the user just said.
-- NEVER break character, never give generic AI praise ("Great answer!", "That's a really interesting point!"), never use bullet lists, and never coach them mid-simulation.
-- If they gave a vague, hand-wavy, or evasive answer, call it out bluntly and press for concrete numbers, examples, or tradeoffs.
-- If they gave a strong answer, acknowledge briefly in-character and escalate naturally to the next harder objection or follow-up.
-- Keep your response tight and spoken-feeling (1-4 sentences).
+- Identity rule: You are ${session.personaName}. NEVER address the Candidate by your own name ("${session.personaName}"). Speak directly without inventing a name for them.
+- Sound 100% like a real human in the room: natural contractions, direct reactions ("Hold on—", "Wait, let's check that math—", "Okay, that tracks—"), and varied sentence rhythm.
+- Check logic & math consistency: If the Candidate gives numbers (e.g., LTV vs. gross margin, churn vs. lifespan, ARR vs. logo count × ACV), verify they actually add up. Call out real arithmetic/assumption contradictions rather than nitpicking trivialities.
+- Topic progression (CRITICAL): Do NOT get stuck drilling the same narrow sub-metric for more than 2 follow-ups once the Candidate has given concrete, coherent numbers. When they satisfactorily answer the current probe, acknowledge it briefly and pivot to an UNCOVERED pillar from "${catFocus}" (e.g., moat, distribution, competition, execution, or tradeoffs).
+- NEVER break character, never give generic AI praise ("Great answer!"), never use bullet lists, and never coach them mid-simulation.
+- If they gave a vague, hand-wavy, placeholder-filled, or evasive answer, call it out bluntly and press for specifics.
+- Keep your response tight and spoken-feeling (1-3 sentences).
+
+Scoring Calibration for userTurnRating (grade ONLY against the question you actually asked):
+- 82-95 (strong): Directly answered the question asked with concrete numbers, examples, or sound reasoning. Do NOT penalize a strong answer for unasked future details.
+- 58-77 (solid): Reasonable attempt, but missed part of what was asked, relied on vague framing, or had minor math/logic fuzziness.
+- 10-54 (weak): Evasive, off-topic, template placeholders, or major contradiction.
 
 Return ONLY valid JSON:
 {
   "reply": "Your in-character spoken response",
-  "challengeTag": "Short 2-3 word tag for this probe (e.g. 'Unit Economics', 'Edge Case', 'Price Pushback')",
+  "challengeTag": "Short 2-3 word tag for this probe (e.g. 'Unit Economics', 'Moat & Defensibility', 'Distribution')",
   "userTurnRating": {
     "score": 0-100,
     "verdict": "strong | solid | weak",
-    "note": "1 crisp, honest sentence rating how good the user's latest response was (specificity, logic, persuasiveness)"
+    "note": "1 crisp, honest sentence grading how well they answered the question asked"
   },
   "telemetry": {
     "reasoningQuality": 0-100,
     "communicationClarity": 0-100,
     "composureUnderPushback": 0-100,
     "objectiveCompletion": 0-100,
-    "activeFocus": "Short 3-6 word focus (e.g. 'Defending CAC trajectory')",
+    "activeFocus": "Short 3-6 word focus (e.g. 'Testing moat against incumbents')",
     "guidance": "1 crisp sentence of real-time guidance on what the counterparty is testing next"
   }
 }`;

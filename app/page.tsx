@@ -4,6 +4,7 @@ import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "../lib/seo";
 import { CrossOriginLink } from "../components/CrossOriginLink";
 import { PublicNavbar } from "../components/PublicNavbar";
 import { PublicFooter } from "../components/PublicFooter";
+import { HeroHorizonPreview } from "../components/landing/HeroHorizonPreview";
 import { WorkspaceShowcase } from "../components/landing/WorkspaceShowcase";
 
 export const metadata = constructMetadata({
@@ -157,10 +158,10 @@ export default function HomePage() {
 
       <main id="main" className="landing-root">
         {/* ── UNIVERSAL HERO ─────────────────────────────────────────────────────── */}
-        <section className="land-hero" aria-labelledby="hero-heading">
+        <section className="land-hero la-horizon-hero" aria-labelledby="hero-heading">
           <div className="landing-wrap">
             <div className="land-hero-header">
-              <div className="land-eyebrow" style={{ marginBottom: 16 }}>
+              <div className="land-eyebrow" style={{ marginBottom: 14 }}>
                 Universal AI Workspace · learningallied.world
               </div>
               <h1 id="hero-heading" className="land-hero-title">
@@ -170,35 +171,25 @@ export default function HomePage() {
               </h1>
             </div>
 
-            <div className="land-hero-sub-wrap" style={{ marginTop: 22 }}>
+            <div className="land-hero-sub-wrap" style={{ marginTop: 18 }}>
               <p className="land-hero-lede">
-                A professional AI learning, research, and productivity workspace for researchers,
-                founders, professionals, and independent learners — uniting project-based Research,
-                structured Planning, General AI Chat, and your Knowledge Library.
+                Uniting project-based Deep Research, human-approved Planning, Live Practice
+                simulations, and your Knowledge Library in one focused workspace.
               </p>
 
               <div className="land-hero-actions">
-                <Link href="/skills" className="land-btn land-btn-primary">
-                  <span>Explore Interactive Skills</span>
+                <Link href="/signup" className="land-btn land-btn-primary">
+                  <span>Start Free Workspace</span>
                   <ArrowIcon />
                 </Link>
-                <Link href="/signup" className="land-btn land-btn-secondary">
-                  <span>Start Free Workspace</span>
+                <Link href="/skills" className="land-btn land-btn-secondary">
+                  <span>Explore Skills</span>
                 </Link>
-                <a href="#workspace" className="land-btn land-btn-secondary">
-                  <span>See Workspace</span>
-                </a>
-              </div>
-
-              <div className="land-hero-meta">
-                <span>Skills · Research · Planning · Chat · Library</span>
-                <i className="dot-sep" aria-hidden="true" />
-                <span>Live Python &amp; Web Code Studio</span>
-                <i className="dot-sep" aria-hidden="true" />
-                <span>Free to start · No card required</span>
               </div>
             </div>
           </div>
+
+          <HeroHorizonPreview />
         </section>
 
         {/* ── INTERACTIVE UNIVERSAL WORKSPACE SHOWCASE ───────────────────────────── */}
