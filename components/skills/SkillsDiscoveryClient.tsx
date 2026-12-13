@@ -23,6 +23,7 @@ import type {
   RecentSkillLesson,
 } from "@/lib/skills/highlights";
 import { WorkspaceTopbar } from "@/components/workspace/UiPrimitives";
+import { IconCode, IconCompass, IconPortfolio } from "@/components/workspace/WorkspaceSvgs";
 import { HeroLivePlayground } from "./HeroLivePlayground";
 import { SkillDiagnosticModal } from "./SkillDiagnosticModal";
 
@@ -212,19 +213,34 @@ export function SkillsDiscoveryClient({
           { label: "Skills" },
         ]}
         actions={
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "nowrap" }}>
             <button
               type="button"
               className="ws-btn ws-btn-sm"
+              aria-label="Find Your Path"
+              title="Find Your Path"
               onClick={() => setDiagnosticOpen(true)}
             >
-              Find Your Path
+              <IconCompass size={14} />
+              <span className="ws-btn-label">Find Your Path</span>
             </button>
-            <Link href="/skills/portfolio" className="ws-btn ws-btn-sm">
-              Portfolio
+            <Link
+              href="/skills/portfolio"
+              className="ws-btn ws-btn-sm"
+              aria-label="Portfolio"
+              title="Portfolio"
+            >
+              <IconPortfolio size={14} />
+              <span className="ws-btn-label">Portfolio</span>
             </Link>
-            <Link href="/skills/studio" className="ws-btn ws-btn-primary ws-btn-sm">
-              Code Studio
+            <Link
+              href="/skills/studio"
+              className="ws-btn ws-btn-primary ws-btn-sm"
+              aria-label="Code Studio"
+              title="Code Studio"
+            >
+              <IconCode size={14} />
+              <span className="ws-btn-label">Code Studio</span>
             </Link>
           </div>
         }

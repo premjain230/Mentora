@@ -24,7 +24,9 @@ import {
   DistributionBubbleChart,
   IconArrowUpRight,
   IconLayers,
+  IconLivePractice,
   IconPlus,
+  IconStudy,
   IconTarget,
   MomentumWaveChart,
   VelocityBarChart,
@@ -308,16 +310,23 @@ export function DashboardView() {
         </nav>
 
         <div className="la-bento-actions">
-          <Link href="/crucible" className="ws-btn ws-btn-primary ws-btn-sm la-desktop-only">
-            Live Practice
+          <Link
+            href="/crucible"
+            className="ws-btn ws-btn-primary ws-btn-sm la-icon-action-btn"
+            aria-label="Live Practice"
+            title="Live Practice"
+          >
+            <IconLivePractice size={14} />
+            <span className="ws-btn-label">Live Practice</span>
           </Link>
           <a
             href={studyHref}
-            className="ws-btn ws-btn-sm la-desktop-only"
+            className="ws-btn ws-btn-sm la-icon-action-btn"
+            aria-label="Open Learning Allied Study Platform"
             title="Open Learning Allied Study Platform"
           >
-            <span>Study</span>
-            <IconArrowUpRight size={12} />
+            <IconStudy size={14} />
+            <span className="ws-btn-label">Study</span>
           </a>
           <Link href="/profile" className="la-user-chip" title={fullName || "Profile"}>
             {userData?.photoURL ? (
@@ -332,22 +341,8 @@ export function DashboardView() {
 
       <div className="ws-scroll">
         <div className="ws-container la-bento-wrap">
-          {/* Mobile-Only Dashboard Quick Actions + Section Pills */}
+          {/* Mobile-Only Dashboard Section Pills */}
           <div className="la-mobile-dash-controls">
-            <div className="la-mobile-dash-actions">
-              <Link href="/crucible" className="ws-btn ws-btn-primary ws-btn-sm" style={{ flex: 1 }}>
-                Live Practice
-              </Link>
-              <a
-                href={studyHref}
-                className="ws-btn ws-btn-sm"
-                style={{ flex: 1 }}
-                title="Open Learning Allied Study Platform"
-              >
-                <span>Study Platform</span>
-                <IconArrowUpRight size={12} />
-              </a>
-            </div>
             <nav className="la-pill-nav la-mobile-pill-nav" aria-label="Dashboard sections mobile">
               {(
                 [

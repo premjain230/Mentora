@@ -21,6 +21,11 @@ import {
   WorkspaceTopbar,
   formatRelativeDate,
 } from "./UiPrimitives";
+import {
+  IconMemory,
+  IconPlus,
+  IconSearch,
+} from "./WorkspaceSvgs";
 
 type StarterItem = {
   label: string;
@@ -788,6 +793,7 @@ export function GeneralChatView() {
               onClick={() => setRailOpen((v) => !v)}
               aria-expanded={railOpen}
               aria-label="Toggle conversations"
+              title="Conversations"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="8" y1="6" x2="21" y2="6" />
@@ -797,33 +803,42 @@ export function GeneralChatView() {
                 <line x1="3" y1="12" x2="3.01" y2="12" />
                 <line x1="3" y1="18" x2="3.01" y2="18" />
               </svg>
-              <span>Conversations</span>
+              <span className="ws-btn-label">Conversations</span>
             </button>
             {activeChat ? (
               <>
                 <button
                   type="button"
                   className="ws-btn ws-btn-sm"
+                  aria-label="Project Memory"
+                  title="Project Memory"
                   onClick={handleOpenMemory}
                 >
-                  Memory
+                  <IconMemory size={14} />
+                  <span className="ws-btn-label">Memory</span>
                 </button>
                 <button
                   type="button"
                   className="ws-btn ws-btn-sm"
+                  aria-label="Convert to Research"
+                  title="Convert to Research"
                   disabled={converting !== null}
                   onClick={() => handleConvert("research")}
                 >
-                  {converting === "research" ? "Creating…" : "To Research"}
+                  <IconSearch size={14} />
+                  <span className="ws-btn-label">{converting === "research" ? "Creating…" : "To Research"}</span>
                 </button>
               </>
             ) : null}
             <button
               type="button"
               className="ws-btn ws-btn-primary ws-btn-sm"
+              aria-label="New Chat"
+              title="New Chat"
               onClick={startNewChat}
             >
-              + New Chat
+              <IconPlus size={14} />
+              <span className="ws-btn-label">New Chat</span>
             </button>
           </>
         }

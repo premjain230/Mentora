@@ -19,6 +19,7 @@ import {
   WorkspaceTopbar,
   formatRelativeDate,
 } from "./UiPrimitives";
+import { IconDigest, IconNotePlus, IconUpload } from "./WorkspaceSvgs";
 
 const RESOURCE_TYPES: { id: string; label: string }[] = [
   { id: "all", label: "All Resources" },
@@ -293,11 +294,23 @@ export function LibraryView() {
         ]}
         actions={
           <>
-            <Link href="/action-digest" className="ws-btn ws-btn-sm">
-              Action Digest
+            <Link
+              href="/action-digest"
+              className="ws-btn ws-btn-sm"
+              aria-label="Action Digest"
+              title="Action Digest"
+            >
+              <IconDigest size={14} />
+              <span className="ws-btn-label">Action Digest</span>
             </Link>
-            <label className="ws-btn ws-btn-sm" style={{ cursor: uploading ? "wait" : "pointer", opacity: uploading ? 0.7 : 1 }}>
-              {uploading ? "Uploading…" : "Upload File"}
+            <label
+              className="ws-btn ws-btn-sm"
+              aria-label="Upload File"
+              title="Upload File"
+              style={{ cursor: uploading ? "wait" : "pointer", opacity: uploading ? 0.7 : 1 }}
+            >
+              <IconUpload size={14} />
+              <span className="ws-btn-label">{uploading ? "Uploading…" : "Upload File"}</span>
               <input
                 type="file"
                 accept=".txt,.md,.csv,.json,.pdf,.docx,.png,.jpg,.jpeg,.webp"
@@ -309,9 +322,12 @@ export function LibraryView() {
             <button
               type="button"
               className="ws-btn ws-btn-primary ws-btn-sm"
+              aria-label="New Note or Reference"
+              title="New Note or Reference"
               onClick={() => setCreateOpen(true)}
             >
-              + New Note / Ref
+              <IconNotePlus size={14} />
+              <span className="ws-btn-label">New Note / Ref</span>
             </button>
           </>
         }

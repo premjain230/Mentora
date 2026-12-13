@@ -26,13 +26,13 @@
   --border-subtle: rgba(255, 255, 255, 0.055);
   --border-strong: rgba(255, 255, 255, 0.14);
   --border-hover: rgba(255, 255, 255, 0.24);
-  --border-active: #9B96E8;
+  --border-active: #71717A;
 
-  /* ─── Accent — subtle muted lavender-slate ───────────────────────────────── */
-  --accent: #9B96E8;
-  --accent-strong: #B4B0F5;
-  --accent-soft: rgba(155, 150, 232, 0.12);
-  --accent-muted: rgba(155, 150, 232, 0.06);
+  /* ─── Accent — neutral monochrome grey & charcoal ────────────────────────── */
+  --accent: #71717A;
+  --accent-strong: #A1A1AA;
+  --accent-soft: rgba(161, 161, 170, 0.14);
+  --accent-muted: rgba(161, 161, 170, 0.06);
   --accent-cyan: #A1A1AA;
   --accent-cyan-soft: rgba(161, 161, 170, 0.12);
   --accent2: #A1A1AA;
@@ -45,8 +45,8 @@
   --rose: #F87171;
 
   /* Accent aliases */
-  --accent-blue: #9B96E8;
-  --accent-blue-soft: rgba(155, 150, 232, 0.12);
+  --accent-blue: #71717A;
+  --accent-blue-soft: rgba(161, 161, 170, 0.14);
 
   /* ─── Button surfaces ─────────────────────────────────────────────────────── */
   --pill-bg: #FFFFFF;
@@ -92,7 +92,7 @@
   --text-secondary: #A1A1AA;
   --text-muted: #71717A;
   --text-faint: #52525B;
-  --text-accent: #C4C0F7;
+  --text-accent: #D4D4D8;
 
   /* ─── Typography ──────────────────────────────────────────────────────────── */
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
@@ -223,8 +223,8 @@
   --chat-hairline-strong: #404040;
   --chat-card-shadow: none;
   --chat-pill-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-  --chat-sparkle-1: rgba(139, 124, 246, 0.85);
-  --chat-sparkle-2: rgba(139, 124, 246, 0.4);
+  --chat-sparkle-1: rgba(212, 212, 216, 0.85);
+  --chat-sparkle-2: rgba(161, 161, 170, 0.4);
   --chat-sparkle-3: rgba(255, 255, 255, 0.2);
 }
 
@@ -251,14 +251,14 @@
   --border: rgba(15, 23, 42, 0.09);
   --border-subtle: rgba(15, 23, 42, 0.05);
   --border-strong: rgba(15, 23, 42, 0.15);
-  --border-hover: rgba(109, 102, 217, 0.30);
-  --border-active: #6D66D9;
+  --border-hover: rgba(24, 24, 27, 0.28);
+  --border-active: #3F3F46;
 
-  /* ─── Accent — Subtle Muted Lavender-Slate ──────────────────────────────── */
-  --accent: #6D66D9;
-  --accent-strong: #5850C7;
-  --accent-soft: rgba(109, 102, 217, 0.09);
-  --accent-muted: rgba(109, 102, 217, 0.045);
+  /* ─── Accent — Neutral Charcoal & Grey ──────────────────────────────────── */
+  --accent: #3F3F46;
+  --accent-strong: #18181B;
+  --accent-soft: rgba(24, 24, 27, 0.08);
+  --accent-muted: rgba(24, 24, 27, 0.04);
   --accent-cyan: #71717A;
   --accent-cyan-soft: rgba(113, 113, 122, 0.10);
   --accent2: #52525B;
@@ -268,8 +268,8 @@
   --amber: #D97706;
   --rose: #DC2626;
 
-  --accent-blue: #6D66D9;
-  --accent-blue-soft: rgba(109, 102, 217, 0.09);
+  --accent-blue: #3F3F46;
+  --accent-blue-soft: rgba(24, 24, 27, 0.08);
   --theme-icon: #D97706;
 
   /* ─── Button surfaces (Deep obsidian pill CTAs) ───────────────────────────── */
@@ -307,7 +307,7 @@
   --text-secondary: #52525B;
   --text-muted: #71717A;
   --text-faint: #A1A1AA;
-  --text-accent: #5850C7;
+  --text-accent: #27272A;
 
   --glass: rgba(255, 255, 255, 0.9);
   --glass-strong: rgba(250, 250, 250, 0.98);
@@ -343,8 +343,8 @@
   --chat-hairline-strong: #D4D4D4;
   --chat-card-shadow: none;
   --chat-pill-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  --chat-sparkle-1: rgba(91, 78, 230, 0.8);
-  --chat-sparkle-2: rgba(91, 78, 230, 0.35);
+  --chat-sparkle-1: rgba(39, 39, 42, 0.8);
+  --chat-sparkle-2: rgba(82, 82, 91, 0.35);
   --chat-sparkle-3: rgba(0, 0, 0, 0.12);
 }
 
