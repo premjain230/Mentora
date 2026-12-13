@@ -12,6 +12,18 @@ import {
   WorkspaceTopbar,
   formatRelativeDate,
 } from "./UiPrimitives";
+import {
+  IconHuman,
+  IconMic,
+  IconPanelLeft,
+  IconPlus,
+  IconQuestion,
+  IconSearch,
+  IconSend,
+  IconStructure,
+  IconVolume,
+  LivePracticeOrbSvg,
+} from "./WorkspaceSvgs";
 
 const CATEGORIES: { id: CrucibleCategory; label: string; hint: string }[] = [
   { id: "investor_pitch", label: "Investor Pitch", hint: "Market, moat & unit economics" },
@@ -66,7 +78,10 @@ export function CrucibleView() {
   const [replyInput, setReplyInput] = useState("");
   const [sendingTurn, setSendingTurn] = useState(false);
   const [completing, setCompleting] = useState(false);
+  const [railOpen, setRailOpen] = useState(true);
+  const [railSearch, setRailSearch] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
 
   // Voice mode state
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(false);
@@ -229,6 +244,17 @@ export function CrucibleView() {
       (c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)
     );
   }, [scenarioQuery]);
+
+  const filteredSessions = useMemo(() => {
+    const q = railSearch.trim().toLowerCase();
+    if (!q) return sessions;
+    return sessions.filter(
+      (s) =>
+        s.categoryLabel.toLowerCase().includes(q) ||
+        s.objective.toLowerCase().includes(q) ||
+        s.personaName.toLowerCase().includes(q)
+    );
+  }, [sessions, railSearch]);
 
   const handleStart = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -414,23 +440,147 @@ export function CrucibleView() {
     </div>
   ) : null;
 
-  /* ── ACTIVE / COMPLETED SESSION: Full-Height /chat-Style Live Practice Chat ── */
+  /* ── ACTIVE / COMPLETED SESSION: Reference-Inspired Two-Pane Live Practice Workspace ── */
   if (active && !showSetup) {
+    const insertStarter = (text: string) => {
+      setReplyInput((prev) => (prev.trim() ? `${prev.trim()}\n${text}` : text));
+      setTimeout(() => composerRef.current?.focus(), 20);
+    };
+
     return (
-      <div className="ws-shell la-chat-shell" style={{ height: "100%", display: "flex", flexDirection: "column" }}>
-        <WorkspaceTopbar
-          breadcrumbs={[
-            { label: "Live Practice", href: "/crucible" },
-            { label: active.personaName },
-          ]}
-          actions={
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      <div className="ws-shell la-lp-shell">
+        {/* Left Session Rail */}
+        <aside className={`la-lp-rail ${railOpen ? "is-open" : "is-collapsed"}`} aria-label="Practice sessions">
+          <div className="la-lp-rail-top">
+            <button
+              type="button"
+              className="ws-btn ws-btn-sm la-lp-new-btn"
+              onClick={() => {
+                setShowSetup(true);
+                setActive(null);
+                router.replace("/crucible");
+              }}
+            >
+              <IconPlus size={14} />
+              <span>New Practice</span>
+            </button>
+            <div className="la-lp-rail-search">
+              <IconSearch size={13} />
+              <input
+                type="text"
+                placeholder="Search sessions..."
+                value={railSearch}
+                onChange={(e) => setRailSearch(e.target.value)}
+                aria-label="Search practice sessions"
+              />
+            </div>
+          </div>
+
+          <div className="la-lp-rail-label">All Sessions ({filteredSessions.length})</div>
+
+          <div className="la-lp-rail-list">
+            {filteredSessions.map((s) => {
+              const isCurrent = s.id === active.id;
+              return (
+                <div
+                  key={s.id}
+                  role="button"
+                  tabIndex={0}
+                  className={`la-lp-rail-item ${isCurrent ? "is-active" : ""}`}
+                  onClick={() => {
+                    void openSession(s.id);
+                    router.replace(`/crucible?id=${s.id}`);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      void openSession(s.id);
+                      router.replace(`/crucible?id=${s.id}`);
+                    }
+                  }}
+                >
+                  <span className={`la-lp-rail-dot ${isCurrent ? "is-active" : ""}`} aria-hidden="true" />
+                  <div className="la-lp-rail-meta">
+                    <div className="la-lp-rail-title">{s.categoryLabel}</div>
+                    <div className="la-lp-rail-sub">
+                      {s.objective.length > 36 ? `${s.objective.slice(0, 34)}…` : s.objective}
+                    </div>
+                  </div>
+                  {s.feedback ? (
+                    <span className="la-lp-rail-score">{s.feedback.overallScore}</span>
+                  ) : null}
+                  <button
+                    type="button"
+                    aria-label={`Delete ${s.categoryLabel}`}
+                    className="la-lp-rail-del"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeleteTarget(s);
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="la-lp-rail-footer">
+            <div className="la-lp-rail-persona">
+              <span className="la-lp-persona-badge">{active.personaName.charAt(0).toUpperCase()}</span>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {active.personaName}
+                </div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "capitalize" }}>
+                  {active.difficulty} mode
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="ws-btn ws-btn-sm"
+              style={{ width: "100%", justifyContent: "center" }}
+              onClick={() => setHumanModalOpen(true)}
+            >
+              <IconHuman size={14} />
+              <span>Talk to a Human</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* Main Practice Canvas */}
+        <div className="la-lp-canvas">
+          <div className="la-lp-ambient" aria-hidden="true" />
+
+          {/* Slim Top Bar */}
+          <header className="la-lp-topbar">
+            <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+              <button
+                type="button"
+                className="ws-btn ws-btn-sm la-lp-rail-toggle"
+                onClick={() => setRailOpen((v) => !v)}
+                aria-label={railOpen ? "Hide sessions sidebar" : "Show sessions sidebar"}
+                title={railOpen ? "Hide sessions" : "Show sessions"}
+              >
+                <IconPanelLeft size={14} />
+              </button>
+              <nav className="ws-breadcrumb" aria-label="Breadcrumb">
+                <Link href="/crucible" onClick={(e) => { e.preventDefault(); setShowSetup(true); setActive(null); router.replace("/crucible"); }}>
+                  Live Practice
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className="ws-breadcrumb-current">{active.personaName}</span>
+              </nav>
+            </div>
+
+            <div className="la-lp-topbar-actions">
               {avgScore !== null ? (
                 <span
                   className="ws-pill ws-pill-accent"
                   title="Average AI rating across your responses in this session"
                 >
-                  Avg Rating: {avgScore}/100
+                  Avg: {avgScore}/100
                 </span>
               ) : null}
               <button
@@ -443,20 +593,10 @@ export function CrucibleView() {
                     window.speechSynthesis.cancel();
                   }
                 }}
+                title={voiceOutputEnabled ? "Mute AI voice" : "Read AI responses aloud"}
               >
-                {voiceOutputEnabled ? "Audio: On" : "Audio: Off"}
-              </button>
-              <button
-                type="button"
-                className="ws-btn ws-btn-sm"
-                style={{
-                  borderColor: "rgba(6, 182, 212, 0.55)",
-                  background: "rgba(6, 182, 212, 0.1)",
-                  fontWeight: 600,
-                }}
-                onClick={() => setHumanModalOpen(true)}
-              >
-                Talk to a Human
+                <IconVolume size={14} muted={!voiceOutputEnabled} />
+                <span>{voiceOutputEnabled ? "Audio On" : "Audio"}</span>
               </button>
               {active.status === "active" ? (
                 <button
@@ -467,328 +607,315 @@ export function CrucibleView() {
                 >
                   {completing ? "Evaluating..." : "End & Get Feedback"}
                 </button>
-              ) : null}
-              <button
-                type="button"
-                className="ws-btn ws-btn-sm"
-                onClick={() => {
-                  setShowSetup(true);
-                  setActive(null);
-                  router.replace("/crucible");
-                }}
-              >
-                + New
-              </button>
+              ) : (
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm ws-btn-primary"
+                  onClick={() => {
+                    setShowSetup(true);
+                    setActive(null);
+                    router.replace("/crucible");
+                  }}
+                >
+                  <IconPlus size={13} />
+                  <span>New Session</span>
+                </button>
+              )}
             </div>
-          }
-        />
+          </header>
 
-        {/* Chat Stream */}
-        <div className="ws-scroll" style={{ flex: 1, minHeight: 0 }}>
-          <div className="ws-container ws-container--narrow" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Compact Scenario Context Banner */}
-            <div
-              className="ws-panel"
-              style={{
-                padding: "12px 16px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 12,
-                flexWrap: "wrap",
-              }}
-            >
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 650 }}>
-                  {active.personaName}{" "}
-                  <span style={{ fontWeight: 400, color: "var(--text-secondary)" }}>
-                    · {active.personaRole}
-                  </span>
+          {/* Scrollable Stream */}
+          <div className="ws-scroll la-lp-stream">
+            <div className="ws-container ws-container--narrow la-lp-stream-inner">
+              {/* Centered Orb + Session Hero */}
+              <div className={`la-lp-hero ${userTurns.length > 0 ? "is-compact" : ""}`}>
+                <LivePracticeOrbSvg
+                  active={sendingTurn || isListening}
+                  size={userTurns.length > 0 ? 40 : 56}
+                />
+                <div className="la-lp-hero-eyebrow">
+                  {active.categoryLabel} · {active.difficulty} · Turn {Math.max(1, userTurns.length + 1)}
                 </div>
-                <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
-                  {active.categoryLabel} · Intensity: {active.difficulty} · Objective: {active.objective}
-                </div>
+                <h1 className="la-lp-hero-title">
+                  {active.personaName} <span className="la-lp-hero-role">· {active.personaRole}</span>
+                </h1>
+                <p className="la-lp-hero-obj">{active.objective}</p>
               </div>
-              <span className="ws-pill">Turn {Math.max(1, userTurns.length + 1)}</span>
-            </div>
 
-            {error ? <ErrorBanner message={error} /> : null}
+              {error ? <ErrorBanner message={error} /> : null}
 
-            {/* Turns */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {active.turns.map((t) => {
-                if (t.role === "ai") {
+              {/* Turns */}
+              <div className="la-lp-turns">
+                {active.turns.map((t) => {
+                  if (t.role === "ai") {
+                    return (
+                      <div key={t.id} className="la-lp-turn-ai">
+                        <div className="la-lp-avatar-ai" aria-hidden="true">
+                          {active.personaName.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="ws-panel la-lp-bubble-ai">
+                          <div className="la-lp-bubble-meta">
+                            <strong>{active.personaName}</strong>
+                            {t.challengeTag ? (
+                              <span className="ws-pill ws-pill-accent" style={{ fontSize: 10.5, padding: "1px 7px" }}>
+                                {t.challengeTag}
+                              </span>
+                            ) : null}
+                          </div>
+                          <div className="la-lp-bubble-text">{t.content}</div>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  const tone = t.turnRating ? ratingTone(t.turnRating.verdict, t.turnRating.score) : null;
                   return (
-                    <div
-                      key={t.id}
-                      style={{
-                        display: "flex",
-                        gap: 12,
-                        alignItems: "flex-start",
-                        maxWidth: "90%",
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: "50%",
-                          display: "grid",
-                          placeItems: "center",
-                          background: "rgba(6, 182, 212, 0.14)",
-                          border: "1px solid rgba(6, 182, 212, 0.45)",
-                          color: "#06b6d4",
-                          fontWeight: 700,
-                          fontSize: 13,
-                          flexShrink: 0,
-                          marginTop: 2,
-                        }}
-                      >
-                        {active.personaName.charAt(0).toUpperCase()}
-                      </div>
-                      <div
-                        className="ws-panel"
-                        style={{
-                          padding: "12px 16px",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 6,
-                        }}
-                      >
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11.5 }}>
-                          <strong style={{ color: "var(--text-primary)" }}>{active.personaName}</strong>
-                          {t.challengeTag ? (
-                            <span className="ws-pill ws-pill-accent" style={{ fontSize: 10.5, padding: "1px 7px" }}>
-                              {t.challengeTag}
-                            </span>
-                          ) : null}
+                    <div key={t.id} className="la-lp-turn-user">
+                      <div className="la-lp-bubble-user">{t.content}</div>
+                      {t.turnRating && tone ? (
+                        <div
+                          className="la-lp-rating-chip"
+                          style={{
+                            background: tone.bg,
+                            borderColor: tone.border,
+                          }}
+                        >
+                          <strong style={{ color: tone.color }}>
+                            {t.turnRating.score}/100 · {tone.label}
+                          </strong>
+                          <span>{t.turnRating.note}</span>
                         </div>
-                        <div style={{ fontSize: 14, lineHeight: 1.6, whiteSpace: "pre-wrap", color: "var(--text-primary)" }}>
-                          {t.content}
-                        </div>
-                      </div>
+                      ) : null}
                     </div>
                   );
-                }
+                })}
 
-                const tone = t.turnRating ? ratingTone(t.turnRating.verdict, t.turnRating.score) : null;
-                return (
-                  <div
-                    key={t.id}
-                    style={{
-                      alignSelf: "flex-end",
-                      maxWidth: "85%",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "flex-end",
-                      gap: 6,
-                    }}
-                  >
-                    <div
-                      style={{
-                        padding: "12px 16px",
-                        borderRadius: 14,
-                        background: "rgba(37, 99, 235, 0.14)",
-                        border: "1px solid rgba(37, 99, 235, 0.38)",
-                        fontSize: 14,
-                        lineHeight: 1.55,
-                        whiteSpace: "pre-wrap",
-                        color: "var(--text-primary)",
-                      }}
-                    >
-                      {t.content}
-                    </div>
-                    {t.turnRating && tone ? (
-                      <div
-                        style={{
-                          padding: "6px 10px",
-                          borderRadius: 8,
-                          background: tone.bg,
-                          border: `1px solid ${tone.border}`,
-                          fontSize: 12,
-                          color: "var(--text-secondary)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <strong style={{ color: tone.color }}>
-                          {t.turnRating.score}/100 · {tone.label}
-                        </strong>
-                        <span>{t.turnRating.note}</span>
-                      </div>
-                    ) : null}
+                {sendingTurn ? (
+                  <div className="la-lp-thinking">
+                    <span className="la-lp-thinking-dot" />
+                    <span>{active.personaName} is thinking and rating your response...</span>
                   </div>
-                );
-              })}
+                ) : null}
+              </div>
 
-              {sendingTurn ? (
-                <div style={{ fontSize: 13, color: "var(--text-muted)", paddingLeft: 44 }}>
-                  {active.personaName} is thinking and rating your response...
-                </div>
-              ) : null}
-            </div>
-
-            {/* Completed Debrief Inline */}
-            {active.feedback ? (
-              <div className="ws-panel" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 16, marginTop: 8 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-                  <div className="la-score-ring">{active.feedback.overallScore}</div>
-                  <div style={{ flex: 1, minWidth: 220 }}>
-                    <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>Final Session Evaluation</h3>
-                    <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.55 }}>
-                      {active.feedback.overallAssessment}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="la-split-2">
-                  {[
-                    ["Communication Clarity", active.feedback.communicationClarity],
-                    ["Reasoning Quality", active.feedback.reasoningQuality],
-                    ["Subject Knowledge", active.feedback.subjectKnowledge],
-                  ].map(([label, metric]: any) => (
-                    <div key={label} className="ws-panel" style={{ padding: 12 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 600 }}>
-                        <span>{label}</span>
-                        <span style={{ color: "#06b6d4" }}>{metric.score}/100</span>
-                      </div>
-                      <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--text-secondary)" }}>
-                        {metric.notes}
+              {/* Completed Debrief Inline */}
+              {active.feedback ? (
+                <div className="ws-panel la-lp-debrief">
+                  <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+                    <div className="la-score-ring">{active.feedback.overallScore}</div>
+                    <div style={{ flex: 1, minWidth: 220 }}>
+                      <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>Final Session Evaluation</h3>
+                      <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.55 }}>
+                        {active.feedback.overallAssessment}
                       </p>
                     </div>
-                  ))}
-                  <div className="ws-panel" style={{ padding: 12 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 600 }}>
-                      <span>Confidence Indicators</span>
-                      <span style={{ color: "#06b6d4", textTransform: "uppercase" }}>
-                        {active.feedback.confidenceIndicators.level}
+                  </div>
+
+                  <div className="la-split-2">
+                    {[
+                      ["Communication Clarity", active.feedback.communicationClarity],
+                      ["Reasoning Quality", active.feedback.reasoningQuality],
+                      ["Subject Knowledge", active.feedback.subjectKnowledge],
+                    ].map(([label, metric]: any) => (
+                      <div key={label} className="ws-panel" style={{ padding: 12 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 600 }}>
+                          <span>{label}</span>
+                          <span style={{ color: "var(--accent-strong)" }}>{metric.score}/100</span>
+                        </div>
+                        <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--text-secondary)" }}>
+                          {metric.notes}
+                        </p>
+                      </div>
+                    ))}
+                    <div className="ws-panel" style={{ padding: 12 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 600 }}>
+                        <span>Confidence Indicators</span>
+                        <span style={{ color: "var(--accent-strong)", textTransform: "uppercase" }}>
+                          {active.feedback.confidenceIndicators.level}
+                        </span>
+                      </div>
+                      <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--text-secondary)" }}>
+                        {active.feedback.confidenceIndicators.notes}
+                      </p>
+                    </div>
+                  </div>
+
+                  {active.feedback.strongResponses.length ? (
+                    <div>
+                      <strong style={{ fontSize: 13.5 }}>Strong Responses</strong>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 6 }}>
+                        {active.feedback.strongResponses.map((r, i) => (
+                          <div key={i} className="ws-panel" style={{ padding: "10px 12px", borderColor: "rgba(16, 185, 129, 0.35)" }}>
+                            <div style={{ fontSize: 12.5, fontStyle: "italic" }}>&ldquo;{r.quote}&rdquo;</div>
+                            <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>{r.whyItWorked}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {active.feedback.areasForImprovement.length ? (
+                    <div>
+                      <strong style={{ fontSize: 13.5 }}>Areas for Improvement</strong>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 6 }}>
+                        {active.feedback.areasForImprovement.map((a, i) => (
+                          <div key={i} className="ws-panel" style={{ padding: "10px 12px", borderColor: "rgba(245, 158, 11, 0.35)" }}>
+                            <strong style={{ fontSize: 13 }}>{a.issue}</strong>
+                            <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>{a.howToFix}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="la-split-2">
+                    <div className="ws-panel" style={{ padding: 12 }}>
+                      <strong style={{ fontSize: 13 }}>Suggested Exercises</strong>
+                      <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5, color: "var(--text-secondary)" }}>
+                        {active.feedback.suggestedExercises.map((ex, i) => <li key={i}>{ex}</li>)}
+                      </ul>
+                    </div>
+                    <div className="ws-panel" style={{ padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+                      <strong style={{ fontSize: 13 }}>Recommended Next Practice</strong>
+                      <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)" }}>
+                        {active.feedback.recommendedNextSimulation.objective} — {active.feedback.recommendedNextSimulation.reason}
+                      </p>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className="ws-btn ws-btn-sm ws-btn-primary"
+                          onClick={() => {
+                            setCategory(active.feedback!.recommendedNextSimulation.category);
+                            setObjective(active.feedback!.recommendedNextSimulation.objective);
+                            setDifficulty("adversarial");
+                            setShowSetup(true);
+                            setActive(null);
+                          }}
+                        >
+                          Launch Next Practice
+                        </button>
+                        <Link href={`/mental-model?fromCrucible=${active.id}`} className="ws-btn ws-btn-sm">
+                          Study Weak Concepts
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              <div ref={bottomRef} />
+            </div>
+          </div>
+
+          {/* Floating Rounded Composer + 3 Tactical Cards */}
+          {active.status === "active" ? (
+            <div className="la-lp-composer-dock">
+              <form
+                onSubmit={handleSendTurn}
+                className="ws-container ws-container--narrow la-lp-composer-form"
+              >
+                <div className="la-lp-composer-card">
+                  <textarea
+                    ref={composerRef}
+                    className="ws-textarea la-lp-textarea"
+                    rows={2}
+                    placeholder={`Reply to ${active.personaName}... (Enter to send, Shift+Enter for new line)`}
+                    value={replyInput}
+                    onChange={(e) => setReplyInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        void submitTurn();
+                      }
+                    }}
+                  />
+                  <div className="la-lp-composer-bar">
+                    <div className="la-lp-composer-left">
+                      <span className="la-lp-mode-pill">
+                        {active.difficulty} · Auto-rated
                       </span>
                     </div>
-                    <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--text-secondary)" }}>
-                      {active.feedback.confidenceIndicators.notes}
-                    </p>
-                  </div>
-                </div>
-
-                {active.feedback.strongResponses.length ? (
-                  <div>
-                    <strong style={{ fontSize: 13.5 }}>Strong Responses</strong>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 6 }}>
-                      {active.feedback.strongResponses.map((r, i) => (
-                        <div key={i} className="ws-panel" style={{ padding: "10px 12px", borderColor: "rgba(16, 185, 129, 0.35)" }}>
-                          <div style={{ fontSize: 12.5, fontStyle: "italic" }}>&ldquo;{r.quote}&rdquo;</div>
-                          <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>{r.whyItWorked}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                {active.feedback.areasForImprovement.length ? (
-                  <div>
-                    <strong style={{ fontSize: 13.5 }}>Areas for Improvement</strong>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 6 }}>
-                      {active.feedback.areasForImprovement.map((a, i) => (
-                        <div key={i} className="ws-panel" style={{ padding: "10px 12px", borderColor: "rgba(245, 158, 11, 0.35)" }}>
-                          <strong style={{ fontSize: 13 }}>{a.issue}</strong>
-                          <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>{a.howToFix}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                <div className="la-split-2">
-                  <div className="ws-panel" style={{ padding: 12 }}>
-                    <strong style={{ fontSize: 13 }}>Suggested Exercises</strong>
-                    <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5, color: "var(--text-secondary)" }}>
-                      {active.feedback.suggestedExercises.map((ex, i) => <li key={i}>{ex}</li>)}
-                    </ul>
-                  </div>
-                  <div className="ws-panel" style={{ padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
-                    <strong style={{ fontSize: 13 }}>Recommended Next Practice</strong>
-                    <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)" }}>
-                      {active.feedback.recommendedNextSimulation.objective} — {active.feedback.recommendedNextSimulation.reason}
-                    </p>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <div className="la-lp-composer-right">
+                      {voiceInputSupported ? (
+                        <button
+                          type="button"
+                          className={`la-lp-icon-btn ${isListening ? "is-recording" : ""}`}
+                          onClick={toggleListening}
+                          aria-label={isListening ? "Stop voice input" : "Speak response"}
+                          title={isListening ? "Stop Mic" : "Speak (Mic)"}
+                        >
+                          <IconMic size={15} active={isListening} />
+                        </button>
+                      ) : null}
                       <button
-                        type="button"
-                        className="ws-btn ws-btn-sm ws-btn-primary"
-                        onClick={() => {
-                          setCategory(active.feedback!.recommendedNextSimulation.category);
-                          setObjective(active.feedback!.recommendedNextSimulation.objective);
-                          setDifficulty("adversarial");
-                          setShowSetup(true);
-                          setActive(null);
-                        }}
+                        type="submit"
+                        className="la-lp-send-btn"
+                        disabled={sendingTurn || !replyInput.trim()}
+                        aria-label="Send reply"
+                        title="Send reply"
                       >
-                        Launch Next Practice
+                        <IconSend size={15} />
                       </button>
-                      <Link href={`/mental-model?fromCrucible=${active.id}`} className="ws-btn ws-btn-sm">
-                        Study Weak Concepts
-                      </Link>
                     </div>
                   </div>
                 </div>
-              </div>
-            ) : null}
 
-            <div ref={bottomRef} />
-          </div>
+                {userTurns.length < 2 ? (
+                  <div className="la-lp-tactical-row">
+                    <button
+                      type="button"
+                      className="la-lp-tactical-card"
+                      onClick={() =>
+                        insertStarter("Point: \nEvidence / Metric: \nTradeoff & Mitigation: ")
+                      }
+                    >
+                      <IconStructure size={15} />
+                      <div>
+                        <strong>Structure Response</strong>
+                        <span>Insert Point · Evidence · Tradeoff frame</span>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      className="la-lp-tactical-card"
+                      onClick={() =>
+                        insertStarter("Before I answer, which constraint or metric matters most here?")
+                      }
+                    >
+                      <IconQuestion size={15} />
+                      <div>
+                        <strong>Ask Clarification</strong>
+                        <span>Probe the counterparty&apos;s key constraint</span>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      className="la-lp-tactical-card"
+                      onClick={() => setHumanModalOpen(true)}
+                    >
+                      <IconHuman size={15} />
+                      <div>
+                        <strong>Talk to a Human</strong>
+                        <span>Switch to direct mentor feedback</span>
+                      </div>
+                    </button>
+                  </div>
+                ) : null}
+              </form>
+            </div>
+          ) : null}
         </div>
 
-        {/* Bottom-Anchored /chat-Style Composer */}
-        {active.status === "active" ? (
-          <div style={{ borderTop: "1px solid var(--border)", padding: "12px 16px", background: "var(--bg-base)" }}>
-            <form
-              onSubmit={handleSendTurn}
-              className="ws-container ws-container--narrow"
-              style={{ display: "flex", flexDirection: "column", gap: 8 }}
-            >
-              <div className="ws-panel" style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
-                <textarea
-                  className="ws-textarea"
-                  rows={2}
-                  style={{ border: 0, padding: 0, background: "transparent", resize: "none", outline: "none" }}
-                  placeholder={`Reply to ${active.personaName}... (Enter to send, Shift+Enter for new line)`}
-                  value={replyInput}
-                  onChange={(e) => setReplyInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      void submitTurn();
-                    }
-                  }}
-                />
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    {voiceInputSupported ? (
-                      <button
-                        type="button"
-                        className={`ws-btn ws-btn-sm ${isListening ? "ws-btn-primary" : ""}`}
-                        onClick={toggleListening}
-                      >
-                        {isListening ? "Stop Mic" : "Speak (Mic)"}
-                      </button>
-                    ) : null}
-                    <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-                      Every reply is rated automatically by AI
-                    </span>
-                  </div>
-                  <button
-                    type="submit"
-                    className="ws-btn ws-btn-sm ws-btn-primary"
-                    disabled={sendingTurn || !replyInput.trim()}
-                  >
-                    {sendingTurn ? "Sending..." : "Send Reply →"}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        ) : null}
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete Session?"
+          description={`Delete this ${deleteTarget?.categoryLabel || ""} session? This cannot be undone.`}
+          confirmLabel={deleting ? "Deleting..." : "Delete"}
+          danger
+          busy={deleting}
+          onConfirm={handleDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
 
         {humanModal}
       </div>

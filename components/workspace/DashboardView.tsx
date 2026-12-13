@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthContext";
@@ -18,10 +18,19 @@ import {
   EmptyState,
   ErrorBanner,
   LoadingBlock,
-  StatusPill,
-  WorkspaceTopbar,
   formatRelativeDate,
 } from "./UiPrimitives";
+import {
+  DistributionBubbleChart,
+  IconArrowUpRight,
+  IconLayers,
+  IconPlus,
+  IconTarget,
+  MomentumWaveChart,
+  VelocityBarChart,
+  WorkspaceTopologySvg,
+  type MomentumPoint,
+} from "./WorkspaceSvgs";
 
 interface DashboardData {
   recentResearch: ResearchProject[];
@@ -53,12 +62,35 @@ interface DashboardData {
   };
 }
 
+type DashTab = "overview" | "workspaces" | "plans" | "activity";
+type TimeWindow = 7 | 14 | 30;
+type VelocityMode = "plans" | "studios";
+type FeedFilter = "all" | "chats" | "library" | "activity";
+
 function getTimeGreeting(): string {
   const hour = new Date().getHours();
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
   return "Good evening";
 }
+
+function toDayKey(dateInput?: string | null): string | null {
+  if (!dateInput) return null;
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return null;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+const LIVE_PRACTICE_QUICK = [
+  { id: "job_interview", label: "Job Interview", tag: "Behavioral" },
+  { id: "technical_interview", label: "Technical Interview", tag: "Systems" },
+  { id: "investor_pitch", label: "Investor Pitch", tag: "Fundraising" },
+  { id: "academic_viva", label: "Academic Viva", tag: "Defense" },
+  { id: "negotiation", label: "Negotiation", tag: "Terms" },
+];
 
 export function DashboardView() {
   const router = useRouter();
@@ -68,6 +100,11 @@ export function DashboardView() {
   const [error, setError] = useState("");
   const [promptInput, setPromptInput] = useState("");
   const [host, setHost] = useState("");
+
+  const [activeTab, setActiveTab] = useState<DashTab>("overview");
+  const [timeWindow, setTimeWindow] = useState<TimeWindow>(14);
+  const [velocityMode, setVelocityMode] = useState<VelocityMode>("plans");
+  const [feedFilter, setFeedFilter] = useState<FeedFilter>("all");
 
   useEffect(() => {
     setHost(window.location.host);
@@ -96,6 +133,7 @@ export function DashboardView() {
     user?.displayName ||
     (user?.email ? user.email.split("@")[0] : "");
   const firstName = fullName ? fullName.split(" ")[0] : "there";
+  const initial = (firstName || "L").charAt(0).toUpperCase();
 
   const handleQuickLaunch = (target: "chat" | "research" | "planning") => {
     const q = promptInput.trim();
@@ -114,461 +152,648 @@ export function DashboardView() {
 
   const studyHref = getStudyUrl("/home", host);
 
+  /* ── Real Derived Metrics & Series ─────────────────────────────────────── */
+  const activityDaySet = useMemo(() => {
+    const set = new Set<string>();
+    if (!data) return set;
+    data.recentActivity.forEach((a) => {
+      const k = toDayKey(a.createdAt);
+      if (k) set.add(k);
+    });
+    [...data.recentChats, ...data.recentPlans, ...data.recentResearch, ...data.recentLibrary, ...(data.recentStudios || [])].forEach(
+      (item) => {
+        const k = toDayKey(item.updatedAt);
+        if (k) set.add(k);
+      }
+    );
+    return set;
+  }, [data]);
+
+  const momentumPoints: MomentumPoint[] = useMemo(() => {
+    const now = new Date();
+    const actMap = new Map<string, number>();
+    const updMap = new Map<string, number>();
+
+    if (data) {
+      data.recentActivity.forEach((a) => {
+        const k = toDayKey(a.createdAt);
+        if (k) actMap.set(k, (actMap.get(k) || 0) + 1);
+      });
+      [...data.recentChats, ...data.recentPlans, ...data.recentResearch, ...data.recentLibrary, ...(data.recentStudios || [])].forEach(
+        (item) => {
+          const k = toDayKey(item.updatedAt);
+          if (k) updMap.set(k, (updMap.get(k) || 0) + 1);
+        }
+      );
+    }
+
+    const pts: MomentumPoint[] = [];
+    for (let i = timeWindow - 1; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const dateKey = `${y}-${m}-${day}`;
+      const label = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      pts.push({
+        dateKey,
+        label,
+        primary: actMap.get(dateKey) || 0,
+        secondary: updMap.get(dateKey) || 0,
+      });
+    }
+    return pts;
+  }, [data, timeWindow]);
+
+  const calendarGrid = useMemo(() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const monthLabel = now.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayDate = now.getDate();
+
+    const cells: { day: number; active: boolean; isToday: boolean }[] = [];
+    for (let day = 1; day <= daysInMonth; day++) {
+      const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      cells.push({
+        day,
+        active: activityDaySet.has(key),
+        isToday: day === todayDate,
+      });
+    }
+    const activeCount = cells.filter((c) => c.active).length;
+    return { monthLabel, cells, activeCount };
+  }, [activityDaySet]);
+
+  const velocityItems = useMemo(() => {
+    if (!data) return [];
+    if (velocityMode === "studios" && data.recentStudios?.length) {
+      return data.recentStudios.map((s) => ({
+        id: s.id,
+        label: s.skillName,
+        value: s.masteryPct,
+        href: s.chatId ? `/chat?id=${s.chatId}` : "/skills/studio",
+      }));
+    }
+    return data.recentPlans.map((p) => ({
+      id: p.id,
+      label: p.name,
+      value: p.progressPct,
+      href: `/planning/${p.id}`,
+    }));
+  }, [data, velocityMode]);
+
+  const avgPlanProgress = useMemo(() => {
+    if (!data?.recentPlans.length) return 0;
+    const sum = data.recentPlans.reduce((acc, p) => acc + p.progressPct, 0);
+    return Math.round(sum / data.recentPlans.length);
+  }, [data]);
+
+  const totalWorkspaceItems = data
+    ? data.recentChats.length +
+      data.recentPlans.length +
+      data.recentResearch.length +
+      data.recentLibrary.length +
+      (data.recentStudios?.length ?? 0)
+    : 0;
+
+  const distributionSlices = useMemo(() => {
+    if (!data) return [];
+    return [
+      { id: "chats", label: "Chats", count: data.recentChats.length, color: "var(--accent)", href: "/chat" },
+      { id: "plans", label: "Plans", count: data.recentPlans.length, color: "var(--amber)", href: "/planning" },
+      { id: "library", label: "Library", count: data.recentLibrary.length, color: "var(--green)", href: "/library" },
+      { id: "research", label: "Research", count: data.recentResearch.length, color: "var(--accent-strong)", href: "/research" },
+    ];
+  }, [data]);
+
   return (
     <div className="ws-shell">
-      <WorkspaceTopbar
-        breadcrumbs={[{ label: "Learning Allied" }, { label: "Dashboard" }]}
-        actions={
-          <>
-            <Link href="/crucible" className="ws-btn ws-btn-primary ws-btn-sm">
-              Start Live Practice
-            </Link>
-            <Link
-              href="/chat?prompt=I%20want%20to%20plan%20a%20new%20project.%20Help%20me%20structure%20it."
-              className="ws-btn ws-btn-sm"
+      {/* ── Reference-Inspired Top Pill Navigation Bar ── */}
+      <header className="la-bento-topbar">
+        <div className="la-bento-brand">
+          <span className="la-bento-greeting-dot" aria-hidden="true" />
+          <div>
+            <div className="la-bento-title">
+              {getTimeGreeting()}, {firstName}
+            </div>
+            <div className="la-bento-sub">
+              {data?.studySummary?.trackName
+                ? `${data.studySummary.trackName} · Learning Allied`
+                : data?.profile?.occupationRole || "Learning Allied Workspace"}
+            </div>
+          </div>
+        </div>
+
+        <nav className="la-pill-nav" aria-label="Dashboard sections">
+          {(
+            [
+              { id: "overview", label: "Overview" },
+              { id: "workspaces", label: "Workspaces" },
+              { id: "plans", label: "Plans & Skills" },
+              { id: "activity", label: "Activity" },
+            ] as { id: DashTab; label: string }[]
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`la-pill-tab ${activeTab === tab.id ? "is-active" : ""}`}
+              onClick={() => setActiveTab(tab.id)}
             >
-              + Plan in Chat
-            </Link>
-          </>
-        }
-      />
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="la-bento-actions">
+          <Link href="/crucible" className="ws-btn ws-btn-primary ws-btn-sm">
+            Live Practice
+          </Link>
+          <a
+            href={studyHref}
+            className="ws-btn ws-btn-sm"
+            title="Open Learning Allied Study Platform"
+          >
+            <span>Study</span>
+            <IconArrowUpRight size={12} />
+          </a>
+          <Link href="/profile" className="la-user-chip" title={fullName || "Profile"}>
+            {userData?.photoURL ? (
+              <img src={userData.photoURL} alt={fullName || "User"} className="la-user-avatar" />
+            ) : (
+              <span className="la-user-avatar-fallback">{initial}</span>
+            )}
+            <span className="la-user-chip-name">{firstName}</span>
+          </Link>
+        </div>
+      </header>
 
       <div className="ws-scroll">
-        <div className="ws-container" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          {/* Personalized Welcome + AI Starting Point */}
-          <section className="ws-panel" style={{ padding: "22px 24px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap", marginBottom: 16 }}>
-              <div>
-                <h1 className="ws-h1">
-                  {getTimeGreeting()}, {firstName}
-                </h1>
-                <p className="ws-subtitle">
-                  {data?.profile?.headline ||
-                    data?.profile?.primaryGoal ||
-                    "Your connected workspace for research, structured planning, AI exploration, and knowledge management."}
-                </p>
-              </div>
-              <a
-                href={studyHref}
-                className="ws-btn ws-btn-sm"
-                title="Open dedicated Learning Allied Study platform (study.learningallied.world)"
-              >
-                <span>Open Study Platform</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleQuickLaunch("chat");
-              }}
-              style={{ display: "flex", flexDirection: "column", gap: 10 }}
-            >
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <input
-                  type="text"
-                  className="ws-input"
-                  style={{ flex: "1 1 220px", minWidth: 0 }}
-                  value={promptInput}
-                  onChange={(e) => setPromptInput(e.target.value)}
-                  placeholder="What are you investigating, planning, or thinking through today?"
-                  aria-label="Start a conversation, research project, or plan"
-                />
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    className="ws-btn ws-btn-accent"
-                    onClick={() => handleQuickLaunch("chat")}
-                  >
-                    Ask AI
-                  </button>
-                  <button
-                    type="button"
-                    className="ws-btn"
-                    onClick={() => handleQuickLaunch("planning")}
-                  >
-                    Build Plan
-                  </button>
-                </div>
-              </div>
-            </form>
-          </section>
-
-          {/* Primary Feature Spotlight: Live Practice */}
-          <section
-            aria-label="Live Practice Spotlight"
-            className="ws-panel"
-            style={{
-              padding: "22px 24px",
-              borderColor: "rgba(6, 182, 212, 0.45)",
-              background: "linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(6, 182, 212, 0.05))",
-              display: "flex",
-              flexDirection: "column",
-              gap: 14,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
-              <div style={{ maxWidth: 640 }}>
-                <span className="ws-pill ws-pill-accent" style={{ marginBottom: 8, display: "inline-block" }}>
-                  Featured • Real-World Simulation
-                </span>
-                <h2 style={{ margin: "0 0 6px", fontSize: 19, fontWeight: 700, color: "var(--text-primary)" }}>
-                  Live Practice — Rehearse High-Stakes Conversations Before They Count
-                </h2>
-                <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.55 }}>
-                  Face realistic AI interviewers, skeptical investors, tough clients, or viva examiners in text or voice—get blunt feedback, or switch to a human mentor anytime.
-                </p>
-              </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                <Link href="/crucible" className="ws-btn ws-btn-primary">
-                  Open Live Practice →
-                </Link>
-                <Link href="/crucible?human=1" className="ws-btn">
-                  Talk to a Human
-                </Link>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {[
-                { id: "job_interview", label: "Job Interview" },
-                { id: "technical_interview", label: "Technical Interview" },
-                { id: "investor_pitch", label: "Investor Pitch" },
-                { id: "negotiation", label: "Negotiation" },
-                { id: "sales", label: "Sales Call" },
-                { id: "academic_viva", label: "Academic Viva" },
-                { id: "client_meeting", label: "Client Meeting" },
-              ].map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/crucible?category=${cat.id}`}
-                  className="ws-btn ws-btn-sm"
-                >
-                  {cat.label}
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          {/* Quick Workspace Switcher */}
-          <section aria-label="Workspaces">
-            <div className="ws-grid-4">
-              <Link href="/chat" className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>AI Chat &amp; Research</strong>
-                  <span className="ws-pill">{data?.recentChats.length ?? 0} recent</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Ask questions, run Deep Research with sources, and build plans in one thread.
-                </p>
-              </Link>
-
-              <Link href="/mental-model" className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Mental Model Builder</strong>
-                  <span className="ws-pill">Understand</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Turn code, docs, or plans into diagrams, Socratic checks, and What-Ifs.
-                </p>
-              </Link>
-
-              <Link href="/skills" className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Skills &amp; Code Studio</strong>
-                  <span className="ws-pill">{data?.skillsSummary?.completedLessonsCount ?? 0} done</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Practice HTML, CSS, JavaScript, Python &amp; SQL with live execution.
-                </p>
-              </Link>
-
-              <Link href="/library" className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Knowledge Library</strong>
-                  <span className="ws-pill">{data?.recentLibrary.length ?? 0} saved</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Organize files, notes, and saved resources, and synthesize Action Digests.
-                </p>
-              </Link>
-            </div>
-          </section>
-
+        <div className="ws-container la-bento-wrap">
           {error ? <ErrorBanner message={error} onRetry={loadDashboard} /> : null}
 
           {loading ? (
-            <LoadingBlock rows={4} />
+            <LoadingBlock rows={5} />
           ) : data ? (
             <>
-              {/* Skill Studios */}
-              <div>
-
-                <section>
-                  <div className="ws-section-head">
-                    <h2 className="ws-section-title">Skill Studios &amp; Mastery</h2>
-                    <Link href="/chat?prompt=I%20want%20to%20learn%20a%20new%20skill." className="ws-link-muted">
-                      Start new skill →
-                    </Link>
-                  </div>
-
-                  {!data.recentStudios || data.recentStudios.length === 0 ? (
-                    <EmptyState
-                      title="No active skill studios yet"
-                      description="Ask AI in Chat to learn Python, Prompt Engineering, Marketing, or any skill to launch an interactive studio."
-                      action={
-                        <Link
-                          href="/chat?prompt=I%20want%20to%20learn%20Python%20from%20scratch."
-                          className="ws-btn ws-btn-primary ws-btn-sm"
-                        >
-                          Launch a Skill Studio
-                        </Link>
-                      }
-                    />
-                  ) : (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                      {data.recentStudios.map((studio) => (
-                        <Link
-                          key={studio.id}
-                          href={studio.chatId ? `/chat?id=${studio.chatId}` : "/skills/studio"}
-                          className="ws-panel-interactive"
-                        >
-                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                            <strong style={{ fontSize: 14 }}>{studio.skillName}</strong>
-                            <span className="ws-pill ws-pill-accent">{studio.masteryPct}% mastery</span>
-                          </div>
-                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, fontSize: 11.5, color: "var(--text-muted)", marginTop: 6 }}>
-                            <span style={{ textTransform: "capitalize" }}>
-                              {studio.archetype.replace("_", " ")} · {studio.level}
-                            </span>
-                            <span>Resume in Chat →</span>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
-                <section>
-                  <div className="ws-section-head">
-                    <h2 className="ws-section-title">Active Plans &amp; Roadmaps</h2>
-                    <Link href="/planning" className="ws-link-muted">
-                      View all →
-                    </Link>
-                  </div>
-
-                  {data.recentPlans.length === 0 ? (
-                    <EmptyState
-                      title="No active plans yet"
-                      description="Start planning naturally inside AI Chat to build interactive roadmaps, schedules, and milestones."
-                      action={
-                        <Link
-                          href="/chat?prompt=I%20want%20to%20plan%20a%20new%20project.%20Help%20me%20structure%20it."
-                          className="ws-btn ws-btn-primary ws-btn-sm"
-                        >
-                          Plan in Chat
-                        </Link>
-                      }
-                    />
-                  ) : (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                      {data.recentPlans.map((plan) => (
-                        <Link
-                          key={plan.id}
-                          href={`/planning/${plan.id}`}
-                          className="ws-panel-interactive"
-                        >
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
-                            <strong style={{ fontSize: 14, color: "var(--text-primary)" }}>
-                              {plan.name}
-                            </strong>
-                            <span className="ws-pill">{plan.planType.replace(/_/g, " ")}</span>
-                          </div>
-                          {plan.objective || plan.overview ? (
-                            <p
-                              style={{
-                                margin: "6px 0 10px",
-                                fontSize: 12.5,
-                                color: "var(--text-secondary)",
-                                display: "-webkit-box",
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: "vertical",
-                                overflow: "hidden",
-                              }}
+              {/* ── ROW 1: Momentum + Calendar (Left) | Studio & Plan Velocity (Right) ── */}
+              {(activeTab === "overview" || activeTab === "plans") && (
+                <div className="la-bento-row-1">
+                  {/* Card 1: Workspace Momentum + Activity Calendar */}
+                  <section className="ws-panel la-bento-card la-momentum-card" aria-label="Workspace Momentum">
+                    <div className="la-momentum-main">
+                      <div className="la-card-head">
+                        <div>
+                          <h2 className="la-card-title">Workspace Momentum</h2>
+                          <p className="la-card-caption">
+                            {data.profile?.headline ||
+                              data.profile?.primaryGoal ||
+                              "Real activity & updated items across your workspace"}
+                          </p>
+                        </div>
+                        <div className="la-seg-group" role="group" aria-label="Timeframe">
+                          {([7, 14, 30] as TimeWindow[]).map((days) => (
+                            <button
+                              key={days}
+                              type="button"
+                              className={`la-seg-btn ${timeWindow === days ? "is-active" : ""}`}
+                              onClick={() => setTimeWindow(days)}
                             >
-                              {plan.objective || plan.overview}
-                            </p>
-                          ) : null}
-                          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                            <div className="ws-progress-track">
-                              <div
-                                className="ws-progress-fill"
-                                style={{ width: `${plan.progressPct}%` }}
-                              />
-                            </div>
-                            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--text-muted)" }}>
-                              <span>
-                                {plan.completedTaskCount}/{plan.taskCount} tasks · {plan.progressPct}%
-                              </span>
-                              <span>{formatRelativeDate(plan.updatedAt)}</span>
-                            </div>
+                              {days}d
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="la-kpi-strip">
+                        <div className="la-kpi-block">
+                          <div className="la-kpi-row">
+                            <span className="la-kpi-num">{totalWorkspaceItems}</span>
+                            <span className="la-kpi-badge is-ok">
+                              {data.recentActivity.length} events
+                            </span>
                           </div>
-                        </Link>
-                      ))}
+                          <span className="la-kpi-label">Active workspace items</span>
+                        </div>
+                        <div className="la-kpi-block">
+                          <div className="la-kpi-row">
+                            <span className="la-kpi-num">
+                              {data.studySummary?.masteredConceptsCount ?? 0}
+                            </span>
+                            <span className="la-kpi-badge">
+                              {data.skillsSummary?.completedLessonsCount ?? 0} lessons
+                            </span>
+                          </div>
+                          <span className="la-kpi-label">Concepts mastered</span>
+                        </div>
+                      </div>
+
+                      <MomentumWaveChart points={momentumPoints} />
                     </div>
-                  )}
-                </section>
-              </div>
 
-              {/* Recent Conversations + Recently Accessed Documents */}
-              <div className="ws-grid-2">
-                <section>
-                  <div className="ws-section-head">
-                    <h2 className="ws-section-title">Recent Conversations</h2>
-                    <Link href="/chat" className="ws-link-muted">
-                      Open Chat →
-                    </Link>
-                  </div>
+                    {/* Embedded Activity Calendar Matrix (matches reference) */}
+                    <div className="la-calendar-panel">
+                      <div className="la-calendar-head">
+                        <span className="la-calendar-month">{calendarGrid.monthLabel}</span>
+                        <span className="ws-pill" style={{ fontSize: 10.5, padding: "2px 8px" }}>
+                          {calendarGrid.activeCount} active
+                        </span>
+                      </div>
+                      <div className="la-calendar-grid" aria-label="Monthly activity calendar">
+                        {calendarGrid.cells.map((c) => (
+                          <div
+                            key={c.day}
+                            className={`la-cal-day ${c.active ? "is-active" : ""} ${
+                              c.isToday ? "is-today" : ""
+                            }`}
+                            title={
+                              c.active
+                                ? `Active on day ${c.day}`
+                                : `Day ${c.day}`
+                            }
+                          >
+                            {c.day}
+                          </div>
+                        ))}
+                      </div>
+                      <Link href="/chat" className="la-calendar-footer">
+                        <span>
+                          {data.recentChats.length} threads · {data.recentPlans.length} plans
+                        </span>
+                        <IconArrowUpRight size={13} />
+                      </Link>
+                    </div>
+                  </section>
 
-                  {data.recentChats.length === 0 ? (
-                    <EmptyState
-                      title="No conversations yet"
-                      description="Start a general AI chat for brainstorming, writing, analysis, or exploring ideas."
-                      action={
-                        <Link href="/chat" className="ws-btn ws-btn-sm">
-                          Start Chat
-                        </Link>
-                      }
-                    />
-                  ) : (
-                    <div className="ws-panel" style={{ padding: 0, overflow: "hidden" }}>
-                      {data.recentChats.map((chat, idx) => (
-                        <Link
-                          key={chat.id}
-                          href={`/chat?id=${chat.id}`}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: 12,
-                            padding: "12px 16px",
-                            textDecoration: "none",
-                            color: "inherit",
-                            borderTop: idx > 0 ? "1px solid var(--border)" : "none",
-                          }}
+                  {/* Card 2: Studio & Plan Velocity (Vertical Hatched Bar Chart) */}
+                  <section className="ws-panel la-bento-card" aria-label="Plan and Skill Velocity">
+                    <div className="la-card-head">
+                      <div>
+                        <h2 className="la-card-title">Progress Velocity</h2>
+                        <p className="la-card-caption">Completion across active tracks</p>
+                      </div>
+                      <div className="la-seg-group" role="group" aria-label="Progress source">
+                        <button
+                          type="button"
+                          className={`la-seg-btn ${velocityMode === "plans" ? "is-active" : ""}`}
+                          onClick={() => setVelocityMode("plans")}
                         >
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 13.5, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                              {chat.title}
-                            </div>
-                            <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 2 }}>
-                              {chat.mode} · {chat.messageCount} messages
-                            </div>
-                          </div>
-                          <span style={{ fontSize: 11.5, color: "var(--text-muted)", flexShrink: 0 }}>
-                            {formatRelativeDate(chat.updatedAt)}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
-                <section>
-                  <div className="ws-section-head">
-                    <h2 className="ws-section-title">Recently Accessed Documents</h2>
-                    <Link href="/library" className="ws-link-muted">
-                      Open Library →
-                    </Link>
-                  </div>
-
-                  {data.recentLibrary.length === 0 ? (
-                    <EmptyState
-                      title="Library is empty"
-                      description="Upload files, save research notes, or generate reports to build your knowledge base."
-                      action={
-                        <Link href="/library" className="ws-btn ws-btn-sm">
-                          Open Library
-                        </Link>
-                      }
-                    />
-                  ) : (
-                    <div className="ws-panel" style={{ padding: 0, overflow: "hidden" }}>
-                      {data.recentLibrary.map((docItem, idx) => (
-                        <Link
-                          key={docItem.id}
-                          href={`/library?id=${docItem.id}`}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: 12,
-                            padding: "12px 16px",
-                            textDecoration: "none",
-                            color: "inherit",
-                            borderTop: idx > 0 ? "1px solid var(--border)" : "none",
-                          }}
+                          Plans
+                        </button>
+                        <button
+                          type="button"
+                          className={`la-seg-btn ${velocityMode === "studios" ? "is-active" : ""}`}
+                          onClick={() => setVelocityMode("studios")}
                         >
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 13.5, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                              {docItem.title}
-                            </div>
-                            <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 2 }}>
-                              {docItem.resourceType.replace(/_/g, " ")} · {docItem.folder}
-                            </div>
-                          </div>
-                          <span style={{ fontSize: 11.5, color: "var(--text-muted)", flexShrink: 0 }}>
-                            {formatRelativeDate(docItem.updatedAt)}
-                          </span>
-                        </Link>
-                      ))}
+                          Studios
+                        </button>
+                      </div>
                     </div>
-                  )}
-                </section>
-              </div>
 
-              {/* Recent Activity */}
-              {data.recentActivity.length > 0 ? (
-                <section>
-                  <div className="ws-section-head">
-                    <h2 className="ws-section-title">Recent Activity</h2>
-                  </div>
-                  <div className="ws-panel" style={{ padding: 0, overflow: "hidden" }}>
-                    {data.recentActivity.slice(0, 6).map((act, idx) => (
-                      <Link
-                        key={act.id}
-                        href={act.href || "/home"}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: 12,
-                          padding: "11px 16px",
-                          textDecoration: "none",
-                          color: "inherit",
-                          borderTop: idx > 0 ? "1px solid var(--border)" : "none",
+                    <div className="la-kpi-strip" style={{ marginBottom: 8 }}>
+                      <div className="la-kpi-block">
+                        <span className="la-kpi-num">{avgPlanProgress}%</span>
+                        <span className="la-kpi-label">Avg plan completion</span>
+                      </div>
+                      <div className="la-sub-kpis">
+                        <Link href="/planning" className="la-mini-stat">
+                          <IconTarget size={14} />
+                          <div>
+                            <strong>{data.recentPlans.length}</strong>
+                            <span>Plans</span>
+                          </div>
+                        </Link>
+                        <Link href="/skills" className="la-mini-stat">
+                          <IconLayers size={14} />
+                          <div>
+                            <strong>{data.recentStudios?.length ?? 0}</strong>
+                            <span>Studios</span>
+                          </div>
+                        </Link>
+                      </div>
+                    </div>
+
+                    {velocityItems.length > 0 ? (
+                      <VelocityBarChart items={velocityItems} />
+                    ) : (
+                      <div className="la-mini-empty">
+                        <p>
+                          No active {velocityMode === "plans" ? "plans" : "skill studios"} yet.
+                        </p>
+                        <Link
+                          href={
+                            velocityMode === "plans"
+                              ? "/chat?prompt=I%20want%20to%20plan%20a%20new%20project.%20Help%20me%20structure%20it."
+                              : "/chat?prompt=I%20want%20to%20learn%20Python%20from%20scratch."
+                          }
+                          className="ws-btn ws-btn-primary ws-btn-sm"
+                        >
+                          <IconPlus size={13} />
+                          <span>{velocityMode === "plans" ? "Plan in Chat" : "Start Skill Studio"}</span>
+                        </Link>
+                      </div>
+                    )}
+                  </section>
+                </div>
+              )}
+
+              {/* ── ROW 2: Live Practice + Quick Ask | Distribution Bubbles | Recent Work ── */}
+              {(activeTab === "overview" || activeTab === "workspaces" || activeTab === "activity") && (
+                <div className="la-bento-row-2">
+                  {/* Card 3: Live Practice & Quick AI Launch */}
+                  {(activeTab === "overview" || activeTab === "workspaces") && (
+                    <section className="ws-panel la-bento-card" aria-label="Live Practice Scenarios">
+                      <div className="la-card-head">
+                        <div>
+                          <h2 className="la-card-title">Live Practice</h2>
+                          <p className="la-card-caption">Rehearse high-stakes conversations</p>
+                        </div>
+                        <Link href="/crucible" className="la-pill-link">
+                          Open <IconArrowUpRight size={12} />
+                        </Link>
+                      </div>
+
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleQuickLaunch("chat");
                         }}
+                        className="la-quick-ask"
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flexWrap: "wrap" }}>
-                          <span className="ws-pill">{act.workspace}</span>
-                          <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-                            <span style={{ fontSize: 13, fontWeight: 500 }}>{act.entityTitle}</span>
-                            {act.summary ? (
-                              <span style={{ fontSize: 12.5, color: "var(--text-muted)", marginLeft: 6 }}>
-                                — {act.summary}
-                              </span>
-                            ) : null}
+                        <input
+                          type="text"
+                          className="ws-input"
+                          value={promptInput}
+                          onChange={(e) => setPromptInput(e.target.value)}
+                          placeholder="Ask AI or start a plan..."
+                          aria-label="Ask AI or start a plan"
+                        />
+                        <button type="submit" className="ws-btn ws-btn-accent ws-btn-sm">
+                          Ask
+                        </button>
+                      </form>
+
+                      <div className="la-ranked-list">
+                        {LIVE_PRACTICE_QUICK.map((cat, idx) => (
+                          <Link
+                            key={cat.id}
+                            href={`/crucible?category=${cat.id}`}
+                            className="la-ranked-row"
+                          >
+                            <span className="la-rank-idx">{idx + 1}</span>
+                            <div className="la-rank-meta">
+                              <strong>{cat.label}</strong>
+                              <span>{cat.tag}</span>
+                            </div>
+                            <span className="la-rank-action">
+                              Start <IconArrowUpRight size={12} />
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Card 4: Workspace Distribution (Proportional SVG Bubbles) */}
+                  {(activeTab === "overview" || activeTab === "workspaces") && (
+                    <section className="ws-panel la-bento-card" aria-label="Workspace Distribution">
+                      <div className="la-card-head">
+                        <div>
+                          <h2 className="la-card-title">Workspace Mix</h2>
+                          <p className="la-card-caption">Distribution by active module</p>
+                        </div>
+                        <Link href="/mental-model" className="la-pill-link">
+                          Models <IconArrowUpRight size={12} />
+                        </Link>
+                      </div>
+
+                      <DistributionBubbleChart slices={distributionSlices} />
+
+                      <div className="la-bubble-legend">
+                        {distributionSlices.map((s) => (
+                          <Link key={s.id} href={s.href} className="la-legend-item">
+                            <span className="la-legend-dot" style={{ background: s.color }} />
+                            <span>{s.label}</span>
+                            <strong>{s.count}</strong>
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Card 5: Connected Topology + Recent Activity & Threads */}
+                  {(activeTab === "overview" || activeTab === "activity") && (
+                    <section
+                      className={`ws-panel la-bento-card la-wide-feed ${
+                        activeTab === "activity" ? "is-full-span" : ""
+                      }`}
+                      aria-label="Recent Activity and Threads"
+                    >
+                      <div className="la-card-head">
+                        <div>
+                          <h2 className="la-card-title">Connected Workspace</h2>
+                          <p className="la-card-caption">
+                            {totalWorkspaceItems} items synced across modules
+                          </p>
+                        </div>
+                        <div className="la-seg-group" role="group" aria-label="Filter recent items">
+                          {(
+                            [
+                              { id: "all", label: "All" },
+                              { id: "chats", label: "Chats" },
+                              { id: "library", label: "Library" },
+                              { id: "activity", label: "Events" },
+                            ] as { id: FeedFilter; label: string }[]
+                          ).map((f) => (
+                            <button
+                              key={f.id}
+                              type="button"
+                              className={`la-seg-btn ${feedFilter === f.id ? "is-active" : ""}`}
+                              onClick={() => setFeedFilter(f.id)}
+                            >
+                              {f.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="la-feed-split">
+                        <div className="la-topology-box">
+                          <WorkspaceTopologySvg
+                            chats={data.recentChats.length}
+                            plans={data.recentPlans.length}
+                            research={data.recentResearch.length}
+                            library={data.recentLibrary.length}
+                          />
+                          <div className="la-topology-links">
+                            <Link href="/chat" className="ws-btn ws-btn-sm">
+                              AI Chat
+                            </Link>
+                            <Link href="/skills" className="ws-btn ws-btn-sm">
+                              Code Studio
+                            </Link>
+                            <Link href="/library" className="ws-btn ws-btn-sm">
+                              Library
+                            </Link>
                           </div>
                         </div>
-                        <span style={{ fontSize: 11.5, color: "var(--text-muted)", flexShrink: 0 }}>
-                          {formatRelativeDate(act.createdAt)}
-                        </span>
+
+                        <div className="la-feed-list">
+                          {(feedFilter === "all" || feedFilter === "chats") &&
+                            data.recentChats.slice(0, 3).map((chat) => (
+                              <Link
+                                key={`chat-${chat.id}`}
+                                href={`/chat?id=${chat.id}`}
+                                className="la-feed-row"
+                              >
+                                <div className="la-feed-row-main">
+                                  <span className="la-feed-tag">Chat</span>
+                                  <strong className="la-feed-row-title">{chat.title}</strong>
+                                </div>
+                                <span className="la-feed-row-time">
+                                  {formatRelativeDate(chat.updatedAt)}
+                                </span>
+                              </Link>
+                            ))}
+
+                          {(feedFilter === "all" || feedFilter === "library") &&
+                            data.recentLibrary.slice(0, 3).map((doc) => (
+                              <Link
+                                key={`lib-${doc.id}`}
+                                href={`/library?id=${doc.id}`}
+                                className="la-feed-row"
+                              >
+                                <div className="la-feed-row-main">
+                                  <span className="la-feed-tag is-green">Library</span>
+                                  <strong className="la-feed-row-title">{doc.title}</strong>
+                                </div>
+                                <span className="la-feed-row-time">
+                                  {formatRelativeDate(doc.updatedAt)}
+                                </span>
+                              </Link>
+                            ))}
+
+                          {(feedFilter === "all" || feedFilter === "activity") &&
+                            data.recentActivity.slice(0, 3).map((act) => (
+                              <Link
+                                key={`act-${act.id}`}
+                                href={act.href || "/home"}
+                                className="la-feed-row"
+                              >
+                                <div className="la-feed-row-main">
+                                  <span className="la-feed-tag is-amber">{act.workspace}</span>
+                                  <strong className="la-feed-row-title">{act.entityTitle}</strong>
+                                </div>
+                                <span className="la-feed-row-time">
+                                  {formatRelativeDate(act.createdAt)}
+                                </span>
+                              </Link>
+                            ))}
+
+                          {data.recentChats.length === 0 &&
+                          data.recentLibrary.length === 0 &&
+                          data.recentActivity.length === 0 ? (
+                            <EmptyState
+                              title="No recent items yet"
+                              description="Start a conversation, create a plan, or save a resource in your library."
+                              action={
+                                <Link href="/chat" className="ws-btn ws-btn-primary ws-btn-sm">
+                                  Open AI Chat
+                                </Link>
+                              }
+                            />
+                          ) : null}
+                        </div>
+                      </div>
+                    </section>
+                  )}
+                </div>
+              )}
+
+              {/* ── Detailed Plans & Skill Studios (when Plans & Skills tab is selected) ── */}
+              {activeTab === "plans" && (
+                <div className="ws-grid-2">
+                  <section>
+                    <div className="ws-section-head">
+                      <h2 className="ws-section-title">Active Plans &amp; Roadmaps</h2>
+                      <Link href="/planning" className="ws-link-muted">
+                        View all →
                       </Link>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
+                    </div>
+                    {data.recentPlans.length === 0 ? (
+                      <EmptyState
+                        title="No active plans yet"
+                        description="Start planning inside AI Chat to build roadmaps and milestones."
+                        action={
+                          <Link
+                            href="/chat?prompt=I%20want%20to%20plan%20a%20new%20project.%20Help%20me%20structure%20it."
+                            className="ws-btn ws-btn-primary ws-btn-sm"
+                          >
+                            Plan in Chat
+                          </Link>
+                        }
+                      />
+                    ) : (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                        {data.recentPlans.map((plan) => (
+                          <Link key={plan.id} href={`/planning/${plan.id}`} className="ws-panel-interactive">
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                              <strong style={{ fontSize: 14 }}>{plan.name}</strong>
+                              <span className="ws-pill">{plan.progressPct}%</span>
+                            </div>
+                            <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>
+                              {plan.completedTaskCount}/{plan.taskCount} tasks · {formatRelativeDate(plan.updatedAt)}
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+
+                  <section>
+                    <div className="ws-section-head">
+                      <h2 className="ws-section-title">Skill Studios &amp; Mastery</h2>
+                      <Link href="/skills" className="ws-link-muted">
+                        Open Studio →
+                      </Link>
+                    </div>
+                    {!data.recentStudios || data.recentStudios.length === 0 ? (
+                      <EmptyState
+                        title="No active skill studios yet"
+                        description="Launch an interactive Skill Studio in Chat to track mastery."
+                        action={
+                          <Link
+                            href="/chat?prompt=I%20want%20to%20learn%20Python%20from%20scratch."
+                            className="ws-btn ws-btn-primary ws-btn-sm"
+                          >
+                            Launch Skill Studio
+                          </Link>
+                        }
+                      />
+                    ) : (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                        {data.recentStudios.map((studio) => (
+                          <Link
+                            key={studio.id}
+                            href={studio.chatId ? `/chat?id=${studio.chatId}` : "/skills/studio"}
+                            className="ws-panel-interactive"
+                          >
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                              <strong style={{ fontSize: 14 }}>{studio.skillName}</strong>
+                              <span className="ws-pill ws-pill-accent">{studio.masteryPct}% mastery</span>
+                            </div>
+                            <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4, textTransform: "capitalize" }}>
+                              {studio.archetype.replace("_", " ")} · {studio.level}
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                </div>
+              )}
             </>
           ) : null}
         </div>
