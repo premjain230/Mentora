@@ -350,7 +350,7 @@ export function MentalModelView() {
                   href={`/crucible?fromMentalModel=${active.id}`}
                   className="ws-btn ws-btn-sm ws-btn-primary"
                 >
-                  Practice in The Crucible
+                  Practice in Live Practice
                 </Link>
               </>
             ) : null}

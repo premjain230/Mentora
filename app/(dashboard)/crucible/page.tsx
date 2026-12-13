@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { CrucibleView } from "@/components/workspace/CrucibleView";
 
 export const metadata: Metadata = {
-  title: "The Crucible",
+  title: "Live Practice",
   robots: { index: false, follow: true },
   alternates: {
     canonical: "https://www.learningallied.world/crucible",

@@ -312,7 +312,7 @@ export function ActionDigestView() {
                   href={`/crucible?fromDigest=${activeDigest.id}`}
                   className="ws-btn ws-btn-sm"
                 >
-                  Practice in The Crucible
+                  Practice in Live Practice
                 </Link>
               </>
             ) : null}
@@ -576,7 +576,7 @@ export function ActionDigestView() {
                         Build Mental Model
                       </Link>
                       <Link href={`/crucible?fromDigest=${activeDigest.id}`} className="ws-btn ws-btn-sm">
-                        Simulate in Crucible
+                        Simulate in Live Practice
                       </Link>
                     </div>
                   </div>

@@ -8,6 +8,59 @@ import { UpgradeModal } from "./UpgradeModal";
 import { FeedbackModal } from "./feedback/FeedbackModal";
 import { CommandPalette } from "./CommandPalette";
 
+class WorkspaceErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: "" };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return {
+      hasError: true,
+      message: error?.message || "Something went wrong while rendering this view.",
+    };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error("[WorkspaceErrorBoundary]", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="ws-shell" style={{ padding: 32 }}>
+          <div className="ws-panel" style={{ maxWidth: 520, margin: "40px auto", padding: 24, display: "flex", flexDirection: "column", gap: 12 }}>
+            <h2 style={{ margin: 0, fontSize: 17 }}>Display Recovery</h2>
+            <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.55 }}>
+              An unexpected response format interrupted rendering. Your data is safe.
+            </p>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button
+                type="button"
+                className="ws-btn ws-btn-primary ws-btn-sm"
+                onClick={() => this.setState({ hasError: false, message: "" })}
+              >
+                Try Recovering View
+              </button>
+              <button
+                type="button"
+                className="ws-btn ws-btn-sm"
+                onClick={() => window.location.reload()}
+              >
+                Reload Page
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function ShellInner({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
@@ -45,7 +98,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         <AppSidebar />
       </div>
       <main className="main">
-        {children}
+        <WorkspaceErrorBoundary>{children}</WorkspaceErrorBoundary>
       </main>
       {mounted && (
         <>

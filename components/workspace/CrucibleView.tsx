@@ -291,7 +291,7 @@ export function CrucibleView() {
       <WorkspaceTopbar
         breadcrumbs={[
           { label: "Workspace", href: "/home" },
-          { label: "The Crucible" },
+          { label: "Live Practice" },
         ]}
         actions={
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -331,7 +331,7 @@ export function CrucibleView() {
         <div className="ws-container">
           <div className="ws-page-head">
             <div>
-              <h1 className="ws-page-title">The Crucible</h1>
+              <h1 className="ws-page-title">Live Practice</h1>
               <p className="ws-page-subtitle">
                 Practise realistic interviews, investor pitches, negotiations, viva exams, and client calls against adaptive, in-character AI counterparties.
               </p>
@@ -427,7 +427,7 @@ export function CrucibleView() {
                       className="ws-btn ws-btn-primary"
                       disabled={starting || objective.trim().length < 5}
                     >
-                      {starting ? "Entering The Crucible..." : "Start Simulation"}
+                      {starting ? "Starting Live Practice..." : "Start Practice"}
                     </button>
                   </div>
                 </form>

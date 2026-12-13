@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { workspaceRequest } from "@/lib/workspace/client";
 import { prepareAndUploadLibraryFile } from "@/lib/workspace/storage-upload";
@@ -292,6 +293,9 @@ export function LibraryView() {
         ]}
         actions={
           <>
+            <Link href="/action-digest" className="ws-btn ws-btn-sm">
+              Action Digest
+            </Link>
             <label className="ws-btn ws-btn-sm" style={{ cursor: uploading ? "wait" : "pointer", opacity: uploading ? 0.7 : 1 }}>
               {uploading ? "Uploading…" : "Upload File"}
               <input

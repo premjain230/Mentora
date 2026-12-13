@@ -338,7 +338,21 @@ export function MarkdownView({
   className?: string;
   onOpenInStudio?: (lang: string, code: string) => void;
 }) {
-  const html = useMemo(() => markdownToHtml(content, Boolean(onOpenInStudio)), [content, onOpenInStudio]);
+  const html = useMemo(() => {
+    const safeText =
+      typeof content === "string"
+        ? content
+        : content == null
+        ? ""
+        : typeof content === "object"
+        ? JSON.stringify(content, null, 2)
+        : String(content);
+    try {
+      return markdownToHtml(safeText, Boolean(onOpenInStudio));
+    } catch {
+      return `<p>${escapeHtml(safeText)}</p>`;
+    }
+  }, [content, onOpenInStudio]);
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;

@@ -120,9 +120,6 @@ export function DashboardView() {
         breadcrumbs={[{ label: "Learning Allied" }, { label: "Dashboard" }]}
         actions={
           <>
-            <Link href="/chat?mode=research" className="ws-btn ws-btn-sm">
-              + Deep Research
-            </Link>
             <Link
               href="/chat?prompt=I%20want%20to%20plan%20a%20new%20project.%20Help%20me%20structure%20it."
               className="ws-btn ws-btn-primary ws-btn-sm"
@@ -186,13 +183,6 @@ export function DashboardView() {
                   <button
                     type="button"
                     className="ws-btn"
-                    onClick={() => handleQuickLaunch("research")}
-                  >
-                    Start Research
-                  </button>
-                  <button
-                    type="button"
-                    className="ws-btn"
                     onClick={() => handleQuickLaunch("planning")}
                   >
                     Build Plan
@@ -205,13 +195,13 @@ export function DashboardView() {
           {/* Quick Workspace Switcher */}
           <section aria-label="Workspaces">
             <div className="ws-grid-4">
-              <Link href="/chat?mode=research" className="ws-panel-interactive">
+              <Link href="/library" className="ws-panel-interactive">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Deep Research (Chat)</strong>
-                  <span className="ws-pill">In Chat</span>
+                  <strong style={{ fontSize: 14 }}>Knowledge Library</strong>
+                  <span className="ws-pill">{data?.recentLibrary.length ?? 0} saved</span>
                 </div>
                 <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Investigate topics, verify citations, and synthesize web &amp; academic sources in Chat.
+                  Organize files, notes, and saved resources, and synthesize Action Digests.
                 </p>
               </Link>
 
@@ -249,8 +239,8 @@ export function DashboardView() {
             </div>
           </section>
 
-          <section aria-label="Mastery and Action">
-            <div className="la-split-3">
+          <section aria-label="Mastery and Practice">
+            <div className="la-split-2">
               <Link href="/mental-model" className="ws-panel-interactive">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                   <strong style={{ fontSize: 14 }}>Mental Model Builder</strong>
@@ -261,23 +251,13 @@ export function DashboardView() {
                 </p>
               </Link>
 
-              <Link href="/action-digest" className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Action Digest</strong>
-                  <span className="ws-pill">Synthesize</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Collect URLs, notes, and Library items into connected insights and concrete next actions.
-                </p>
-              </Link>
-
               <Link href="/crucible" className="ws-panel-interactive">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>The Crucible</strong>
+                  <strong style={{ fontSize: 14 }}>Live Practice</strong>
                   <span className="ws-pill ws-pill-accent">Simulate</span>
                 </div>
                 <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Practise interviews, pitches, negotiations, and viva exams against adaptive AI counterparties.
+                  Practise interviews, pitches, negotiations, and viva exams against realistic AI or human feedback.
                 </p>
               </Link>
             </div>
@@ -309,66 +289,8 @@ export function DashboardView() {
             <LoadingBlock rows={4} />
           ) : data ? (
             <>
-              {/* Active Research & Active Plans */}
-              <div className="ws-grid-2">
-                <section>
-                  <div className="ws-section-head">
-                    <h2 className="ws-section-title">Deep Research &amp; Investigations</h2>
-                    <Link href="/chat?mode=research" className="ws-link-muted">
-                      Open in Chat →
-                    </Link>
-                  </div>
-
-                  {data.recentResearch.length === 0 ? (
-                    <EmptyState
-                      title="Start researching in Chat"
-                      description="Run source-backed web and academic investigations directly inside AI Chat."
-                      action={
-                        <Link href="/chat?mode=research" className="ws-btn ws-btn-primary ws-btn-sm">
-                          Start Deep Research
-                        </Link>
-                      }
-                    />
-                  ) : (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                      {data.recentResearch.map((project) => (
-                        <Link
-                          key={project.id}
-                          href={`/research/${project.id}`}
-                          className="ws-panel-interactive"
-                        >
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
-                            <strong style={{ fontSize: 14, color: "var(--text-primary)" }}>
-                              {project.name}
-                            </strong>
-                            <StatusPill status={project.status} />
-                          </div>
-                          {project.objective || project.overview ? (
-                            <p
-                              style={{
-                                margin: "6px 0 10px",
-                                fontSize: 12.5,
-                                color: "var(--text-secondary)",
-                                display: "-webkit-box",
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: "vertical",
-                                overflow: "hidden",
-                              }}
-                            >
-                              {project.objective || project.overview}
-                            </p>
-                          ) : null}
-                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, fontSize: 11.5, color: "var(--text-muted)" }}>
-                            <span>
-                              {project.sourceCount} sources · {project.noteCount} notes · {project.documentCount} reports
-                            </span>
-                            <span>{formatRelativeDate(project.updatedAt)}</span>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </section>
+              {/* Skill Studios */}
+              <div>
 
                 <section>
                   <div className="ws-section-head">

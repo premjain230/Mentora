@@ -281,7 +281,7 @@ export function AppSidebar() {
               </Link>
 
               <div className="nav-label">
-                <span>Mastery &amp; Action</span>
+                <span>Mastery &amp; Practice</span>
               </div>
 
               <Link
@@ -301,21 +301,6 @@ export function AppSidebar() {
               </Link>
 
               <Link
-                href="/action-digest"
-                data-nav="action-digest"
-                className={`nav-item ${isActivePath(pathname, "/action-digest") ? "active" : ""}`}
-              >
-                <span className="nav-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 3v12" />
-                    <path d="m7 10 5 5 5-5" />
-                    <path d="M4 19h16" />
-                  </svg>
-                </span>
-                <span className="nav-text">Action Digest</span>
-              </Link>
-
-              <Link
                 href="/crucible"
                 data-nav="crucible"
                 className={`nav-item ${isActivePath(pathname, "/crucible") ? "active" : ""}`}
@@ -326,7 +311,7 @@ export function AppSidebar() {
                     <path d="M9.5 12.5 11.5 14.5 15 10" />
                   </svg>
                 </span>
-                <span className="nav-text">The Crucible</span>
+                <span className="nav-text">Live Practice</span>
               </Link>
 
               <div className="nav-label">
