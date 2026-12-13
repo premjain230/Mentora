@@ -105,7 +105,7 @@ export function DashboardView() {
       return;
     }
     if (target === "research") {
-      router.push(encoded ? `/research?new=1&seed=${encoded}` : "/research?new=1");
+      router.push(encoded ? `/chat?mode=research&prompt=${encoded}` : "/chat?mode=research");
       return;
     }
     const planPrompt = q ? `Help me plan: ${q}` : "I want to plan a new project. Help me structure it.";
@@ -120,8 +120,8 @@ export function DashboardView() {
         breadcrumbs={[{ label: "Learning Allied" }, { label: "Dashboard" }]}
         actions={
           <>
-            <Link href="/research?new=1" className="ws-btn ws-btn-sm">
-              + New Research
+            <Link href="/chat?mode=research" className="ws-btn ws-btn-sm">
+              + Deep Research
             </Link>
             <Link
               href="/chat?prompt=I%20want%20to%20plan%20a%20new%20project.%20Help%20me%20structure%20it."
@@ -205,13 +205,13 @@ export function DashboardView() {
           {/* Quick Workspace Switcher */}
           <section aria-label="Workspaces">
             <div className="ws-grid-4">
-              <Link href="/research" className="ws-panel-interactive">
+              <Link href="/chat?mode=research" className="ws-panel-interactive">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Research</strong>
-                  <span className="ws-pill">{data?.recentResearch.length ?? 0} active</span>
+                  <strong style={{ fontSize: 14 }}>Deep Research (Chat)</strong>
+                  <span className="ws-pill">In Chat</span>
                 </div>
                 <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Investigate topics, verify citations, organize notes, and generate reports.
+                  Investigate topics, verify citations, and synthesize web &amp; academic sources in Chat.
                 </p>
               </Link>
 
@@ -313,19 +313,19 @@ export function DashboardView() {
               <div className="ws-grid-2">
                 <section>
                   <div className="ws-section-head">
-                    <h2 className="ws-section-title">Active Research Projects</h2>
-                    <Link href="/research" className="ws-link-muted">
-                      View all →
+                    <h2 className="ws-section-title">Deep Research &amp; Investigations</h2>
+                    <Link href="/chat?mode=research" className="ws-link-muted">
+                      Open in Chat →
                     </Link>
                   </div>
 
                   {data.recentResearch.length === 0 ? (
                     <EmptyState
-                      title="No research projects yet"
-                      description="Create a research workspace to organize sources, notes, and cited AI investigations."
+                      title="Start researching in Chat"
+                      description="Run source-backed web and academic investigations directly inside AI Chat."
                       action={
-                        <Link href="/research?new=1" className="ws-btn ws-btn-primary ws-btn-sm">
-                          New Research Project
+                        <Link href="/chat?mode=research" className="ws-btn ws-btn-primary ws-btn-sm">
+                          Start Deep Research
                         </Link>
                       }
                     />

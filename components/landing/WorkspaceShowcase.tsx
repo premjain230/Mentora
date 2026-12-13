@@ -29,8 +29,8 @@ const TABS: TabDef[] = [
       "Crossref & verified source lookup with strict citation checks",
       "Retrieval-backed synthesis across sources, pinned notes, and files",
     ],
-    ctaLabel: "Open Research",
-    ctaHref: "/research",
+    ctaLabel: "Research in Chat",
+    ctaHref: "/chat?mode=research",
   },
   {
     id: "planning",

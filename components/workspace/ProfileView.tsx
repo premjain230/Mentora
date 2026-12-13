@@ -230,7 +230,7 @@ export function ProfileView() {
 
               {/* Workspace Activity Stats */}
               <section className="ws-grid-4">
-                <Link href="/research" className="ws-panel-interactive">
+                <Link href="/chat?mode=research" className="ws-panel-interactive">
                   <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 4 }}>
                     Research Projects
                   </div>

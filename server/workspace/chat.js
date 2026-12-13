@@ -46,7 +46,7 @@ const { recordAiInteraction } = require("../ai-learning/telemetry");
 const { getActiveRuntimeConfig } = require("../ai-learning/learning-engine");
 const { callFineTunedModelOverride } = require("../ai-learning/training-pipeline");
 
-const VALID_MODES = new Set(["general", "brainstorm", "writing", "analysis"]);
+const VALID_MODES = new Set(["general", "brainstorm", "writing", "analysis", "research"]);
 
 function serializeChat(docSnap) {
   const d = docSnap.data ? docSnap.data() : docSnap;
@@ -353,7 +353,14 @@ async function handleChatPost(req, res, decoded, body) {
     }
 
     const mode = VALID_MODES.has(body.mode) ? body.mode : "general";
-    const useWebSearch = body.useWebSearch === true ? true : body.useWebSearch === false ? false : "auto";
+    const useWebSearch =
+      mode === "research" && body.useWebSearch !== false
+        ? true
+        : body.useWebSearch === true
+        ? true
+        : body.useWebSearch === false
+        ? false
+        : "auto";
     const attachedIds = cleanStringArray(body.attachedResourceIds, { maxItems: 6, maxLen: 120 });
     const requestId = generateRequestId();
     const isStreamAction = action !== "send";

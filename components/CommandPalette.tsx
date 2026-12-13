@@ -106,11 +106,11 @@ export function CommandPalette() {
     },
     {
       id: "ws-research",
-      title: "Research Workspace",
-      desc: "Project-based research, web & academic sources, notes, and reports",
+      title: "Deep Research (in Chat)",
+      desc: "Source-backed web & academic research inside AI Chat",
       category: "Workspace",
       badge: "Research",
-      action: () => router.push("/research"),
+      action: () => router.push("/chat?mode=research"),
     },
     {
       id: "ws-planning",

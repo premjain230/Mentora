@@ -243,6 +243,11 @@ export function GeneralChatView() {
   useEffect(() => {
     const idParam = searchParams?.get("id");
     const promptParam = searchParams?.get("prompt");
+    const modeParam = searchParams?.get("mode");
+    if (modeParam === "research") {
+      setMode("research");
+      setUseWebSearch(true);
+    }
     if (idParam) {
       if (justCreatedChatIdRef.current === idParam) {
         justCreatedChatIdRef.current = null;
@@ -691,6 +696,26 @@ export function GeneralChatView() {
                 <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
               </svg>
               {attachedDocs.length > 0 ? <span>{attachedDocs.length}</span> : null}
+            </button>
+            <button
+              type="button"
+              className={`ws-chat-tool-btn ${mode === "research" ? "active" : ""}`}
+              aria-pressed={mode === "research"}
+              title="Toggle Deep Research mode (source-backed web & academic synthesis)"
+              onClick={() => {
+                setMode((prev) => {
+                  const next = prev === "research" ? "general" : "research";
+                  if (next === "research") setUseWebSearch(true);
+                  return next;
+                });
+              }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+                <path d="M11 8v6M8 11h6" />
+              </svg>
+              <span>Deep Research</span>
             </button>
             <button
               type="button"

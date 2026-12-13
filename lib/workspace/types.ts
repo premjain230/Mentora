@@ -378,7 +378,7 @@ export interface PlanHistoryEntry {
 
 /* ── General AI Chat Models ──────────────────────────────────────────────── */
 
-export type WorkspaceChatMode = "general" | "brainstorm" | "writing" | "analysis";
+export type WorkspaceChatMode = "general" | "brainstorm" | "writing" | "analysis" | "research";
 
 export interface WorkspaceChat {
   id: string;
