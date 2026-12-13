@@ -493,7 +493,7 @@ export function CrucibleView() {
             </aside>
 
             {/* CENTER COLUMN: Active Simulation Stage */}
-            <main className="la-lp-col">
+            <main className="la-lp-col la-lp-main-col">
               {showSetup || !active ? (
                 <form onSubmit={handleStart} className="ws-panel" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
                   <span className="la-lp-label">

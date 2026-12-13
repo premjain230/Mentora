@@ -419,71 +419,78 @@ export function PlanningListView() {
                 />
               </div>
 
-              <div className="ws-field-group">
-                <label className="ws-label" htmlFor="plan-overview">
-                  5. Short Overview
-                </label>
-                <input
-                  id="plan-overview"
-                  className="ws-input"
-                  value={overview}
-                  onChange={(e) => setOverview(e.target.value)}
-                  placeholder="A concise one-line summary of the plan"
-                />
-              </div>
+              <details style={{ border: "1px solid var(--border)", borderRadius: 10, padding: "10px 12px" }}>
+                <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 600, color: "var(--text-secondary)" }}>
+                  Advanced options (Overview, Dates, Context &amp; AI Instructions)
+                </summary>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>
+                  <div className="ws-field-group">
+                    <label className="ws-label" htmlFor="plan-overview">
+                      Short Overview
+                    </label>
+                    <input
+                      id="plan-overview"
+                      className="ws-input"
+                      value={overview}
+                      onChange={(e) => setOverview(e.target.value)}
+                      placeholder="A concise one-line summary of the plan"
+                    />
+                  </div>
 
-              <div className="ws-grid-2">
-                <div className="ws-field-group">
-                  <label className="ws-label" htmlFor="plan-timeframe">
-                    Timeframe (optional)
-                  </label>
-                  <input
-                    id="plan-timeframe"
-                    className="ws-input"
-                    value={timeframe}
-                    onChange={(e) => setTimeframe(e.target.value)}
-                    placeholder="e.g. 6 months, 12 weeks, Q3 2027"
-                  />
+                  <div className="ws-grid-2">
+                    <div className="ws-field-group">
+                      <label className="ws-label" htmlFor="plan-timeframe">
+                        Timeframe (optional)
+                      </label>
+                      <input
+                        id="plan-timeframe"
+                        className="ws-input"
+                        value={timeframe}
+                        onChange={(e) => setTimeframe(e.target.value)}
+                        placeholder="e.g. 6 months, 12 weeks, Q3 2027"
+                      />
+                    </div>
+                    <div className="ws-field-group">
+                      <label className="ws-label" htmlFor="plan-target">
+                        Target Date (optional)
+                      </label>
+                      <input
+                        id="plan-target"
+                        type="date"
+                        className="ws-input"
+                        value={targetDate}
+                        onChange={(e) => setTargetDate(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="ws-field-group">
+                    <label className="ws-label" htmlFor="plan-desc">
+                      Detailed Description
+                    </label>
+                    <textarea
+                      id="plan-desc"
+                      className="ws-textarea"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Constraints, resources, milestones, or background context…"
+                    />
+                  </div>
+
+                  <div className="ws-field-group">
+                    <label className="ws-label" htmlFor="plan-inst">
+                      Project Instructions (for Planning AI)
+                    </label>
+                    <textarea
+                      id="plan-inst"
+                      className="ws-textarea"
+                      value={projectInstructions}
+                      onChange={(e) => setProjectInstructions(e.target.value)}
+                      placeholder="e.g. Keep weekly commitments under 10 hours, prioritize early user validation, highlight dependencies."
+                    />
+                  </div>
                 </div>
-                <div className="ws-field-group">
-                  <label className="ws-label" htmlFor="plan-target">
-                    Target Date (optional)
-                  </label>
-                  <input
-                    id="plan-target"
-                    type="date"
-                    className="ws-input"
-                    value={targetDate}
-                    onChange={(e) => setTargetDate(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="ws-field-group">
-                <label className="ws-label" htmlFor="plan-desc">
-                  6. Detailed Description
-                </label>
-                <textarea
-                  id="plan-desc"
-                  className="ws-textarea"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Constraints, resources, milestones, or background context…"
-                />
-              </div>
-
-              <div className="ws-field-group">
-                <label className="ws-label" htmlFor="plan-inst">
-                  7. Project Instructions (for Planning AI)
-                </label>
-                <textarea
-                  id="plan-inst"
-                  className="ws-textarea"
-                  value={projectInstructions}
-                  onChange={(e) => setProjectInstructions(e.target.value)}
-                  placeholder="e.g. Keep weekly commitments under 10 hours, prioritize early user validation, highlight dependencies."
-                />
-              </div>
+              </details>
 
               <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, cursor: "pointer" }}>
                 <input

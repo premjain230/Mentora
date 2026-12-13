@@ -669,7 +669,16 @@
     max-width: 100%;
   }
   .ws-scroll {
-    padding: 16px 14px 28px;
+    padding: 16px 14px calc(88px + env(safe-area-inset-bottom));
+  }
+  .ws-input,
+  .ws-textarea,
+  select.ws-input {
+    font-size: 16px;
+  }
+  .ws-btn,
+  .la-tab-btn {
+    min-height: 40px;
   }
   .ws-grid-2,
   .ws-grid-3,
@@ -2314,17 +2323,6 @@
   .ws-task-check {
     min-height: 36px;
   }
-
-  .ws-topbar {
-    padding: 0 12px;
-    gap: 8px;
-  }
-
-  .ws-topbar-actions {
-    gap: 6px;
-    overflow-x: auto;
-    max-width: 60%;
-  }
 }
 
 /* ── Unified Mastery & Action Suite (Mental Model Builder, Action Digest, The Crucible) ── */
@@ -2577,5 +2575,9 @@
 @media (max-width: 820px) {
   .la-lp-grid {
     grid-template-columns: 1fr;
+  }
+
+  .la-lp-main-col {
+    order: -1;
   }
 }

@@ -37,7 +37,14 @@ interface ProfileSettingsPayload {
   };
   preferences: {
     theme: "light" | "dark";
-    defaultWorkspace: "dashboard" | "research" | "planning" | "chat" | "library" | "study";
+    defaultWorkspace:
+      | "dashboard"
+      | "crucible"
+      | "mental-model"
+      | "planning"
+      | "chat"
+      | "library"
+      | "study";
     aiResponseStyle: "balanced" | "concise" | "detailed";
     citationFormat: "inline" | "apa" | "mla";
   };
@@ -360,7 +367,7 @@ export function SettingsView() {
                   <span className="ws-pill">{theme === "light" ? "Light mode" : "Dark mode"}</span>
                 </div>
                 <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--text-secondary)" }}>
-                  Choose the color theme applied across Dashboard, Research, Planning, Chat, and Library.
+                  Choose the color theme applied across Dashboard, Live Practice, Mental Model Builder, Chat, and Library.
                 </p>
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                   <button
@@ -403,10 +410,11 @@ export function SettingsView() {
                       }
                     >
                       <option value="dashboard">Dashboard</option>
-                      <option value="research">Research</option>
+                      <option value="crucible">Live Practice</option>
+                      <option value="mental-model">Mental Model Builder</option>
+                      <option value="chat">AI Chat &amp; Deep Research</option>
                       <option value="planning">Planning</option>
-                      <option value="chat">General Chat</option>
-                      <option value="library">Library</option>
+                      <option value="library">Knowledge Library</option>
                       <option value="study">Learning Allied Study</option>
                     </select>
                   </div>

@@ -212,7 +212,7 @@ export function SkillsDiscoveryClient({
           { label: "Skills" },
         ]}
         actions={
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <button
               type="button"
               className="ws-btn ws-btn-sm"

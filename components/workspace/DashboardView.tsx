@@ -254,6 +254,36 @@ export function DashboardView() {
           {/* Quick Workspace Switcher */}
           <section aria-label="Workspaces">
             <div className="ws-grid-4">
+              <Link href="/chat" className="ws-panel-interactive">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <strong style={{ fontSize: 14 }}>AI Chat &amp; Research</strong>
+                  <span className="ws-pill">{data?.recentChats.length ?? 0} recent</span>
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
+                  Ask questions, run Deep Research with sources, and build plans in one thread.
+                </p>
+              </Link>
+
+              <Link href="/mental-model" className="ws-panel-interactive">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <strong style={{ fontSize: 14 }}>Mental Model Builder</strong>
+                  <span className="ws-pill">Understand</span>
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
+                  Turn code, docs, or plans into diagrams, Socratic checks, and What-Ifs.
+                </p>
+              </Link>
+
+              <Link href="/skills" className="ws-panel-interactive">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <strong style={{ fontSize: 14 }}>Skills &amp; Code Studio</strong>
+                  <span className="ws-pill">{data?.skillsSummary?.completedLessonsCount ?? 0} done</span>
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
+                  Practice HTML, CSS, JavaScript, Python &amp; SQL with live execution.
+                </p>
+              </Link>
+
               <Link href="/library" className="ws-panel-interactive">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                   <strong style={{ fontSize: 14 }}>Knowledge Library</strong>
@@ -263,82 +293,6 @@ export function DashboardView() {
                   Organize files, notes, and saved resources, and synthesize Action Digests.
                 </p>
               </Link>
-
-              <Link href="/skills" className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Skill Studios</strong>
-                  <span className="ws-pill">{data?.recentStudios?.length ?? 0} active</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Learn coding, prompt engineering, and practical skills in interactive studios.
-                </p>
-              </Link>
-
-              <Link href="/chat" className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>AI Chat &amp; Planning</strong>
-                  <span className="ws-pill">{data?.recentChats.length ?? 0} recent</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Adaptive answers, embedded planning workspaces, and on-demand skill studios.
-                </p>
-              </Link>
-
-              <a href={studyHref} className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Study</strong>
-                  <span className="ws-pill ws-pill-accent">Subdomain ↗</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  {data?.studySummary?.hasStudyProfile
-                    ? `${data.studySummary.trackName || "Curriculum"} · Learning Hub, Arena & Tutor.`
-                    : "Dedicated education product at study.learningallied.world."}
-                </p>
-              </a>
-            </div>
-          </section>
-
-          <section aria-label="Mastery and Practice">
-            <div className="la-split-2">
-              <Link href="/mental-model" className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Mental Model Builder</strong>
-                  <span className="ws-pill">Understand</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Deconstruct code, research, or plans into interactive diagrams, Socratic checks, and What-Ifs.
-                </p>
-              </Link>
-
-              <Link href="/crucible" className="ws-panel-interactive">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 14 }}>Live Practice</strong>
-                  <span className="ws-pill ws-pill-accent">Simulate</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                  Practise interviews, pitches, negotiations, and viva exams against realistic AI or human feedback.
-                </p>
-              </Link>
-            </div>
-          </section>
-
-          <section aria-label="Skills Learning">
-            <div className="ws-panel" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 18px" }}>
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                  <strong style={{ fontSize: 14 }}>Skills &amp; Code Studio</strong>
-                  <span className="ws-pill ws-pill-accent">
-                    {data?.skillsSummary?.completedLessonsCount ?? 0} lessons completed
-                  </span>
-                </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)" }}>
-                  Practice HTML, CSS, JavaScript, and Python interactively with live browser execution and your AI Coding Mentor.
-                </p>
-              </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <Link href="/skills" className="ws-btn">Browse 11 Skill Tracks</Link>
-                <Link href="/skills/studio" className="ws-btn ws-btn-accent">Open Code Studio →</Link>
-              </div>
             </div>
           </section>
 

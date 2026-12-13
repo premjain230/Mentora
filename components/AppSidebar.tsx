@@ -662,14 +662,14 @@ export function AppSidebar() {
                 <span>Skills</span>
               </Link>
               <Link
-                href="/research"
-                className={`mbn-item ${isActivePath(pathname, "/research") ? "active" : ""}`}
+                href="/crucible"
+                className={`mbn-item ${isActivePath(pathname, "/crucible") ? "active" : ""}`}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
+                  <path d="M12 2 4 6v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V6l-8-4z" />
+                  <path d="M9.5 12.5 11.5 14.5 15 10" />
                 </svg>
-                <span>Research</span>
+                <span>Practice</span>
               </Link>
             </>
           ) : (

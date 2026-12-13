@@ -15,27 +15,27 @@ export const metadata = constructMetadata({
 
 const AUDIENCES = [
   {
-    tag: "01 · Researchers & Analysts",
-    title: "Deep Research With Grounded Sources",
-    desc: "Define custom project instructions, search academic papers and open references, organize notes, and draft cited reports without losing track of where claims came from.",
-    href: "/research",
+    tag: "01 · Job Seekers, Founders & Presenters",
+    title: "Live Practice Before High-Stakes Moments",
+    desc: "Rehearse interviews, investor pitches, negotiations, and client calls against realistic AI counterparties—or connect directly with a human mentor.",
+    href: "/crucible",
   },
   {
-    tag: "02 · Founders & Business Owners",
-    title: "Strategy, Roadmaps & Execution Plans",
-    desc: "Turn strategy discussions into structured phases, milestones, and tasks — and review AI-suggested revisions before any schedule changes take effect.",
-    href: "/planning",
+    tag: "02 · Developers, Analysts & Learners",
+    title: "Mental Model Builder",
+    desc: "Turn complex code, research papers, or business plans into interactive diagrams, Socratic understanding checks, and What-If explorations.",
+    href: "/mental-model",
   },
   {
-    tag: "03 · Professionals & Creators",
-    title: "Think, Draft & Connect Your Knowledge",
-    desc: "Use General Chat to work through complex decisions or documents, store reference files once in your Library, and promote threads into full projects.",
-    href: "/chat",
+    tag: "03 · Researchers & Strategists",
+    title: "AI Chat, Deep Research & Planning",
+    desc: "Run source-backed Deep Research inside Chat, store files once in Knowledge Library, and turn strategy threads into structured plans.",
+    href: "/chat?mode=research",
   },
   {
     tag: "04 · Builders & Skill Learners",
     title: "Practice Real Skills & Build Projects",
-    desc: "Write and execute HTML, CSS, JavaScript, and Python directly in your browser across 11 skill tracks with an AI Socratic coding mentor.",
+    desc: "Write and execute HTML, CSS, JavaScript, Python, and SQL directly in your browser across 11 skill tracks with an AI coding mentor.",
     href: "/skills",
   },
 ];

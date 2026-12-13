@@ -95,7 +95,7 @@ export function MentalModelDiagram({
           </span>
         </div>
         <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-          Click any node to inspect its role &amp; connections
+          Tap any node to inspect · Swipe diagram ↔ on small screens
         </span>
       </div>
 
