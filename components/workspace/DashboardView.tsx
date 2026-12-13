@@ -224,6 +224,9 @@ export function DashboardView() {
                 <Link href="/crucible" className="ws-btn ws-btn-primary">
                   Open Live Practice →
                 </Link>
+                <Link href="/crucible?human=1" className="ws-btn">
+                  Talk to a Human
+                </Link>
               </div>
             </div>
 

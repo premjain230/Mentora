@@ -173,8 +173,13 @@ export function CrucibleView() {
   useEffect(() => {
     const id = searchParams?.get("id");
     const catParam = searchParams?.get("category");
+    const humanParam = searchParams?.get("human");
     const fromMentalModel = searchParams?.get("fromMentalModel");
     const fromDigest = searchParams?.get("fromDigest");
+
+    if (humanParam === "1") {
+      setHumanModalOpen(true);
+    }
 
     if (id) {
       void openSession(id);
@@ -333,6 +338,12 @@ export function CrucibleView() {
             <button
               type="button"
               className="ws-btn ws-btn-sm"
+              style={{
+                borderColor: "rgba(6, 182, 212, 0.55)",
+                background: "rgba(6, 182, 212, 0.1)",
+                color: "var(--text-primary)",
+                fontWeight: 600,
+              }}
               onClick={() => setHumanModalOpen(true)}
             >
               Talk to a Human
@@ -896,6 +907,53 @@ export function CrucibleView() {
                     {completing ? "Generating Report..." : "End Session & Generate Report →"}
                   </button>
                 ) : null}
+              </div>
+
+              <div
+                className="ws-panel"
+                style={{
+                  padding: 14,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                  borderColor: "rgba(6, 182, 212, 0.45)",
+                  background: "rgba(6, 182, 212, 0.06)",
+                }}
+              >
+                <span className="la-lp-label" style={{ color: "#06b6d4" }}>Talk to a Human Instead</span>
+                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
+                  Prefer real human feedback on your pitch, interview, or strategy? Connect directly:
+                </p>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5 }}>
+                  <a
+                    href="https://www.instagram.com/learningallied/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ws-btn ws-btn-sm"
+                    style={{ justifyContent: "space-between" }}
+                  >
+                    <span>Instagram</span>
+                    <span style={{ color: "#06b6d4" }}>@learningallied ↗</span>
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/prem-jain-603173426"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ws-btn ws-btn-sm"
+                    style={{ justifyContent: "space-between" }}
+                  >
+                    <span>LinkedIn</span>
+                    <span style={{ color: "#06b6d4" }}>Prem Jain ↗</span>
+                  </a>
+                  <a
+                    href="mailto:founder@learningallied.world"
+                    className="ws-btn ws-btn-sm"
+                    style={{ justifyContent: "space-between" }}
+                  >
+                    <span>Email</span>
+                    <span style={{ color: "#06b6d4" }}>founder@learningallied.world</span>
+                  </a>
+                </div>
               </div>
             </aside>
           </div>
