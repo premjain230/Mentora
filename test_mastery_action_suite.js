@@ -227,6 +227,11 @@ async function runTests() {
             return wrap({
                 reply: "That assumes 5% conversion—what if it is 1.5%?",
                 challengeTag: "Conversion Risk",
+                userTurnRating: {
+                  score: 84,
+                  verdict: "strong",
+                  note: "Clear ICP and payback target.",
+                },
               });
           }
           if (lastAiPrompt.includes("Evaluate the user's performance")) {
@@ -441,6 +446,8 @@ async function runTests() {
       );
       assert.strictEqual(turnRes.statusCode, 200);
       assert.strictEqual(turnRes.body.session.turns.length, 3);
+      assert.strictEqual(turnRes.body.session.turns[1].turnRating.score, 84);
+      assert.strictEqual(turnRes.body.session.turns[1].turnRating.verdict, "strong");
 
       const compRes = makeRes();
       await router(

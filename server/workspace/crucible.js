@@ -343,6 +343,11 @@ Return ONLY valid JSON:
 {
   "reply": "Your in-character spoken response",
   "challengeTag": "Short 2-3 word tag for this probe (e.g. 'Unit Economics', 'Edge Case', 'Price Pushback')",
+  "userTurnRating": {
+    "score": 0-100,
+    "verdict": "strong | solid | weak",
+    "note": "1 crisp, honest sentence rating how good the user's latest response was (specificity, logic, persuasiveness)"
+  },
   "telemetry": {
     "reasoningQuality": 0-100,
     "communicationClarity": 0-100,
@@ -383,6 +388,25 @@ Return ONLY valid JSON:
       const n = Number(v);
       return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fb;
     };
+    const rawRating = parsed?.userTurnRating;
+    const ratingScore = clampT(rawRating?.score, 68);
+    const ratedUserTurn = {
+      ...userTurn,
+      turnRating: {
+        score: ratingScore,
+        verdict: ["strong", "solid", "weak"].includes(rawRating?.verdict)
+          ? rawRating.verdict
+          : ratingScore >= 78
+          ? "strong"
+          : ratingScore >= 55
+          ? "solid"
+          : "weak",
+        note: clipInline(
+          rawRating?.note || "Clear response; adding concrete numbers or examples would make it stronger.",
+          200
+        ),
+      },
+    };
     const liveTelemetry = parsed?.telemetry
       ? {
           reasoningQuality: clampT(parsed.telemetry.reasoningQuality, 70),
@@ -394,7 +418,7 @@ Return ONLY valid JSON:
         }
       : session.liveTelemetry || null;
 
-    const nextTurns = [...existingTurns, userTurn, aiTurn];
+    const nextTurns = [...existingTurns, ratedUserTurn, aiTurn];
     await ref.update({ turns: nextTurns, liveTelemetry, updatedAt: serverTs() });
     const updated = await ref.get();
     return res.status(200).json({ session: serializeCrucibleSession(updated, true) });

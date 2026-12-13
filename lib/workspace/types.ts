@@ -693,6 +693,11 @@ export interface CrucibleTurn {
   role: "ai" | "user";
   content: string;
   challengeTag?: string | null;
+  turnRating?: {
+    score: number;
+    verdict: "strong" | "solid" | "weak";
+    note: string;
+  } | null;
   createdAt: string | null;
 }
 
