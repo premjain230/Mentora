@@ -249,6 +249,40 @@ export function DashboardView() {
             </div>
           </section>
 
+          <section aria-label="Mastery and Action">
+            <div className="la-split-3">
+              <Link href="/mental-model" className="ws-panel-interactive">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <strong style={{ fontSize: 14 }}>Mental Model Builder</strong>
+                  <span className="ws-pill">Understand</span>
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
+                  Deconstruct code, research, or plans into interactive diagrams, Socratic checks, and What-Ifs.
+                </p>
+              </Link>
+
+              <Link href="/action-digest" className="ws-panel-interactive">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <strong style={{ fontSize: 14 }}>Action Digest</strong>
+                  <span className="ws-pill">Synthesize</span>
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
+                  Collect URLs, notes, and Library items into connected insights and concrete next actions.
+                </p>
+              </Link>
+
+              <Link href="/crucible" className="ws-panel-interactive">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <strong style={{ fontSize: 14 }}>The Crucible</strong>
+                  <span className="ws-pill ws-pill-accent">Simulate</span>
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
+                  Practise interviews, pitches, negotiations, and viva exams against adaptive AI counterparties.
+                </p>
+              </Link>
+            </div>
+          </section>
+
           <section aria-label="Skills Learning">
             <div className="ws-panel" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 18px" }}>
               <div>

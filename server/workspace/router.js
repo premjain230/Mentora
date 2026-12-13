@@ -12,6 +12,9 @@ const { handleChatGet, handleChatPost } = require("./chat");
 const { handleLibraryGet, handleLibraryPost } = require("./library");
 const { handleProfileGet, handleProfilePost } = require("./profile");
 const { handleStudioGet, handleStudioPost } = require("./studio");
+const { handleMentalModelGet, handleMentalModelPost } = require("./mental-model");
+const { handleCrucibleGet, handleCruciblePost } = require("./crucible");
+const { handleActionDigestGet, handleActionDigestPost } = require("./action-digest");
 
 const VALID_DOMAINS = new Set([
   "dashboard",
@@ -21,6 +24,9 @@ const VALID_DOMAINS = new Set([
   "library",
   "profile",
   "studio",
+  "mental-model",
+  "crucible",
+  "action-digest",
 ]);
 
 module.exports = async function workspaceHandler(req, res) {
@@ -31,7 +37,10 @@ module.exports = async function workspaceHandler(req, res) {
     return res.status(404).json({ error: "Unknown workspace domain." });
   }
 
-  const limitPerMin = domain === "chat" || domain === "research" ? 40 : 60;
+  const limitPerMin =
+    domain === "chat" || domain === "research" || domain === "crucible" || domain === "mental-model" || domain === "action-digest"
+      ? 40
+      : 60;
   if (!rateLimit(req, res, { name: `workspace-${domain}`, limit: limitPerMin })) return;
 
   const decoded = await authenticateRequest(req, res);
@@ -46,6 +55,9 @@ module.exports = async function workspaceHandler(req, res) {
       if (domain === "library") return await handleLibraryGet(req, res, decoded);
       if (domain === "profile") return await handleProfileGet(req, res, decoded);
       if (domain === "studio") return await handleStudioGet(req, res, decoded);
+      if (domain === "mental-model") return await handleMentalModelGet(req, res, decoded);
+      if (domain === "crucible") return await handleCrucibleGet(req, res, decoded);
+      if (domain === "action-digest") return await handleActionDigestGet(req, res, decoded);
     }
 
     if (req.method === "POST") {
@@ -56,6 +68,9 @@ module.exports = async function workspaceHandler(req, res) {
       if (domain === "library") return await handleLibraryPost(req, res, decoded, body);
       if (domain === "profile") return await handleProfilePost(req, res, decoded, body);
       if (domain === "studio") return await handleStudioPost(req, res, decoded, body);
+      if (domain === "mental-model") return await handleMentalModelPost(req, res, decoded, body);
+      if (domain === "crucible") return await handleCruciblePost(req, res, decoded, body);
+      if (domain === "action-digest") return await handleActionDigestPost(req, res, decoded, body);
       return res.status(405).json({ error: "Method not allowed for this domain." });
     }
 

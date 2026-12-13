@@ -122,7 +122,7 @@ service cloud.firestore {
         && (!('primaryGoal' in request.resource.data) || (request.resource.data.primaryGoal is string && request.resource.data.primaryGoal.size() <= 200))
         && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 1000))
         && (!('themePreference' in request.resource.data) || request.resource.data.themePreference in ['light', 'dark'])
-        && (!('defaultWorkspace' in request.resource.data) || request.resource.data.defaultWorkspace in ['dashboard', 'research', 'planning', 'chat', 'library', 'study']);
+        && (!('defaultWorkspace' in request.resource.data) || request.resource.data.defaultWorkspace in ['dashboard', 'research', 'planning', 'chat', 'library', 'study', 'mental-model', 'crucible', 'action-digest']);
 
       allow delete: if isOwner(userId);
 
@@ -353,7 +353,7 @@ service cloud.firestore {
         allow read: if isOwner(userId);
         allow create, update: if isOwner(userId)
           && (!('theme' in request.resource.data) || request.resource.data.theme in ['light', 'dark'])
-          && (!('defaultWorkspace' in request.resource.data) || request.resource.data.defaultWorkspace in ['dashboard', 'research', 'planning', 'chat', 'library', 'study']);
+          && (!('defaultWorkspace' in request.resource.data) || request.resource.data.defaultWorkspace in ['dashboard', 'research', 'planning', 'chat', 'library', 'study', 'mental-model', 'crucible', 'action-digest']);
         allow delete: if isOwner(userId);
       }
 
@@ -563,6 +563,34 @@ service cloud.firestore {
         allow read: if isOwner(userId);
         // Learning profile state is server-authoritative and written exclusively
         // via Admin SDK.
+        allow create, update, delete: if false;
+      }
+
+      match /mentalModels/{modelId} {
+        allow read: if isOwner(userId);
+        // Mental models are server-authoritative and written exclusively
+        // via Admin SDK in Next.js API routes.
+        allow create, update, delete: if false;
+      }
+
+      match /crucibleSessions/{sessionId} {
+        allow read: if isOwner(userId);
+        // Crucible sessions are server-authoritative and written exclusively
+        // via Admin SDK in Next.js API routes.
+        allow create, update, delete: if false;
+      }
+
+      match /actionDigests/{digestId} {
+        allow read: if isOwner(userId);
+        // Action digests are server-authoritative and written exclusively
+        // via Admin SDK in Next.js API routes.
+        allow create, update, delete: if false;
+      }
+
+      match /digestCollections/{collectionId} {
+        allow read: if isOwner(userId);
+        // Digest collections are server-authoritative and written exclusively
+        // via Admin SDK in Next.js API routes.
         allow create, update, delete: if false;
       }
     }

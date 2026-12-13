@@ -561,7 +561,227 @@ export interface WorkspaceActivityItem {
 
 export interface WorkspacePreferences {
   theme: "light" | "dark";
-  defaultWorkspace: "dashboard" | "research" | "planning" | "chat" | "library" | "study";
+  defaultWorkspace:
+    | "dashboard"
+    | "research"
+    | "planning"
+    | "chat"
+    | "library"
+    | "study"
+    | "mental-model"
+    | "crucible"
+    | "action-digest";
   aiResponseStyle: "balanced" | "concise" | "detailed";
   citationFormat: "inline" | "apa" | "mla";
+}
+
+/* ── Mental Model Builder ────────────────────────────────────────────────── */
+
+export type MentalModelDomain = "software" | "business" | "research" | "education" | "general";
+
+export type MentalModelDiagramType =
+  | "architecture"
+  | "concept_map"
+  | "process_flow"
+  | "dependency"
+  | "business_model";
+
+export interface MentalModelDiagramNode {
+  id: string;
+  label: string;
+  category: "core" | "input" | "process" | "output" | "risk" | "external";
+  description: string;
+  layer?: number;
+}
+
+export interface MentalModelDiagramEdge {
+  from: string;
+  to: string;
+  label: string;
+}
+
+export interface MentalModelConcept {
+  id: string;
+  name: string;
+  role: string;
+  explanation: string;
+  potentialMisunderstanding: string;
+}
+
+export interface MentalModelSocraticQuestion {
+  id: string;
+  question: string;
+  targetConcept: string;
+  hint: string;
+  attempts: number;
+  solved: boolean;
+  lastUserAnswer?: string | null;
+  lastFeedback?: {
+    understood: boolean;
+    misunderstanding: string | null;
+    explanation: string;
+    example: string;
+    nextPrompt: string;
+  } | null;
+}
+
+export interface MentalModelWhatIfExploration {
+  id: string;
+  scenario: string;
+  directImpact: string;
+  rippleEffects: string[];
+  mitigations: string[];
+  affectedNodeIds: string[];
+  createdAt: string | null;
+}
+
+export interface MentalModelFollowupMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string | null;
+}
+
+export interface MentalModelSession {
+  id: string;
+  uid: string;
+  schemaVersion: number;
+  title: string;
+  domain: MentalModelDomain;
+  sourceKind: "text" | "code" | "document" | "research" | "business_plan" | "digest" | "crucible" | "library";
+  sourceRefId?: string | null;
+  sourceExcerpt: string;
+  summary: string;
+  underlyingLogic: string;
+  coreConcepts: MentalModelConcept[];
+  dependencies: string[];
+  misconceptions: string[];
+  areasNeedingExplanation: string[];
+  diagram: {
+    type: MentalModelDiagramType;
+    title: string;
+    nodes: MentalModelDiagramNode[];
+    edges: MentalModelDiagramEdge[];
+  };
+  socraticQuestions: MentalModelSocraticQuestion[];
+  whatIfPrompts: string[];
+  whatIfExplorations: MentalModelWhatIfExploration[];
+  followups: MentalModelFollowupMessage[];
+  savedLibraryId?: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+/* ── The Crucible ────────────────────────────────────────────────────────── */
+
+export type CrucibleCategory =
+  | "job_interview"
+  | "technical_interview"
+  | "business_pitch"
+  | "investor_pitch"
+  | "public_speaking"
+  | "negotiation"
+  | "sales"
+  | "academic_viva"
+  | "client_meeting"
+  | "communication";
+
+export type CrucibleDifficulty = "supportive" | "realistic" | "adversarial";
+
+export interface CrucibleTurn {
+  id: string;
+  role: "ai" | "user";
+  content: string;
+  challengeTag?: string | null;
+  createdAt: string | null;
+}
+
+export interface CrucibleFeedback {
+  overallScore: number;
+  overallAssessment: string;
+  communicationClarity: { score: number; notes: string };
+  reasoningQuality: { score: number; notes: string };
+  subjectKnowledge: { score: number; notes: string };
+  confidenceIndicators: { level: "low" | "moderate" | "strong"; notes: string };
+  strongResponses: Array<{ quote: string; whyItWorked: string }>;
+  areasForImprovement: Array<{ issue: string; howToFix: string }>;
+  suggestedExercises: string[];
+  recommendedNextSimulation: { category: CrucibleCategory; objective: string; reason: string };
+  weakConcepts: string[];
+}
+
+export interface CrucibleSession {
+  id: string;
+  uid: string;
+  schemaVersion: number;
+  category: CrucibleCategory;
+  categoryLabel: string;
+  objective: string;
+  difficulty: CrucibleDifficulty;
+  personaName: string;
+  personaRole: string;
+  personaBrief: string;
+  contextRefType?: "mental_model" | "action_digest" | "library" | "manual" | null;
+  contextRefId?: string | null;
+  contextExcerpt: string;
+  status: "active" | "completed";
+  turns: CrucibleTurn[];
+  feedback: CrucibleFeedback | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+/* ── Action Digest ───────────────────────────────────────────────────────── */
+
+export interface DigestCollection {
+  id: string;
+  uid: string;
+  name: string;
+  description: string;
+  resourceCount: number;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface DigestResourceExtraction {
+  resourceId: string;
+  title: string;
+  sourceUrl?: string | null;
+  sourceType: "url" | "text" | "document" | "note" | "research";
+  collection: string;
+  mainIdeas: string[];
+  importantFindings: string[];
+  keyFacts: string[];
+  usefulExamples: string[];
+  importantQuestions: string[];
+  connectionsToExisting: Array<{
+    relatedResourceId: string;
+    relatedTitle: string;
+    connection: string;
+  }>;
+  analyzedAt: string | null;
+}
+
+export interface ActionDigestRecord {
+  id: string;
+  uid: string;
+  schemaVersion: number;
+  title: string;
+  userGoal: string;
+  collection: string;
+  resourceIds: string[];
+  sourceReferences: Array<{ resourceId: string; title: string; url?: string | null }>;
+  whatMatters: string;
+  whyItMatters: string;
+  whatToUnderstand: string[];
+  crossResourceConnections: {
+    commonThemes: string[];
+    disagreements: string[];
+    unansweredQuestions: string[];
+  };
+  potentialActions: Array<{ action: string; priority: "high" | "medium" | "low"; rationale: string }>;
+  suggestedFollowUpResearch: string[];
+  savedLibraryId?: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
 }

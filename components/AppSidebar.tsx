@@ -296,6 +296,55 @@ export function AppSidebar() {
               </Link>
 
               <div className="nav-label">
+                <span>Mastery &amp; Action</span>
+              </div>
+
+              <Link
+                href="/mental-model"
+                data-nav="mental-model"
+                className={`nav-item ${isActivePath(pathname, "/mental-model") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="6" height="6" rx="1.5" />
+                    <rect x="15" y="3" width="6" height="6" rx="1.5" />
+                    <rect x="9" y="15" width="6" height="6" rx="1.5" />
+                    <path d="M9 6h6M6 9v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9" />
+                  </svg>
+                </span>
+                <span className="nav-text">Mental Model Builder</span>
+              </Link>
+
+              <Link
+                href="/action-digest"
+                data-nav="action-digest"
+                className={`nav-item ${isActivePath(pathname, "/action-digest") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M4 19h16" />
+                  </svg>
+                </span>
+                <span className="nav-text">Action Digest</span>
+              </Link>
+
+              <Link
+                href="/crucible"
+                data-nav="crucible"
+                className={`nav-item ${isActivePath(pathname, "/crucible") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 2 4 6v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V6l-8-4z" />
+                    <path d="M9.5 12.5 11.5 14.5 15 10" />
+                  </svg>
+                </span>
+                <span className="nav-text">The Crucible</span>
+              </Link>
+
+              <div className="nav-label">
                 <span>Products</span>
               </div>
 
