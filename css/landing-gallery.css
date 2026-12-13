@@ -2740,26 +2740,56 @@
 }
 
 @media (max-width: 780px) {
+  .la-horizon-window,
+  .la-win-body,
+  .la-win-main,
+  .la-win-cards,
+  .la-win-card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .la-win-bar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .la-win-url {
+    display: none;
+  }
+
+  .la-win-main {
+    padding: 16px 14px;
+  }
+
   .la-win-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .la-win-sidebar {
     border-right: 0;
     border-bottom: 1px solid var(--la-line);
     padding: 12px;
+    min-width: 0;
   }
 
   .la-win-nav {
     flex-direction: row;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .la-win-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .la-win-nav-item {
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .la-win-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -287,7 +287,7 @@ export function DashboardView() {
           </div>
         </div>
 
-        <nav className="la-pill-nav" aria-label="Dashboard sections">
+        <nav className="la-pill-nav la-desktop-only" aria-label="Dashboard sections">
           {(
             [
               { id: "overview", label: "Overview" },
@@ -308,12 +308,12 @@ export function DashboardView() {
         </nav>
 
         <div className="la-bento-actions">
-          <Link href="/crucible" className="ws-btn ws-btn-primary ws-btn-sm">
+          <Link href="/crucible" className="ws-btn ws-btn-primary ws-btn-sm la-desktop-only">
             Live Practice
           </Link>
           <a
             href={studyHref}
-            className="ws-btn ws-btn-sm"
+            className="ws-btn ws-btn-sm la-desktop-only"
             title="Open Learning Allied Study Platform"
           >
             <span>Study</span>
@@ -332,6 +332,43 @@ export function DashboardView() {
 
       <div className="ws-scroll">
         <div className="ws-container la-bento-wrap">
+          {/* Mobile-Only Dashboard Quick Actions + Section Pills */}
+          <div className="la-mobile-dash-controls">
+            <div className="la-mobile-dash-actions">
+              <Link href="/crucible" className="ws-btn ws-btn-primary ws-btn-sm" style={{ flex: 1 }}>
+                Live Practice
+              </Link>
+              <a
+                href={studyHref}
+                className="ws-btn ws-btn-sm"
+                style={{ flex: 1 }}
+                title="Open Learning Allied Study Platform"
+              >
+                <span>Study Platform</span>
+                <IconArrowUpRight size={12} />
+              </a>
+            </div>
+            <nav className="la-pill-nav la-mobile-pill-nav" aria-label="Dashboard sections mobile">
+              {(
+                [
+                  { id: "overview", label: "Overview" },
+                  { id: "workspaces", label: "Workspaces" },
+                  { id: "plans", label: "Plans & Skills" },
+                  { id: "activity", label: "Activity" },
+                ] as { id: DashTab; label: string }[]
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`la-pill-tab ${activeTab === tab.id ? "is-active" : ""}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+
           {error ? <ErrorBanner message={error} onRetry={loadDashboard} /> : null}
 
           {loading ? (

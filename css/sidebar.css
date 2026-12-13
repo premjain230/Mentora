@@ -420,3 +420,30 @@
 @media (prefers-reduced-motion: reduce) {
   .sidebar *, .sidebar *::before { transition: none !important; animation: none !important; }
 }
+
+/* Subtle left-edge swipe indicator on mobile */
+.la-swipe-edge-hint {
+  display: none;
+}
+
+@media (max-width: 880px) {
+  .la-swipe-edge-hint {
+    display: block;
+    position: fixed;
+    left: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 44px;
+    border-radius: 9999px;
+    background: var(--border-strong);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 21;
+    transition: opacity 0.18s ease;
+  }
+
+  .la-swipe-edge-hint.is-hidden {
+    opacity: 0;
+  }
+}

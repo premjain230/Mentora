@@ -79,6 +79,47 @@ export function AppSidebar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
+  // Mobile edge-swipe gesture: swipe right from left edge to open navigation bar, swipe left to close
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let startX = 0;
+    let startY = 0;
+    let trackingEdge = false;
+    let trackingClose = false;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (window.innerWidth > 880 || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      startX = t.clientX;
+      startY = t.clientY;
+      trackingEdge = !mobileOpen && startX <= 36;
+      trackingClose = mobileOpen;
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!trackingEdge && !trackingClose) return;
+      if (!e.changedTouches.length) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - startX;
+      const dy = Math.abs(t.clientY - startY);
+
+      if (trackingEdge && dx > 52 && dx > dy * 1.35) {
+        setMobileOpen(true);
+      } else if (trackingClose && dx < -48 && -dx > dy * 1.3) {
+        setMobileOpen(false);
+      }
+      trackingEdge = false;
+      trackingClose = false;
+    };
+
+    document.addEventListener("touchstart", onTouchStart, { passive: true });
+    document.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      document.removeEventListener("touchstart", onTouchStart);
+      document.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [mobileOpen]);
+
   const inStudyDomain = isStudyHost(host);
   const inStudyContext = inStudyDomain || isStudyRoute(pathname);
 
@@ -129,6 +170,11 @@ export function AppSidebar() {
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
       </button>
+
+      <div
+        className={`la-swipe-edge-hint ${mobileOpen ? "is-hidden" : ""}`}
+        aria-hidden="true"
+      />
 
       <div
         className={`sidebar-overlay ${mobileOpen ? "open" : ""}`}
