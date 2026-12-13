@@ -110,6 +110,7 @@ function serializeCrucibleSession(docSnap, includeTurns = true) {
     contextExcerpt: includeTurns ? d.contextExcerpt || "" : "",
     status: d.status || "active",
     turns: includeTurns && Array.isArray(d.turns) ? d.turns : [],
+    liveTelemetry: d.liveTelemetry || null,
     feedback: d.feedback || null,
     createdAt: toIso(d.createdAt),
     updatedAt: toIso(d.updatedAt),
@@ -341,7 +342,15 @@ Instructions:
 Return ONLY valid JSON:
 {
   "reply": "Your in-character spoken response",
-  "challengeTag": "Short 2-3 word tag for this probe (e.g. 'Unit Economics', 'Edge Case', 'Price Pushback')"
+  "challengeTag": "Short 2-3 word tag for this probe (e.g. 'Unit Economics', 'Edge Case', 'Price Pushback')",
+  "telemetry": {
+    "reasoningQuality": 0-100,
+    "communicationClarity": 0-100,
+    "composureUnderPushback": 0-100,
+    "objectiveCompletion": 0-100,
+    "activeFocus": "Short 3-6 word focus (e.g. 'Defending CAC trajectory')",
+    "guidance": "1 crisp sentence of real-time guidance on what the counterparty is testing next"
+  }
 }`;
 
     const aiRes = await aiComplete({
@@ -353,7 +362,7 @@ Return ONLY valid JSON:
         },
         { role: "user", content: turnPrompt },
       ],
-      maxTokens: 900,
+      maxTokens: 1050,
       temperature: 0.6,
       json: true,
       timeoutMs: 20000,
@@ -370,8 +379,23 @@ Return ONLY valid JSON:
       createdAt: new Date().toISOString(),
     };
 
+    const clampT = (v, fb = 65) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fb;
+    };
+    const liveTelemetry = parsed?.telemetry
+      ? {
+          reasoningQuality: clampT(parsed.telemetry.reasoningQuality, 70),
+          communicationClarity: clampT(parsed.telemetry.communicationClarity, 70),
+          composureUnderPushback: clampT(parsed.telemetry.composureUnderPushback, 70),
+          objectiveCompletion: clampT(parsed.telemetry.objectiveCompletion, 35),
+          activeFocus: clipInline(parsed.telemetry.activeFocus || aiTurn.challengeTag, 80),
+          guidance: clipInline(parsed.telemetry.guidance || "Address the counterparty's latest point with concrete specifics.", 200),
+        }
+      : session.liveTelemetry || null;
+
     const nextTurns = [...existingTurns, userTurn, aiTurn];
-    await ref.update({ turns: nextTurns, updatedAt: serverTs() });
+    await ref.update({ turns: nextTurns, liveTelemetry, updatedAt: serverTs() });
     const updated = await ref.get();
     return res.status(200).json({ session: serializeCrucibleSession(updated, true) });
   }

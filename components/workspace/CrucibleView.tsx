@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { workspaceRequest } from "@/lib/workspace/client";
 import type { CrucibleCategory, CrucibleDifficulty, CrucibleSession } from "@/lib/workspace/types";
 import {
   ConfirmDialog,
-  EmptyState,
   ErrorBanner,
   LoadingBlock,
   WorkspaceTopbar,
@@ -15,14 +14,14 @@ import {
 } from "./UiPrimitives";
 
 const CATEGORIES: { id: CrucibleCategory; label: string; hint: string }[] = [
+  { id: "investor_pitch", label: "Investor Pitch", hint: "Market, moat & unit economics" },
   { id: "job_interview", label: "Job Interview", hint: "Behavioral & ownership depth" },
   { id: "technical_interview", label: "Technical Interview", hint: "Architecture, tradeoffs & edge cases" },
-  { id: "business_pitch", label: "Business Pitch", hint: "Value proposition & ROI" },
-  { id: "investor_pitch", label: "Investor Presentation", hint: "Market, moat & unit economics" },
-  { id: "public_speaking", label: "Public Speaking", hint: "Talk delivery & tough audience Q&A" },
   { id: "negotiation", label: "Negotiation", hint: "Salary, terms & pushback handling" },
   { id: "sales", label: "Sales Conversation", hint: "Discovery & buyer objections" },
-  { id: "academic_viva", label: "Academic Viva Examination", hint: "Thesis defense & methodology rigor" },
+  { id: "academic_viva", label: "Academic Viva", hint: "Thesis defense & methodology rigor" },
+  { id: "business_pitch", label: "Business Pitch", hint: "Value proposition & ROI" },
+  { id: "public_speaking", label: "Public Speaking", hint: "Talk delivery & tough audience Q&A" },
   { id: "client_meeting", label: "Client Meeting", hint: "Scope creep, timelines & trust" },
   { id: "communication", label: "Communication Practice", hint: "Executive clarity under pressure" },
 ];
@@ -33,6 +32,8 @@ const DIFFICULTIES: { id: CrucibleDifficulty; label: string; desc: string }[] = 
   { id: "adversarial", label: "Adversarial", desc: "Skeptical, demanding, presses hard on gaps" },
 ];
 
+const WAVE_HEIGHTS = [10, 18, 12, 26, 16, 30, 14, 24, 28, 15, 22, 32, 18, 26, 14, 22, 29, 16, 20, 12, 25, 17, 13, 21];
+
 export function CrucibleView() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -41,10 +42,12 @@ export function CrucibleView() {
   const [active, setActive] = useState<CrucibleSession | null>(null);
   const [loadingList, setLoadingList] = useState(true);
   const [error, setError] = useState("");
+  const [scenarioQuery, setScenarioQuery] = useState("");
+  const [showFullTranscript, setShowFullTranscript] = useState(false);
 
-  // Setup state
+  // Setup / Calibration state
   const [showSetup, setShowSetup] = useState(true);
-  const [category, setCategory] = useState<CrucibleCategory>("job_interview");
+  const [category, setCategory] = useState<CrucibleCategory>("investor_pitch");
   const [difficulty, setDifficulty] = useState<CrucibleDifficulty>("realistic");
   const [objective, setObjective] = useState("");
   const [contextText, setContextText] = useState("");
@@ -63,6 +66,11 @@ export function CrucibleView() {
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const lastSpokenTurnIdRef = useRef<string | null>(null);
+
+  // Delete confirm & Human mentor modal
+  const [deleteTarget, setDeleteTarget] = useState<CrucibleSession | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [humanModalOpen, setHumanModalOpen] = useState(false);
 
   useEffect(() => {
     const SpeechRec =
@@ -133,18 +141,13 @@ export function CrucibleView() {
     }
   };
 
-  // Delete confirm & Human mentor modal
-  const [deleteTarget, setDeleteTarget] = useState<CrucibleSession | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [humanModalOpen, setHumanModalOpen] = useState(false);
-
   const loadList = useCallback(async () => {
     setLoadingList(true);
     try {
       const res = await workspaceRequest<{ sessions: CrucibleSession[] }>("crucible");
       setSessions(res.sessions || []);
     } catch (err: any) {
-      setError(err?.message || "Failed to load Crucible sessions.");
+      setError(err?.message || "Failed to load Live Practice sessions.");
     } finally {
       setLoadingList(false);
     }
@@ -199,6 +202,14 @@ export function CrucibleView() {
       setObjective("Pitch and defend the strategy and actions from my Action Digest");
     }
   }, [searchParams, openSession]);
+
+  const filteredCategories = useMemo(() => {
+    const q = scenarioQuery.trim().toLowerCase();
+    if (!q) return CATEGORIES;
+    return CATEGORIES.filter(
+      (c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)
+    );
+  }, [scenarioQuery]);
 
   const handleStart = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -292,6 +303,10 @@ export function CrucibleView() {
   };
 
   const userTurnCount = active ? active.turns.filter((t) => t.role === "user").length : 0;
+  const latestAiTurn = active
+    ? [...active.turns].reverse().find((t) => t.role === "ai") || null
+    : null;
+  const telemetry = active?.liveTelemetry || null;
 
   return (
     <div className="ws-shell">
@@ -304,22 +319,27 @@ export function CrucibleView() {
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button
               type="button"
+              className={`ws-btn ws-btn-sm ${voiceOutputEnabled ? "ws-btn-primary" : ""}`}
+              onClick={() => {
+                const next = !voiceOutputEnabled;
+                setVoiceOutputEnabled(next);
+                if (!next && typeof window !== "undefined" && "speechSynthesis" in window) {
+                  window.speechSynthesis.cancel();
+                }
+              }}
+            >
+              {voiceOutputEnabled ? "Voice Audio: On" : "Text / Voice Session"}
+            </button>
+            <button
+              type="button"
               className="ws-btn ws-btn-sm"
               onClick={() => setHumanModalOpen(true)}
             >
               Talk to a Human
             </button>
-            {active && active.status === "completed" ? (
-              <Link
-                href={`/mental-model?fromCrucible=${active.id}`}
-                className="ws-btn ws-btn-sm ws-btn-primary"
-              >
-                Strengthen Weak Concepts in Mental Model Builder
-              </Link>
-            ) : null}
             <button
               type="button"
-              className="ws-btn ws-btn-sm"
+              className="ws-btn ws-btn-sm ws-btn-primary"
               onClick={() => {
                 setShowSetup(true);
                 setActive(null);
@@ -328,30 +348,147 @@ export function CrucibleView() {
                 router.replace("/crucible");
               }}
             >
-              + New Simulation
+              + New Session
             </button>
           </div>
         }
       />
 
       <div className="ws-scroll">
-        <div className="ws-container">
-          <div className="ws-page-head">
+        <div className="ws-container" style={{ maxWidth: 1280 }}>
+          <div className="ws-page-head" style={{ marginBottom: 16 }}>
             <div>
-              <h1 className="ws-page-title">Live Practice</h1>
+              <h1 className="ws-page-title">
+                Live Practice <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>· Practice before it matters.</span>
+              </h1>
               <p className="ws-page-subtitle">
-                Practise realistic interviews, investor pitches, negotiations, viva exams, and client calls against adaptive, in-character AI counterparties.
+                Train communication, reasoning, and decision-making in realistic high-stakes scenarios.
               </p>
             </div>
           </div>
 
           {error ? <ErrorBanner message={error} /> : null}
 
-          <div className="la-suite-grid">
-            {/* Main Column */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="la-lp-grid">
+            {/* LEFT COLUMN: Scenario Lobby & Calibration */}
+            <aside className="la-lp-col">
+              <div className="ws-panel" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+                <span className="la-lp-label">Scenario Lobby &amp; Calibration</span>
+                <input
+                  className="ws-input"
+                  placeholder="Search scenarios..."
+                  value={scenarioQuery}
+                  onChange={(e) => setScenarioQuery(e.target.value)}
+                  aria-label="Search scenarios"
+                />
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 330, overflowY: "auto" }}>
+                  {filteredCategories.map((c) => {
+                    const isSelected = active ? active.category === c.id : category === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className={`la-node-card ${isSelected ? "is-selected" : ""}`}
+                        onClick={() => {
+                          setCategory(c.id);
+                          if (active) {
+                            setActive(null);
+                            setShowSetup(true);
+                            router.replace(`/crucible?category=${c.id}`);
+                          }
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                          <strong style={{ fontSize: 12.5 }}>{c.label}</strong>
+                          {isSelected ? (
+                            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#06b6d4" }} />
+                          ) : null}
+                        </div>
+                        <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 2 }}>
+                          {c.hint}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="ws-panel" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+                <span className="la-lp-label">Calibration Summary</span>
+                <div style={{ fontSize: 12, color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: 4 }}>
+                  <div>
+                    <strong>Intensity:</strong>{" "}
+                    <span style={{ textTransform: "capitalize", color: "#06b6d4" }}>
+                      {active ? active.difficulty : difficulty}
+                    </span>
+                  </div>
+                  <div>
+                    <strong>Objective:</strong>{" "}
+                    {(active ? active.objective : objective) || "Define objective in center panel"}
+                  </div>
+                  <div>
+                    <strong>Modality:</strong>{" "}
+                    {voiceOutputEnabled || isListening ? "Voice + Text Enabled" : "Text + Optional Voice"}
+                  </div>
+                </div>
+              </div>
+
+              <div className="ws-panel" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span className="la-lp-label">Past Sessions</span>
+                  <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{sessions.length}</span>
+                </div>
+                {loadingList ? (
+                  <LoadingBlock rows={2} />
+                ) : sessions.length === 0 ? (
+                  <p style={{ margin: 0, fontSize: 12, color: "var(--text-muted)" }}>
+                    No past sessions yet.
+                  </p>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 220, overflowY: "auto" }}>
+                    {sessions.map((s) => (
+                      <div
+                        key={s.id}
+                        className={`la-node-card ${active?.id === s.id ? "is-selected" : ""}`}
+                        onClick={() => {
+                          void openSession(s.id);
+                          router.replace(`/crucible?id=${s.id}`);
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
+                          <strong style={{ fontSize: 12.5 }}>{s.categoryLabel}</strong>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${s.categoryLabel}`}
+                            className="ws-btn ws-btn-sm"
+                            style={{ padding: "1px 6px", fontSize: 11 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteTarget(s);
+                            }}
+                          >
+                            ×
+                          </button>
+                        </div>
+                        <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
+                          {s.feedback ? `Score ${s.feedback.overallScore}/100` : "Active"} • {formatRelativeDate(s.updatedAt)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </aside>
+
+            {/* CENTER COLUMN: Active Simulation Stage */}
+            <main className="la-lp-col">
               {showSetup || !active ? (
                 <form onSubmit={handleStart} className="ws-panel" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
+                  <span className="la-lp-label">
+                    Configure Session · {CATEGORIES.find((c) => c.id === category)?.label}
+                  </span>
+
                   {(mentalModelId || actionDigestId) ? (
                     <div
                       style={{
@@ -363,32 +500,16 @@ export function CrucibleView() {
                       }}
                     >
                       Connected context loaded from{" "}
-                      <strong>{mentalModelId ? "Mental Model Builder" : "Action Digest"}</strong>. The counterparty will challenge you directly on it.
+                      <strong>{mentalModelId ? "Mental Model Builder" : "Action Digest"}</strong>.
                     </div>
                   ) : null}
 
                   <div>
-                    <label className="ws-label" htmlFor="cru-cat">1. Select Simulation Category</label>
-                    <select
-                      id="cru-cat"
-                      className="ws-input"
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value as CrucibleCategory)}
-                    >
-                      {CATEGORIES.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.label} — {c.hint}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="ws-label" htmlFor="cru-obj">2. Define Your Objective</label>
+                    <label className="ws-label" htmlFor="cru-obj">Your Objective</label>
                     <input
                       id="cru-obj"
                       className="ws-input"
-                      placeholder="e.g. Defend my SaaS pricing model to a skeptical Seed VC"
+                      placeholder="e.g. Defend unit economics and LTV/CAC to a skeptical Seed VC"
                       value={objective}
                       onChange={(e) => setObjective(e.target.value)}
                       required
@@ -396,7 +517,7 @@ export function CrucibleView() {
                   </div>
 
                   <div>
-                    <span className="ws-label">3. Choose Difficulty</span>
+                    <span className="ws-label">Counterparty Intensity</span>
                     <div className="la-split-3">
                       {DIFFICULTIES.map((d) => (
                         <button
@@ -416,125 +537,196 @@ export function CrucibleView() {
 
                   <div>
                     <label className="ws-label" htmlFor="cru-ctx">
-                      4. Optional Reference Material (Resume, Pitch Deck Notes, Code, Thesis Abstract)
+                      Reference Material (Optional: Resume, Pitch Notes, Code, Thesis Abstract)
                     </label>
                     <textarea
                       id="cru-ctx"
                       className="ws-textarea"
                       rows={4}
-                      placeholder="Paste context you want the counterparty to grill you on..."
+                      placeholder="Paste context you want the counterparty to challenge you on..."
                       value={contextText}
                       onChange={(e) => setContextText(e.target.value)}
                     />
                   </div>
 
-                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <button type="button" className="ws-btn ws-btn-sm" onClick={() => setHumanModalOpen(true)}>
+                      Prefer a Human Mentor?
+                    </button>
                     <button
                       type="submit"
                       className="ws-btn ws-btn-primary"
                       disabled={starting || objective.trim().length < 5}
                     >
-                      {starting ? "Starting Live Practice..." : "Start Practice"}
+                      {starting ? "Starting Live Practice..." : "Start Live Practice"}
                     </button>
                   </div>
                 </form>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                  {/* Persona Header */}
-                  <div className="ws-panel" style={{ padding: 16, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-                    <div>
-                      <span style={{ fontSize: 11, textTransform: "uppercase", color: "#06b6d4", fontWeight: 600 }}>
-                        {active.categoryLabel} • {active.difficulty}
+                <>
+                  <div className="ws-panel" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 14 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                      <span className="la-lp-label">
+                        Active Simulation · {active.categoryLabel}
                       </span>
-                      <h2 style={{ margin: "4px 0 2px", fontSize: 17 }}>
-                        {active.personaName} — {active.personaRole}
-                      </h2>
-                      <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)" }}>
-                        {active.personaBrief}
-                      </p>
+                      <button
+                        type="button"
+                        className="ws-btn ws-btn-sm"
+                        onClick={() => setShowFullTranscript((v) => !v)}
+                      >
+                        {showFullTranscript ? "Focus Latest Turn" : `Full Transcript (${active.turns.length})`}
+                      </button>
                     </div>
-                    {active.status === "active" ? (
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                        <button
-                          type="button"
-                          className={`ws-btn ws-btn-sm ${voiceOutputEnabled ? "ws-btn-primary" : ""}`}
-                          onClick={() => {
-                            const next = !voiceOutputEnabled;
-                            setVoiceOutputEnabled(next);
-                            if (!next && typeof window !== "undefined" && "speechSynthesis" in window) {
-                              window.speechSynthesis.cancel();
-                            }
-                          }}
-                        >
-                          {voiceOutputEnabled ? "Voice Output: On" : "Voice Output: Off"}
-                        </button>
-                        <button
-                          type="button"
-                          className="ws-btn ws-btn-primary"
-                          disabled={completing || userTurnCount === 0}
-                          onClick={handleComplete}
-                        >
-                          {completing ? "Evaluating..." : "End & Get Feedback"}
-                        </button>
+
+                    <div>
+                      <h2 style={{ margin: 0, fontSize: 17.5 }}>
+                        {active.personaName}{" "}
+                        <span style={{ fontWeight: 400, color: "var(--text-secondary)", fontSize: 14.5 }}>
+                          · {active.personaRole}
+                        </span>
+                      </h2>
+                    </div>
+
+                    <div className="la-lp-phase-bar">
+                      <span>
+                        <strong>Phase:</strong> {latestAiTurn?.challengeTag || "Opening"}
+                      </span>
+                      <span style={{ textTransform: "capitalize" }}>
+                        Pressure: {active.difficulty} · Turn {Math.max(1, userTurnCount + 1)}
+                      </span>
+                    </div>
+
+                    {/* Counterparty Message / Transcript */}
+                    {showFullTranscript ? (
+                      <div className="la-chat-stream">
+                        {active.turns.map((t) => (
+                          <div key={t.id} className={`la-turn ${t.role}`}>
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 4, fontSize: 11, color: "var(--text-muted)" }}>
+                              <strong>{t.role === "ai" ? active.personaName : "You"}</strong>
+                              {t.challengeTag ? <span style={{ color: "#06b6d4" }}>{t.challengeTag}</span> : null}
+                            </div>
+                            <div style={{ whiteSpace: "pre-wrap" }}>{t.content}</div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : latestAiTurn ? (
+                      <div className="ws-panel" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <div
+                            style={{
+                              width: 36,
+                              height: 36,
+                              borderRadius: "50%",
+                              display: "grid",
+                              placeItems: "center",
+                              background: "rgba(6, 182, 212, 0.14)",
+                              border: "1px solid rgba(6, 182, 212, 0.45)",
+                              color: "#06b6d4",
+                              fontWeight: 700,
+                              fontSize: 14,
+                              flexShrink: 0,
+                            }}
+                          >
+                            {active.personaName.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <div style={{ fontSize: 13.5, fontWeight: 600 }}>{active.personaName}</div>
+                            <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{active.personaRole}</div>
+                          </div>
+                        </div>
+                        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: "var(--text-primary)", whiteSpace: "pre-wrap" }}>
+                          {latestAiTurn.content}
+                        </p>
                       </div>
                     ) : null}
-                  </div>
 
-                  {/* Conversation Stream */}
-                  <div className="ws-panel" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-                    <div className="la-chat-stream">
-                      {active.turns.map((t) => (
-                        <div key={t.id} className={`la-turn ${t.role}`}>
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 4, fontSize: 11, color: "var(--text-muted)" }}>
-                            <strong>{t.role === "ai" ? active.personaName : "You"}</strong>
-                            {t.challengeTag ? <span style={{ color: "#06b6d4" }}>{t.challengeTag}</span> : null}
-                          </div>
-                          <div style={{ whiteSpace: "pre-wrap" }}>{t.content}</div>
-                        </div>
-                      ))}
-                    </div>
-
+                    {/* Voice / Audio Waveform Focus + Response Composer */}
                     {active.status === "active" ? (
-                      <form onSubmit={handleSendTurn} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <form onSubmit={handleSendTurn} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span className="la-lp-label">Voice / Response Focus</span>
+                          <span style={{ fontSize: 11.5, color: isListening ? "#06b6d4" : "var(--text-muted)" }}>
+                            {isListening ? "Listening live..." : sendingTurn ? "Counterparty responding..." : "Ready"}
+                          </span>
+                        </div>
+
+                        <div className={`la-waveform ${isListening || sendingTurn ? "is-active" : ""}`} aria-hidden="true">
+                          {WAVE_HEIGHTS.map((h, i) => (
+                            <span
+                              key={i}
+                              className="la-wave-bar"
+                              style={{
+                                height: `${h}px`,
+                                animationDelay: `${(i % 6) * 110}ms`,
+                              }}
+                            />
+                          ))}
+                        </div>
+
                         <textarea
                           className="ws-textarea"
-                          style={{ flex: "1 1 300px" }}
                           rows={3}
-                          placeholder="Respond in character..."
+                          placeholder="Speak or type your response in character..."
                           value={replyInput}
                           onChange={(e) => setReplyInput(e.target.value)}
                           required
                         />
-                        <div style={{ display: "flex", gap: 8, alignSelf: "flex-end" }}>
-                          {voiceInputSupported ? (
+
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                             <button
                               type="button"
-                              className={`ws-btn ${isListening ? "ws-btn-primary" : ""}`}
-                              onClick={toggleListening}
-                              aria-pressed={isListening}
+                              className="ws-btn ws-btn-sm"
+                              onClick={() => {
+                                const next = !voiceOutputEnabled;
+                                setVoiceOutputEnabled(next);
+                                if (!next && typeof window !== "undefined" && "speechSynthesis" in window) {
+                                  window.speechSynthesis.cancel();
+                                }
+                              }}
                             >
-                              {isListening ? "Stop Mic" : "Speak"}
+                              {voiceOutputEnabled ? "Mute Audio" : "Unmute Audio"}
                             </button>
-                          ) : null}
-                          <button
-                            type="submit"
-                            className="ws-btn ws-btn-primary"
-                            disabled={sendingTurn || !replyInput.trim()}
-                          >
-                            {sendingTurn ? "Responding..." : "Send Response"}
-                          </button>
+                            {voiceInputSupported ? (
+                              <button
+                                type="button"
+                                className={`ws-btn ws-btn-sm ${isListening ? "ws-btn-primary" : ""}`}
+                                onClick={toggleListening}
+                              >
+                                {isListening ? "Stop Mic" : "Speak (Mic)"}
+                              </button>
+                            ) : null}
+                          </div>
+
+                          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                            <button
+                              type="submit"
+                              className="ws-btn ws-btn-sm"
+                              disabled={sendingTurn || !replyInput.trim()}
+                            >
+                              {sendingTurn ? "Sending..." : "Finish Turn →"}
+                            </button>
+                            <button
+                              type="button"
+                              className="ws-btn ws-btn-sm ws-btn-primary"
+                              disabled={completing || userTurnCount === 0}
+                              onClick={handleComplete}
+                            >
+                              {completing ? "Evaluating..." : "Complete & Evaluate"}
+                            </button>
+                          </div>
                         </div>
                       </form>
                     ) : null}
                   </div>
 
-                  {/* Post-Session Feedback */}
+                  {/* Full Post-Simulation Debrief */}
                   {active.feedback ? (
                     <div className="ws-panel" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
                         <div className="la-score-ring">{active.feedback.overallScore}</div>
                         <div style={{ flex: 1, minWidth: 220 }}>
-                          <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>Performance Evaluation</h3>
+                          <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>Post-Simulation Debrief</h3>
                           <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.55 }}>
                             {active.feedback.overallAssessment}
                           </p>
@@ -606,7 +798,7 @@ export function CrucibleView() {
                           </ul>
                         </div>
                         <div className="ws-panel" style={{ padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
-                          <strong style={{ fontSize: 13 }}>Recommended Next Simulation</strong>
+                          <strong style={{ fontSize: 13 }}>Recommended Next Practice</strong>
                           <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)" }}>
                             {active.feedback.recommendedNextSimulation.objective} — {active.feedback.recommendedNextSimulation.reason}
                           </p>
@@ -622,7 +814,7 @@ export function CrucibleView() {
                                 setActive(null);
                               }}
                             >
-                              Launch Next Simulation
+                              Launch Next Practice
                             </button>
                             <Link href={`/mental-model?fromCrucible=${active.id}`} className="ws-btn ws-btn-sm">
                               Study Weak Concepts
@@ -632,59 +824,79 @@ export function CrucibleView() {
                       </div>
                     </div>
                   ) : null}
-                </div>
+                </>
               )}
-            </div>
+            </main>
 
-            {/* Right Sidebar: Simulation History */}
-            <aside className="ws-panel" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Past Simulations</h3>
-                <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{sessions.length}</span>
+            {/* RIGHT COLUMN: Live Simulation Telemetry */}
+            <aside className="la-lp-col la-lp-telemetry-col">
+              <div className="ws-panel" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
+                <span className="la-lp-label">Live Simulation Telemetry</span>
+                <strong style={{ fontSize: 13 }}>Real-Time Assessment</strong>
+
+                {telemetry ? (
+                  <>
+                    {[
+                      ["Reasoning Quality", telemetry.reasoningQuality],
+                      ["Communication Clarity", telemetry.communicationClarity],
+                      ["Composure Under Pushback", telemetry.composureUnderPushback],
+                      ["Objective Completion", telemetry.objectiveCompletion],
+                    ].map(([label, val]: any) => (
+                      <div key={label} className="la-telemetry-row">
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                          <span style={{ color: "var(--text-secondary)" }}>{label}</span>
+                          <strong style={{ color: "#06b6d4" }}>{val}%</strong>
+                        </div>
+                        <div className="la-telemetry-track">
+                          <div className="la-telemetry-fill" style={{ width: `${val}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                ) : (
+                  <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-muted)", lineHeight: 1.5 }}>
+                    {active
+                      ? "Submit your first response to see real-time reasoning, clarity, and composure telemetry."
+                      : "Start a Live Practice session to track live reasoning and clarity metrics."}
+                  </p>
+                )}
               </div>
 
-              {loadingList ? (
-                <LoadingBlock rows={3} />
-              ) : sessions.length === 0 ? (
-                <EmptyState
-                  title="No simulations yet"
-                  description="Pick a scenario and test your clarity under realistic pressure."
-                />
-              ) : (
-                sessions.map((s) => (
-                  <div
-                    key={s.id}
-                    className={`la-node-card ${active?.id === s.id ? "is-selected" : ""}`}
-                    onClick={() => {
-                      void openSession(s.id);
-                      router.replace(`/crucible?id=${s.id}`);
-                    }}
+              <div className="ws-panel" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+                <span className="la-lp-label">Interactive Diagnostics</span>
+                <div style={{ fontSize: 12.5 }}>
+                  <strong>Active Focus:</strong>{" "}
+                  <span style={{ color: "var(--text-secondary)" }}>
+                    {telemetry?.activeFocus || latestAiTurn?.challengeTag || "Awaiting session start"}
+                  </span>
+                </div>
+                <div style={{ fontSize: 12.5 }}>
+                  <strong>Simulation Guidance:</strong>{" "}
+                  <span style={{ color: "var(--text-secondary)" }}>
+                    {telemetry?.guidance ||
+                      (active
+                        ? "Respond directly with concrete numbers, examples, or reasoning."
+                        : "Pick a scenario and difficulty on the left.")}
+                  </span>
+                </div>
+              </div>
+
+              <div className="ws-panel" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+                <span className="la-lp-label">Post-Simulation Debrief</span>
+                <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                  Communication, reasoning, confidence indicators, and recommended next practice generate upon completion.
+                </p>
+                {active && active.status === "active" ? (
+                  <button
+                    type="button"
+                    className="ws-btn ws-btn-sm ws-btn-primary"
+                    disabled={completing || userTurnCount === 0}
+                    onClick={handleComplete}
                   >
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                      <strong style={{ fontSize: 13 }}>{s.categoryLabel}</strong>
-                      <button
-                        type="button"
-                        aria-label={`Delete ${s.categoryLabel}`}
-                        className="ws-btn ws-btn-sm"
-                        style={{ padding: "2px 6px", fontSize: 11 }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setDeleteTarget(s);
-                        }}
-                      >
-                        ×
-                      </button>
-                    </div>
-                    <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
-                      {s.objective.length > 64 ? `${s.objective.slice(0, 62)}…` : s.objective}
-                    </div>
-                    <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 4 }}>
-                      {s.feedback ? `Score ${s.feedback.overallScore}/100` : "In Progress"} •{" "}
-                      {formatRelativeDate(s.updatedAt)}
-                    </div>
-                  </div>
-                ))
-              )}
+                    {completing ? "Generating Report..." : "End Session & Generate Report →"}
+                  </button>
+                ) : null}
+              </div>
             </aside>
           </div>
         </div>
@@ -692,7 +904,7 @@ export function CrucibleView() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete Simulation?"
+        title="Delete Session?"
         description={`Delete this ${deleteTarget?.categoryLabel || ""} session? This cannot be undone.`}
         confirmLabel={deleting ? "Deleting..." : "Delete"}
         danger

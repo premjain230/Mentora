@@ -726,6 +726,14 @@ export interface CrucibleSession {
   contextExcerpt: string;
   status: "active" | "completed";
   turns: CrucibleTurn[];
+  liveTelemetry?: {
+    reasoningQuality: number;
+    communicationClarity: number;
+    composureUnderPushback: number;
+    objectiveCompletion: number;
+    activeFocus: string;
+    guidance: string;
+  } | null;
   feedback: CrucibleFeedback | null;
   createdAt: string | null;
   updatedAt: string | null;
