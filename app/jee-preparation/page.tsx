@@ -7,7 +7,7 @@ import { CrossOriginLink } from "../../components/CrossOriginLink";
 export const metadata = constructStudyMetadata({
   title: "JEE Main & Advanced Study Hub",
   description:
-    "Prepare for JEE Main and JEE Advanced with free practice quizzes, AI tutoring, study plans and chapter-wise resources from Learning Allied. Designed for Class 11 and 12 aspirants.",
+    "Free JEE Main & Advanced practice quizzes, Socratic AI tutoring, study plans, and chapter roadmaps for Class 11 and 12 aspirants.",
   path: "/jee-preparation",
 });
 

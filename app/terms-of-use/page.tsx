@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "../../lib/seo";
+import { constructMetadata, SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
 import { LegalLayout, TocItem } from "../../components/legal/LegalLayout";
@@ -32,8 +32,6 @@ const TERMS_TOC: TocItem[] = [
 const TERMS_JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
-    SHARED_JSONLD_GRAPH.organization,
-    SHARED_JSONLD_GRAPH.founder,
     {
       "@type": "WebPage",
       "@id": `${SITE_URL}/terms-of-use#webpage`,
@@ -41,7 +39,7 @@ const TERMS_JSON_LD = {
       name: "Terms of Use | Learning Allied",
       description:
         "Comprehensive Terms of Use for Learning Allied governing access, student eligibility, AI Socratic tutoring, acceptable conduct, and Indian jurisdiction.",
-      isPartOf: { "@id": `${SITE_URL}/#organization` },
+      isPartOf: { "@id": `${SITE_URL}/#website` },
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-IN",
       datePublished: "2026-08-01",

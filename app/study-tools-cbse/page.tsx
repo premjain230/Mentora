@@ -3,9 +3,9 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "Study Tools for CBSE Students: Class 9 to 12 NCERT AI Learning Companion",
+  title: "CBSE Study Tools (Classes 9–12)",
   description:
-    "Discover the best study tools for CBSE students in Class 9, 10, 11, and 12. Master NCERT exemplars, board marking schemes, and Socratic AI tutoring with Learning Allied.",
+    "Best study tools for CBSE Class 9, 10, 11, and 12 students. Master NCERT exemplars, board marking schemes, and Socratic AI tutoring.",
   path: "/study-tools-cbse",
   keywords: [
     "study tools for cbse students",

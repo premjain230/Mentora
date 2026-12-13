@@ -3,9 +3,9 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "Best Study Tools for Maharashtra Board (SSC Class 10 & HSC Science Class 12)",
+  title: "Maharashtra Board Study Tools (SSC/HSC)",
   description:
-    "Discover the best study tools for Maharashtra State Board SSC Class 10 and HSC Science Class 12. Balbharati textbook aligned practice, AI Socratic tutoring, and previous years' question analysis.",
+    "Best study tools for Maharashtra State Board Class 10 SSC & Class 12 HSC. Balbharati-aligned practice, AI Socratic tutoring, and PYQ drills.",
   path: "/study-tools-maharashtra-board",
   keywords: [
     "study tools for maharashtra board",

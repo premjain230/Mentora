@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "../../lib/seo";
+import { constructMetadata, SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
 
@@ -15,8 +15,6 @@ export const metadata = constructMetadata({
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
-    SHARED_JSONLD_GRAPH.organization,
-    SHARED_JSONLD_GRAPH.founder,
     {
       "@type": "ProfilePage",
       "@id": `${SITE_URL}/founder#webpage`,
@@ -26,7 +24,7 @@ const JSON_LD = {
         "Prem Jain is the founder of Learning Allied, an AI study platform built to help students genuinely learn instead of just getting answers.",
       mainEntity: { "@id": `${SITE_URL}/founder#person` },
       about: { "@id": `${SITE_URL}/founder#person` },
-      isPartOf: { "@id": `${SITE_URL}/#organization` },
+      isPartOf: { "@id": `${SITE_URL}/#website` },
     },
   ],
 };

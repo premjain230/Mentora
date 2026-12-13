@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     host = getRequestHostFromHeaders(headers());
   } catch {}
   const study = isStudyHost(host);
-  const now = new Date("2026-12-01");
+  const now = new Date("2026-12-13");
 
   if (study) {
     const studyBase = STUDY_SITE_URL;

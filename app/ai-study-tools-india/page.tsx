@@ -3,9 +3,9 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "Best AI Tools for Students in India: NCERT, JEE, NEET & Board Exam Ready",
+  title: "Best AI Study Tools in India (2026)",
   description:
-    "Explore the best AI tools for Indian students preparing for JEE, NEET, CBSE, and State Board exams. Discover how Learning Allied aligns strictly with NCERT and Balbharati syllabi.",
+    "Best AI study tools for Indian students preparing for JEE, NEET, CBSE, and State Boards, aligned with NCERT and Balbharati syllabi.",
   path: "/ai-study-tools-india",
   keywords: [
     "best ai tools for students in india",

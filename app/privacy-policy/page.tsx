@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "../../lib/seo";
+import { constructMetadata, SITE_URL } from "../../lib/seo";
 import { PublicNavbar } from "../../components/PublicNavbar";
 import { PublicFooter } from "../../components/PublicFooter";
 import { LegalLayout, TocItem } from "../../components/legal/LegalLayout";
@@ -30,8 +30,6 @@ const PRIVACY_TOC: TocItem[] = [
 const PRIVACY_JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
-    SHARED_JSONLD_GRAPH.organization,
-    SHARED_JSONLD_GRAPH.founder,
     {
       "@type": "WebPage",
       "@id": `${SITE_URL}/privacy-policy#webpage`,
@@ -39,7 +37,7 @@ const PRIVACY_JSON_LD = {
       name: "Privacy Policy | Learning Allied",
       description:
         "Comprehensive Privacy Policy of Learning Allied detailing data collection, AI processing ethics, Firebase storage, and rights under India's Digital Personal Data Protection Act, 2023.",
-      isPartOf: { "@id": `${SITE_URL}/#organization` },
+      isPartOf: { "@id": `${SITE_URL}/#website` },
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-IN",
       datePublished: "2026-08-01",

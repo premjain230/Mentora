@@ -7,9 +7,9 @@ import { PublicFooter } from "../components/PublicFooter";
 import { WorkspaceShowcase } from "../components/landing/WorkspaceShowcase";
 
 export const metadata = constructMetadata({
-  title: "Learning Allied — Universal AI Learning, Research & Productivity Workspace",
+  title: "Learning Allied — AI Research, Planning & Learning Workspace",
   description:
-    "A universal AI workspace for project-based deep research, structured planning, general AI chat, and personal knowledge management — for researchers, founders, professionals, creators, and lifelong learners.",
+    "Universal AI workspace for project-based deep research, structured planning, AI chat, interactive coding labs, and personal knowledge management.",
   path: "/",
 });
 

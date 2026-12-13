@@ -16,9 +16,9 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
 export const metadata = constructStudyMetadata({
-  title: "Global Curricula, Boards & Syllabi Directory",
+  title: "Global Curricula & Syllabi Directory",
   description:
-    "Explore verified school boards, national curricula, competitive exams, classes, and subject syllabi across 15 countries and international programs on Learning Allied Study.",
+    "Explore verified school boards, national curricula, and competitive exam syllabi across 15+ countries on Learning Allied Study.",
   path: "/curriculum",
   keywords: [
     "global curricula directory",

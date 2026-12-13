@@ -6,9 +6,9 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { CrossOriginLink } from "@/components/CrossOriginLink";
 
 export const metadata = constructMetadata({
-  title: "How Our AI Works: Global Socratic Architecture & Resilient Multi-Model Failover",
+  title: "How Our AI Works: Socratic Architecture",
   description:
-    "An architectural deep-dive into Learning Allied's AI tutoring engine: Gemini-to-Groq fallback, regional syllabus grounding across 15 countries, and Socratic anti-cheating scaffolding.",
+    "Inside Learning Allied's AI tutoring engine: multi-model failover, syllabus grounding across 15 countries, and Socratic scaffolding.",
   path: "/how-our-ai-works",
 });
 

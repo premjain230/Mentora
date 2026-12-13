@@ -3,9 +3,9 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "Best JEE Preparation Tools 2026: Physics, Chemistry & Mathematics AI Study Partner",
+  title: "Best JEE Preparation Tools (2026)",
   description:
-    "Discover the best JEE preparation tools for Main & Advanced. Socratic multi-concept problem solving, prerequisite gap diagnosis, and spaced memory revision with Learning Allied.",
+    "Best JEE Main & Advanced preparation tools: Socratic Physics, Chemistry & Math problem solving, gap diagnosis, and spaced revision.",
   path: "/best-jee-preparation-tools",
   keywords: [
     "best jee preparation tools",

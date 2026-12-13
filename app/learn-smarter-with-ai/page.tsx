@@ -3,9 +3,9 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "How to Study Smarter Using AI: The Evidence-Based Student Blueprint",
+  title: "How to Study Smarter Using AI",
   description:
-    "Learn how to study smarter using AI without becoming dependent on instant answers. 7 cognitive rules, active recall prompts, and spaced repetition strategies.",
+    "Learn how to study smarter using AI without relying on instant answers: 7 cognitive rules, active recall prompts, and spaced repetition.",
   path: "/learn-smarter-with-ai",
   keywords: [
     "how to study smarter using ai",

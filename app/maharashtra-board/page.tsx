@@ -154,6 +154,42 @@ export default function MaharashtraBoardPage() {
               <Link href="/study-tools-maharashtra-board" className="btn btn-secondary">
                 Maharashtra Board Study Tools
               </Link>
+              <Link href="/ai-study-tools-india" className="btn btn-secondary">
+                AI Study Tools for India
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Subject Coverage */}
+        <section className="ui-section editorial-divider">
+          <div className="wrap">
+            <div className="ui-section-head">
+              <p className="ui-eyebrow">Balbharati Syllabus Coverage</p>
+              <h2 className="ui-display ui-section-title">
+                SSC (Class 10) &amp; HSC (Class 12) Subjects Covered
+              </h2>
+              <p className="ui-lede ui-section-lede">
+                Every chapter roadmap follows official Maharashtra State Board of Secondary &amp; Higher Secondary Education (MSBSHSE) textbooks, definitions, and board paper patterns.
+              </p>
+            </div>
+
+            <div className="curriculum-highlights-grid">
+              <div className="curriculum-highlight-card">
+                <span className="syllabus-badge">Maha SSC · Class 10</span>
+                <h3>Science &amp; Technology (Part 1 &amp; 2)</h3>
+                <p>Gravitation, Periodic Classification, Chemical Reactions, Refraction, Life Processes, and Heredity with step-by-step Balbharati exercise practice.</p>
+              </div>
+              <div className="curriculum-highlight-card">
+                <span className="syllabus-badge">Maha SSC · Class 10</span>
+                <h3>Mathematics (Algebra &amp; Geometry)</h3>
+                <p>Linear Equations, Quadratic Equations, Arithmetic Progression, Similarity, Pythagoras Theorem, and Trigonometry with Socratic hint-based solving.</p>
+              </div>
+              <div className="curriculum-highlight-card">
+                <span className="syllabus-badge">Maha HSC · Class 12</span>
+                <h3>HSC Physics, Chemistry, Math &amp; Biology</h3>
+                <p>Rotational Dynamics, Thermodynamics, Electrochemistry, Calculus, and Genetics aligned for both HSC board scoring and MHT-CET MCQs.</p>
+              </div>
             </div>
           </div>
         </section>

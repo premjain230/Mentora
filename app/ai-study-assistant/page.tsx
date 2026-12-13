@@ -3,9 +3,9 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "AI Study Assistant: Socratic Learning, Active Recall & Knowledge Gap Detection",
+  title: "AI Study Assistant & Socratic Tutor",
   description:
-    "Meet Learning Allied, your 24/7 Socratic AI study assistant. Diagnoses prerequisite misconceptions, enforces active retrieval, and schedules spaced review sessions.",
+    "24/7 Socratic AI study assistant that diagnoses prerequisite gaps, enforces active recall, and schedules spaced repetition reviews.",
   path: "/ai-study-assistant",
   keywords: [
     "ai study assistant",

@@ -7,7 +7,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 export const metadata = constructMetadata({
   title: "Press & Media Kit",
   description:
-    "Official media kit, press releases, company boilerplate, brand assets, and founder background for journalists, educational publications, and edtech directories.",
+    "Official media kit, press releases, boilerplate, brand assets, and founder background for journalists and educational publications.",
   path: "/press",
 });
 

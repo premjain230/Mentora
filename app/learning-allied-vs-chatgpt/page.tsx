@@ -3,9 +3,9 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "Learning Allied vs ChatGPT for Studying: Socratic AI vs Answer Dumps",
+  title: "Learning Allied vs ChatGPT for Study",
   description:
-    "Compare Learning Allied vs ChatGPT for studying. Learn why immediate AI answer dumping hurts exam problem-solving stamina and how Socratic cognitive scaffolding builds true mastery.",
+    "Compare Learning Allied vs ChatGPT for studying. See why answer dumps hurt exam stamina and how Socratic AI scaffolding builds real mastery.",
   path: "/learning-allied-vs-chatgpt",
   keywords: [
     "learning allied vs chatgpt",

@@ -3,9 +3,9 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "Best AI Learning Platforms for Students: Adaptive Cognitive Systems",
+  title: "Best AI Learning Platforms (2026)",
   description:
-    "Evaluate the best AI learning platforms for students in 2026. Learn how Socratic cognitive scaffolding, prerequisite graphs, and active recall outperform standard chatbots.",
+    "Compare the best AI learning platforms for students in 2026. See how Socratic scaffolding, knowledge graphs, and active recall beat chatbots.",
   path: "/best-ai-learning-platforms",
   keywords: [
     "best ai learning platforms",

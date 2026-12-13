@@ -8,7 +8,7 @@ import { CrossOriginLink } from "@/components/CrossOriginLink";
 export const metadata = constructMetadata({
   title: "How Learning Allied Works",
   description:
-    "Explore the technology and cognitive psychology behind Learning Allied: Socratic dialogue, prerequisite knowledge graphs, active retrieval, and spaced repetition.",
+    "Explore the cognitive science behind Learning Allied: Socratic dialogue, prerequisite knowledge graphs, active recall, and spaced repetition.",
   path: "/how-it-works",
 });
 

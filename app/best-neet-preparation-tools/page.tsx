@@ -3,9 +3,9 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "Best NEET Preparation Tools 2026: NCERT Biology Active Recall & Physics AI Tutor",
+  title: "Best NEET Preparation Tools (2026)",
   description:
-    "Discover the best NEET preparation tools for 2026. Master NCERT Biology line-by-line active recall, speed numericals in Physics, and organic mechanisms with Learning Allied.",
+    "Best NEET UG preparation tools for 2026. Master NCERT Biology active recall, Physics speed numericals, and Chemistry with Learning Allied.",
   path: "/best-neet-preparation-tools",
   keywords: [
     "best neet preparation tools",

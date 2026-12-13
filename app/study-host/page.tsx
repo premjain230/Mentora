@@ -16,9 +16,9 @@ import {
 import { ProductShowcase } from "@/components/landing/ProductShowcase";
 
 export const metadata = constructStudyMetadata({
-  title: "Learning Allied Study — AI-Powered Personal Learning Platform",
+  title: "Learning Allied Study — AI Tutor, Quizzes & Study Hub",
   description:
-    "An AI-powered personal learning platform that helps students understand, practise, improve, and master what they study through Learning Hub, Arena, Socratic AI Tutor, Study Planner, and Spaced Review.",
+    "AI-powered personal learning platform helping students understand, practise, and master concepts with Socratic AI Tutor, Arena, and Study Planner.",
   path: "/",
 });
 

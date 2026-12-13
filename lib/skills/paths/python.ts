@@ -184,9 +184,24 @@ price = 4.5
 print(f"{item}: \${price:.2f}")`,
           },
         },
+        {
+          heading: "Splitting, joining, and checking substrings",
+          paragraphs: [
+            "Real-world text often arrives as comma-separated values or multi-word sentences. Use `.split()` to break a string into a list of words (or `.split(\",\")` to split on a delimiter), and `\" \".join(words)` to reassemble a list back into a clean string.",
+            "To test whether a keyword or prefix appears inside text without crashing on missing matches, use the `in` operator (`\"@\" in email`) or `.startswith()` / `.endswith()`. Combine `.strip().lower()` first so comparisons are case-insensitive.",
+          ],
+          codeExample: {
+            language: "python",
+            title: "Splitting CSV tags and rejoining cleanly",
+            code: `raw_tags = "python, sql ,  ai "
+tags = [t.strip().upper() for t in raw_tags.split(",")]
+print(" | ".join(tags))`,
+          },
+        },
       ],
       commonMistakes: [
         "Forgetting the `f` prefix before the opening quote, causing `{variable}` to print literally.",
+        "Calling `.strip()` without reassigning the result—strings are immutable, so `name.strip()` alone leaves `name` unchanged.",
       ],
       challengePrompt:
         "Clean `raw_city = '  tokyo  '` using `.strip().title()` into `city`, then print `f'Exploring {city}!'`.",
@@ -340,6 +355,20 @@ print("Sum of evens:", total)`,
             title: "Using step values and enumerate()",
             code: `for step in range(0, 11, 5):
     print("Checkpoint:", step)`,
+          },
+        },
+        {
+          heading: "Why Python for loops do not use i++ auto-increment",
+          paragraphs: [
+            "Developers coming from C, Java, or JavaScript often look for `for (i = 0; i < n; i++)` or `i++` auto-increment syntax in Python. Python intentionally omits `++` and `--` operators: instead, `for item in sequence` iterates directly over values, and `range(start, stop, step)` handles numeric increments cleanly.",
+            "If you need both an auto-incrementing index and the element from a list, wrap the list in `enumerate(items, start=0)`. If you want to increment by 2, 5, or count down, pass the third `step` argument to `range(0, 10, 2)` or `range(10, 0, -1)`.",
+          ],
+          codeExample: {
+            language: "python",
+            title: "Auto-incrementing index with enumerate() and step",
+            code: `topics = ["Variables", "Loops", "Functions"]
+for idx, topic in enumerate(topics, start=1):
+    print(f"{idx}. {topic}")`,
           },
         },
       ],
@@ -558,9 +587,24 @@ last_two = scores[-2:]
 print(first_two, last_two)`,
           },
         },
+        {
+          heading: "Step slicing, reversing, and safe shallow copies",
+          paragraphs: [
+            "Just like `range()`, list slices accept an optional third `step` value: `items[start:stop:step]`. Using `items[::2]` selects every second item, while `items[::-1]` returns a reversed copy of the list without mutating the original.",
+            "When you need a copy of a list before sorting or modifying it, use `copy = items[:]` or `items.copy()`. Assigning `alias = items` only creates another reference to the exact same list in memory.",
+          ],
+          codeExample: {
+            language: "python",
+            title: "Reversing and copying without side effects",
+            code: `steps = ["plan", "build", "test"]
+reversed_steps = steps[::-1]
+print(steps, reversed_steps)`,
+          },
+        },
       ],
       commonMistakes: [
         "Mutating a list while looping directly over it, causing skipped elements.",
+        "Writing `copy = items` instead of `copy = items[:]` and accidentally mutating the original list.",
       ],
       challengePrompt:
         "Write `positive_squares(numbers)` that returns a new list containing `n * n` for every strictly positive (`n > 0`) number in `numbers`.",
@@ -635,9 +679,24 @@ for topic, total in counts.items():
     print(f"{topic}: {total}")`,
           },
         },
+        {
+          heading: "Sorting frequency tables and grouping with setdefault()",
+          paragraphs: [
+            "Once you count items into a dictionary, you often want the top results first. Pass `counts.items()` to `sorted(..., key=lambda pair: pair[1], reverse=True)` to rank keys from highest count to lowest.",
+            "When each key maps to a list rather than a number (for example, grouping students by grade), `groups.setdefault(grade, []).append(name)` initializes an empty list on the first sight of `grade` and appends immediately.",
+          ],
+          codeExample: {
+            language: "python",
+            title: "Ranking top frequencies",
+            code: `counts = {"python": 5, "sql": 2, "ai": 8}
+ranked = sorted(counts.items(), key=lambda x: x[1], reverse=True)
+print(ranked)`,
+          },
+        },
       ],
       commonMistakes: [
         "Forgetting `.get(k, 0)` and hitting `KeyError` on the first occurrence of a key.",
+        "Checking `if value in my_dict:` expecting to search values—`in` checks dictionary keys, not values.",
       ],
       challengePrompt:
         "Write `count_words(words)` returning a dictionary mapping each lowercased word in `words` to how many times it appears.",

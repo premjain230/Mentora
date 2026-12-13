@@ -5,9 +5,9 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
 export const metadata = constructStudyMetadata({
-  title: "Child Privacy Policy & Global Minor Protection Standards",
+  title: "Child Privacy & Minor Safety Standards",
   description:
-    "Learning Allied's dedicated Child Privacy Policy. We comply with COPPA, UK AADC, GDPR-K, PIPEDA, and the DPDP Act. We never sell data, serve ads, or train external AI on student data.",
+    "Learning Allied's Child Privacy Policy aligned with COPPA, UK AADC, GDPR-K, PIPEDA, and India's DPDP Act. Zero ads or AI training on student data.",
   path: "/child-privacy",
 });
 
