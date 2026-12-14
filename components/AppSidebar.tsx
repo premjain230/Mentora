@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { initFirebase } from "@/lib/firebase";
 import { useAuth } from "./AuthContext";
 import {
   getStudyUrl,
@@ -38,6 +40,58 @@ export function AppSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [host, setHost] = useState<string>("");
   const [isLightMode, setIsLightMode] = useState<boolean>(true);
+  const [unreadMsgs, setUnreadMsgs] = useState(0);
+  const [unreadFriendReqs, setUnreadFriendReqs] = useState(0);
+  const [pendingInvites, setPendingInvites] = useState(0);
+
+  useEffect(() => {
+    if (!user) {
+      setUnreadMsgs(0);
+      setUnreadFriendReqs(0);
+      setPendingInvites(0);
+      return;
+    }
+    let unsubMsgs: (() => void) | undefined;
+    let unsubNotifs: (() => void) | undefined;
+    let unsubInvites: (() => void) | undefined;
+
+    initFirebase().then(({ db }) => {
+      if (!db) return;
+      unsubMsgs = onSnapshot(
+        query(collection(db, "friendConversations"), where("participants", "array-contains", user.uid)),
+        (snap) => {
+          let total = 0;
+          snap.docs.forEach((d) => {
+            total += Number(d.data()?.unreadCounts?.[user.uid]) || 0;
+          });
+          setUnreadMsgs(total);
+        },
+        () => {}
+      );
+      unsubNotifs = onSnapshot(
+        query(collection(db, "users", user.uid, "notifications"), where("read", "==", false)),
+        (snap) => {
+          setUnreadFriendReqs(snap.docs.filter((d) => d.data()?.type === "friend_request").length);
+        },
+        () => {}
+      );
+      unsubInvites = onSnapshot(
+        query(
+          collection(db, "collabInvites"),
+          where("inviteeId", "==", user.uid),
+          where("status", "==", "pending")
+        ),
+        (snap) => setPendingInvites(snap.size),
+        () => {}
+      );
+    });
+
+    return () => {
+      unsubMsgs?.();
+      unsubNotifs?.();
+      unsubInvites?.();
+    };
+  }, [user]);
 
   useEffect(() => {
     setHost(window.location.host);
@@ -358,6 +412,56 @@ export function AppSidebar() {
                   </svg>
                 </span>
                 <span className="nav-text">Live Practice</span>
+              </Link>
+
+              <div className="nav-label">
+                <span>Social &amp; Collab</span>
+              </div>
+
+              <Link
+                href="/friends"
+                data-nav="friends"
+                className={`nav-item ${isActivePath(pathname, "/friends") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+                <span className="nav-text">Friends</span>
+                {unreadFriendReqs > 0 ? <span className="nav-badge">{unreadFriendReqs}</span> : null}
+              </Link>
+
+              <Link
+                href="/messages"
+                data-nav="messages"
+                className={`nav-item ${isActivePath(pathname, "/messages") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                </span>
+                <span className="nav-text">Messages</span>
+                {unreadMsgs > 0 ? <span className="nav-badge">{unreadMsgs}</span> : null}
+              </Link>
+
+              <Link
+                href="/collab"
+                data-nav="collab"
+                className={`nav-item ${isActivePath(pathname, "/collab") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+                    <path d="M12 10v6M9 13h6" />
+                  </svg>
+                </span>
+                <span className="nav-text">Shared Spaces</span>
+                {pendingInvites > 0 ? <span className="nav-badge">{pendingInvites}</span> : null}
               </Link>
 
               <div className="nav-label">

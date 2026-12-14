@@ -7,6 +7,7 @@ const {
   toIso,
   recordActivity,
 } = require("../workspace/common");
+const { recordQualifyingActivity } = require("../workspace/streaks");
 const curriculumIndex = require("../../lib/skills/curriculum-index.json");
 
 function isValidLessonInCatalog(categoryId, pathId, lessonId) {
@@ -117,6 +118,12 @@ async function handleSkillsProgressPost(req, res, decoded, body) {
   });
 
   if (newlyCompleted && finalPayload) {
+    await recordQualifyingActivity(uid, {
+      type: "skill_lesson",
+      label: `${pathId} · ${lessonId}`,
+      timeZone: body?.timezone,
+    }).catch(() => {});
+
     await recordActivity(uid, {
       workspace: "skills",
       action: "completed_lesson",

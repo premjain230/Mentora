@@ -9,6 +9,7 @@
 
 const {
   userRoot,
+  firestore,
   serverTs,
   isSafeId,
   clip,
@@ -19,6 +20,7 @@ const {
   recordActivity,
 } = require("./common");
 const { aiComplete, extractJson } = require("./ai-service");
+const { recordQualifyingActivity } = require("./streaks");
 
 function coerceAiJson(res) {
   if (res && typeof res === "object" && !Array.isArray(res) && typeof res.content !== "string") {
@@ -562,6 +564,38 @@ Return ONLY valid JSON:
       feedback,
       updatedAt: serverTs(),
     });
+
+    // Update verified personal best & completed count on user profile (server-authoritative)
+    const uRoot = userRoot(uid);
+    await firestore().runTransaction(async (tx) => {
+      const uSnap = await tx.get(uRoot);
+      const uData = uSnap.exists ? uSnap.data() : {};
+      const prev = uData.crucibleStats || {};
+      const prevBest = typeof prev.highestScore === "number" ? prev.highestScore : null;
+      const isNewBest = prevBest === null || feedback.overallScore > prevBest;
+      tx.set(
+        uRoot,
+        {
+          crucibleStats: {
+            highestScore: isNewBest ? feedback.overallScore : prevBest,
+            bestSessionId: isNewBest ? sessionId : prev.bestSessionId || sessionId,
+            bestCategoryLabel: isNewBest
+              ? session.categoryLabel || "Live Practice"
+              : prev.bestCategoryLabel || session.categoryLabel || "Live Practice",
+            lastScore: feedback.overallScore,
+            completedCount: (Number(prev.completedCount) || 0) + 1,
+            updatedAt: serverTs(),
+          },
+        },
+        { merge: true }
+      );
+    });
+
+    await recordQualifyingActivity(uid, {
+      type: "crucible_complete",
+      label: session.categoryLabel || "Live Practice",
+      timeZone: body?.timezone,
+    }).catch(() => {});
 
     await recordActivity(uid, {
       workspace: "crucible",

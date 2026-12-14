@@ -6,10 +6,13 @@ const { serializeResource } = require("./library");
 const { serializeSkillProject } = require("../skills/projects");
 const { serializeProgress } = require("../skills/progress");
 const { serializeStudio } = require("./studio");
+const { getUserStreakState, sanitizeTimeZone } = require("./streaks");
+const { getVerifiedCrucibleStats } = require("./social");
 
 async function handleDashboardGet(req, res, decoded) {
   const uid = decoded.uid;
   const root = userRoot(uid);
+  const tzParam = req.query?.tz ? sanitizeTimeZone(req.query.tz) : undefined;
 
   const [
     researchSnap,
@@ -90,6 +93,11 @@ async function handleDashboardGet(req, res, decoded) {
 
   const recentStudios = (skillStudiosSnap?.docs || []).map(serializeStudio).slice(0, 6);
 
+  const [streakState, crucibleStats] = await Promise.all([
+    getUserStreakState(uid, tzParam || userDoc.timezone),
+    getVerifiedCrucibleStats(uid, userDoc),
+  ]);
+
   return res.status(200).json({
     recentResearch,
     recentPlans,
@@ -102,6 +110,8 @@ async function handleDashboardGet(req, res, decoded) {
       completedLessonsCount,
       activeProjectsCount: recentSkillProjects.length,
     },
+    streak: streakState,
+    crucibleStats,
     preferences: prefsSnap?.exists ? prefsSnap.data() : null,
     profile: {
       displayName: userDoc.displayName || null,

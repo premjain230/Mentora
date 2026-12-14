@@ -54,6 +54,15 @@ function safeHttpsUrl(value) {
   }
 }
 
+function safeAvatarUrl(value) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw) return null;
+  if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(raw) && raw.length <= 65000) {
+    return raw;
+  }
+  return safeHttpsUrl(raw);
+}
+
 function toIso(value) {
   if (!value) return null;
   try {
@@ -153,6 +162,7 @@ module.exports = {
   clipInline,
   cleanStringArray,
   safeHttpsUrl,
+  safeAvatarUrl,
   toIso,
   newId,
   recordActivity,

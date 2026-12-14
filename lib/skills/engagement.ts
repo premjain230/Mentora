@@ -35,11 +35,27 @@ const RANK_TITLES = [
 ];
 
 function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
 }
 
 function yesterdayStr(): string {
-  return new Date(Date.now() - 86400e3).toISOString().slice(0, 10);
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(Date.now() - 86400e3));
+  } catch {
+    return new Date(Date.now() - 86400e3).toISOString().slice(0, 10);
+  }
 }
 
 export function getDefaultMomentum(): SkillMomentumState {

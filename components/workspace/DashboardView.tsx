@@ -62,6 +62,19 @@ interface DashboardData {
     hasStudyProfile: boolean;
     trackName: string | null;
   };
+  streak?: {
+    currentStreak: number;
+    longestStreak: number;
+    lastQualifyingDate: string | null;
+    todayCompleted: boolean;
+    timezone: string;
+    recentDays?: string[];
+  };
+  crucibleStats?: {
+    highestScore: number | null;
+    completedCount: number;
+    bestCategoryLabel: string | null;
+  };
 }
 
 type DashTab = "overview" | "workspaces" | "plans" | "activity";
@@ -116,7 +129,8 @@ export function DashboardView() {
     setLoading(true);
     setError("");
     try {
-      const res = await workspaceRequest<DashboardData>("dashboard");
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const res = await workspaceRequest<DashboardData>(`dashboard?tz=${encodeURIComponent(tz)}`);
       setData(res);
     } catch (err: any) {
       setError(err?.message || "Could not load workspace overview.");
@@ -158,16 +172,13 @@ export function DashboardView() {
   const activityDaySet = useMemo(() => {
     const set = new Set<string>();
     if (!data) return set;
+    (data.streak?.recentDays || []).forEach((dayKey) => {
+      if (dayKey) set.add(dayKey);
+    });
     data.recentActivity.forEach((a) => {
       const k = toDayKey(a.createdAt);
       if (k) set.add(k);
     });
-    [...data.recentChats, ...data.recentPlans, ...data.recentResearch, ...data.recentLibrary, ...(data.recentStudios || [])].forEach(
-      (item) => {
-        const k = toDayKey(item.updatedAt);
-        if (k) set.add(k);
-      }
-    );
     return set;
   }, [data]);
 
@@ -402,23 +413,36 @@ export function DashboardView() {
                       <div className="la-kpi-strip">
                         <div className="la-kpi-block">
                           <div className="la-kpi-row">
-                            <span className="la-kpi-num">{totalWorkspaceItems}</span>
-                            <span className="la-kpi-badge is-ok">
-                              {data.recentActivity.length} events
+                            <span className="la-kpi-num">{data.streak?.currentStreak ?? 0}d</span>
+                            <span className={`la-kpi-badge ${data.streak?.todayCompleted ? "is-ok" : ""}`}>
+                              {data.streak?.todayCompleted
+                                ? "Today complete"
+                                : `Best ${data.streak?.longestStreak ?? 0}d`}
                             </span>
                           </div>
-                          <span className="la-kpi-label">Active workspace items</span>
+                          <span className="la-kpi-label">Verified learning streak</span>
                         </div>
                         <div className="la-kpi-block">
                           <div className="la-kpi-row">
                             <span className="la-kpi-num">
-                              {data.studySummary?.masteredConceptsCount ?? 0}
+                              {data.crucibleStats?.highestScore !== null &&
+                              data.crucibleStats?.highestScore !== undefined
+                                ? data.crucibleStats.highestScore
+                                : data.studySummary?.masteredConceptsCount ?? 0}
                             </span>
                             <span className="la-kpi-badge">
-                              {data.skillsSummary?.completedLessonsCount ?? 0} lessons
+                              {data.crucibleStats?.highestScore !== null &&
+                              data.crucibleStats?.highestScore !== undefined
+                                ? `${data.crucibleStats.completedCount} sessions`
+                                : `${data.skillsSummary?.completedLessonsCount ?? 0} lessons`}
                             </span>
                           </div>
-                          <span className="la-kpi-label">Concepts mastered</span>
+                          <span className="la-kpi-label">
+                            {data.crucibleStats?.highestScore !== null &&
+                            data.crucibleStats?.highestScore !== undefined
+                              ? "Best Live Practice score"
+                              : "Concepts mastered"}
+                          </span>
                         </div>
                       </div>
 

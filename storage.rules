@@ -23,6 +23,16 @@ service firebase.storage {
                             && request.resource.size <= 10 * 1024 * 1024
                             && request.resource.contentType.matches('application/pdf|text/.*|application/json|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|image/.*');
     }
+    // Profile avatar uploads — owner can upload/delete, authenticated users can read
+    match /users/{userId}/avatar/{fileId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == userId
+                            && request.resource != null
+                            && request.resource.size <= 4 * 1024 * 1024
+                            && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
     // Legacy fallback — deny by default, explicit deny for other paths
     match /{allPaths=**} {
       allow read, write: if false;

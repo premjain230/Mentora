@@ -24,6 +24,7 @@ import {
   IconVolume,
   LivePracticeOrbSvg,
 } from "./WorkspaceSvgs";
+import { IconCheck, IconShare, IconX } from "./SocialSvgs";
 
 const CATEGORIES: { id: CrucibleCategory; label: string; hint: string }[] = [
   { id: "investor_pitch", label: "Investor Pitch", hint: "Market, moat & unit economics" },
@@ -78,6 +79,10 @@ export function CrucibleView() {
   const [replyInput, setReplyInput] = useState("");
   const [sendingTurn, setSendingTurn] = useState(false);
   const [completing, setCompleting] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [friendsList, setFriendsList] = useState<Array<{ uid: string; username: string | null; displayName: string }>>([]);
+  const [sharingToUid, setSharingToUid] = useState<string | null>(null);
+  const [sharedDone, setSharedDone] = useState<string | null>(null);
   const [railOpen, setRailOpen] = useState(false);
   const [railSearch, setRailSearch] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -323,9 +328,10 @@ export function CrucibleView() {
     setCompleting(true);
     setError("");
     try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
       const res = await workspaceRequest<{ session: CrucibleSession }>("crucible", {
         method: "POST",
-        body: { action: "complete", sessionId: active.id },
+        body: { action: "complete", sessionId: active.id, timezone },
       });
       setActive(res.session);
       setSessions((prev) => prev.map((s) => (s.id === res.session.id ? res.session : s)));
@@ -333,6 +339,44 @@ export function CrucibleView() {
       setError(err?.message || "Failed to complete session.");
     } finally {
       setCompleting(false);
+    }
+  };
+
+  const openShareResult = async () => {
+    setShareOpen(true);
+    setSharedDone(null);
+    try {
+      const res = await workspaceRequest<{ friends: Array<{ uid: string; username: string | null; displayName: string }> }>(
+        "social?action=overview"
+      );
+      setFriendsList(res.friends || []);
+    } catch {
+      setFriendsList([]);
+    }
+  };
+
+  const handleShareToFriend = async (friendUid: string, friendName: string) => {
+    if (!active || sharingToUid) return;
+    setSharingToUid(friendUid);
+    try {
+      const convRes = await workspaceRequest<{ conversation: { id: string } }>("messages", {
+        method: "POST",
+        body: { action: "open_conversation", friendUid },
+      });
+      await workspaceRequest("messages", {
+        method: "POST",
+        body: {
+          action: "send_message",
+          conversationId: convRes.conversation.id,
+          type: "live_practice_score",
+          sessionId: active.id,
+        },
+      });
+      setSharedDone(`Shared with ${friendName}`);
+    } catch (err: any) {
+      setError(err?.message || "Could not share result.");
+    } finally {
+      setSharingToUid(null);
     }
   };
 
@@ -735,6 +779,52 @@ export function CrucibleView() {
               {/* Completed Debrief Inline */}
               {active.feedback ? (
                 <div className="ws-panel la-lp-debrief">
+                  {/* Result Header Bar with top-left Close (X) and Share with Friends */}
+                  <div className="la-lp-result-bar">
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <button
+                        type="button"
+                        className="ws-btn ws-btn-sm ws-btn-ghost"
+                        aria-label="Close result and return to Live Practice"
+                        title="Return to Live Practice"
+                        onClick={() => {
+                          setActive(null);
+                          setShowSetup(true);
+                        }}
+                      >
+                        <IconX size={16} />
+                      </button>
+                      <div>
+                        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                          {active.categoryLabel} · {active.difficulty} · Completed {formatRelativeDate(active.updatedAt)}
+                        </div>
+                        <div style={{ fontSize: 13.5, fontWeight: 600 }}>
+                          {active.objective}
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        className="ws-btn ws-btn-sm ws-btn-primary"
+                        onClick={openShareResult}
+                      >
+                        <IconShare size={14} />
+                        <span>Share with Friends</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="ws-btn ws-btn-sm"
+                        onClick={() => {
+                          setActive(null);
+                          setShowSetup(true);
+                        }}
+                      >
+                        Return to Live Practice
+                      </button>
+                    </div>
+                  </div>
+
                   <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
                     <div className="la-score-ring">{active.feedback.overallScore}</div>
                     <div style={{ flex: 1, minWidth: 220 }}>
@@ -1210,6 +1300,64 @@ export function CrucibleView() {
       />
 
       {humanModal}
+
+      {shareOpen && active?.feedback ? (
+        <div className="la-modal-backdrop" onClick={() => setShareOpen(false)}>
+          <div className="ws-panel la-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="la-modal-head">
+              <h3>Share Live Practice Result</h3>
+              <button type="button" className="ws-btn ws-btn-sm ws-btn-ghost" onClick={() => setShareOpen(false)}>
+                <IconX size={15} />
+              </button>
+            </div>
+            <div className="la-modal-body">
+              <div className="ws-panel" style={{ padding: 12, marginBottom: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <strong>{active.categoryLabel}</strong>
+                  <span className="ws-pill ws-pill-accent">{active.feedback.overallScore}/100</span>
+                </div>
+                <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--text-secondary)" }}>
+                  {active.feedback.overallAssessment}
+                </p>
+              </div>
+
+              {sharedDone ? (
+                <div className="la-notice is-ok" style={{ marginBottom: 12 }}>
+                  <IconCheck size={14} /> {sharedDone}
+                </div>
+              ) : null}
+
+              {friendsList.length === 0 ? (
+                <p style={{ fontSize: 13, color: "var(--text-muted)", margin: 0 }}>
+                  Add friends in the Friends tab to share your Live Practice results.
+                </p>
+              ) : (
+                <div className="la-share-list">
+                  {friendsList.map((f) => (
+                    <button
+                      key={f.uid}
+                      type="button"
+                      className="ws-panel la-share-option"
+                      disabled={sharingToUid === f.uid}
+                      onClick={() => handleShareToFriend(f.uid, f.displayName)}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <strong>{f.displayName}</strong>
+                        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                          {sharingToUid === f.uid ? "Sending…" : "Send →"}
+                        </span>
+                      </div>
+                      {f.username ? (
+                        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>@{f.username}</span>
+                      ) : null}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

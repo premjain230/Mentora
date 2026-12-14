@@ -34,6 +34,21 @@ interface ProfileSettingsPayload {
     displayName: string;
     email: string;
     occupationRole: string;
+    privacy?: {
+      profileVisibility: "public" | "friends" | "private";
+      showFriendsCount: boolean;
+      showHighestScore: boolean;
+      showAchievements: boolean;
+      showActivity: boolean;
+      allowFriendRequests: boolean;
+    };
+    emailPreferences?: {
+      friendRequests: boolean;
+      newMessages: boolean;
+      streakLost: boolean;
+      workspaceInvites: boolean;
+      productUpdates: boolean;
+    };
   };
   preferences: {
     theme: "light" | "dark";
@@ -63,6 +78,24 @@ export function SettingsView() {
   const [citationFormat, setCitationFormat] =
     useState<ProfileSettingsPayload["preferences"]["citationFormat"]>("inline");
   const [savingPrefs, setSavingPrefs] = useState(false);
+
+  // Privacy & Email Notifications
+  const [privacy, setPrivacy] = useState({
+    profileVisibility: "public" as "public" | "friends" | "private",
+    showFriendsCount: true,
+    showHighestScore: true,
+    showAchievements: true,
+    showActivity: true,
+    allowFriendRequests: true,
+  });
+  const [emailPrefs, setEmailPrefs] = useState({
+    friendRequests: true,
+    newMessages: true,
+    streakLost: true,
+    workspaceInvites: true,
+    productUpdates: true,
+  });
+  const [savingSocial, setSavingSocial] = useState(false);
 
   // Shared AI memory (compatible with users/{uid}/learning/memory)
   const [memories, setMemories] = useState<MemoryItem[]>([]);
@@ -111,6 +144,8 @@ export function SettingsView() {
       setDefaultWorkspace(payload.preferences.defaultWorkspace || "dashboard");
       setAiResponseStyle(payload.preferences.aiResponseStyle || "balanced");
       setCitationFormat(payload.preferences.citationFormat || "inline");
+      if (payload.profile?.privacy) setPrivacy(payload.profile.privacy);
+      if (payload.profile?.emailPreferences) setEmailPrefs(payload.profile.emailPreferences);
       applyThemeDom(effectiveTheme);
 
       if (user) {
@@ -360,6 +395,132 @@ export function SettingsView() {
             <LoadingBlock rows={4} />
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              {/* Social Privacy & Email Notifications */}
+              <section className="ws-panel">
+                <div className="ws-section-head">
+                  <h2 className="ws-section-title">Social Privacy &amp; Notifications</h2>
+                  <span className="ws-pill">{privacy.profileVisibility}</span>
+                </div>
+                <div className="la-split-2" style={{ marginTop: 8 }}>
+                  <div>
+                    <div className="ws-field">
+                      <label className="ws-label" htmlFor="privVis">Profile Visibility</label>
+                      <select
+                        id="privVis"
+                        className="ws-select"
+                        value={privacy.profileVisibility}
+                        onChange={(e) =>
+                          setPrivacy({ ...privacy, profileVisibility: e.target.value as any })
+                        }
+                      >
+                        <option value="public">Public (discoverable by learners)</option>
+                        <option value="friends">Friends only</option>
+                        <option value="private">Private (hidden)</option>
+                      </select>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10, fontSize: 13 }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={privacy.allowFriendRequests}
+                          onChange={(e) => setPrivacy({ ...privacy, allowFriendRequests: e.target.checked })}
+                        />
+                        <span>Allow incoming friend requests</span>
+                      </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={privacy.showFriendsCount}
+                          onChange={(e) => setPrivacy({ ...privacy, showFriendsCount: e.target.checked })}
+                        />
+                        <span>Show friends count on public profile</span>
+                      </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={privacy.showHighestScore}
+                          onChange={(e) => setPrivacy({ ...privacy, showHighestScore: e.target.checked })}
+                        />
+                        <span>Show verified Live Practice best score</span>
+                      </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={privacy.showAchievements}
+                          onChange={(e) => setPrivacy({ ...privacy, showAchievements: e.target.checked })}
+                        />
+                        <span>Show learning achievements &amp; streak</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="ws-label" style={{ marginBottom: 8 }}>Transactional Email Notifications</div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13 }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={emailPrefs.friendRequests}
+                          onChange={(e) => setEmailPrefs({ ...emailPrefs, friendRequests: e.target.checked })}
+                        />
+                        <span>Friend requests</span>
+                      </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={emailPrefs.newMessages}
+                          onChange={(e) => setEmailPrefs({ ...emailPrefs, newMessages: e.target.checked })}
+                        />
+                        <span>New friend messages (batched every 15 min)</span>
+                      </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={emailPrefs.workspaceInvites}
+                          onChange={(e) => setEmailPrefs({ ...emailPrefs, workspaceInvites: e.target.checked })}
+                        />
+                        <span>Collaborative workspace invitations</span>
+                      </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={emailPrefs.streakLost}
+                          onChange={(e) => setEmailPrefs({ ...emailPrefs, streakLost: e.target.checked })}
+                        />
+                        <span>Streak ended alerts</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 14 }}>
+                  <button
+                    type="button"
+                    className="ws-btn ws-btn-primary ws-btn-sm"
+                    disabled={savingSocial}
+                    onClick={async () => {
+                      setSavingSocial(true);
+                      try {
+                        await workspaceRequest("profile", {
+                          method: "POST",
+                          body: { action: "update_privacy", privacy },
+                        });
+                        await workspaceRequest("profile", {
+                          method: "POST",
+                          body: { action: "update_email_preferences", emailPreferences: emailPrefs },
+                        });
+                        setToast({ type: "ok", text: "Privacy & email preferences saved." });
+                      } catch (err: any) {
+                        setToast({ type: "err", text: err?.message || "Could not save preferences." });
+                      } finally {
+                        setSavingSocial(false);
+                      }
+                    }}
+                  >
+                    {savingSocial ? "Saving…" : "Save Privacy & Notifications"}
+                  </button>
+                </div>
+              </section>
+
               {/* 1. Appearance (Dark & Light Theme) */}
               <section className="ws-panel">
                 <div className="ws-section-head">

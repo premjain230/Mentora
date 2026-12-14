@@ -15,6 +15,9 @@ const { handleStudioGet, handleStudioPost } = require("./studio");
 const { handleMentalModelGet, handleMentalModelPost } = require("./mental-model");
 const { handleCrucibleGet, handleCruciblePost } = require("./crucible");
 const { handleActionDigestGet, handleActionDigestPost } = require("./action-digest");
+const { handleSocialGet, handleSocialPost } = require("./social");
+const { handleMessagesGet, handleMessagesPost } = require("./messages");
+const { handleCollabGet, handleCollabPost } = require("./collab");
 
 const VALID_DOMAINS = new Set([
   "dashboard",
@@ -27,6 +30,9 @@ const VALID_DOMAINS = new Set([
   "mental-model",
   "crucible",
   "action-digest",
+  "social",
+  "messages",
+  "collab",
 ]);
 
 module.exports = async function workspaceHandler(req, res) {
@@ -58,6 +64,9 @@ module.exports = async function workspaceHandler(req, res) {
       if (domain === "mental-model") return await handleMentalModelGet(req, res, decoded);
       if (domain === "crucible") return await handleCrucibleGet(req, res, decoded);
       if (domain === "action-digest") return await handleActionDigestGet(req, res, decoded);
+      if (domain === "social") return await handleSocialGet(req, res, decoded);
+      if (domain === "messages") return await handleMessagesGet(req, res, decoded);
+      if (domain === "collab") return await handleCollabGet(req, res, decoded);
     }
 
     if (req.method === "POST") {
@@ -71,6 +80,9 @@ module.exports = async function workspaceHandler(req, res) {
       if (domain === "mental-model") return await handleMentalModelPost(req, res, decoded, body);
       if (domain === "crucible") return await handleCruciblePost(req, res, decoded, body);
       if (domain === "action-digest") return await handleActionDigestPost(req, res, decoded, body);
+      if (domain === "social") return await handleSocialPost(req, res, decoded, body);
+      if (domain === "messages") return await handleMessagesPost(req, res, decoded, body);
+      if (domain === "collab") return await handleCollabPost(req, res, decoded, body);
       return res.status(405).json({ error: "Method not allowed for this domain." });
     }
 

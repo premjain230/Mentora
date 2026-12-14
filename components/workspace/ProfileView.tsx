@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthContext";
 import { workspaceRequest } from "@/lib/workspace/client";
@@ -10,16 +10,43 @@ import {
   LoadingBlock,
   WorkspaceTopbar,
 } from "./UiPrimitives";
+import { TagChipInput } from "./TagChipInput";
+import {
+  IconFlame,
+  IconShield,
+  IconTrophy,
+  IconUsers,
+} from "./SocialSvgs";
 
 interface ProfilePayload {
   profile: {
     uid: string;
+    username: string;
     displayName: string;
     email: string;
+    photoURL: string;
     headline: string;
     occupationRole: string;
     primaryGoal: string;
     bio: string;
+    learningInterests: string[];
+    skills: string[];
+    learningGoals: string[];
+    subjects: string[];
+    timezone: string;
+    friendsCount: number;
+    crucibleStats: {
+      highestScore: number | null;
+      completedCount: number;
+      bestCategoryLabel: string | null;
+    };
+    streak: {
+      currentStreak: number;
+      longestStreak: number;
+      lastQualifyingDate: string | null;
+      todayCompleted: boolean;
+      timezone: string;
+    };
     createdAt: string | null;
   };
   preferences: {
@@ -37,13 +64,34 @@ interface ProfilePayload {
 }
 
 const SUGGESTED_ROLES = [
-  "Researcher",
-  "Professional",
-  "Founder / Entrepreneur",
   "Student",
+  "Researcher",
+  "Software Engineer",
+  "Founder / Entrepreneur",
+  "Product Designer",
   "Independent Learner",
-  "Creator / Writer",
   "Educator",
+];
+
+const INTEREST_SUGGESTIONS = [
+  "Artificial Intelligence",
+  "System Design",
+  "Algorithms",
+  "Product Strategy",
+  "Mathematics",
+  "Economics",
+  "Physics",
+  "Writing",
+];
+
+const SKILL_SUGGESTIONS = [
+  "Python",
+  "TypeScript",
+  "SQL",
+  "Public Speaking",
+  "Negotiation",
+  "Data Analysis",
+  "Research Synthesis",
 ];
 
 export function ProfileView() {
@@ -52,15 +100,24 @@ export function ProfileView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [username, setUsername] = useState("");
+  const [usernameStatus, setUsernameStatus] = useState<"idle" | "checking" | "available" | "taken" | "invalid">("idle");
   const [displayName, setDisplayName] = useState("");
+  const [photoURL, setPhotoURL] = useState("");
   const [headline, setHeadline] = useState("");
   const [occupationRole, setOccupationRole] = useState("");
   const [primaryGoal, setPrimaryGoal] = useState("");
   const [bio, setBio] = useState("");
+  const [learningInterests, setLearningInterests] = useState<string[]>([]);
+  const [skills, setSkills] = useState<string[]>([]);
+  const [learningGoals, setLearningGoals] = useState<string[]>([]);
+  const [subjects, setSubjects] = useState<string[]>([]);
 
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [host, setHost] = useState("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setHost(window.location.host);
@@ -70,46 +127,136 @@ export function ProfileView() {
     setLoading(true);
     setError(null);
     try {
-      const payload = await workspaceRequest<ProfilePayload>("profile");
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const payload = await workspaceRequest<ProfilePayload>(`profile?tz=${encodeURIComponent(tz)}`);
       setData(payload);
+      setUsername(payload.profile.username || "");
       setDisplayName(payload.profile.displayName || user?.displayName || "");
+      setPhotoURL(payload.profile.photoURL || user?.photoURL || "");
       setHeadline(payload.profile.headline || "");
       setOccupationRole(payload.profile.occupationRole || "");
       setPrimaryGoal(payload.profile.primaryGoal || "");
       setBio(payload.profile.bio || "");
+      setLearningInterests(payload.profile.learningInterests || []);
+      setSkills(payload.profile.skills || []);
+      setLearningGoals(payload.profile.learningGoals || []);
+      setSubjects(payload.profile.subjects || []);
     } catch (err: any) {
       setError(err?.message || "Unable to load profile.");
     } finally {
       setLoading(false);
     }
-  }, [user?.displayName]);
+  }, [user?.displayName, user?.photoURL]);
 
   useEffect(() => {
     if (!authLoading && user) {
-      loadProfile();
+      void loadProfile();
     } else if (!authLoading && !user) {
       setLoading(false);
     }
   }, [authLoading, user, loadProfile]);
 
+  useEffect(() => {
+    const clean = username.trim().toLowerCase().replace(/^@+/, "");
+    if (!clean || clean === (data?.profile.username || "").toLowerCase()) {
+      setUsernameStatus("idle");
+      return;
+    }
+    if (!/^[a-z0-9_]{3,24}$/.test(clean)) {
+      setUsernameStatus("invalid");
+      return;
+    }
+    setUsernameStatus("checking");
+    const timer = setTimeout(async () => {
+      try {
+        const res = await workspaceRequest<{ available: boolean }>(
+          `social?action=check_username&username=${encodeURIComponent(clean)}`
+        );
+        setUsernameStatus(res.available ? "available" : "taken");
+      } catch {
+        setUsernameStatus("idle");
+      }
+    }, 320);
+    return () => clearTimeout(timer);
+  }, [username, data?.profile.username]);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+      setNotice({ type: "err", text: "Please choose an image under 5 MB." });
+      return;
+    }
+    setUploadingAvatar(true);
+    setNotice(null);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image file."));
+          img.onload = () => {
+            const size = 192;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return reject(new Error("Canvas unavailable."));
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const encoded = canvas.toDataURL("image/jpeg", 0.82);
+            if (encoded.length > 65000) {
+              resolve(canvas.toDataURL("image/jpeg", 0.65));
+            } else {
+              resolve(encoded);
+            }
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+      setPhotoURL(dataUrl);
+      setNotice({ type: "ok", text: "Profile photo ready. Click Save Profile to apply." });
+    } catch (err: any) {
+      setNotice({ type: "err", text: err?.message || "Could not process image." });
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (usernameStatus === "taken" || usernameStatus === "invalid") {
+      setNotice({ type: "err", text: "Please choose a valid, available username." });
+      return;
+    }
     setSaving(true);
     setNotice(null);
     try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
       const updated = await workspaceRequest<ProfilePayload>("profile", {
         method: "POST",
         body: {
           action: "update_profile",
+          username: username.trim().toLowerCase().replace(/^@+/, ""),
           displayName: displayName.trim(),
+          photoURL: photoURL.trim(),
           headline: headline.trim(),
           occupationRole: occupationRole.trim(),
           primaryGoal: primaryGoal.trim(),
           bio: bio.trim(),
+          learningInterests,
+          skills,
+          learningGoals,
+          subjects,
+          timezone: tz,
         },
       });
       setData(updated);
-      setNotice({ type: "ok", text: "Profile saved across your workspace." });
+      setNotice({ type: "ok", text: "Profile updated across Learning Allied." });
     } catch (err: any) {
       setNotice({ type: "err", text: err?.message || "Could not save profile." });
     } finally {
@@ -120,6 +267,7 @@ export function ProfileView() {
   const resolvedName =
     displayName || data?.profile.displayName || user?.displayName || user?.email?.split("@")[0] || "Member";
   const initial = resolvedName.charAt(0).toUpperCase();
+  const publicHandle = data?.profile.username || data?.profile.uid || "";
 
   return (
     <div className="ws-shell">
@@ -127,8 +275,14 @@ export function ProfileView() {
         breadcrumbs={[{ label: "Workspace", href: "/home" }, { label: "Profile" }]}
         actions={
           <>
-            <Link href="/settings" className="ws-btn ws-btn-sm">
-              Settings
+            {publicHandle ? (
+              <Link href={`/u/${encodeURIComponent(publicHandle)}`} className="ws-btn ws-btn-sm">
+                View Public Profile
+              </Link>
+            ) : null}
+            <Link href="/settings" className="ws-btn ws-btn-sm ws-btn-ghost">
+              <IconShield size={14} />
+              <span>Privacy &amp; Settings</span>
             </Link>
             <a href={getStudyUrl("/profile", host)} className="ws-btn ws-btn-sm ws-btn-ghost">
               Study Profile ↗
@@ -138,271 +292,236 @@ export function ProfileView() {
       />
 
       <div className="ws-scroll">
-        <div className="ws-container ws-container--narrow">
-          <div className="ws-page-head">
-            <div>
-              <h1 className="ws-h1">Your Workspace Profile</h1>
-              <p className="ws-subtitle">
-                Tailor how Learning Allied introduces context in Research, Planning, and Chat.
-              </p>
-            </div>
-            <span className={`ws-pill ${isPro ? "ws-pill-accent" : ""}`}>
-              {isPro ? "Pro Plan" : "Free Plan"}
-            </span>
-          </div>
-
+        <div className="ws-container">
           {error ? <ErrorBanner message={error} onRetry={loadProfile} /> : null}
 
           {loading ? (
-            <LoadingBlock rows={4} />
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              {/* Identity header */}
-              <section
-                className="ws-panel"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: 16,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
-                  <div
-                    style={{
-                      width: 56,
-                      height: 56,
-                      borderRadius: "50%",
-                      overflow: "hidden",
-                      display: "grid",
-                      placeItems: "center",
-                      background: "var(--accent-soft)",
-                      color: "var(--accent)",
-                      fontWeight: 700,
-                      fontSize: 20,
-                      flexShrink: 0,
-                      border: "1px solid var(--border)",
-                    }}
-                  >
-                    {user?.photoURL ? (
-                      <img
-                        src={user.photoURL}
-                        alt={resolvedName}
-                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            <LoadingBlock rows={5} />
+          ) : data ? (
+            <div className="la-pub-profile">
+              {/* Public-Facing Identity Banner */}
+              <section className="ws-panel la-pub-hero-card">
+                <div className="la-pub-banner" aria-hidden="true" />
+                <div className="la-pub-hero-body">
+                  <div className="la-pub-identity">
+                    <div className="la-pub-avatar-wrap">
+                      {photoURL ? (
+                        <img src={photoURL} alt={resolvedName} className="la-pub-avatar-img" />
+                      ) : (
+                        <div className="la-pub-avatar-fallback">{initial}</div>
+                      )}
+                      <button
+                        type="button"
+                        className="la-avatar-upload-btn"
+                        disabled={uploadingAvatar}
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        {uploadingAvatar ? "…" : "Change"}
+                      </button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={handleAvatarUpload}
                       />
-                    ) : (
-                      initial
-                    )}
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontSize: 16,
-                        fontWeight: 600,
-                        color: "var(--text-primary)",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}
-                    >
-                      {resolvedName}
                     </div>
-                    <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-                      {data?.profile.email || user?.email || "—"}
-                    </div>
-                    {occupationRole ? (
-                      <div style={{ marginTop: 6 }}>
-                        <span className="ws-pill">{occupationRole}</span>
+                    <div className="la-pub-meta">
+                      <div className="la-pub-name-row">
+                        <h1 className="la-pub-name">{resolvedName}</h1>
+                        {data.profile.username ? (
+                          <span className="la-pub-handle">@{data.profile.username}</span>
+                        ) : (
+                          <span className="la-pub-handle">Set a @username below</span>
+                        )}
+                        <span className={`ws-pill ${isPro ? "ws-pill-accent" : ""}`}>
+                          {isPro ? "Pro" : "Free"}
+                        </span>
                       </div>
+                      <p className="la-pub-headline">
+                        {headline || occupationRole || "Add a headline so friends know what you're learning."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Verified Stats Strip */}
+                  <div className="la-pub-stats-row">
+                    <Link href="/friends" className="la-pub-stat">
+                      <span className="la-pub-stat-label">
+                        <IconUsers size={13} /> Friends
+                      </span>
+                      <span className="la-pub-stat-val">{data.profile.friendsCount ?? 0}</span>
+                    </Link>
+                    <div className="la-pub-stat">
+                      <span className="la-pub-stat-label">
+                        <IconTrophy size={13} /> Best Live Practice
+                      </span>
+                      <span className="la-pub-stat-val">
+                        {data.profile.crucibleStats?.highestScore !== null
+                          ? `${data.profile.crucibleStats.highestScore}/100`
+                          : "—"}
+                      </span>
+                    </div>
+                    <div className="la-pub-stat">
+                      <span className="la-pub-stat-label">
+                        <IconFlame size={13} /> Streak
+                      </span>
+                      <span className="la-pub-stat-val">{data.profile.streak?.currentStreak ?? 0}d</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Edit Form */}
+              <form className="ws-panel la-profile-edit-card" onSubmit={handleSave}>
+                <div className="la-card-head" style={{ marginBottom: 14 }}>
+                  <div>
+                    <h2 className="la-card-title">Edit Learning Identity</h2>
+                    <p className="la-card-caption">
+                      Your username, interests, skills, and goals power friend discovery and collaboration.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="la-split-2">
+                  <div className="ws-field">
+                    <label className="ws-label" htmlFor="profName">Display Name</label>
+                    <input
+                      id="profName"
+                      type="text"
+                      className="ws-input"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder="Your name"
+                      maxLength={100}
+                    />
+                  </div>
+
+                  <div className="ws-field">
+                    <label className="ws-label" htmlFor="profUsername">
+                      Username <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>(unique handle)</span>
+                    </label>
+                    <div style={{ position: "relative" }}>
+                      <input
+                        id="profUsername"
+                        type="text"
+                        className="ws-input"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+                        placeholder="e.g. prem_jain"
+                        maxLength={24}
+                      />
+                    </div>
+                    {usernameStatus === "checking" ? (
+                      <span className="la-field-hint">Checking availability…</span>
+                    ) : usernameStatus === "available" ? (
+                      <span className="la-field-hint is-ok">@{username} is available</span>
+                    ) : usernameStatus === "taken" ? (
+                      <span className="la-field-hint is-err">@{username} is already taken</span>
+                    ) : usernameStatus === "invalid" ? (
+                      <span className="la-field-hint is-err">Use 3–24 lowercase letters, numbers, or underscores</span>
                     ) : null}
                   </div>
                 </div>
 
-                {!isPro ? (
-                  <Link href="/subscription" className="ws-btn ws-btn-accent ws-btn-sm">
-                    Upgrade to Pro
-                  </Link>
-                ) : (
-                  <span className="ws-pill ws-pill-ok">Active Pro Workspace</span>
-                )}
-              </section>
-
-              {/* Workspace Activity Stats */}
-              <section className="ws-grid-4">
-                <Link href="/chat?mode=research" className="ws-panel-interactive">
-                  <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 4 }}>
-                    Research Projects
-                  </div>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: "var(--text-primary)" }}>
-                    {data?.counts.researchProjects ?? 0}
-                  </div>
-                </Link>
-                <Link href="/planning" className="ws-panel-interactive">
-                  <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 4 }}>
-                    Plans & Roadmaps
-                  </div>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: "var(--text-primary)" }}>
-                    {data?.counts.planningProjects ?? 0}
-                  </div>
-                </Link>
-                <Link href="/chat" className="ws-panel-interactive">
-                  <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 4 }}>
-                    General Chats
-                  </div>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: "var(--text-primary)" }}>
-                    {data?.counts.workspaceChats ?? 0}
-                  </div>
-                </Link>
-                <Link href="/library" className="ws-panel-interactive">
-                  <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 4 }}>
-                    Library Items
-                  </div>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: "var(--text-primary)" }}>
-                    {data?.counts.libraryResources ?? 0}
-                  </div>
-                </Link>
-              </section>
-
-              {/* Editable Universal Profile Form */}
-              <form onSubmit={handleSave} className="ws-panel" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                <div className="ws-section-head" style={{ marginBottom: 4 }}>
-                  <h2 className="ws-section-title">Identity & Context</h2>
-                </div>
-
-                {notice ? (
-                  <div
-                    role="status"
-                    style={{
-                      padding: "10px 12px",
-                      borderRadius: 8,
-                      fontSize: 13,
-                      border: `1px solid ${notice.type === "ok" ? "rgba(34,197,94,0.35)" : "rgba(239,68,68,0.35)"}`,
-                      background: notice.type === "ok" ? "rgba(34,197,94,0.08)" : "rgba(239,68,68,0.08)",
-                      color: notice.type === "ok" ? "#22c55e" : "#ef4444",
-                    }}
-                  >
-                    {notice.text}
-                  </div>
-                ) : null}
-
-                <div className="ws-grid-2">
-                  <div className="ws-field-group">
-                    <label className="ws-label" htmlFor="prof-name">
-                      Display name
-                    </label>
+                <div className="la-split-2">
+                  <div className="ws-field">
+                    <label className="ws-label" htmlFor="profHeadline">Headline</label>
                     <input
-                      id="prof-name"
-                      className="ws-input"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      maxLength={100}
-                      placeholder="Your name"
-                    />
-                  </div>
-                  <div className="ws-field-group">
-                    <label className="ws-label" htmlFor="prof-headline">
-                      Headline
-                    </label>
-                    <input
-                      id="prof-headline"
+                      id="profHeadline"
+                      type="text"
                       className="ws-input"
                       value={headline}
                       onChange={(e) => setHeadline(e.target.value)}
+                      placeholder="e.g. CS Undergrad · Building AI & Distributed Systems"
                       maxLength={160}
-                      placeholder="e.g. Neuroscience Researcher • Strategy Lead"
                     />
                   </div>
-                </div>
 
-                <div className="ws-field-group">
-                  <label className="ws-label" htmlFor="prof-role">
-                    Role / Background
-                  </label>
-                  <input
-                    id="prof-role"
-                    className="ws-input"
-                    value={occupationRole}
-                    onChange={(e) => setOccupationRole(e.target.value)}
-                    maxLength={100}
-                    placeholder="e.g. Researcher, Product Builder, Entrepreneur, Student"
-                  />
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
-                    {SUGGESTED_ROLES.map((role) => (
-                      <button
-                        key={role}
-                        type="button"
-                        className={`ws-btn ws-btn-sm ${occupationRole === role ? "ws-btn-primary" : ""}`}
-                        onClick={() => setOccupationRole(role)}
-                      >
-                        {role}
-                      </button>
-                    ))}
+                  <div className="ws-field">
+                    <label className="ws-label" htmlFor="profRole">Role</label>
+                    <input
+                      id="profRole"
+                      type="text"
+                      list="la-role-suggestions"
+                      className="ws-input"
+                      value={occupationRole}
+                      onChange={(e) => setOccupationRole(e.target.value)}
+                      placeholder="Student, Researcher, Engineer…"
+                      maxLength={100}
+                    />
+                    <datalist id="la-role-suggestions">
+                      {SUGGESTED_ROLES.map((r) => (
+                        <option key={r} value={r} />
+                      ))}
+                    </datalist>
                   </div>
                 </div>
 
-                <div className="ws-field-group">
-                  <label className="ws-label" htmlFor="prof-goal">
-                    Primary focus or current objective
-                  </label>
-                  <input
-                    id="prof-goal"
-                    className="ws-input"
-                    value={primaryGoal}
-                    onChange={(e) => setPrimaryGoal(e.target.value)}
-                    maxLength={200}
-                    placeholder="e.g. Synthesize literature on memory consolidation & build Q3 launch roadmap"
-                  />
-                </div>
-
-                <div className="ws-field-group">
-                  <label className="ws-label" htmlFor="prof-bio">
-                    Background notes (optional)
-                  </label>
+                <div className="ws-field">
+                  <label className="ws-label" htmlFor="profBio">Bio</label>
                   <textarea
-                    id="prof-bio"
+                    id="profBio"
                     className="ws-textarea"
                     rows={3}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
+                    placeholder="Share what you're studying, practicing, or hoping to build with peers."
                     maxLength={1000}
-                    placeholder="Context about your domain, expertise, or preferred style of work..."
                   />
                 </div>
 
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+                <div className="la-split-2">
+                  <TagChipInput
+                    label="Learning Interests"
+                    placeholder="Add interest and press Enter…"
+                    values={learningInterests}
+                    onChange={setLearningInterests}
+                    suggestions={INTEREST_SUGGESTIONS}
+                  />
+                  <TagChipInput
+                    label="Skills Being Developed"
+                    placeholder="Add skill and press Enter…"
+                    values={skills}
+                    onChange={setSkills}
+                    suggestions={SKILL_SUGGESTIONS}
+                  />
+                </div>
+
+                <div className="la-split-2">
+                  <TagChipInput
+                    label="Learning Goals"
+                    placeholder="e.g. Crack FAANG system design…"
+                    values={learningGoals}
+                    onChange={setLearningGoals}
+                    maxItems={8}
+                  />
+                  <TagChipInput
+                    label="Subjects / Topics"
+                    placeholder="e.g. Linear Algebra, Macroeconomics…"
+                    values={subjects}
+                    onChange={setSubjects}
+                    maxItems={10}
+                  />
+                </div>
+
+                {notice ? (
+                  <div className={`la-notice ${notice.type === "ok" ? "is-ok" : "is-err"}`}>
+                    {notice.text}
+                  </div>
+                ) : null}
+
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginTop: 8 }}>
+                  <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                    Best Live Practice Score ({data.profile.crucibleStats?.highestScore ?? "—"}) is verified from completed sessions and cannot be edited manually.
+                  </span>
                   <button type="submit" className="ws-btn ws-btn-primary" disabled={saving}>
                     {saving ? "Saving…" : "Save Profile"}
                   </button>
                 </div>
               </form>
-
-              {/* Separate Study Platform Academic Profile */}
-              <section
-                className="ws-panel"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: 12,
-                }}
-              >
-                <div>
-                  <h2 className="ws-section-title" style={{ marginBottom: 4 }}>
-                    Learning Allied Study — Academic Profile
-                  </h2>
-                  <p style={{ margin: 0, fontSize: 13, color: "var(--text-secondary)" }}>
-                    Preparing for JEE, NEET, CBSE, or international school curricula? Configure
-                    your curriculum, grade, and study schedule inside Study.
-                  </p>
-                </div>
-                <a href={getStudyUrl("/profile", host)} className="ws-btn">
-                  Configure Study Profile ↗
-                </a>
-              </section>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </div>

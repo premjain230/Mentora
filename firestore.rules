@@ -109,12 +109,17 @@ service cloud.firestore {
           'role',
           'isAdmin',
           'admin',
-          'referralRewards'
+          'referralRewards',
+          'crucibleStats',
+          'streak',
+          'streakInitialized',
+          'welcomeEmailSent',
+          'username'
         ])
         && (!('email' in request.resource.data) || request.resource.data.email == resource.data.email)
         && (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 100))
         && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 100))
-        && (!('photoURL' in request.resource.data) || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 500))
+        && (!('photoURL' in request.resource.data) || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 70000))
         && (!('exam' in request.resource.data) || (request.resource.data.exam is string && request.resource.data.exam.size() <= 100))
         && (!('studentName' in request.resource.data) || (request.resource.data.studentName is string && request.resource.data.studentName.size() <= 100))
         && (!('headline' in request.resource.data) || (request.resource.data.headline is string && request.resource.data.headline.size() <= 160))
@@ -1009,6 +1014,75 @@ service cloud.firestore {
 
     match /ai_learning_history/{docId} {
       allow read, write: if false;
+    }
+
+    /* ──────────────────────────────────────────────
+       Social Learning Ecosystem, Friend Chat & Collaborative Workspaces
+       All writes are server-authoritative (Admin SDK).
+       Real-time reads are strictly scoped to authorized participants/owners.
+    ────────────────────────────────────────────── */
+
+    match /users/{userId}/notifications/{notifId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    match /users/{userId}/qualifyingDays/{dayKey} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    match /users/{userId}/blocked/{targetUid} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    match /usernames/{uname} {
+      allow read, write: if false;
+    }
+
+    match /friendRequests/{reqId} {
+      allow read, write: if false;
+    }
+
+    match /friendships/{pairId} {
+      allow read, write: if false;
+    }
+
+    match /reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    match /emailLogs/{logId} {
+      allow read, write: if false;
+    }
+
+    match /friendConversations/{convId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.participants;
+      allow write: if false;
+
+      match /messages/{msgId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/friendConversations/$(convId)).data.participants;
+        allow write: if false;
+      }
+    }
+
+    match /collabWorkspaces/{wsId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.memberIds;
+      allow write: if false;
+
+      match /messages/{msgId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
+        allow write: if false;
+      }
+    }
+
+    match /collabInvites/{invId} {
+      allow read: if isSignedIn()
+        && (request.auth.uid == resource.data.inviteeId || request.auth.uid == resource.data.inviterId);
+      allow write: if false;
     }
 
 /* ──────────────────────────────────────────────

@@ -28,18 +28,23 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   };
 }
 
+export type WorkspaceDomain =
+  | "dashboard"
+  | "research"
+  | "planning"
+  | "chat"
+  | "library"
+  | "profile"
+  | "studio"
+  | "mental-model"
+  | "crucible"
+  | "action-digest"
+  | "social"
+  | "messages"
+  | "collab";
+
 export async function workspaceRequest<T = any>(
-  domain:
-    | "dashboard"
-    | "research"
-    | "planning"
-    | "chat"
-    | "library"
-    | "profile"
-    | "studio"
-    | "mental-model"
-    | "crucible"
-    | "action-digest",
+  domain: WorkspaceDomain | `${WorkspaceDomain}?${string}`,
   options: {
     method?: "GET" | "POST" | "PATCH" | "DELETE";
     query?: Record<string, string | number | boolean | undefined | null>;
