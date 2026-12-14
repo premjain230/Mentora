@@ -97,7 +97,6 @@ async function handleMessagesGet(req, res, decoded) {
     const snap = await db
       .collection("friendConversations")
       .where("participants", "array-contains", uid)
-      .orderBy("updatedAt", "desc")
       .limit(50)
       .get();
 
@@ -142,7 +141,8 @@ async function handleMessagesGet(req, res, decoded) {
         if (!partner) return null;
         return serializeConversation(d, uid, partner);
       })
-      .filter(Boolean);
+      .filter(Boolean)
+      .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
 
     return res.status(200).json({ conversations });
   }

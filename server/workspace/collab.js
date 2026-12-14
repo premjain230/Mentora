@@ -240,11 +240,13 @@ async function createInvitesForFriends({
     const existing = await db
       .collection("collabInvites")
       .where("workspaceId", "==", workspaceId)
-      .where("inviteeId", "==", targetUid)
-      .where("status", "==", "pending")
-      .limit(1)
+      .limit(50)
       .get();
-    if (!existing.empty) continue;
+    const alreadyInvited = existing.docs.some((d) => {
+      const x = d.data();
+      return x.inviteeId === targetUid && x.status === "pending";
+    });
+    if (alreadyInvited) continue;
 
     const targetSnap = await userRoot(targetUid).get().catch(() => null);
     const targetData = targetSnap?.exists ? targetSnap.data() : {};
@@ -300,13 +302,17 @@ async function handleCollabGet(req, res, decoded) {
 
   if (action === "list") {
     const [wsSnap, invitesSnap] = await Promise.all([
-      db.collection("collabWorkspaces").where("memberIds", "array-contains", uid).orderBy("updatedAt", "desc").limit(30).get(),
-      db.collection("collabInvites").where("inviteeId", "==", uid).where("status", "==", "pending").limit(30).get(),
+      db.collection("collabWorkspaces").where("memberIds", "array-contains", uid).limit(40).get(),
+      db.collection("collabInvites").where("inviteeId", "==", uid).limit(40).get(),
     ]);
 
-    return res.status(200).json({
-      workspaces: wsSnap.docs.map(serializeWorkspace),
-      pendingInvites: invitesSnap.docs.map((d) => {
+    const workspaces = wsSnap.docs
+      .map(serializeWorkspace)
+      .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+
+    const pendingInvites = invitesSnap.docs
+      .filter((d) => d.data()?.status === "pending")
+      .map((d) => {
         const inv = d.data();
         return {
           id: d.id,
@@ -317,7 +323,11 @@ async function handleCollabGet(req, res, decoded) {
           inviterName: inv.inviterName || "A friend",
           createdAt: toIso(inv.createdAt),
         };
-      }),
+      });
+
+    return res.status(200).json({
+      workspaces,
+      pendingInvites,
     });
   }
 
@@ -339,7 +349,7 @@ async function handleCollabGet(req, res, decoded) {
         ? ref.collection("library").orderBy("createdAt", "desc").limit(25).get()
         : Promise.resolve({ docs: [] }),
       ref.collection("activity").orderBy("createdAt", "desc").limit(40).get(),
-      db.collection("collabInvites").where("workspaceId", "==", workspaceId).where("status", "==", "pending").limit(20).get(),
+      db.collection("collabInvites").where("workspaceId", "==", workspaceId).limit(40).get(),
     ]);
 
     const myPrivacy = privacyMap.get(uid) || defaultMemberPrivacy(null);
@@ -382,12 +392,14 @@ async function handleCollabGet(req, res, decoded) {
       plans: plansSnap.docs.map((d) => ({ ...d.data(), id: d.id, createdAt: toIso(d.data().createdAt), updatedAt: toIso(d.data().updatedAt) })),
       library: libSnap.docs.map((d) => ({ ...d.data(), id: d.id, createdAt: toIso(d.data().createdAt) })),
       activity: visibleActivity,
-      pendingInvites: invitesSnap.docs.map((d) => ({
-        id: d.id,
-        inviteeId: d.data().inviteeId,
-        inviteeName: d.data().inviteeName || "Friend",
-        createdAt: toIso(d.data().createdAt),
-      })),
+      pendingInvites: invitesSnap.docs
+        .filter((d) => d.data()?.status === "pending")
+        .map((d) => ({
+          id: d.id,
+          inviteeId: d.data().inviteeId,
+          inviteeName: d.data().inviteeName || "Friend",
+          createdAt: toIso(d.data().createdAt),
+        })),
     });
   }
 
