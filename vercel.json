@@ -94,10 +94,6 @@
     {
       "path": "/api/cron/growth",
       "schedule": "0 2 * * *"
-    },
-    {
-      "path": "/api/cron/email-digest",
-      "schedule": "*/5 * * * *"
     }
   ],
   "redirects": [

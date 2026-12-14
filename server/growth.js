@@ -193,6 +193,13 @@ async function routeCron(req, res) {
       console.warn("[cron/growth] AI learning cycle skipped:", learnErr?.message || learnErr);
     }
 
+    try {
+      const { processDueDigests } = require("./workspace/notification-queue");
+      await processDueDigests({ limit: 40 });
+    } catch (digestErr) {
+      console.warn("[cron/growth] Email digest sweep skipped:", digestErr?.message || digestErr);
+    }
+
     return res.status(200).json({ ok: true, day: today, published, learningSummary, retentionSummary });
   } catch (err) {
     console.error("[cron/growth]", err);
