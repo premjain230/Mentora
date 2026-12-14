@@ -314,6 +314,8 @@ async function sendWorkspaceInviteEmail({ inviteId, workspaceId, workspaceName, 
 module.exports = {
   SENDER_EMAIL,
   SENDER_NAME,
+  escapeHtml,
+  buildEmailLayout,
   dispatchBrevoEmail,
   sendWelcomeEmail,
   sendFriendRequestEmail,

@@ -137,3 +137,47 @@ console.log("\n============================================================");
 console.log(`Test Results: ${passed} passed, ${failed} failed`);
 console.log("============================================================\n");
 if (failed > 0) process.exit(1);
+
+const {
+  canViewerSeeDashboard,
+  defaultMemberPrivacy,
+  normalizePermissions,
+} = require("./server/workspace/collab");
+
+console.log("[Suite 4] Shared Space Privacy, Permissions & Rules");
+test("canViewerSeeDashboard enforces everyone, selected, private, and block rules", () => {
+  const everyone = defaultMemberPrivacy({ dashboardVisibility: "everyone" });
+  const selected = defaultMemberPrivacy({ dashboardVisibility: "selected", selectedViewerUids: ["alice"] });
+  const priv = defaultMemberPrivacy({ dashboardVisibility: "private" });
+  const disabled = defaultMemberPrivacy({ dashboardVisibility: "everyone", allowViewDashboard: false });
+
+  assert.strictEqual(canViewerSeeDashboard("bob", "prem", everyone), true);
+  assert.strictEqual(canViewerSeeDashboard("bob", "prem", everyone, true), false);
+  assert.strictEqual(canViewerSeeDashboard("alice", "prem", selected), true);
+  assert.strictEqual(canViewerSeeDashboard("bob", "prem", selected), false);
+  assert.strictEqual(canViewerSeeDashboard("alice", "prem", priv), false);
+  assert.strictEqual(canViewerSeeDashboard("prem", "prem", priv), true);
+  assert.strictEqual(canViewerSeeDashboard("alice", "prem", disabled), false);
+});
+
+test("normalizePermissions prevents non-owners from receiving owner overrides unless explicitly granted", () => {
+  const memberPerms = normalizePermissions({}, "member");
+  assert.strictEqual(memberPerms.manageSettings, false);
+  assert.strictEqual(memberPerms.inviteMembers, false);
+  assert.strictEqual(memberPerms.viewProjects, true);
+
+  const ownerPerms = normalizePermissions({ manageSettings: false }, "owner");
+  assert.strictEqual(ownerPerms.manageSettings, true);
+});
+
+test("firestore.rules restricts Shared Space subcollections and isolates per-member privacy docs", () => {
+  const rules = fs.readFileSync(path.join(__dirname, "firestore.rules"), "utf8");
+  assert.ok(rules.includes("match /privacy/{memberUid}"), "privacy subcollection rule must exist");
+  assert.ok(rules.includes("allow read: if isOwner(memberUid);"), "only owner can read their own privacy doc");
+  assert.ok(rules.includes("match /aiChats/{chatId}"), "aiChats subcollection rule must exist");
+  assert.ok(rules.includes("match /projects/{projectId}"), "projects subcollection rule must exist");
+  assert.ok(rules.includes("match /research/{resId}"), "research subcollection rule must exist");
+  assert.ok(rules.includes("match /plans/{planId}"), "plans subcollection rule must exist");
+  assert.ok(rules.includes("match /library/{itemId}"), "library subcollection rule must exist");
+  assert.ok(rules.includes("match /activity/{actId}"), "activity subcollection rule must exist");
+});

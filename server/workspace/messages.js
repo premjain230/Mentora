@@ -28,7 +28,7 @@ const {
   getVerifiedCrucibleStats,
 } = require("./social");
 const { getUserStreakState } = require("./streaks");
-const { sendNewMessageEmail } = require("./email");
+const { enqueueNotificationEvent } = require("./notification-queue");
 
 const VALID_MESSAGE_TYPES = new Set([
   "text",
@@ -428,11 +428,14 @@ async function handleMessagesPost(req, res, decoded, body) {
     const meSnap = await userRoot(uid).get().catch(() => null);
     const fromName = meSnap?.data()?.displayName || meSnap?.data()?.name || "Your friend";
 
-    void sendNewMessageEmail({
-      conversationId,
-      fromName,
-      toUid: otherUid,
-      previewText: previewSummary,
+    void enqueueNotificationEvent(otherUid, {
+      category: "direct_message",
+      senderUid: uid,
+      senderName: fromName,
+      summary: `${fromName} sent you a message on Learning Allied`,
+      href: `/messages?c=${encodeURIComponent(conversationId)}`,
+      dedupeKey: `dm_${msgId}`,
+      count: 1,
     }).catch(() => {});
 
     const saved = await msgRef.get();

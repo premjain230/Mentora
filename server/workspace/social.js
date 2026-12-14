@@ -21,7 +21,7 @@ const {
   toIso,
   newId,
 } = require("./common");
-const { sendFriendRequestEmail } = require("./email");
+const { enqueueNotificationEvent } = require("./notification-queue");
 const { getUserStreakState } = require("./streaks");
 
 const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
@@ -814,11 +814,13 @@ async function handleSocialPost(req, res, decoded, body) {
       actorName: fromName,
     });
 
-    void sendFriendRequestEmail({
-      requestId: reqId,
-      fromName,
-      fromUsername: meData.username || null,
-      toUid,
+    void enqueueNotificationEvent(toUid, {
+      category: "friend_request",
+      senderUid: uid,
+      senderName: fromName,
+      summary: `${fromName} sent you a friend request`,
+      href: "/friends?tab=requests",
+      dedupeKey: `freq_${reqId}`,
     }).catch(() => {});
 
     return res.status(201).json({ request: { id: reqId, status: "pending" } });
@@ -856,6 +858,15 @@ async function handleSocialPost(req, res, decoded, body) {
       actorUid: uid,
       actorName: meName,
     });
+
+    void enqueueNotificationEvent(fromUid, {
+      category: "friend_accepted",
+      senderUid: uid,
+      senderName: meName,
+      summary: `${meName} accepted your friend request`,
+      href: "/friends",
+      dedupeKey: `facc_${requestId}`,
+    }).catch(() => {});
 
     return res.status(200).json({ accepted: true, friendUid: fromUid });
   }

@@ -1057,6 +1057,14 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /notification_email_queue/{recipientUid} {
+      allow read, write: if false;
+
+      match /events/{eventId} {
+        allow read, write: if false;
+      }
+    }
+
     match /friendConversations/{convId} {
       allow read: if isSignedIn() && request.auth.uid in resource.data.participants;
       allow write: if false;
@@ -1072,7 +1080,60 @@ service cloud.firestore {
       allow read: if isSignedIn() && request.auth.uid in resource.data.memberIds;
       allow write: if false;
 
+      match /privacy/{memberUid} {
+        allow read: if isOwner(memberUid);
+        allow write: if false;
+      }
+
       match /messages/{msgId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
+        allow write: if false;
+      }
+
+      match /aiChats/{chatId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
+        allow write: if false;
+
+        match /messages/{msgId} {
+          allow read: if isSignedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
+          allow write: if false;
+        }
+      }
+
+      match /projects/{projectId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
+        allow write: if false;
+
+        match /comments/{commentId} {
+          allow read: if isSignedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
+          allow write: if false;
+        }
+      }
+
+      match /research/{resId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
+        allow write: if false;
+      }
+
+      match /plans/{planId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
+        allow write: if false;
+      }
+
+      match /library/{itemId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
+        allow write: if false;
+      }
+
+      match /activity/{actId} {
         allow read: if isSignedIn()
           && request.auth.uid in get(/databases/$(database)/documents/collabWorkspaces/$(wsId)).data.memberIds;
         allow write: if false;

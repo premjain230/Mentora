@@ -45,9 +45,13 @@ interface ProfileSettingsPayload {
     emailPreferences?: {
       friendRequests: boolean;
       newMessages: boolean;
+      sharedSpace: boolean;
+      projectActivity: boolean;
       streakLost: boolean;
       workspaceInvites: boolean;
       productUpdates: boolean;
+      disableNonEssential: boolean;
+      digestFrequency: "10m" | "1h" | "daily";
     };
   };
   preferences: {
@@ -91,9 +95,13 @@ export function SettingsView() {
   const [emailPrefs, setEmailPrefs] = useState({
     friendRequests: true,
     newMessages: true,
+    sharedSpace: true,
+    projectActivity: true,
     streakLost: true,
     workspaceInvites: true,
     productUpdates: true,
+    disableNonEssential: false,
+    digestFrequency: "10m" as "10m" | "1h" | "daily",
   });
   const [savingSocial, setSavingSocial] = useState(false);
 
@@ -455,39 +463,78 @@ export function SettingsView() {
                   </div>
 
                   <div>
-                    <div className="ws-label" style={{ marginBottom: 8 }}>Transactional Email Notifications</div>
+                    <div className="ws-label" style={{ marginBottom: 4 }}>Smart Email Notifications</div>
+                    <p style={{ margin: "0 0 10px", fontSize: 12, color: "var(--text-muted)" }}>
+                      Social emails use a 10-minute recipient cooldown and combine multiple updates into one digest. In-app notifications always stay real-time.
+                    </p>
+                    <div className="ws-field" style={{ marginBottom: 10 }}>
+                      <label className="ws-label" htmlFor="digestFreq">Email Digest Frequency</label>
+                      <select
+                        id="digestFreq"
+                        className="ws-select"
+                        value={emailPrefs.digestFrequency}
+                        onChange={(e) =>
+                          setEmailPrefs({ ...emailPrefs, digestFrequency: e.target.value as any })
+                        }
+                      >
+                        <option value="10m">Smart 10-minute cooldown (Recommended)</option>
+                        <option value="1h">Hourly digest</option>
+                        <option value="daily">Daily digest</option>
+                      </select>
+                    </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13 }}>
                       <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <input
                           type="checkbox"
-                          checked={emailPrefs.friendRequests}
-                          onChange={(e) => setEmailPrefs({ ...emailPrefs, friendRequests: e.target.checked })}
-                        />
-                        <span>Friend requests</span>
-                      </label>
-                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <input
-                          type="checkbox"
                           checked={emailPrefs.newMessages}
+                          disabled={emailPrefs.disableNonEssential}
                           onChange={(e) => setEmailPrefs({ ...emailPrefs, newMessages: e.target.checked })}
                         />
-                        <span>New friend messages (batched every 15 min)</span>
+                        <span>Direct messages</span>
                       </label>
                       <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <input
                           type="checkbox"
-                          checked={emailPrefs.workspaceInvites}
-                          onChange={(e) => setEmailPrefs({ ...emailPrefs, workspaceInvites: e.target.checked })}
+                          checked={emailPrefs.friendRequests}
+                          disabled={emailPrefs.disableNonEssential}
+                          onChange={(e) => setEmailPrefs({ ...emailPrefs, friendRequests: e.target.checked })}
                         />
-                        <span>Collaborative workspace invitations</span>
+                        <span>Friend requests &amp; acceptances</span>
+                      </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={emailPrefs.sharedSpace}
+                          disabled={emailPrefs.disableNonEssential}
+                          onChange={(e) => setEmailPrefs({ ...emailPrefs, sharedSpace: e.target.checked })}
+                        />
+                        <span>Shared Space invitations &amp; activity</span>
+                      </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={emailPrefs.projectActivity}
+                          disabled={emailPrefs.disableNonEssential}
+                          onChange={(e) => setEmailPrefs({ ...emailPrefs, projectActivity: e.target.checked })}
+                        />
+                        <span>Project collaboration &amp; comments</span>
                       </label>
                       <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <input
                           type="checkbox"
                           checked={emailPrefs.streakLost}
+                          disabled={emailPrefs.disableNonEssential}
                           onChange={(e) => setEmailPrefs({ ...emailPrefs, streakLost: e.target.checked })}
                         />
                         <span>Streak ended alerts</span>
+                      </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 6, borderTop: "1px solid var(--border)" }}>
+                        <input
+                          type="checkbox"
+                          checked={emailPrefs.disableNonEssential}
+                          onChange={(e) => setEmailPrefs({ ...emailPrefs, disableNonEssential: e.target.checked })}
+                        />
+                        <span>Disable all non-essential emails (keep security &amp; account alerts)</span>
                       </label>
                     </div>
                   </div>

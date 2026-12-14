@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CollabWorkspaceView } from "@/components/workspace/CollabWorkspaceView";
 
 export const metadata: Metadata = {
-  title: "Collaborative Workspace",
+  title: "Shared Space",
   robots: { index: false, follow: false },
 };
 
 export default function CollabDetailPage({ params }: { params: { id: string } }) {
-  return <CollabWorkspaceView workspaceId={params.id} />;
+  return (
+    <Suspense fallback={null}>
+      <CollabWorkspaceView workspaceId={params.id} />
+    </Suspense>
+  );
 }

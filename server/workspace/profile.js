@@ -17,20 +17,14 @@ const {
 } = require("./social");
 const { getUserStreakState, sanitizeTimeZone } = require("./streaks");
 const { sendWelcomeEmail } = require("./email");
+const { normalizeEmailPreferences } = require("./notification-queue");
 
 const VALID_WORKSPACES = new Set(["dashboard", "research", "planning", "chat", "library", "study"]);
 const VALID_STYLES = new Set(["balanced", "concise", "detailed"]);
 const VALID_CITATIONS = new Set(["inline", "apa", "mla"]);
 
 function defaultEmailPreferences(raw) {
-  const e = raw && typeof raw === "object" ? raw : {};
-  return {
-    friendRequests: e.friendRequests !== false,
-    newMessages: e.newMessages !== false,
-    streakLost: e.streakLost !== false,
-    workspaceInvites: e.workspaceInvites !== false,
-    productUpdates: e.productUpdates !== false,
-  };
+  return normalizeEmailPreferences(raw);
 }
 
 async function handleProfileGet(req, res, decoded) {
