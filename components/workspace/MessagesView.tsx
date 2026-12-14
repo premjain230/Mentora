@@ -559,7 +559,26 @@ export function MessagesView() {
 
                     return (
                       <div key={m.id} className={`la-msg-row ${isMine ? "is-mine" : "is-theirs"}`}>
+                        {!isMine ? (
+                          activeConv.partner?.photoURL ? (
+                            <img
+                              src={activeConv.partner.photoURL}
+                              alt={activeConv.partner.displayName}
+                              className="la-msg-avatar"
+                            />
+                          ) : (
+                            <div className="la-msg-avatar-fallback">
+                              {(activeConv.partner?.displayName || "F").charAt(0).toUpperCase()}
+                            </div>
+                          )
+                        ) : null}
+
                         <div className={`la-msg-bubble ${isMine ? "is-mine" : "is-theirs"}`}>
+                          {!isMine ? (
+                            <div className="la-msg-sender-name">
+                              {activeConv.partner?.displayName || "Friend"}
+                            </div>
+                          ) : null}
                           {m.type === "live_practice_score" && m.payload ? (
                             <div className="la-embed-card">
                               <div className="la-embed-head">
@@ -649,6 +668,20 @@ export function MessagesView() {
                             )}
                           </div>
                         </div>
+
+                        {isMine ? (
+                          user?.photoURL ? (
+                            <img
+                              src={user.photoURL}
+                              alt={user.displayName || "You"}
+                              className="la-msg-avatar"
+                            />
+                          ) : (
+                            <div className="la-msg-avatar-fallback">
+                              {(user?.displayName || user?.email || "Y").charAt(0).toUpperCase()}
+                            </div>
+                          )
+                        ) : null}
                       </div>
                     );
                   })
@@ -743,80 +776,135 @@ export function MessagesView() {
           )}
         </main>
 
-        {/* RIGHT COLUMN: Conversation Info & Shared Items */}
+        {/* RIGHT COLUMN: Two-Card Chat Info & Participants Panel (matching reference) */}
         {activeConv && infoOpen ? (
           <aside className="la-chat-info-pane la-desktop-only">
-            <div className="la-chat-info-head">
-              <strong>Shared Learning</strong>
+            <div className="ws-panel la-info-card">
+              <div className="la-info-card-head">
+                <strong>Chat Info</strong>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm ws-btn-ghost"
+                  aria-label="Close info panel"
+                  onClick={() => setInfoOpen(false)}
+                >
+                  <IconX size={14} />
+                </button>
+              </div>
+              <div className="la-info-stat-list">
+                <div className="la-info-stat-row">
+                  <IconTrophy size={14} />
+                  <span>Live Practice Scores</span>
+                  <strong>{sharedItemsInConv.filter((i) => i.type === "live_practice_score").length}</strong>
+                </div>
+                <div className="la-info-stat-row">
+                  <IconSparkles size={14} />
+                  <span>AI Conversations</span>
+                  <strong>{sharedItemsInConv.filter((i) => i.type === "ai_chat").length}</strong>
+                </div>
+                <div className="la-info-stat-row">
+                  <IconFolderPlus size={14} />
+                  <span>Achievements</span>
+                  <strong>{sharedItemsInConv.filter((i) => i.type === "achievement").length}</strong>
+                </div>
+              </div>
+
+              {sharedItemsInConv.length > 0 ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
+                  {sharedItemsInConv.slice(-4).reverse().map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="ws-panel la-info-shared-item"
+                      onClick={() => {
+                        if (item.type === "live_practice_score") {
+                          setInspectPayload({ type: "score", data: item.payload });
+                        } else if (item.type === "ai_chat") {
+                          setInspectPayload({ type: "ai_chat", data: item.payload });
+                        }
+                      }}
+                    >
+                      <strong>
+                        {item.type === "live_practice_score"
+                          ? `${item.payload?.categoryLabel} (${item.payload?.overallScore}/100)`
+                          : item.type === "ai_chat"
+                          ? item.payload?.chatTitle
+                          : item.payload?.title}
+                      </strong>
+                      <span>{formatRelativeDate(item.createdAt)}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
-            <div className="la-chat-info-body">
-              <div className="la-info-section">
-                <span className="la-info-label">Participant</span>
+
+            <div className="ws-panel la-info-card la-info-card-members">
+              <div className="la-info-card-head">
+                <strong>2 participants</strong>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <Link
                   href={`/u/${encodeURIComponent(
                     activeConv.partner?.username || activeConv.partner?.uid || ""
                   )}`}
-                  className="la-info-partner"
+                  className="la-info-member-row"
                 >
-                  <span>{activeConv.partner?.displayName}</span>
-                  <span style={{ fontSize: 12, color: "var(--text-muted)" }}>View Profile →</span>
-                </Link>
-              </div>
-
-              <div className="la-info-section">
-                <span className="la-info-label">Shared Cards ({sharedItemsInConv.length})</span>
-                {sharedItemsInConv.length === 0 ? (
-                  <p style={{ fontSize: 12.5, color: "var(--text-muted)", margin: 0 }}>
-                    Use the + button to share Live Practice results or AI conversations.
-                  </p>
-                ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {sharedItemsInConv.slice(-8).reverse().map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className="ws-panel la-info-shared-item"
-                        onClick={() => {
-                          if (item.type === "live_practice_score") {
-                            setInspectPayload({ type: "score", data: item.payload });
-                          } else if (item.type === "ai_chat") {
-                            setInspectPayload({ type: "ai_chat", data: item.payload });
-                          }
-                        }}
-                      >
-                        <strong>
-                          {item.type === "live_practice_score"
-                            ? `${item.payload?.categoryLabel} (${item.payload?.overallScore}/100)`
-                            : item.type === "ai_chat"
-                            ? item.payload?.chatTitle
-                            : item.payload?.title}
-                        </strong>
-                        <span>{formatRelativeDate(item.createdAt)}</span>
-                      </button>
-                    ))}
+                  {activeConv.partner?.photoURL ? (
+                    <img
+                      src={activeConv.partner.photoURL}
+                      alt={activeConv.partner.displayName}
+                      className="la-msg-avatar"
+                    />
+                  ) : (
+                    <div className="la-msg-avatar-fallback">
+                      {(activeConv.partner?.displayName || "F").charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600 }}>{activeConv.partner?.displayName}</div>
+                    <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                      {activeConv.partner?.username ? `@${activeConv.partner.username}` : "Friend"}
+                    </div>
                   </div>
-                )}
+                  <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Profile →</span>
+                </Link>
+
+                <div className="la-info-member-row">
+                  {user?.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName || "You"}
+                      className="la-msg-avatar"
+                    />
+                  ) : (
+                    <div className="la-msg-avatar-fallback">
+                      {(user?.displayName || user?.email || "Y").charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600 }}>{user?.displayName || "You"}</div>
+                    <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>You</div>
+                  </div>
+                </div>
               </div>
 
               {activeConv.partner ? (
-                <div className="la-info-section" style={{ marginTop: "auto" }}>
-                  <button
-                    type="button"
-                    className="ws-btn ws-btn-sm"
-                    style={{ width: "100%", color: "var(--rose)" }}
-                    onClick={async () => {
-                      await workspaceRequest("social", {
-                        method: "POST",
-                        body: { action: "block_user", targetUid: activeConv.partner!.uid },
-                      });
-                      setActiveId(null);
-                      void loadConversations();
-                    }}
-                  >
-                    <IconBan size={13} />
-                    <span>Block User</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  style={{ width: "100%", color: "var(--rose)", marginTop: "auto" }}
+                  onClick={async () => {
+                    await workspaceRequest("social", {
+                      method: "POST",
+                      body: { action: "block_user", targetUid: activeConv.partner!.uid },
+                    });
+                    setActiveId(null);
+                    void loadConversations();
+                  }}
+                >
+                  <IconBan size={13} />
+                  <span>Block User</span>
+                </button>
               ) : null}
             </div>
           </aside>

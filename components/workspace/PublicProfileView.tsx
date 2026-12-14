@@ -315,37 +315,45 @@ export function PublicProfileView({ identifier }: { identifier: string }) {
                     </div>
                   </div>
 
-                  {/* Verified Right-Side Metrics Strip */}
+                  {/* Verified Right-Side Badges & Metrics Cluster (matching reference) */}
                   {!profile.isPrivate && !profile.isFriendsOnly ? (
-                    <div className="la-pub-stats-row">
-                      {profile.friendsCount !== null && profile.friendsCount !== undefined ? (
-                        <div className="la-pub-stat">
-                          <span className="la-pub-stat-label">
-                            <IconUsers size={13} /> Friends
-                          </span>
-                          <span className="la-pub-stat-val">{profile.friendsCount}</span>
-                        </div>
-                      ) : null}
-                      {profile.highestScore !== null && profile.highestScore !== undefined ? (
-                        <div className="la-pub-stat">
-                          <span className="la-pub-stat-label">
-                            <IconTrophy size={13} /> Best Score
-                          </span>
-                          <span className="la-pub-stat-val">{profile.highestScore}/100</span>
-                        </div>
-                      ) : (
-                        <div className="la-pub-stat">
-                          <span className="la-pub-stat-label">
-                            <IconTrophy size={13} /> Best Score
-                          </span>
-                          <span className="la-pub-stat-val">—</span>
-                        </div>
-                      )}
-                      <div className="la-pub-stat">
-                        <span className="la-pub-stat-label">
-                          <IconFlame size={13} /> Streak
+                    <div className="la-pub-right-cluster">
+                      <div className="la-pub-seals" aria-label="Verified learning badges">
+                        <span className="la-pub-seal is-score" title="Best Live Practice Score">
+                          {profile.highestScore ?? "—"}
                         </span>
-                        <span className="la-pub-stat-val">{profile.currentStreak ?? 0}d</span>
+                        <span className="la-pub-seal is-streak" title="Current Learning Streak">
+                          {profile.currentStreak ?? 0}d
+                        </span>
+                        <span className="la-pub-seal is-lessons" title="Completed Skill Lessons">
+                          {profile.completedLessonsCount ?? 0}
+                        </span>
+                      </div>
+                      <div className="la-pub-stats-row">
+                        {profile.friendsCount !== null && profile.friendsCount !== undefined ? (
+                          <div className="la-pub-stat">
+                            <span className="la-pub-stat-label">
+                              <IconUsers size={13} /> Friends
+                            </span>
+                            <span className="la-pub-stat-val">{profile.friendsCount}</span>
+                          </div>
+                        ) : null}
+                        <div className="la-pub-stat">
+                          <span className="la-pub-stat-label">
+                            <IconTrophy size={13} /> Best Score
+                          </span>
+                          <span className="la-pub-stat-val">
+                            {profile.highestScore !== null && profile.highestScore !== undefined
+                              ? `${profile.highestScore}`
+                              : "—"}
+                          </span>
+                        </div>
+                        <div className="la-pub-stat">
+                          <span className="la-pub-stat-label">
+                            <IconFlame size={13} /> Streak
+                          </span>
+                          <span className="la-pub-stat-val">{profile.currentStreak ?? 0}d</span>
+                        </div>
                       </div>
                     </div>
                   ) : null}
@@ -422,7 +430,7 @@ export function PublicProfileView({ identifier }: { identifier: string }) {
                   </div>
 
                   {tab === "overview" ? (
-                    <div className="la-pub-grid">
+                    <div className="la-pub-grid la-pub-grid-3">
                       {/* Verified Live Practice Card */}
                       <section className="ws-panel la-pub-card">
                         <div className="la-pub-card-head">
