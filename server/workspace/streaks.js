@@ -248,26 +248,36 @@ async function getUserStreakState(uid, requestedTimeZone, { skipLostEmail = fals
     await root.set({ timezone: tz }, { merge: true }).catch(() => {});
   }
 
-  const daysSnap = await root.collection("qualifyingDays").orderBy("dateKey", "desc").limit(365).get();
+  const daysSnap = await root.collection("qualifyingDays").select("dateKey").orderBy("dateKey", "desc").limit(365).get();
   const dayKeys = daysSnap.docs.map((d) => d.id);
   const todayKey = getLocalDateKey(new Date(), tz);
   const stats = computeStreaksFromDayKeys(dayKeys, todayKey);
+  const resolvedLongest = Math.max(stats.longestStreak, Number(userData.streak?.longest) || 0);
 
-  // Persist authoritative streak summary on user doc
-  await root.set(
-    {
-      timezone: tz,
-      streak: {
-        current: stats.currentStreak,
-        longest: Math.max(stats.longestStreak, Number(userData.streak?.longest) || 0),
-        lastQualifyingDate: stats.lastQualifyingDate,
-        todayCompleted: stats.todayCompleted,
+  // Persist authoritative streak summary only when changed
+  const prevStreak = userData.streak || {};
+  if (
+    prevStreak.current !== stats.currentStreak ||
+    prevStreak.longest !== resolvedLongest ||
+    prevStreak.lastQualifyingDate !== stats.lastQualifyingDate ||
+    prevStreak.todayCompleted !== stats.todayCompleted ||
+    prevStreak.timezone !== tz
+  ) {
+    await root.set(
+      {
         timezone: tz,
-        updatedAt: serverTs(),
+        streak: {
+          current: stats.currentStreak,
+          longest: resolvedLongest,
+          lastQualifyingDate: stats.lastQualifyingDate,
+          todayCompleted: stats.todayCompleted,
+          timezone: tz,
+          updatedAt: serverTs(),
+        },
       },
-    },
-    { merge: true }
-  );
+      { merge: true }
+    );
+  }
 
   // If a streak of >= 2 days genuinely ended (no activity today or yesterday), send idempotent email
   if (!skipLostEmail && stats.currentStreak === 0 && stats.previousBrokenStreak >= 2 && stats.lastQualifyingDate) {

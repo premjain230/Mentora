@@ -110,18 +110,30 @@ async function handleMessagesGet(req, res, decoded) {
     );
 
     const partnerMap = new Map();
-    await Promise.all(
-      partnerUids.map(async (pid) => {
-        const [uSnap, friendOk, blocked] = await Promise.all([
-          userRoot(pid).get().catch(() => null),
-          areFriends(uid, pid),
-          isBlockedBetween(uid, pid),
-        ]);
-        if (uSnap?.exists && friendOk && !blocked) {
+    if (partnerUids.length > 0) {
+      const [userSnaps, friendshipSnaps, myBlockedSnap, revBlockSnaps] = await Promise.all([
+        db.getAll(...partnerUids.map((pid) => userRoot(pid))),
+        db.getAll(...partnerUids.map((pid) => db.collection("friendships").doc(pairId(uid, pid)))),
+        userRoot(uid).collection("blocked").limit(200).get(),
+        db.getAll(...partnerUids.map((pid) => userRoot(pid).collection("blocked").doc(uid))),
+      ]);
+
+      const myBlockedSet = new Set(myBlockedSnap.docs.map((d) => d.id));
+      const revBlockedSet = new Set(revBlockSnaps.filter((s) => s.exists).map((s) => s.ref.parent.parent.id));
+      const friendOkSet = new Set(friendshipSnaps.filter((s) => s.exists).map((s) => s.id));
+
+      for (const uSnap of userSnaps) {
+        const pid = uSnap.id;
+        if (
+          uSnap.exists &&
+          friendOkSet.has(pairId(uid, pid)) &&
+          !myBlockedSet.has(pid) &&
+          !revBlockedSet.has(pid)
+        ) {
           partnerMap.set(pid, projectUserSummary(pid, uSnap.data()));
         }
-      })
-    );
+      }
+    }
 
     const conversations = snap.docs
       .map((d) => {

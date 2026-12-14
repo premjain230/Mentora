@@ -344,20 +344,55 @@ async function buildPublicProfile({ viewerUid, targetUid }) {
   };
 }
 
+const PUBLIC_USER_FIELDS = [
+  "username",
+  "displayName",
+  "name",
+  "photoURL",
+  "headline",
+  "occupationRole",
+  "role",
+  "learningInterests",
+  "skills",
+  "learningGoals",
+  "primaryGoal",
+  "goal",
+  "subjects",
+  "exam",
+  "privacy",
+];
+
+async function batchGetDocs(refs) {
+  if (!refs.length) return [];
+  const db = firestore();
+  // Firestore getAll supports up to ~500 refs per call
+  const out = [];
+  for (let i = 0; i < refs.length; i += 200) {
+    const chunk = refs.slice(i, i + 200);
+    const snaps = await db.getAll(...chunk);
+    out.push(...snaps);
+  }
+  return out;
+}
+
 /**
  * Suggested Friends Matching Algorithm
- * Computes non-sensitive compatibility scores using shared learningInterests,
- * skills, learningGoals, subjects, and mutual friends.
+ * Uses batched Firestore reads (zero N+1 queries) to score candidates by
+ * shared learningInterests, skills, learningGoals, subjects, and mutual friends.
  */
-async function computeSuggestedFriends(uid) {
+async function computeSuggestedFriends(uid, preloaded = {}) {
   const db = firestore();
   const [meSnap, myFriends, myBlocked, outReqsSnap, inReqsSnap, candidatesSnap] = await Promise.all([
-    userRoot(uid).get(),
-    getFriendUids(uid),
-    getBlockedSet(uid),
-    db.collection("friendRequests").where("fromUid", "==", uid).where("status", "==", "pending").get(),
-    db.collection("friendRequests").where("toUid", "==", uid).where("status", "==", "pending").get(),
-    db.collection("users").limit(80).get(),
+    preloaded.meSnap ? Promise.resolve(preloaded.meSnap) : userRoot(uid).get(),
+    preloaded.myFriends ? Promise.resolve(preloaded.myFriends) : getFriendUids(uid),
+    preloaded.myBlocked ? Promise.resolve(preloaded.myBlocked) : getBlockedSet(uid),
+    preloaded.outReqsSnap
+      ? Promise.resolve(preloaded.outReqsSnap)
+      : db.collection("friendRequests").where("fromUid", "==", uid).where("status", "==", "pending").get(),
+    preloaded.inReqsSnap
+      ? Promise.resolve(preloaded.inReqsSnap)
+      : db.collection("friendRequests").where("toUid", "==", uid).where("status", "==", "pending").get(),
+    db.collection("users").select(...PUBLIC_USER_FIELDS).limit(50).get(),
   ]);
 
   const me = meSnap.exists ? meSnap.data() : {};
@@ -380,21 +415,46 @@ async function computeSuggestedFriends(uid) {
     ...inReqsSnap.docs.map((d) => d.data().fromUid),
   ]);
 
-  const myFriendSet = new Set(myFriends);
-  const scored = [];
-
+  // Filter initial eligible candidates
+  const eligibleDocs = [];
   for (const doc of candidatesSnap.docs) {
     const cid = doc.id;
     if (excludeSet.has(cid)) continue;
     const c = doc.data() || {};
-    if (!c.username && !c.displayName) continue;
-
+    if (!c.username && !c.displayName && !c.name) continue;
     const privacy = defaultPrivacy(c.privacy);
     if (privacy.profileVisibility === "private" || !privacy.allowFriendRequests) continue;
+    eligibleDocs.push(doc);
+  }
 
-    // Check if candidate blocked viewer
-    const blockedByCandidate = await userRoot(cid).collection("blocked").doc(uid).get();
-    if (blockedByCandidate.exists) continue;
+  // Batch check reverse blocks + batch mutual friends in 2 parallel RPCs (not 160!)
+  const [reverseBlockSnaps, mutualSnap] = await Promise.all([
+    batchGetDocs(eligibleDocs.map((d) => userRoot(d.id).collection("blocked").doc(uid))),
+    myFriends.length > 0
+      ? db.collection("friendships").where("users", "array-contains-any", myFriends.slice(0, 10)).limit(120).get()
+      : Promise.resolve({ docs: [] }),
+  ]);
+
+  const blockedBySet = new Set(
+    reverseBlockSnaps.filter((s) => s.exists).map((s) => s.ref.parent.parent.id)
+  );
+
+  // Build mutual friend counts map: candidateUid -> count
+  const mutualCounts = new Map();
+  const myFriendSet = new Set(myFriends);
+  for (const fDoc of mutualSnap.docs) {
+    const users = fDoc.data()?.users || [];
+    if (users.includes(uid)) continue;
+    const [u1, u2] = users;
+    if (myFriendSet.has(u1) && u2) mutualCounts.set(u2, (mutualCounts.get(u2) || 0) + 1);
+    if (myFriendSet.has(u2) && u1) mutualCounts.set(u1, (mutualCounts.get(u1) || 0) + 1);
+  }
+
+  const scored = [];
+  for (const doc of eligibleDocs) {
+    const cid = doc.id;
+    if (blockedBySet.has(cid)) continue;
+    const c = doc.data() || {};
 
     let score = 0;
     const reasons = [];
@@ -413,10 +473,7 @@ async function computeSuggestedFriends(uid) {
       reasons.push(`Both learning ${sharedSkills.slice(0, 2).join(" & ")}`);
     }
 
-    const cGoals = [
-      ...(c.learningGoals || []),
-      ...(c.primaryGoal ? [c.primaryGoal] : []),
-    ];
+    const cGoals = [...(c.learningGoals || []), ...(c.primaryGoal ? [c.primaryGoal] : [])];
     const sharedGoals = cGoals.filter((g) => myGoals.has(String(g).toLowerCase()));
     if (sharedGoals.length) {
       score += sharedGoals.length * 2;
@@ -430,18 +487,12 @@ async function computeSuggestedFriends(uid) {
       reasons.push(`Exploring ${sharedSubjects[0]}`);
     }
 
-    // Optional mutual friends check (sampled for top candidates)
-    let mutualCount = 0;
-    if (myFriendSet.size > 0) {
-      const cFriends = await getFriendUids(cid);
-      mutualCount = cFriends.filter((f) => myFriendSet.has(f)).length;
-      if (mutualCount > 0) {
-        score += mutualCount * 4;
-        reasons.unshift(`${mutualCount} mutual friend${mutualCount === 1 ? "" : "s"}`);
-      }
+    const mutualCount = mutualCounts.get(cid) || 0;
+    if (mutualCount > 0) {
+      score += mutualCount * 4;
+      reasons.unshift(`${mutualCount} mutual friend${mutualCount === 1 ? "" : "s"}`);
     }
 
-    // Only suggest if there is a genuine signal or active learner profile with username
     if (score === 0 && !c.username) continue;
     const reasonText =
       reasons.length > 0
@@ -468,16 +519,15 @@ async function handleSocialGet(req, res, decoded) {
   const db = firestore();
 
   if (action === "overview") {
-    const [friendUids, inReqsSnap, outReqsSnap, suggested, notifsSnap, blockedSnap] = await Promise.all([
+    const [meSnap, friendUids, myBlocked, inReqsSnap, outReqsSnap, notifsSnap] = await Promise.all([
+      userRoot(uid).get(),
       getFriendUids(uid),
+      getBlockedSet(uid),
       db.collection("friendRequests").where("toUid", "==", uid).where("status", "==", "pending").limit(50).get(),
       db.collection("friendRequests").where("fromUid", "==", uid).where("status", "==", "pending").limit(50).get(),
-      computeSuggestedFriends(uid),
-      userRoot(uid).collection("notifications").orderBy("createdAt", "desc").limit(30).get(),
-      userRoot(uid).collection("blocked").limit(100).get(),
+      userRoot(uid).collection("notifications").orderBy("createdAt", "desc").limit(25).get(),
     ]);
 
-    // Hydrate friend profiles in batches
     const allUserIds = Array.from(
       new Set([
         ...friendUids,
@@ -486,13 +536,15 @@ async function handleSocialGet(req, res, decoded) {
       ])
     );
 
+    const [suggested, userSnaps] = await Promise.all([
+      computeSuggestedFriends(uid, { meSnap, myFriends: friendUids, myBlocked, outReqsSnap, inReqsSnap }),
+      batchGetDocs(allUserIds.map((id) => userRoot(id))),
+    ]);
+
     const userMap = new Map();
-    await Promise.all(
-      allUserIds.map(async (id) => {
-        const s = await userRoot(id).get().catch(() => null);
-        if (s?.exists) userMap.set(id, projectUserSummary(id, s.data()));
-      })
-    );
+    for (const s of userSnaps) {
+      if (s.exists) userMap.set(s.id, projectUserSummary(s.id, s.data()));
+    }
 
     const friends = friendUids.map((fid) => userMap.get(fid)).filter(Boolean);
     const incomingRequests = inReqsSnap.docs.map((d) => {
@@ -525,7 +577,127 @@ async function handleSocialGet(req, res, decoded) {
       outgoingRequests,
       suggestedFriends: suggested,
       notifications,
-      blockedUids: blockedSnap.docs.map((d) => d.id),
+      blockedUids: Array.from(myBlocked),
+    });
+  }
+
+  if (action === "search_users") {
+    const rawQ = clipInline(req.query?.q || "", 80);
+    if (!rawQ) return res.status(200).json({ exactMatch: null, relatedUsers: [] });
+    const qLower = rawQ.toLowerCase().replace(/^@+/, "");
+    const tokens = qLower.split(/\s+/).filter((t) => t.length >= 2);
+
+    const [unameSnap, myFriends, myBlocked, outReqsSnap, inReqsSnap, poolSnap] = await Promise.all([
+      USERNAME_RE.test(qLower) ? db.collection("usernames").doc(qLower).get() : Promise.resolve(null),
+      getFriendUids(uid),
+      getBlockedSet(uid),
+      db.collection("friendRequests").where("fromUid", "==", uid).where("status", "==", "pending").get(),
+      db.collection("friendRequests").where("toUid", "==", uid).where("status", "==", "pending").get(),
+      db.collection("users").select(...PUBLIC_USER_FIELDS).limit(80).get(),
+    ]);
+
+    const friendSet = new Set(myFriends);
+    const outMap = new Map(outReqsSnap.docs.map((d) => [d.data().toUid, d.id]));
+    const inMap = new Map(inReqsSnap.docs.map((d) => [d.data().fromUid, d.id]));
+
+    const relFor = (targetUid) => {
+      if (targetUid === uid) return "self";
+      if (friendSet.has(targetUid)) return "friends";
+      if (outMap.has(targetUid)) return "outgoing_request";
+      if (inMap.has(targetUid)) return "incoming_request";
+      return "none";
+    };
+
+    let exactMatch = null;
+    if (unameSnap?.exists) {
+      const targetUid = unameSnap.data().uid;
+      if (!myBlocked.has(targetUid) && !(await isBlockedBetween(uid, targetUid))) {
+        const resProf = await buildPublicProfile({ viewerUid: uid, targetUid });
+        if (resProf.status === 200 && !resProf.profile.isPrivate) {
+          exactMatch = {
+            ...resProf.profile,
+            matchReason: "Exact @username match",
+          };
+        }
+      }
+    }
+
+    const candidates = poolSnap.docs.filter((d) => {
+      if (d.id === uid || d.id === exactMatch?.uid || myBlocked.has(d.id)) return false;
+      const c = d.data() || {};
+      const privacy = defaultPrivacy(c.privacy);
+      return privacy.profileVisibility !== "private";
+    });
+
+    const reverseBlocks = await batchGetDocs(candidates.map((d) => userRoot(d.id).collection("blocked").doc(uid)));
+    const blockedBySet = new Set(
+      reverseBlocks.filter((s) => s.exists).map((s) => s.ref.parent.parent.id)
+    );
+
+    const related = [];
+    for (const doc of candidates) {
+      if (blockedBySet.has(doc.id)) continue;
+      const c = doc.data() || {};
+      const uname = String(c.username || "").toLowerCase();
+      const dname = String(c.displayName || c.name || "").toLowerCase();
+      const headline = String(c.headline || "").toLowerCase();
+      const role = String(c.occupationRole || c.role || "").toLowerCase();
+      const interests = (c.learningInterests || []).map((x) => String(x));
+      const skills = (c.skills || []).map((x) => String(x));
+      const goals = (c.learningGoals || []).map((x) => String(x));
+      const subjects = (c.subjects || []).map((x) => String(x));
+
+      let score = 0;
+      const reasons = [];
+
+      if (uname && uname.includes(qLower)) {
+        score += uname.startsWith(qLower) ? 12 : 8;
+        reasons.push(`Username matches @${c.username}`);
+      }
+      if (dname && (dname.includes(qLower) || tokens.some((t) => dname.includes(t)))) {
+        score += dname.startsWith(qLower) ? 10 : 6;
+        reasons.push("Name matches");
+      }
+      const matchedSkill = skills.find((s) => s.toLowerCase().includes(qLower) || tokens.some((t) => s.toLowerCase().includes(t)));
+      if (matchedSkill) {
+        score += 7;
+        reasons.push(`Skill: ${matchedSkill}`);
+      }
+      const matchedInterest = interests.find((i) => i.toLowerCase().includes(qLower) || tokens.some((t) => i.toLowerCase().includes(t)));
+      if (matchedInterest) {
+        score += 7;
+        reasons.push(`Interest: ${matchedInterest}`);
+      }
+      const matchedGoal = goals.find((g) => g.toLowerCase().includes(qLower) || tokens.some((t) => g.toLowerCase().includes(t)));
+      if (matchedGoal) {
+        score += 5;
+        reasons.push("Matches learning goal");
+      }
+      const matchedSubj = subjects.find((s) => s.toLowerCase().includes(qLower) || tokens.some((t) => s.toLowerCase().includes(t)));
+      if (matchedSubj) {
+        score += 5;
+        reasons.push(`Subject: ${matchedSubj}`);
+      }
+      if ((headline && headline.includes(qLower)) || (role && role.includes(qLower))) {
+        score += 4;
+        if (!reasons.length) reasons.push(c.headline || c.occupationRole);
+      }
+
+      if (score > 0) {
+        related.push({
+          ...projectUserSummary(doc.id, c),
+          relationship: relFor(doc.id),
+          pendingRequestId: outMap.get(doc.id) || inMap.get(doc.id) || null,
+          matchScore: score,
+          matchReason: reasons.slice(0, 2).join(" · "),
+        });
+      }
+    }
+
+    related.sort((a, b) => b.matchScore - a.matchScore);
+    return res.status(200).json({
+      exactMatch,
+      relatedUsers: related.slice(0, 12),
     });
   }
 

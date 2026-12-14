@@ -33,6 +33,7 @@ interface UserSummary {
   learningInterests?: string[];
   skills?: string[];
   reason?: string;
+  matchReason?: string;
   relationship?: string;
 }
 
@@ -74,10 +75,12 @@ export function FriendsView() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Exact username search
-  const [searchUsername, setSearchUsername] = useState("");
+  // Exact + related learner search
+  const [searchQuery, setSearchQuery] = useState("");
   const [searching, setSearching] = useState(false);
-  const [searchResult, setSearchResult] = useState<UserSummary | null | undefined>(undefined);
+  const [exactMatch, setExactMatch] = useState<UserSummary | null>(null);
+  const [relatedUsers, setRelatedUsers] = useState<UserSummary[]>([]);
+  const [hasSearched, setHasSearched] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
 
   // Quick filter for My Friends
@@ -109,23 +112,48 @@ export function FriendsView() {
     }
   }, [authLoading, user, load]);
 
-  const handleExactSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchUsername.trim().toLowerCase().replace(/^@+/, "");
-    if (!q) return;
+  const runSearch = useCallback(async (rawQuery: string) => {
+    const q = rawQuery.trim();
+    if (!q) {
+      setExactMatch(null);
+      setRelatedUsers([]);
+      setHasSearched(false);
+      setSearchError(null);
+      return;
+    }
     setSearching(true);
     setSearchError(null);
-    setSearchResult(undefined);
     try {
-      const res = await workspaceRequest<{ user: UserSummary | null }>(
-        `social?action=search_username&username=${encodeURIComponent(q)}`
+      const res = await workspaceRequest<{ exactMatch: UserSummary | null; relatedUsers: UserSummary[] }>(
+        `social?action=search_users&q=${encodeURIComponent(q)}`
       );
-      setSearchResult(res.user);
+      setExactMatch(res.exactMatch || null);
+      setRelatedUsers(res.relatedUsers || []);
+      setHasSearched(true);
     } catch (err: any) {
       setSearchError(err?.message || "Search failed.");
     } finally {
       setSearching(false);
     }
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    if (!searchQuery.trim()) {
+      setExactMatch(null);
+      setRelatedUsers([]);
+      setHasSearched(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      void runSearch(searchQuery);
+    }, 260);
+    return () => clearTimeout(timer);
+  }, [searchQuery, user, runSearch]);
+
+  const handleExactSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runSearch(searchQuery);
   };
 
   const runAction = async (id: string, action: string, body: Record<string, any>) => {
@@ -134,8 +162,11 @@ export function FriendsView() {
     try {
       await workspaceRequest("social", { method: "POST", body: { action, ...body } });
       await load();
-      if (searchResult && action === "send_request") {
-        setSearchResult({ ...searchResult, relationship: "outgoing_request" });
+      if (action === "send_request") {
+        if (exactMatch?.uid === id) setExactMatch({ ...exactMatch, relationship: "outgoing_request" });
+        setRelatedUsers((prev) =>
+          prev.map((u) => (u.uid === id ? { ...u, relationship: "outgoing_request" } : u))
+        );
       }
     } catch (err: any) {
       setNotice(err?.message || "Action failed.");
@@ -208,7 +239,7 @@ export function FriendsView() {
             </div>
           </div>
 
-          {/* Exact Username Search Bar */}
+          {/* Exact Username & Related Learner Search Bar */}
           <form className="ws-panel la-username-search-card" onSubmit={handleExactSearch}>
             <div className="la-username-search-row">
               <div className="la-username-input-wrap">
@@ -216,13 +247,13 @@ export function FriendsView() {
                 <input
                   type="text"
                   className="la-username-input"
-                  value={searchUsername}
-                  onChange={(e) => setSearchUsername(e.target.value)}
-                  placeholder="Find someone by exact @username (e.g. prem_jain)…"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by @username, name, skill, or interest (e.g. prem_jain, Python)…"
                 />
               </div>
               <button type="submit" className="ws-btn ws-btn-primary ws-btn-sm" disabled={searching}>
-                {searching ? "Searching…" : "Find User"}
+                {searching ? "Searching…" : "Search"}
               </button>
             </div>
 
@@ -230,51 +261,56 @@ export function FriendsView() {
               <p className="la-field-hint is-err" style={{ marginTop: 8 }}>{searchError}</p>
             ) : null}
 
-            {searchResult === null ? (
+            {hasSearched && !exactMatch && relatedUsers.length === 0 && !searching ? (
               <p className="la-field-hint" style={{ marginTop: 10 }}>
-                No learner found with that exact username.
+                No matching learners found for &ldquo;{searchQuery.trim()}&rdquo;.
               </p>
-            ) : searchResult ? (
-              <div className="la-friend-card la-search-result-card">
-                <div className="la-friend-left">
-                  {renderAvatar(searchResult)}
-                  <div>
-                    <div className="la-friend-name">
-                      <Link href={`/u/${encodeURIComponent(searchResult.username || searchResult.uid)}`}>
-                        {searchResult.displayName}
+            ) : null}
+
+            {exactMatch || relatedUsers.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
+                {[...(exactMatch ? [exactMatch] : []), ...relatedUsers].map((u) => (
+                  <div key={u.uid} className="la-friend-card la-search-result-card" style={{ marginTop: 0 }}>
+                    <div className="la-friend-left">
+                      {renderAvatar(u)}
+                      <div style={{ minWidth: 0 }}>
+                        <div className="la-friend-name">
+                          <Link href={`/u/${encodeURIComponent(u.username || u.uid)}`}>
+                            {u.displayName}
+                          </Link>
+                          {u.username ? <span className="la-friend-handle">@{u.username}</span> : null}
+                          {u.matchReason ? <span className="ws-pill">{u.matchReason}</span> : null}
+                        </div>
+                        <div className="la-friend-sub">
+                          {u.headline || u.occupationRole || "Learning Allied Member"}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="la-friend-actions">
+                      <Link
+                        href={`/u/${encodeURIComponent(u.username || u.uid)}`}
+                        className="ws-btn ws-btn-sm"
+                      >
+                        View Profile
                       </Link>
-                      {searchResult.username ? (
-                        <span className="la-friend-handle">@{searchResult.username}</span>
+                      {u.relationship === "none" ? (
+                        <button
+                          type="button"
+                          className="ws-btn ws-btn-primary ws-btn-sm"
+                          disabled={busyId === u.uid}
+                          onClick={() => runAction(u.uid, "send_request", { toUid: u.uid })}
+                        >
+                          <IconUserPlus size={14} />
+                          <span>Add Friend</span>
+                        </button>
+                      ) : u.relationship === "outgoing_request" ? (
+                        <span className="ws-pill">Request Sent</span>
+                      ) : u.relationship === "friends" ? (
+                        <span className="ws-pill ws-pill-accent">Friends</span>
                       ) : null}
                     </div>
-                    <div className="la-friend-sub">
-                      {searchResult.headline || searchResult.occupationRole || "Learning Allied Member"}
-                    </div>
                   </div>
-                </div>
-                <div className="la-friend-actions">
-                  <Link
-                    href={`/u/${encodeURIComponent(searchResult.username || searchResult.uid)}`}
-                    className="ws-btn ws-btn-sm"
-                  >
-                    View Profile
-                  </Link>
-                  {searchResult.relationship === "none" ? (
-                    <button
-                      type="button"
-                      className="ws-btn ws-btn-primary ws-btn-sm"
-                      disabled={busyId === searchResult.uid}
-                      onClick={() => runAction(searchResult.uid, "send_request", { toUid: searchResult.uid })}
-                    >
-                      <IconUserPlus size={14} />
-                      <span>Add Friend</span>
-                    </button>
-                  ) : searchResult.relationship === "outgoing_request" ? (
-                    <span className="ws-pill">Request Sent</span>
-                  ) : searchResult.relationship === "friends" ? (
-                    <span className="ws-pill ws-pill-accent">Friends</span>
-                  ) : null}
-                </div>
+                ))}
               </div>
             ) : null}
           </form>

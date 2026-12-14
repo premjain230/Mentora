@@ -138,10 +138,11 @@ export function MessagesView() {
     else if (!authLoading && !user) setLoadingList(false);
   }, [authLoading, user, loadConversations]);
 
-  // Real-time conversation list listener
+  // Real-time conversation list listener (skips initial fire to avoid duplicate fetch)
   useEffect(() => {
     if (!user) return;
     let unsub: (() => void) | undefined;
+    let isFirst = true;
     initFirebase().then(({ db }) => {
       if (!db) return;
       const q = query(
@@ -153,6 +154,10 @@ export function MessagesView() {
       unsub = onSnapshot(
         q,
         () => {
+          if (isFirst) {
+            isFirst = false;
+            return;
+          }
           void workspaceRequest<{ conversations: Conversation[] }>("messages?action=conversations")
             .then((res) => setConversations(res.conversations || []))
             .catch(() => {});
