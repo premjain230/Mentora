@@ -78,36 +78,24 @@ class _LearningAlliedBottomNavState extends State<LearningAlliedBottomNav> {
             borderRadius: BorderRadius.circular(LATokens.radiusFull),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x1F0F172A),
+                color: Color(0x88000000),
                 blurRadius: 28,
                 offset: Offset(0, 12),
-              ),
-              BoxShadow(
-                color: Color(0x140A7FF5),
-                blurRadius: 14,
-                offset: Offset(0, 4),
               ),
             ],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(LATokens.radiusFull),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
               child: Container(
                 height: 64,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(LATokens.radiusFull),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.74),
-                      const Color(0xFFF1F7FF).withValues(alpha: 0.60),
-                    ],
-                  ),
+                  color: const Color(0xE00C0C0F),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    width: 1.2,
+                    color: Colors.white.withValues(alpha: 0.14),
+                    width: 1,
                   ),
                 ),
                 child: Stack(
@@ -117,7 +105,7 @@ class _LearningAlliedBottomNavState extends State<LearningAlliedBottomNav> {
                       top: 0,
                       left: 18,
                       right: 18,
-                      height: 18,
+                      height: 16,
                       child: IgnorePointer(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
@@ -128,7 +116,7 @@ class _LearningAlliedBottomNavState extends State<LearningAlliedBottomNav> {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Colors.white.withValues(alpha: 0.58),
+                                Colors.white.withValues(alpha: 0.10),
                                 Colors.white.withValues(alpha: 0.0),
                               ],
                             ),
@@ -143,7 +131,7 @@ class _LearningAlliedBottomNavState extends State<LearningAlliedBottomNav> {
                           final slotWidth = constraints.maxWidth / count;
                           return Stack(
                             children: [
-                              // Sliding liquid-glass droplet lens
+                              // Sliding frosted pill lens
                               AnimatedPositioned(
                                 duration: const Duration(milliseconds: 260),
                                 curve: Curves.easeOutCubic,
@@ -161,32 +149,11 @@ class _LearningAlliedBottomNavState extends State<LearningAlliedBottomNav> {
                                       borderRadius: BorderRadius.circular(
                                         LATokens.radiusFull,
                                       ),
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          Colors.white.withValues(alpha: 0.94),
-                                          const Color(0xFFEAF3FF)
-                                              .withValues(alpha: 0.86),
-                                        ],
-                                      ),
+                                      color: Colors.white.withValues(alpha: 0.11),
                                       border: Border.all(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.95),
-                                        width: 1.1,
+                                        color: c.accent.withValues(alpha: 0.35),
+                                        width: 1,
                                       ),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x1A0A7FF5),
-                                          blurRadius: 12,
-                                          offset: Offset(0, 3),
-                                        ),
-                                        BoxShadow(
-                                          color: Color(0x100F172A),
-                                          blurRadius: 5,
-                                          offset: Offset(0, 1),
-                                        ),
-                                      ],
                                     ),
                                   ),
                                 ),
@@ -230,7 +197,7 @@ class _LearningAlliedBottomNavState extends State<LearningAlliedBottomNav> {
                                                   size: 20,
                                                   color: active
                                                       ? c.accent
-                                                      : const Color(0xFF475569),
+                                                      : c.textSecondary,
                                                 ),
                                                 if (active) ...[
                                                   const SizedBox(width: 6),

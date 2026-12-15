@@ -36,16 +36,19 @@ export function constructMetadata({
   const resolvedOgImage = ogImage || `${baseUrl}/opengraph-image`;
 
   const defaultMainKeywords = [
+    "learning allied",
+    "learningallied",
+    "learningallied.world",
     "universal ai workspace",
     "ai research workspace",
     "project-based ai research",
     "ai planning and roadmaps",
     "personal knowledge library",
-    "learning allied",
   ];
 
   const defaultStudyKeywords = [
     "learning allied study",
+    "learningallied study",
     "ai study partner",
     "socratic ai tutor",
     "learning hub",
@@ -132,7 +135,10 @@ export const SHARED_JSONLD_GRAPH = {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: "Learning Allied",
+    alternateName: ["LearningAllied", "learningallied.world", "Learning Allied Technologies"],
     legalName: "Learning Allied Technologies",
+    disambiguatingDescription:
+      "Learning Allied (also written LearningAllied, domain learningallied.world) is an independent universal AI workspace for research, planning, live practice, mental models, and interactive skills founded by Prem Jain — unrelated to Learning Ally.",
     url: `${SITE_URL}/`,
     logo: {
       "@type": "ImageObject",
@@ -171,6 +177,7 @@ export const SHARED_JSONLD_GRAPH = {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: "Learning Allied",
+    alternateName: ["LearningAllied", "learningallied.world"],
     url: `${SITE_URL}/`,
     description:
       "Universal AI workspace for project-based Research, structured Planning, General AI Chat, and Knowledge Management.",
@@ -200,6 +207,7 @@ export const STUDY_JSONLD_GRAPH = {
     "@type": "WebSite",
     "@id": `${STUDY_SITE_URL}/#website`,
     name: "Learning Allied Study",
+    alternateName: ["LearningAllied Study", "study.learningallied.world"],
     url: `${STUDY_SITE_URL}/`,
     description:
       "An AI-powered personal learning platform that helps students understand, practise, improve, and master what they study.",

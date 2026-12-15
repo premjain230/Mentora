@@ -45,11 +45,37 @@ class _ChatScreenState extends State<ChatScreen> {
     ('qwen/qwen3-32b', 'Qwen 3 32B'),
   ];
 
-  static const _suggestions = [
-    'Explain Newton\'s Laws with a real-world example',
-    'Help me solve a quadratic equation step by step',
-    'Create a 5-question practice drill on Thermodynamics',
-    'Summarize Organic Chemistry reaction mechanisms',
+  static const _suggestions = <(String, IconData, String)>[
+    (
+      'Explain Concept',
+      Icons.lightbulb_outline_rounded,
+      "Explain Newton's Laws with a real-world example",
+    ),
+    (
+      'Solve Equation',
+      Icons.calculate_outlined,
+      'Help me solve a quadratic equation step by step',
+    ),
+    (
+      'Practice Drill',
+      Icons.bolt_rounded,
+      'Create a 5-question practice drill on Thermodynamics',
+    ),
+    (
+      'Topic Summary',
+      Icons.menu_book_rounded,
+      'Summarize Organic Chemistry reaction mechanisms',
+    ),
+    (
+      'Study Roadmap',
+      Icons.explore_outlined,
+      'Build a structured study roadmap to master Calculus',
+    ),
+    (
+      'Voice Tutor',
+      Icons.graphic_eq_rounded,
+      '__voice__',
+    ),
   ];
 
   @override
@@ -363,9 +389,22 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final c = LAColors.of(context);
+    final isEmpty = _messages.isEmpty;
+
     return Scaffold(
+      backgroundColor: c.bg,
       appBar: AppBar(
+        backgroundColor: c.bg,
+        leading: IconButton(
+          tooltip: 'Conversations',
+          icon: const Icon(Icons.format_list_bulleted_rounded),
+          onPressed: _openHistorySheet,
+        ),
         title: const Text('AI Tutor'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: c.borderSubtle),
+        ),
         actions: [
           PopupMenuButton<String>(
             tooltip: 'Model',
@@ -375,7 +414,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 .map((m) => PopupMenuItem(value: m.$1, child: Text(m.$2)))
                 .toList(),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
@@ -403,93 +442,137 @@ class _ChatScreenState extends State<ChatScreen> {
             onPressed: _openVoiceSheet,
           ),
           IconButton(
-            tooltip: 'Chat history',
-            icon: const Icon(Icons.history_rounded),
-            onPressed: _openHistorySheet,
-          ),
-          IconButton(
             tooltip: 'New chat',
             icon: const Icon(Icons.add_comment_outlined),
             onPressed: _newChat,
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
         children: [
-          Expanded(
-            child: _messages.isEmpty
-                ? _buildEmptyState(c)
-                : ListView.builder(
-                    controller: _scrollCtrl,
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.all(LATokens.space4),
-                    itemCount: _messages.length,
-                    itemBuilder: (_, i) => _buildMessage(c, _messages[i]),
-                  ),
+          // Subtle curved silver/lavender-slate horizon glow behind empty state
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                duration: LATokens.durSlow,
+                opacity: isEmpty ? 1.0 : 0.14,
+                child: CustomPaint(
+                  painter: _ChatHorizonPainter(accent: c.accent),
+                ),
+              ),
+            ),
           ),
+          Column(
+            children: [
+              Expanded(
+                child: isEmpty
+                    ? _buildEmptyState(c)
+                    : ListView.builder(
+                        controller: _scrollCtrl,
+                        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: const EdgeInsets.all(LATokens.space4),
+                        itemCount: _messages.length,
+                        itemBuilder: (_, i) => _buildMessage(c, _messages[i]),
+                      ),
+              ),
+              if (!isEmpty)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    LATokens.space3,
+                    LATokens.space2,
+                    LATokens.space3,
+                    LATokens.space2 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: _buildComposerCard(c, isHero: false),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
-          // Composer
-          Container(
-            padding: EdgeInsets.fromLTRB(
-              LATokens.space3,
-              LATokens.space2,
-              LATokens.space3,
-              LATokens.space2 + MediaQuery.paddingOf(context).bottom,
+  Widget _buildComposerCard(LAColors c, {required bool isHero}) {
+    final hasText = _inputCtrl.text.trim().isNotEmpty;
+    return Container(
+      constraints: BoxConstraints(minHeight: isHero ? 116 : 0),
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xCC0F0F13),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.borderStrong),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 28,
+            offset: Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          TextField(
+            controller: _inputCtrl,
+            minLines: isHero ? 2 : 1,
+            maxLines: 5,
+            textInputAction: TextInputAction.send,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => _send(),
+            style: TextStyle(color: c.text, fontSize: LATokens.fsBase, height: 1.45),
+            decoration: InputDecoration(
+              hintText: isHero ? 'Type your request...' : 'Ask a follow-up...',
+              hintStyle: TextStyle(color: c.textMuted),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: false,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 2),
             ),
-            decoration: BoxDecoration(
-              color: c.surface,
-              border: Border(top: BorderSide(color: c.border)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: c.surfaceInput,
-                      borderRadius: BorderRadius.circular(LATokens.radiusXl),
-                      border: Border.all(color: c.border),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: _openVoiceSheet,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(Icons.mic_none_rounded, size: 20, color: c.textSecondary),
+                ),
+              ),
+              SizedBox(
+                width: 34,
+                height: 34,
+                child: Material(
+                  color: _streaming
+                      ? c.red
+                      : (hasText ? c.text : Colors.white.withValues(alpha: 0.08)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: BorderSide(
+                      color: _streaming
+                          ? c.red
+                          : (hasText ? c.text : c.borderStrong),
                     ),
-                    child: TextField(
-                      controller: _inputCtrl,
-                      minLines: 1,
-                      maxLines: 5,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      style: TextStyle(color: c.text, fontSize: LATokens.fsBase),
-                      decoration: InputDecoration(
-                        hintText: 'Ask anything about your syllabus...',
-                        hintStyle: TextStyle(color: c.textFaint),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        filled: false,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                      ),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: _streaming ? _stopStreaming : _send,
+                    child: Icon(
+                      _streaming ? Icons.stop_rounded : Icons.arrow_upward_rounded,
+                      color: _streaming
+                          ? Colors.white
+                          : (hasText ? c.bg : c.textMuted),
+                      size: 18,
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  width: 42,
-                  height: 42,
-                  child: Material(
-                    color: _streaming ? c.red : c.text,
-                    borderRadius: BorderRadius.circular(LATokens.radiusFull),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(LATokens.radiusFull),
-                      onTap: _streaming ? _stopStreaming : _send,
-                      child: Icon(
-                        _streaming ? Icons.stop_rounded : Icons.arrow_upward_rounded,
-                        color: _streaming ? Colors.white : c.bg,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
@@ -497,36 +580,63 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildEmptyState(LAColors c) {
-    return ListView(
-      padding: LALayout.pagePadding(context, top: 28, bottom: 24),
-      children: [
-        const Center(child: LALogoMark(size: 38)),
-        const SizedBox(height: LATokens.space4),
-        Text(
-          'What are we learning today?',
-          textAlign: TextAlign.center,
-          style: LATypo.screenTitle(c),
+    final rows = <List<(String, IconData, String)>>[];
+    for (var i = 0; i < _suggestions.length; i += 2) {
+      rows.add(_suggestions.sublist(i, (i + 2).clamp(0, _suggestions.length)));
+    }
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: LALayout.pagePadding(context, top: 20, bottom: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Learning Allied AI',
+              textAlign: TextAlign.center,
+              style: LATypo.screenTitle(c).copyWith(fontSize: 28, letterSpacing: -0.7),
+            ),
+            const SizedBox(height: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 300),
+              child: Text(
+                'Learn faster, explore ideas, and build — just start typing below.',
+                textAlign: TextAlign.center,
+                style: LATypo.secondary(c).copyWith(height: 1.45),
+              ),
+            ),
+            const SizedBox(height: 24),
+            _buildComposerCard(c, isHero: true),
+            const SizedBox(height: 20),
+            for (final pair in rows) ...[
+              Row(
+                children: [
+                  for (var j = 0; j < pair.length; j++) ...[
+                    if (j > 0) const SizedBox(width: 10),
+                    Expanded(
+                      child: _StarterPillButton(
+                        label: pair[j].$1,
+                        icon: pair[j].$2,
+                        colors: c,
+                        onTap: () {
+                          final prompt = pair[j].$3;
+                          if (prompt == '__voice__') {
+                            _openVoiceSheet();
+                            return;
+                          }
+                          _inputCtrl.text = prompt;
+                          _send();
+                        },
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 10),
+            ],
+          ],
         ),
-        const SizedBox(height: 6),
-        Text(
-          'Ask a syllabus question, work through a problem step by step, or start a practice drill.',
-          textAlign: TextAlign.center,
-          style: LATypo.secondary(c),
-        ),
-        const SizedBox(height: LATokens.space6),
-        LAGroupedList(
-          children: _suggestions.map((s) {
-            return LAListRow(
-              title: s,
-              trailing: Icon(Icons.arrow_upward_rounded, size: 17, color: c.textMuted),
-              onTap: () {
-                _inputCtrl.text = s;
-                _send();
-              },
-            );
-          }).toList(),
-        ),
-      ],
+      ),
     );
   }
 
@@ -927,4 +1037,107 @@ class _VoiceSessionSheetState extends State<_VoiceSessionSheet> {
       ),
     );
   }
+}
+
+class _StarterPillButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final LAColors colors;
+  final VoidCallback onTap;
+
+  const _StarterPillButton({
+    required this.label,
+    required this.icon,
+    required this.colors,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xCC0D0D10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(LATokens.radiusFull),
+        side: BorderSide(color: colors.border),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(LATokens.radiusFull),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: colors.textSecondary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: LATokens.fsSm,
+                    fontWeight: FontWeight.w500,
+                    color: colors.text,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChatHorizonPainter extends CustomPainter {
+  final Color accent;
+  const _ChatHorizonPainter({required this.accent});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width * 0.5, size.height * 0.56);
+    final rx = size.width * 0.92;
+    final ry = size.height * 0.36;
+    final rect = Rect.fromCenter(center: center, width: rx * 2, height: ry * 2);
+
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0, -0.55),
+        radius: 0.9,
+        colors: [
+          const Color(0x4AE8E6FF),
+          accent.withValues(alpha: 0.22),
+          const Color(0x14717184),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.28, 0.55, 0.85],
+      ).createShader(rect)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 26);
+
+    canvas.drawOval(rect, glowPaint);
+
+    final arcRect = Rect.fromCenter(
+      center: Offset(size.width * 0.5, size.height * 0.62),
+      width: size.width * 1.45,
+      height: size.height * 0.55,
+    );
+    final rimPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..shader = const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [
+          Colors.transparent,
+          Color(0x66E2E0FF),
+          Colors.transparent,
+        ],
+      ).createShader(arcRect);
+
+    canvas.drawArc(arcRect, 3.55, 2.32, false, rimPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ChatHorizonPainter oldDelegate) =>
+      oldDelegate.accent != accent;
 }

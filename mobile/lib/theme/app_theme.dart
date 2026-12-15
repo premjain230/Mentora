@@ -14,15 +14,15 @@ final ThemeData darkTheme = unifiedMobileTheme;
 ThemeData _buildUnifiedTheme(LAColors c) {
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.light,
+    brightness: Brightness.dark,
     scaffoldBackgroundColor: c.bg,
     extensions: <ThemeExtension<dynamic>>[c],
     colorScheme: ColorScheme(
-      brightness: Brightness.light,
+      brightness: Brightness.dark,
       primary: c.accent,
-      onPrimary: Colors.white,
+      onPrimary: Colors.black,
       secondary: c.accent2,
-      onSecondary: Colors.white,
+      onSecondary: Colors.black,
       error: c.red,
       onError: Colors.white,
       surface: c.surface,
@@ -32,13 +32,13 @@ ThemeData _buildUnifiedTheme(LAColors c) {
       outlineVariant: c.borderSubtle,
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: c.surface,
+      backgroundColor: c.bg,
       foregroundColor: c.text,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
       surfaceTintColor: Colors.transparent,
-      systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
+      systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: c.bg,
       ),
@@ -143,15 +143,16 @@ ThemeData _buildUnifiedTheme(LAColors c) {
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: c.text,
-      contentTextStyle: const TextStyle(
-        color: Colors.white,
+      backgroundColor: c.surfaceElevated,
+      contentTextStyle: TextStyle(
+        color: c.text,
         fontSize: LATokens.fsSm,
         fontWeight: FontWeight.w500,
       ),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(LATokens.radiusMd),
+        side: BorderSide(color: c.borderStrong),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(

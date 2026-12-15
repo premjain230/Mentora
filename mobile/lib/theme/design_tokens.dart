@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 
 /// Unified mobile design tokens for Learning Allied.
-/// Single cohesive theme inspired by the supplied reference:
-/// - Sky-blue atmospheric hero gradient (#0A7FF5 -> #7AC0FA)
-/// - Crisp white content sheets & cards (#FFFFFF on #F6F8FB)
-/// - Deep charcoal-black primary ink & pill CTAs (#141518)
-/// - Floating dark-pill bottom navigation with white active indicator
+/// Pure black & neutral obsidian surfaces, hairline borders,
+/// crisp white primary CTAs, and subtle muted lavender-slate accents.
 class LATokens {
   LATokens._();
 
-  // Brand & hero sky-blue palette
-  static const Color heroTop = Color(0xFF0A7FF5);
-  static const Color heroMid = Color(0xFF3E9BF7);
-  static const Color heroBottom = Color(0xFF83C0FA);
+  // Hero / surface gradient (pure obsidian with subtle depth)
+  static const Color heroTop = Color(0xFF111116);
+  static const Color heroMid = Color(0xFF0A0A0E);
+  static const Color heroBottom = Color(0xFF050507);
 
   static const LinearGradient heroGradient = LinearGradient(
     begin: Alignment.topCenter,
@@ -20,47 +17,47 @@ class LATokens {
     colors: [heroTop, heroMid, heroBottom],
   );
 
-  // Brand accents
-  static const Color accent = Color(0xFF0A7FF5);
-  static const Color accentStrong = Color(0xFF0669CE);
-  static const Color accent2 = Color(0xFF38BDF8);
-  static const Color green = Color(0xFF22C58B);
-  static const Color amber = Color(0xFFF59E0B);
-  static const Color red = Color(0xFFEF4444);
-  static const Color lavender = Color(0xFF7C5DFA);
-  static const Color peach = Color(0xFFEA6A47);
+  // Brand accents — subtle muted lavender-slate
+  static const Color accent = Color(0xFF9B96E8);
+  static const Color accentStrong = Color(0xFFB4B0F5);
+  static const Color accent2 = Color(0xFFA1A1AA);
+  static const Color green = Color(0xFF34D399);
+  static const Color amber = Color(0xFFFBBF24);
+  static const Color red = Color(0xFFF87171);
+  static const Color lavender = Color(0xFF9B96E8);
+  static const Color peach = Color(0xFFFB923C);
 
-  // Soft-tinted semantic card surfaces (Dreamscape pastel palette)
-  static const Color cardSkyBg = Color(0xFFEAF3FF);
-  static const Color cardSkyBorder = Color(0xFFCDE2FE);
-  static const Color cardMintBg = Color(0xFFEAF8F1);
-  static const Color cardMintBorder = Color(0xFFC4EBD7);
-  static const Color cardLavenderBg = Color(0xFFF3F0FC);
-  static const Color cardLavenderBorder = Color(0xFFDFD6F7);
-  static const Color cardPeachBg = Color(0xFFFFF2EC);
-  static const Color cardPeachBorder = Color(0xFFFCD9CA);
-  static const Color cardAmberBg = Color(0xFFFFF8E8);
-  static const Color cardAmberBorder = Color(0xFFF7E4B4);
+  // Dark obsidian semantic card surfaces
+  static const Color cardSkyBg = Color(0xFF101016);
+  static const Color cardSkyBorder = Color(0x249B96E8);
+  static const Color cardMintBg = Color(0xFF0D1613);
+  static const Color cardMintBorder = Color(0x2834D399);
+  static const Color cardLavenderBg = Color(0xFF13121C);
+  static const Color cardLavenderBorder = Color(0x2A9B96E8);
+  static const Color cardPeachBg = Color(0xFF18110E);
+  static const Color cardPeachBorder = Color(0x28FB923C);
+  static const Color cardAmberBg = Color(0xFF17140C);
+  static const Color cardAmberBorder = Color(0x28FBBF24);
 
-  // Unified surfaces
-  static const Color bg = Color(0xFFF6F8FB);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceElevated = Color(0xFFF1F5F9);
-  static const Color surfaceInput = Color(0xFFF4F6FA);
-  static const Color border = Color(0xFFE5EAF0);
-  static const Color borderSubtle = Color(0xFFF0F4F8);
-  static const Color borderStrong = Color(0xFFD0D7E2);
+  // Unified dark surfaces (pure black & neutral obsidian)
+  static const Color bg = Color(0xFF000000);
+  static const Color surface = Color(0xFF0A0A0A);
+  static const Color surfaceElevated = Color(0xFF141414);
+  static const Color surfaceInput = Color(0xFF0E0E10);
+  static const Color border = Color(0x17FFFFFF);
+  static const Color borderSubtle = Color(0x0EFFFFFF);
+  static const Color borderStrong = Color(0x24FFFFFF);
 
   // Unified text ink
-  static const Color textPrimary = Color(0xFF141518);
-  static const Color textSecondary = Color(0xFF5B6472);
-  static const Color textMuted = Color(0xFF8B94A2);
-  static const Color textFaint = Color(0xFFA6AFBC);
+  static const Color textPrimary = Color(0xFFFAFAFA);
+  static const Color textSecondary = Color(0xFFA1A1AA);
+  static const Color textMuted = Color(0xFF71717A);
+  static const Color textFaint = Color(0xFF52525B);
 
   // Floating dark-pill navigation bar
-  static const Color navPillBg = Color(0xFF141518);
+  static const Color navPillBg = Color(0xFF0A0A0C);
   static const Color navPillActive = Color(0xFFFFFFFF);
-  static const Color navPillInactiveInk = Color(0xFF8E95A2);
+  static const Color navPillInactiveInk = Color(0xFF71717A);
 
   // Radii
   static const double radiusXs = 6;
@@ -234,7 +231,7 @@ class LAColors extends ThemeExtension<LAColors> {
   });
 
   static const unified = LAColors(
-    isDark: false,
+    isDark: true,
     bg: LATokens.bg,
     surface: LATokens.surface,
     surfaceElevated: LATokens.surfaceElevated,
@@ -247,17 +244,17 @@ class LAColors extends ThemeExtension<LAColors> {
     textMuted: LATokens.textMuted,
     textFaint: LATokens.textFaint,
     accent: LATokens.accent,
-    accentSoft: Color(0xFFE8F3FF),
+    accentSoft: Color(0x1F9B96E8),
     accent2: LATokens.accent2,
     green: LATokens.green,
-    greenSoft: Color(0x1A22C58B),
+    greenSoft: Color(0x1F34D399),
     amber: LATokens.amber,
-    amberSoft: Color(0x1AF59E0B),
+    amberSoft: Color(0x1FFBBF24),
     red: LATokens.red,
-    redSoft: Color(0x14EF4444),
-    selection: Color(0x240A7FF5),
+    redSoft: Color(0x1AF87171),
+    selection: Color(0x299B96E8),
     focus: LATokens.accent,
-    disabled: Color(0xFFCBD5E1),
+    disabled: Color(0xFF3F3F46),
   );
 
   // Kept as aliases pointing to the single unified theme so existing callers stay compatible.

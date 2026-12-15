@@ -57,6 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
         "An AI-powered personal learning platform that helps students understand, practise, improve, and master what they study across Learning Hub, Arena, and Socratic AI Tutor.",
       keywords: [
         "learning allied study",
+        "learningallied study",
         "ai study partner",
         "socratic ai tutor",
         "learning hub",
@@ -121,12 +122,14 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "A universal AI workspace where project-based research, structured roadmaps and strategies, general AI chat, and your personal knowledge library work together.",
     keywords: [
+      "learning allied",
+      "learningallied",
+      "learningallied.world",
       "universal ai workspace",
       "ai research platform",
       "project-based research ai",
       "structured planning ai",
       "personal knowledge library",
-      "learning allied",
     ],
     authors: [{ name: "Prem Jain", url: `${SITE_URL}/founder` }],
     creator: "Prem Jain",

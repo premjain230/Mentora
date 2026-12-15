@@ -33,11 +33,12 @@ Widget _wrapWithProviders(Widget child) {
 }
 
 void main() {
-  test('Unified mobile design tokens match sky-blue, crisp white, and dark-pill nav palette', () {
-    expect(LATokens.heroTop, const Color(0xFF0A7FF5));
-    expect(LAColors.unified.bg, const Color(0xFFF6F8FB));
-    expect(LAColors.unified.surface, const Color(0xFFFFFFFF));
-    expect(LAColors.unified.navBg, const Color(0xFF141518));
+  test('Unified mobile design tokens match pure black, obsidian, and muted lavender-slate palette', () {
+    expect(LATokens.bg, const Color(0xFF000000));
+    expect(LAColors.unified.bg, const Color(0xFF000000));
+    expect(LAColors.unified.surface, const Color(0xFF0A0A0A));
+    expect(LAColors.unified.accent, const Color(0xFF9B96E8));
+    expect(LAColors.unified.navBg, const Color(0xFF0A0A0C));
     expect(LAColors.unified.navActive, const Color(0xFFFFFFFF));
   });
 
