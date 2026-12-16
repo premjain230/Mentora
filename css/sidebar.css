@@ -6,7 +6,7 @@
   --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
   width: var(--sidebar-w);
   min-width: var(--sidebar-w);
-  background: var(--nav-bg, #0A0A0A);
+  background: linear-gradient(180deg, #050505 0%, #0d0d0d 68%, #1b1b1b 100%);
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -411,6 +411,10 @@
 .signout-btn:hover {
   color: var(--nav-active-ink, #FFFFFF);
   background: var(--nav-active, #2A2A2A);
+}
+
+.light-mode .sidebar {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f5f6 68%, #e6e6e8 100%);
 }
 
 /* ── Desktop Collapsed Rail Mode (QuizBee-inspired) ────────── */

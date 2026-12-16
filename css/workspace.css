@@ -6144,8 +6144,14 @@
 }
 
 .ig-msg-bubble.is-mine {
-  background: linear-gradient(135deg, #3797f0 0%, #7c3aed 65%, #d946ef 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #71717a 0%, #d4d4d8 55%, #fafafa 100%);
+  color: #0a0a0a;
+}
+
+.light-mode .ig-msg-bubble.is-mine {
+  background: linear-gradient(135deg, #d4d4d8 0%, #f4f4f5 60%, #ffffff 100%);
+  color: #0a0a0a;
+  border: 1px solid var(--border);
 }
 
 .ig-msg-bubble.is-theirs {
@@ -7039,20 +7045,20 @@
   margin: 12px 0;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 30% 30%, rgba(55, 151, 240, 0.35), rgba(124, 58, 237, 0.25));
-  border: 2px solid rgba(55, 151, 240, 0.45);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.22), rgba(113, 113, 122, 0.16));
+  border: 2px solid rgba(255, 255, 255, 0.28);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .la-voice-orb.is-listening {
   animation: laVoicePulse 2s ease-in-out infinite;
-  box-shadow: 0 0 0 10px rgba(55, 151, 240, 0.12);
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.08);
 }
 
 .la-voice-orb.is-speaking {
   animation: laVoicePulse 0.9s ease-in-out infinite;
-  border-color: #a855f7;
-  box-shadow: 0 0 0 14px rgba(168, 85, 247, 0.18);
+  border-color: #e4e4e7;
+  box-shadow: 0 0 0 14px rgba(255, 255, 255, 0.14);
 }
 
 .la-voice-orb.is-muted {
@@ -7177,7 +7183,7 @@
   height: 32px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.12);
   color: inherit;
   display: grid;
   place-items: center;
@@ -7202,12 +7208,12 @@
   flex: 1;
   min-width: 2px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.24);
   transition: background 0.12s ease;
 }
 
 .ig-voice-bar.is-filled {
-  background: #ffffff;
+  background: #0a0a0a;
 }
 
 .ig-voice-note.is-theirs .ig-voice-bar {
