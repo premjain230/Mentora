@@ -14,6 +14,14 @@ export const metadata = constructMetadata({
 
 const ARTICLES = [
   {
+    slug: "free-ai-mock-interview-live-practice-guide",
+    title: "Free AI Mock Interview & Live Practice Guide for Students",
+    category: "AI in Education",
+    readTime: "7 min read",
+    desc: "How students and freshers can practice job interviews, oral vivas, and technical explanations with instant 0–100 AI feedback for free.",
+    date: "December 2026",
+  },
+  {
     slug: "how-to-make-a-jee-study-plan",
     title: "JEE Study Plan: How to Make One (with a Timetable)",
     category: "Exam Preparation",

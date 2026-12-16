@@ -80,6 +80,7 @@ export function CrucibleView() {
   const [sendingTurn, setSendingTurn] = useState(false);
   const [completing, setCompleting] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [copiedResult, setCopiedResult] = useState(false);
   const [friendsList, setFriendsList] = useState<Array<{ uid: string; username: string | null; displayName: string }>>([]);
   const [sharingToUid, setSharingToUid] = useState<string | null>(null);
   const [sharedDone, setSharedDone] = useState<string | null>(null);
@@ -811,6 +812,23 @@ export function CrucibleView() {
                       >
                         <IconShare size={14} />
                         <span>Share with Friends</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="ws-btn ws-btn-sm"
+                        onClick={async () => {
+                          if (!active?.feedback) return;
+                          const origin =
+                            typeof window !== "undefined" ? window.location.origin : "https://www.learningallied.world";
+                          const text = `I scored ${active.feedback.overallScore}/100 in ${active.categoryLabel} on Learning Allied! Try Live Practice: ${origin}/crucible`;
+                          try {
+                            await navigator.clipboard.writeText(text);
+                            setCopiedResult(true);
+                            setTimeout(() => setCopiedResult(false), 2500);
+                          } catch {}
+                        }}
+                      >
+                        <span>{copiedResult ? "Copied!" : "Copy Result"}</span>
                       </button>
                       <button
                         type="button"

@@ -189,6 +189,28 @@ export function FriendsView() {
     }
   };
 
+  const handleInviteFriend = async () => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://www.learningallied.world";
+    const inviteUrl = `${origin}/signup${user?.uid ? `?ref=${encodeURIComponent(user.uid)}` : ""}`;
+    const shareText = `Study with me on Learning Allied — we can share AI chats, voice call, and run Live Practice simulations together: ${inviteUrl}`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: "Join me on Learning Allied",
+          text: "Study with me on Learning Allied — AI Chat, Voice Tutor, and Live Practice!",
+          url: inviteUrl,
+        });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setNotice("Invite link copied! Paste it in WhatsApp, Discord, or Instagram to invite a friend.");
+    } catch {
+      setNotice(`Share this link with a friend: ${inviteUrl}`);
+    }
+  };
+
   const filteredFriends = (data?.friends || []).filter((f) => {
     if (!friendFilter.trim()) return true;
     const q = friendFilter.toLowerCase();
@@ -220,6 +242,10 @@ export function FriendsView() {
         breadcrumbs={[{ label: "Workspace", href: "/home" }, { label: "Friends" }]}
         actions={
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button type="button" className="ws-btn ws-btn-sm" onClick={handleInviteFriend}>
+              <IconUserPlus size={14} />
+              <span>Invite Friend</span>
+            </button>
             <Link href="/messages" className="ws-btn ws-btn-sm">
               <IconMessageCircle size={14} />
               <span>Messages</span>

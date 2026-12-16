@@ -132,6 +132,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/founder`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
     { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/blog/how-to-make-a-jee-study-plan`, lastModified: new Date("2026-08-13"), changeFrequency: "monthly", priority: 0.75 },
+    { url: `${baseUrl}/blog/free-ai-mock-interview-live-practice-guide`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/blog/how-to-study-smarter-using-ai`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
     { url: `${baseUrl}/blog/active-recall-spaced-repetition-guide`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
     { url: `${baseUrl}/blog/cbse-class-12-board-study-strategy`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
