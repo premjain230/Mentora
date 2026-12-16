@@ -418,6 +418,7 @@ function buildAdaptiveAnswerSystemPrompt({
   baseSystemPrompt,
   analysis,
   userLevel = "beginner",
+  userProfileContext = "",
   modeDirective = "",
   orgContext = "",
   memories = "",
@@ -470,6 +471,9 @@ An interactive ${analysis.studioBrief?.skillName || "Skill"} Studio is embedded 
     workspaceActionGuidance,
     actionOutcomes ? `VERIFIED SERVER ACTION OUTCOMES:\n${actionOutcomes}` : "",
     orgContext ? `${orgContext}` : "",
+    userProfileContext
+      ? `USER PROFILE (personalize examples, tone, response style, and recommendations naturally without awkwardly reciting fields unless asked):\n${userProfileContext}`
+      : "",
     memories ? `USER SAVED PREFERENCES / MEMORY:\n${memories}` : "",
     projectMemoryContext ? `PERSISTENT PROJECT MEMORY:\n${projectMemoryContext}` : "",
     activePlanContext ? `CURRENT EMBEDDED PLAN STATE (live from user's workspace):\n${activePlanContext}` : "",

@@ -206,7 +206,92 @@ async function handleProfilePost(req, res, decoded, body) {
   return res.status(400).json({ error: "Unknown profile action." });
 }
 
+/**
+ * Builds a complete, sanitized profile summary for AI personalization in chat and voice.
+ */
+async function buildUserProfileContext(uid) {
+  if (!uid) return "";
+  const root = userRoot(uid);
+  const [userSnap, prefSnap, studySnap] = await Promise.all([
+    root.get().catch(() => null),
+    root.collection("preferences").doc("workspace").get().catch(() => null),
+    root.collection("learning").doc("profile").get().catch(() => null),
+  ]);
+
+  const u = userSnap?.exists ? userSnap.data() || {} : {};
+  const p = prefSnap?.exists ? prefSnap.data() || {} : {};
+  const sp = studySnap?.exists ? studySnap.data() || {} : {};
+
+  const lines = [];
+  const displayName = clipInline(u.displayName || u.name || "", 100);
+  const username = clipInline(u.username || "", 40);
+  if (displayName || username) {
+    lines.push(`Name: ${displayName || "Learner"}${username ? ` (@${username})` : ""}`);
+  }
+  if (u.occupationRole || u.role) {
+    lines.push(`Role / Occupation: ${clipInline(u.occupationRole || u.role, 100)}`);
+  }
+  if (u.headline) {
+    lines.push(`Headline: ${clipInline(u.headline, 160)}`);
+  }
+  if (u.primaryGoal || u.goal) {
+    lines.push(`Primary Goal: ${clipInline(u.primaryGoal || u.goal, 200)}`);
+  }
+  if (u.bio) {
+    lines.push(`Bio: ${clip(u.bio, 500)}`);
+  }
+  if (Array.isArray(u.learningInterests) && u.learningInterests.length) {
+    lines.push(`Learning Interests: ${u.learningInterests.slice(0, 15).map((x) => clipInline(x, 48)).join(", ")}`);
+  }
+  if (Array.isArray(u.skills) && u.skills.length) {
+    lines.push(`Skills: ${u.skills.slice(0, 15).map((x) => clipInline(x, 48)).join(", ")}`);
+  }
+  if (Array.isArray(u.learningGoals) && u.learningGoals.length) {
+    lines.push(`Learning Goals: ${u.learningGoals.slice(0, 10).map((x) => clipInline(x, 100)).join("; ")}`);
+  }
+  if (Array.isArray(u.subjects) && u.subjects.length) {
+    lines.push(`Subjects: ${u.subjects.slice(0, 12).map((x) => clipInline(x, 48)).join(", ")}`);
+  }
+
+  // Academic / Study Profile if configured
+  const studyParts = [];
+  if (sp.countryName || sp.country) studyParts.push(`Country: ${clipInline(sp.countryName || sp.country, 60)}`);
+  if (sp.trackName || sp.curriculum) studyParts.push(`Track: ${clipInline(sp.trackName || sp.curriculum, 80)}`);
+  if (sp.grade || sp.gradeLabel) studyParts.push(`Grade/Level: ${clipInline(sp.gradeLabel || sp.grade, 40)}`);
+  if (sp.examTarget) studyParts.push(`Exam Target: ${clipInline(sp.examTarget, 80)}`);
+  if (Array.isArray(sp.subjects) && sp.subjects.length) {
+    studyParts.push(`Study Subjects: ${sp.subjects.slice(0, 10).map((x) => clipInline(x, 48)).join(", ")}`);
+  }
+  if (studyParts.length) {
+    lines.push(`Academic Profile: ${studyParts.join(" | ")}`);
+  }
+
+  // Verified Live Practice & Streak context
+  if (u.crucibleStats && typeof u.crucibleStats.highestScore === "number") {
+    lines.push(
+      `Live Practice: ${u.crucibleStats.completedCount || 0} completed, Best Score ${u.crucibleStats.highestScore}/100${
+        u.crucibleStats.bestCategoryLabel ? ` (${clipInline(u.crucibleStats.bestCategoryLabel, 60)})` : ""
+      }`
+    );
+  }
+  if (u.streak && (u.streak.currentStreak || u.streak.longestStreak)) {
+    lines.push(`Learning Streak: ${u.streak.currentStreak || 0} days current (${u.streak.longestStreak || 0} days longest)`);
+  }
+  if (u.timezone) {
+    lines.push(`Timezone: ${clipInline(u.timezone, 60)}`);
+  }
+
+  // AI Response Preferences
+  const aiStyle = VALID_STYLES.has(p.aiResponseStyle) ? p.aiResponseStyle : "balanced";
+  const citeFmt = VALID_CITATIONS.has(p.citationFormat) ? p.citationFormat : "inline";
+  lines.push(`Preferred AI Response Style: ${aiStyle} | Citation Format: ${citeFmt}`);
+
+  if (!lines.length) return "";
+  return `<user_profile>\n${lines.join("\n")}\n</user_profile>`;
+}
+
 module.exports = {
   handleProfileGet,
   handleProfilePost,
+  buildUserProfileContext,
 };

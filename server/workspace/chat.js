@@ -36,6 +36,7 @@ const {
   applyChatPlanMutation,
 } = require("./planning");
 const { createSkillStudioForUser } = require("./studio");
+const { buildUserProfileContext } = require("./profile");
 const { tokenize, scoreOverlap } = require("./retrieval");
 const {
   buildShortTermMemory,
@@ -426,7 +427,7 @@ async function handleChatPost(req, res, decoded, body) {
       existingChatData.title === "New Chat";
 
     // Load recent history + memory + attached library resources + intelligent web research + live linked plan/studio + cross-workspace knowledge
-    const [msgsSnap, memorySnap, webRes, attachedDocs, activePlanSummary, studioSnap, learningProfSnap, recentLibSnap, recentResSnap] = await Promise.all([
+    const [msgsSnap, memorySnap, webRes, attachedDocs, activePlanSummary, studioSnap, learningProfSnap, recentLibSnap, recentResSnap, userProfileContext] = await Promise.all([
       chatRef.collection("messages").orderBy("createdAt", "desc").limit(14).get(),
       userRoot(uid).collection("learning").doc("memory").get().catch(() => null),
       searchDecision.strategy !== "direct"
@@ -469,6 +470,7 @@ async function handleChatPost(req, res, decoded, body) {
       userRoot(uid).collection("learningProfile").doc("state").get().catch(() => null),
       userRoot(uid).collection("libraryResources").orderBy("updatedAt", "desc").limit(12).get().catch(() => ({ docs: [] })),
       userRoot(uid).collection("researchProjects").orderBy("updatedAt", "desc").limit(6).get().catch(() => ({ docs: [] })),
+      buildUserProfileContext(uid).catch(() => ""),
     ]);
 
     const userLevel = VALID_LEVELS.has(body.userLevel)
@@ -688,6 +690,7 @@ async function handleChatPost(req, res, decoded, body) {
       baseSystemPrompt: GENERAL_CHAT_SYSTEM_PROMPT,
       analysis,
       userLevel,
+      userProfileContext,
       modeDirective,
       orgContext,
       memories,

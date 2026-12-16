@@ -13,6 +13,7 @@
 const { GoogleGenAI } = require("@google/genai");
 const { applyCors, rateLimit, readJsonBody, sendError } = require("./_shared");
 const { verifyIdToken } = require("./_admin");
+const { buildUserProfileContext } = require("./workspace/profile");
 
 const DEFAULT_LIVE_MODEL = "models/gemini-2.5-flash-native-audio-preview-12-2025";
 const CANDIDATE_LIVE_MODELS = [
@@ -50,7 +51,7 @@ function sanitizeKey(text, key) {
  * Creates an ephemeral token using Google Gen AI SDK.
  * Exported for independent unit testing and dependency injection.
  */
-async function createEphemeralToken({ apiKey, model, customGenAiClient } = {}) {
+async function createEphemeralToken({ apiKey, model, customGenAiClient, userProfileContext = "" } = {}) {
   const activeKey = apiKey || getGeminiApiKey();
   if (!activeKey) {
     const err = new Error("GEMINI_API_KEY is not configured or invalid on the server.");
@@ -90,7 +91,9 @@ async function createEphemeralToken({ apiKey, model, customGenAiClient } = {}) {
           systemInstruction: {
             parts: [
               {
-                text: "You are Learning Allied voice tutor, a helpful, encouraging, and clear conversational tutor for students. Explain concepts step-by-step, answer student questions concisely, and encourage active learning.",
+                text: `You are Learning Allied voice tutor, a helpful, encouraging, and clear conversational tutor for students. Explain concepts step-by-step, answer student questions concisely, and encourage active learning.${
+                  userProfileContext ? `\n\nPersonalize your tone, examples, and guidance using this learner profile:\n${userProfileContext}` : ""
+                }`,
               },
             ],
           },
@@ -176,10 +179,11 @@ async function handler(req, res, { customVerifier, customTokenCreator } = {}) {
     // Non-fatal if body is empty or malformed; voice session uses defaults
   }
 
-  // 4. Provision Ephemeral Token
+  // 4. Provision Ephemeral Token (personalized with user's profile)
+  const userProfileContext = await buildUserProfileContext(decoded.uid).catch(() => "");
   const tokenCreator = customTokenCreator || createEphemeralToken;
   try {
-    const sessionData = await tokenCreator();
+    const sessionData = await tokenCreator({ userProfileContext });
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     return res.status(200).json(sessionData);
   } catch (err) {
