@@ -48,6 +48,7 @@ body:has(> #sidebarMount),
      between the card and .main would expose whatever paints behind .main
      instead of .main's own background spanning the full viewport. */
   padding-left: var(--sidebar-w);
+  transition: padding-left var(--dur-med) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .main > :not(.topbar):not(.scroll-progress) {
@@ -251,11 +252,11 @@ body:has(> #sidebarMount),
 .model-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 
 @media (max-width: 880px) {
-  .menu-btn,
-  .sidebar-mobile-toggle { display: inline-flex; }
+  .menu-btn { display: inline-flex; }
+  .sidebar-mobile-toggle { display: none !important; }
 
   .topbar:not(:has(.menu-btn)) {
-    padding-left: 58px;
+    padding-left: 16px;
   }
 
   .topbar-mobile-logo { display: flex; }
@@ -277,7 +278,7 @@ body:has(> #sidebarMount),
   .topbar { gap: 8px; padding-right: 12px; padding-left: 12px; }
 
   .topbar:not(:has(.menu-btn)) {
-    padding-left: 56px;
+    padding-left: 12px;
   }
 
   .topbar-mobile-logo .logo-img { height: 28px; width: auto; }
@@ -339,48 +340,67 @@ body:has(> #sidebarMount),
   to { opacity: 1; transform: none; }
 }
 
-/* ── Mobile Bottom Navigation Bar (AppShell, <= 880px) ───────────────────── */
+/* ── Mobile Floating Pill Navigation Bar (AppShell, <= 880px) ─────────────── */
 .mobile-bottom-nav {
   display: none;
 }
 
 @media (max-width: 880px) {
   .mobile-bottom-nav {
-    order: 10;
-    flex-shrink: 0;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: stretch;
-    width: 100%;
-    padding: 4px 6px calc(6px + env(safe-area-inset-bottom));
-    background: var(--glass-strong, var(--bg-sidebar));
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border);
-    z-index: 20;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: min(376px, calc(100vw - 28px));
+    height: 60px;
+    padding: 6px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: rgba(18, 18, 18, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    z-index: 24;
+  }
+
+  .light-mode .mobile-bottom-nav {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .mbn-item {
     appearance: none;
     border: 0;
     background: transparent;
-    color: var(--text-muted);
+    color: rgba(255, 255, 255, 0.62);
     text-decoration: none;
-    display: flex;
-    flex-direction: column;
+    flex: 1 1 0;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    min-height: 48px;
-    padding: 4px 2px;
-    border-radius: 10px;
+    gap: 7px;
+    height: 46px;
+    min-width: 44px;
+    padding: 0 8px;
+    border-radius: 9999px;
     font-family: var(--font-main);
-    font-size: 10.5px;
-    font-weight: 500;
-    line-height: 1.1;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
     cursor: pointer;
-    transition: color 0.14s ease, background 0.14s ease;
+    transition: background 0.18s ease, color 0.18s ease, padding 0.18s ease, transform 0.12s ease;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .light-mode .mbn-item {
+    color: rgba(17, 17, 17, 0.56);
   }
 
   .mbn-item svg {
@@ -389,20 +409,37 @@ body:has(> #sidebarMount),
     flex-shrink: 0;
   }
 
-  .mbn-item.active {
-    color: var(--text-primary);
-    font-weight: 600;
+  .mbn-label {
+    display: none;
   }
 
-  .mbn-item.active svg {
-    color: var(--accent);
+  .mbn-item.active {
+    flex: 0 0 auto;
+    padding: 0 16px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  .light-mode .mbn-item.active {
+    background: rgba(0, 0, 0, 0.075);
+    color: #0a0a0a;
+  }
+
+  .mbn-item.active .mbn-label {
+    display: inline-block;
   }
 
   .mbn-item:active {
-    background: var(--bg-hover);
+    transform: scale(0.95);
   }
 
   body.keyboard-open .mobile-bottom-nav {
     display: none !important;
+  }
+
+  .input-area,
+  .composer,
+  .chat-composer {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
   }
 }

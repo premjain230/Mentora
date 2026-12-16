@@ -35,7 +35,16 @@ const VALID_MESSAGE_TYPES = new Set([
   "live_practice_score",
   "ai_chat",
   "achievement",
+  "voice_note",
+  "call_log",
 ]);
+
+function formatDurationClock(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${String(rem).padStart(2, "0")}`;
+}
 
 function serializeConversation(docSnap, viewerUid, partnerSummary) {
   const d = docSnap.data ? docSnap.data() : docSnap;
@@ -63,6 +72,7 @@ function serializeChatMessage(docSnap) {
     text: d.text || "",
     payload: d.payload || null,
     readBy: Array.isArray(d.readBy) ? d.readBy : [],
+    reactions: d.reactions && typeof d.reactions === "object" ? d.reactions : {},
     createdAt: toIso(d.createdAt),
   };
 }
@@ -398,6 +408,20 @@ async function handleMessagesPost(req, res, decoded, body) {
       payload = { title: achievementTitle, subtitle: achievementSubtitle, metric };
       if (!text) text = `Shared achievement: ${achievementTitle}`;
       previewSummary = `Shared achievement: ${achievementTitle}`;
+    } else if (type === "voice_note") {
+      const audioDataUrl = typeof body?.audioDataUrl === "string" ? body.audioDataUrl.trim() : "";
+      if (!/^data:audio\/[a-zA-Z0-9.+-]+(?:;[a-zA-Z0-9.=+-]+)*;base64,[A-Za-z0-9+/=]+$/.test(audioDataUrl)) {
+        return res.status(400).json({ error: "Invalid voice recording format." });
+      }
+      if (audioDataUrl.length > 900000) {
+        return res.status(400).json({ error: "Voice message is too long. Keep recordings under 45 seconds." });
+      }
+      const durationSec = Math.min(120, Math.max(1, Math.round(Number(body?.durationSec) || 1)));
+      const rawWave = Array.isArray(body?.waveform) ? body.waveform.slice(0, 32) : [];
+      const waveform = rawWave.map((v) => Math.min(100, Math.max(10, Math.round(Number(v) || 25))));
+      payload = { audioDataUrl, durationSec, waveform };
+      text = `Voice message (${formatDurationClock(durationSec)})`;
+      previewSummary = `Voice message (${formatDurationClock(durationSec)})`;
     }
 
     const msgId = newId("fmsg");
@@ -461,6 +485,173 @@ async function handleMessagesPost(req, res, decoded, body) {
     }
     if (updates > 0) await batch.commit();
     return res.status(200).json({ marked: updates });
+  }
+
+  if (action === "toggle_reaction") {
+    const conversationId = clipInline(body?.conversationId, 140);
+    const messageId = clipInline(body?.messageId, 120);
+    const emoji = clipInline(body?.emoji, 12);
+    if (!isSafeId(messageId) || !emoji) {
+      return res.status(400).json({ error: "Invalid message or reaction." });
+    }
+    const { ref: convRef } = await ensureConversationAccess(uid, conversationId);
+    const msgRef = convRef.collection("messages").doc(messageId);
+    const msgSnap = await msgRef.get();
+    if (!msgSnap.exists) {
+      return res.status(404).json({ error: "Message not found." });
+    }
+
+    const current = msgSnap.data()?.reactions || {};
+    const existingList = Array.isArray(current[emoji]) ? current[emoji] : [];
+    const hasReacted = existingList.includes(uid);
+    const nextList = hasReacted
+      ? existingList.filter((id) => id !== uid)
+      : [...existingList, uid];
+
+    const nextReactions = { ...current };
+    if (nextList.length > 0) {
+      nextReactions[emoji] = nextList;
+    } else {
+      delete nextReactions[emoji];
+    }
+
+    await msgRef.update({ reactions: nextReactions });
+    return res.status(200).json({ reactions: nextReactions });
+  }
+
+  if (action === "start_call") {
+    const conversationId = clipInline(body?.conversationId, 140);
+    const offer = body?.offer;
+    if (!offer || typeof offer.sdp !== "string" || typeof offer.type !== "string") {
+      return res.status(400).json({ error: "Valid WebRTC offer is required." });
+    }
+    const { ref: convRef, otherUid } = await ensureConversationAccess(uid, conversationId);
+    const callId = newId("call");
+    const meSnap = await userRoot(uid).get().catch(() => null);
+    const callerName = meSnap?.data()?.displayName || meSnap?.data()?.name || "Friend";
+
+    const activeCall = {
+      callId,
+      callerUid: uid,
+      callerName: clipInline(callerName, 80),
+      calleeUid: otherUid,
+      status: "ringing",
+      offer: { type: offer.type, sdp: offer.sdp.slice(0, 24000) },
+      answer: null,
+      callerIce: [],
+      calleeIce: [],
+      startedAt: Date.now(),
+      connectedAt: null,
+    };
+
+    await convRef.update({ activeCall });
+    void enqueueNotificationEvent(otherUid, {
+      category: "direct_message",
+      senderUid: uid,
+      senderName: callerName,
+      summary: `${callerName} is calling you on Learning Allied`,
+      href: `/messages?c=${encodeURIComponent(conversationId)}`,
+      dedupeKey: `call_${callId}`,
+      count: 1,
+    }).catch(() => {});
+
+    return res.status(200).json({ activeCall });
+  }
+
+  if (action === "answer_call") {
+    const conversationId = clipInline(body?.conversationId, 140);
+    const callId = clipInline(body?.callId, 120);
+    const answer = body?.answer;
+    if (!answer || typeof answer.sdp !== "string" || typeof answer.type !== "string") {
+      return res.status(400).json({ error: "Valid WebRTC answer is required." });
+    }
+    const { ref: convRef, data } = await ensureConversationAccess(uid, conversationId);
+    const activeCall = data?.activeCall;
+    if (!activeCall || activeCall.callId !== callId) {
+      return res.status(404).json({ error: "Call is no longer active." });
+    }
+    if (activeCall.calleeUid !== uid) {
+      return res.status(403).json({ error: "Only the callee can answer this call." });
+    }
+
+    await convRef.update({
+      "activeCall.status": "connected",
+      "activeCall.answer": { type: answer.type, sdp: answer.sdp.slice(0, 24000) },
+      "activeCall.connectedAt": Date.now(),
+    });
+    return res.status(200).json({ ok: true });
+  }
+
+  if (action === "ice_candidate") {
+    const conversationId = clipInline(body?.conversationId, 140);
+    const callId = clipInline(body?.callId, 120);
+    const candidate = body?.candidate;
+    if (!candidate || typeof candidate.candidate !== "string") {
+      return res.status(400).json({ error: "Valid ICE candidate is required." });
+    }
+    const { ref: convRef, data } = await ensureConversationAccess(uid, conversationId);
+    const activeCall = data?.activeCall;
+    if (!activeCall || activeCall.callId !== callId) {
+      return res.status(200).json({ ok: false });
+    }
+    const FieldValue = adminSdk().firestore.FieldValue;
+    const field = activeCall.callerUid === uid ? "activeCall.callerIce" : "activeCall.calleeIce";
+    const serialized = JSON.stringify({
+      candidate: candidate.candidate,
+      sdpMid: candidate.sdpMid ?? null,
+      sdpMLineIndex: candidate.sdpMLineIndex ?? null,
+    });
+    await convRef.update({
+      [field]: FieldValue.arrayUnion(serialized),
+    });
+    return res.status(200).json({ ok: true });
+  }
+
+  if (action === "end_call") {
+    const conversationId = clipInline(body?.conversationId, 140);
+    const callId = clipInline(body?.callId, 120);
+    const reason = clipInline(body?.reason || "ended", 20);
+    const durationSec = Math.max(0, Math.round(Number(body?.durationSec) || 0));
+    const { ref: convRef, data, otherUid } = await ensureConversationAccess(uid, conversationId);
+    const activeCall = data?.activeCall;
+    if (!activeCall || (callId && activeCall.callId !== callId)) {
+      return res.status(200).json({ ok: true });
+    }
+
+    const logText =
+      reason === "declined"
+        ? "Declined voice call"
+        : durationSec > 0
+        ? `Voice call · ${formatDurationClock(durationSec)}`
+        : "Missed voice call";
+
+    const msgId = newId("fmsg");
+    const msgRef = convRef.collection("messages").doc(msgId);
+    const FieldValue = adminSdk().firestore.FieldValue;
+
+    await Promise.all([
+      convRef.update({
+        activeCall: null,
+        lastMessageText: logText,
+        lastMessageType: "call_log",
+        lastMessageSenderId: uid,
+        lastMessageAt: serverTs(),
+        updatedAt: serverTs(),
+        [`unreadCounts.${otherUid}`]: FieldValue.increment(1),
+      }),
+      msgRef.set({
+        id: msgId,
+        conversationId,
+        senderId: uid,
+        type: "call_log",
+        text: logText,
+        payload: { reason, durationSec },
+        readBy: [uid],
+        createdAt: serverTs(),
+      }),
+    ]);
+
+    return res.status(200).json({ ok: true });
   }
 
   return res.status(400).json({ error: "Unknown messages action." });

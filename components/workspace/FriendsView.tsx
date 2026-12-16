@@ -74,6 +74,7 @@ export function FriendsView() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
 
   // Exact + related learner search
   const [searchQuery, setSearchQuery] = useState("");
@@ -102,7 +103,6 @@ export function FriendsView() {
   useEffect(() => {
     if (!authLoading && user) {
       void load();
-      // Mark friend notifications read when visiting
       void workspaceRequest("social", {
         method: "POST",
         body: { action: "mark_notifications_read" },
@@ -199,12 +199,16 @@ export function FriendsView() {
     );
   });
 
-  const renderAvatar = (u: UserSummary) => {
+  const visibleSuggested = (data?.suggestedFriends || []).filter(
+    (s) => !dismissedIds.has(s.uid)
+  );
+
+  const renderAvatar = (u: UserSummary, sizeClass = "") => {
     if (u.photoURL) {
-      return <img src={u.photoURL} alt={u.displayName} className="la-social-avatar" />;
+      return <img src={u.photoURL} alt={u.displayName} className={`ig-people-avatar ${sizeClass}`} />;
     }
     return (
-      <div className="la-social-avatar-fallback">
+      <div className={`ig-people-avatar-fallback ${sizeClass}`}>
         {(u.displayName || "L").charAt(0).toUpperCase()}
       </div>
     );
@@ -215,7 +219,7 @@ export function FriendsView() {
       <WorkspaceTopbar
         breadcrumbs={[{ label: "Workspace", href: "/home" }, { label: "Friends" }]}
         actions={
-          <>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <Link href="/messages" className="ws-btn ws-btn-sm">
               <IconMessageCircle size={14} />
               <span>Messages</span>
@@ -224,116 +228,181 @@ export function FriendsView() {
               <IconFolderPlus size={14} />
               <span>Shared Spaces</span>
             </Link>
-          </>
+          </div>
         }
       />
 
       <div className="ws-scroll">
-        <div className="ws-container">
-          <div className="ws-page-head">
+        <div className="ig-people-container">
+          {/* Instagram-style Header + Pill Search */}
+          <div className="ig-people-header">
             <div>
-              <h1 className="ws-h1">Friends &amp; Learning Network</h1>
-              <p className="ws-subtitle">
-                Connect with peers by exact username, discover learners with shared goals, and collaborate.
+              <h1 className="ig-people-title">People</h1>
+              <p className="ig-people-subtitle">
+                Find learners by @username, manage requests, and message your friends.
               </p>
             </div>
-          </div>
-
-          {/* Exact Username & Related Learner Search Bar */}
-          <form className="ws-panel la-username-search-card" onSubmit={handleExactSearch}>
-            <div className="la-username-search-row">
-              <div className="la-username-input-wrap">
+            <form className="ig-people-search-form" onSubmit={handleExactSearch}>
+              <div className="ig-dm-search-wrap">
                 <IconSearch size={15} />
                 <input
                   type="text"
-                  className="la-username-input"
+                  className="ig-dm-search-input"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by @username, name, skill, or interest (e.g. prem_jain, Python)…"
+                  placeholder="Search @username, name, or skill..."
                 />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    className="ig-search-clear"
+                    aria-label="Clear search"
+                    onClick={() => setSearchQuery("")}
+                  >
+                    <IconX size={13} />
+                  </button>
+                ) : null}
               </div>
-              <button type="submit" className="ws-btn ws-btn-primary ws-btn-sm" disabled={searching}>
-                {searching ? "Searching…" : "Search"}
+              <button type="submit" className="ig-btn-primary" disabled={searching}>
+                {searching ? "..." : "Search"}
               </button>
-            </div>
+            </form>
+          </div>
 
-            {searchError ? (
-              <p className="la-field-hint is-err" style={{ marginTop: 8 }}>{searchError}</p>
-            ) : null}
+          {searchError ? (
+            <p className="la-field-hint is-err" style={{ marginTop: 8 }}>{searchError}</p>
+          ) : null}
 
-            {hasSearched && !exactMatch && relatedUsers.length === 0 && !searching ? (
-              <p className="la-field-hint" style={{ marginTop: 10 }}>
+          {hasSearched && !exactMatch && relatedUsers.length === 0 && !searching ? (
+            <div className="ig-search-results-box">
+              <p className="la-field-hint" style={{ margin: 0 }}>
                 No matching learners found for &ldquo;{searchQuery.trim()}&rdquo;.
               </p>
-            ) : null}
+            </div>
+          ) : null}
 
-            {exactMatch || relatedUsers.length > 0 ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
+          {exactMatch || relatedUsers.length > 0 ? (
+            <div className="ig-search-results-box">
+              <div className="ig-section-label">Search results</div>
+              <div className="ig-people-list">
                 {[...(exactMatch ? [exactMatch] : []), ...relatedUsers].map((u) => (
-                  <div key={u.uid} className="la-friend-card la-search-result-card" style={{ marginTop: 0 }}>
-                    <div className="la-friend-left">
+                  <div key={u.uid} className="ig-person-row">
+                    <Link
+                      href={`/u/${encodeURIComponent(u.username || u.uid)}`}
+                      className="ig-person-left"
+                    >
                       {renderAvatar(u)}
                       <div style={{ minWidth: 0 }}>
-                        <div className="la-friend-name">
-                          <Link href={`/u/${encodeURIComponent(u.username || u.uid)}`}>
-                            {u.displayName}
-                          </Link>
-                          {u.username ? <span className="la-friend-handle">@{u.username}</span> : null}
-                          {u.matchReason ? <span className="ws-pill">{u.matchReason}</span> : null}
+                        <div className="ig-person-name-row">
+                          <span className="ig-person-name">{u.displayName}</span>
+                          {u.username ? <span className="ig-person-handle">@{u.username}</span> : null}
+                          {u.matchReason ? <span className="ig-match-pill">{u.matchReason}</span> : null}
                         </div>
-                        <div className="la-friend-sub">
+                        <div className="ig-person-sub">
                           {u.headline || u.occupationRole || "Learning Allied Member"}
                         </div>
                       </div>
-                    </div>
-                    <div className="la-friend-actions">
-                      <Link
-                        href={`/u/${encodeURIComponent(u.username || u.uid)}`}
-                        className="ws-btn ws-btn-sm"
-                      >
-                        View Profile
-                      </Link>
+                    </Link>
+                    <div className="ig-person-actions">
                       {u.relationship === "none" ? (
                         <button
                           type="button"
-                          className="ws-btn ws-btn-primary ws-btn-sm"
+                          className="ig-btn-primary"
                           disabled={busyId === u.uid}
                           onClick={() => runAction(u.uid, "send_request", { toUid: u.uid })}
                         >
-                          <IconUserPlus size={14} />
-                          <span>Add Friend</span>
+                          Add Friend
                         </button>
                       ) : u.relationship === "outgoing_request" ? (
-                        <span className="ws-pill">Request Sent</span>
+                        <span className="ig-btn-secondary is-static">Requested</span>
                       ) : u.relationship === "friends" ? (
-                        <span className="ws-pill ws-pill-accent">Friends</span>
+                        <button
+                          type="button"
+                          className="ig-btn-secondary"
+                          onClick={() => openChatWith(u.uid)}
+                        >
+                          Message
+                        </button>
                       ) : null}
                     </div>
                   </div>
                 ))}
               </div>
-            ) : null}
-          </form>
+            </div>
+          ) : null}
 
-          {/* Navigation Tabs */}
-          <div className="la-pub-tabs" role="tablist" style={{ marginTop: 16 }}>
+          {/* Instagram-Style "Suggested for you" Horizontal Carousel Strip */}
+          {tab === "friends" && visibleSuggested.length > 0 ? (
+            <section className="ig-suggest-strip-wrap">
+              <div className="ig-suggest-strip-head">
+                <span>Suggested for you</span>
+                <button
+                  type="button"
+                  className="ig-see-all-btn"
+                  onClick={() => setTab("suggested")}
+                >
+                  See all
+                </button>
+              </div>
+              <div className="ig-suggest-strip">
+                {visibleSuggested.slice(0, 10).map((s) => (
+                  <div key={s.uid} className="ig-suggest-card">
+                    <button
+                      type="button"
+                      className="ig-suggest-dismiss"
+                      aria-label={`Dismiss ${s.displayName}`}
+                      onClick={() => setDismissedIds((prev) => new Set(prev).add(s.uid))}
+                    >
+                      <IconX size={13} />
+                    </button>
+                    <Link
+                      href={`/u/${encodeURIComponent(s.username || s.uid)}`}
+                      className="ig-suggest-card-link"
+                    >
+                      <div className="ig-story-ring is-lg">
+                        {renderAvatar(s, "is-lg")}
+                      </div>
+                      <div className="ig-suggest-card-name">{s.displayName}</div>
+                      <div className="ig-suggest-card-sub">
+                        {s.reason || (s.username ? `@${s.username}` : "Suggested for you")}
+                      </div>
+                    </Link>
+                    <button
+                      type="button"
+                      className="ig-btn-primary is-full"
+                      disabled={busyId === s.uid}
+                      onClick={() => runAction(s.uid, "send_request", { toUid: s.uid })}
+                    >
+                      Add Friend
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {/* Instagram-Style Segmented Tabs */}
+          <div className="ig-people-tabs" role="tablist">
             {(
               [
-                { id: "friends", label: `My Friends (${data?.friends.length || 0})` },
-                { id: "requests", label: `Friend Requests (${data?.incomingRequests.length || 0})` },
-                { id: "sent", label: `Sent Requests (${data?.outgoingRequests.length || 0})` },
-                { id: "suggested", label: `Suggested (${data?.suggestedFriends.length || 0})` },
-              ] as { id: FriendsTab; label: string }[]
+                { id: "friends", label: "Friends", count: data?.friends.length || 0 },
+                { id: "requests", label: "Requests", count: data?.incomingRequests.length || 0, highlight: true },
+                { id: "sent", label: "Sent", count: data?.outgoingRequests.length || 0 },
+                { id: "suggested", label: "Discover", count: visibleSuggested.length },
+              ] as { id: FriendsTab; label: string; count: number; highlight?: boolean }[]
             ).map((t) => (
               <button
                 key={t.id}
                 type="button"
                 role="tab"
                 aria-selected={tab === t.id}
-                className={`la-pub-tab ${tab === t.id ? "is-active" : ""}`}
+                className={`ig-people-tab ${tab === t.id ? "is-active" : ""}`}
                 onClick={() => setTab(t.id)}
               >
-                {t.label}
+                <span>{t.label}</span>
+                <span className={`ig-tab-count ${t.highlight && t.count > 0 ? "is-alert" : ""}`}>
+                  {t.count}
+                </span>
               </button>
             ))}
           </div>
@@ -349,15 +418,16 @@ export function FriendsView() {
             <LoadingBlock rows={4} />
           ) : data ? (
             <>
-              {/* TAB 1: MY FRIENDS */}
+              {/* TAB 1: FRIENDS LIST (Instagram Followers/Following List View) */}
               {tab === "friends" ? (
                 <div>
                   {data.friends.length > 3 ? (
-                    <div style={{ marginBottom: 12 }}>
+                    <div className="ig-dm-search-wrap" style={{ marginBottom: 12 }}>
+                      <IconSearch size={15} />
                       <input
                         type="text"
-                        className="ws-input"
-                        placeholder="Filter your friends..."
+                        className="ig-dm-search-input"
+                        placeholder="Search your friends..."
                         value={friendFilter}
                         onChange={(e) => setFriendFilter(e.target.value)}
                       />
@@ -368,60 +438,60 @@ export function FriendsView() {
                     <EmptyState
                       icon={<IconUsers size={24} />}
                       title="No friends yet"
-                      description="Search by exact @username above or explore Suggested Friends to connect with learners who share your goals."
+                      description="Search by @username above or explore Discover to connect with peers."
                       action={
                         <button
                           type="button"
-                          className="ws-btn ws-btn-primary ws-btn-sm"
+                          className="ig-btn-primary"
                           onClick={() => setTab("suggested")}
                         >
-                          Browse Suggested Friends
+                          Discover People
                         </button>
                       }
                     />
                   ) : (
-                    <div className="la-friends-grid">
+                    <div className="ig-people-list-panel">
                       {filteredFriends.map((f) => (
-                        <div key={f.uid} className="ws-panel la-friend-card">
-                          <div className="la-friend-left">
+                        <div key={f.uid} className="ig-person-row">
+                          <Link
+                            href={`/u/${encodeURIComponent(f.username || f.uid)}`}
+                            className="ig-person-left"
+                          >
                             {renderAvatar(f)}
                             <div style={{ minWidth: 0 }}>
-                              <div className="la-friend-name">
-                                <Link href={`/u/${encodeURIComponent(f.username || f.uid)}`}>
-                                  {f.displayName}
-                                </Link>
-                                {f.username ? <span className="la-friend-handle">@{f.username}</span> : null}
+                              <div className="ig-person-name-row">
+                                <span className="ig-person-name">{f.displayName}</span>
+                                {f.username ? <span className="ig-person-handle">@{f.username}</span> : null}
                               </div>
-                              <div className="la-friend-sub">
+                              <div className="ig-person-sub">
                                 {f.headline || f.occupationRole || "Learning Allied Member"}
                               </div>
                             </div>
-                          </div>
+                          </Link>
 
-                          <div className="la-friend-actions">
+                          <div className="ig-person-actions">
                             <button
                               type="button"
-                              className="ws-btn ws-btn-primary ws-btn-sm"
+                              className="ig-btn-primary"
                               disabled={busyId === f.uid}
                               onClick={() => openChatWith(f.uid)}
                             >
-                              <IconMessageCircle size={14} />
-                              <span>Message</span>
+                              Message
                             </button>
                             <Link
                               href={`/u/${encodeURIComponent(f.username || f.uid)}`}
-                              className="ws-btn ws-btn-sm"
+                              className="ig-btn-secondary"
                             >
                               Profile
                             </Link>
                             <button
                               type="button"
-                              className="ws-btn ws-btn-sm ws-btn-ghost"
+                              className="ig-icon-btn"
                               title="Remove friend"
                               disabled={busyId === f.uid}
                               onClick={() => runAction(f.uid, "remove_friend", { friendUid: f.uid })}
                             >
-                              <IconX size={14} />
+                              <IconX size={15} />
                             </button>
                           </div>
                         </div>
@@ -431,51 +501,52 @@ export function FriendsView() {
                 </div>
               ) : null}
 
-              {/* TAB 2: INCOMING REQUESTS */}
+              {/* TAB 2: INCOMING REQUESTS (Instagram Follow Requests Style) */}
               {tab === "requests" ? (
                 data.incomingRequests.length === 0 ? (
                   <EmptyState
                     icon={<IconUserPlus size={24} />}
-                    title="No pending friend requests"
+                    title="No friend requests"
                     description="When someone sends you a friend request, it will appear here."
                   />
                 ) : (
-                  <div className="la-friends-grid">
+                  <div className="ig-people-list-panel">
                     {data.incomingRequests.map((req) => (
-                      <div key={req.id} className="ws-panel la-friend-card">
-                        <div className="la-friend-left">
+                      <div key={req.id} className="ig-person-row">
+                        <Link
+                          href={`/u/${encodeURIComponent(req.fromUser.username || req.fromUid)}`}
+                          className="ig-person-left"
+                        >
                           {renderAvatar(req.fromUser)}
                           <div style={{ minWidth: 0 }}>
-                            <div className="la-friend-name">
-                              <Link href={`/u/${encodeURIComponent(req.fromUser.username || req.fromUid)}`}>
-                                {req.fromUser.displayName}
-                              </Link>
+                            <div className="ig-person-name-row">
+                              <span className="ig-person-name">{req.fromUser.displayName}</span>
                               {req.fromUser.username ? (
-                                <span className="la-friend-handle">@{req.fromUser.username}</span>
+                                <span className="ig-person-handle">@{req.fromUser.username}</span>
                               ) : null}
                             </div>
-                            <div className="la-friend-sub">
-                              Sent {formatRelativeDate(req.createdAt)}
+                            <div className="ig-person-sub">
+                              Requested · {formatRelativeDate(req.createdAt)}
                             </div>
                           </div>
-                        </div>
-                        <div className="la-friend-actions">
+                        </Link>
+                        <div className="ig-person-actions">
                           <button
                             type="button"
-                            className="ws-btn ws-btn-primary ws-btn-sm"
+                            className="ig-btn-primary"
                             disabled={busyId === req.id}
                             onClick={() => runAction(req.id, "accept_request", { requestId: req.id })}
                           >
                             <IconCheck size={14} />
-                            <span>Accept</span>
+                            <span>Confirm</span>
                           </button>
                           <button
                             type="button"
-                            className="ws-btn ws-btn-sm"
+                            className="ig-btn-secondary"
                             disabled={busyId === req.id}
                             onClick={() => runAction(req.id, "reject_request", { requestId: req.id })}
                           >
-                            Decline
+                            Delete
                           </button>
                         </div>
                       </div>
@@ -492,33 +563,34 @@ export function FriendsView() {
                     description="Friend requests you send will show here until accepted or cancelled."
                   />
                 ) : (
-                  <div className="la-friends-grid">
+                  <div className="ig-people-list-panel">
                     {data.outgoingRequests.map((req) => (
-                      <div key={req.id} className="ws-panel la-friend-card">
-                        <div className="la-friend-left">
+                      <div key={req.id} className="ig-person-row">
+                        <Link
+                          href={`/u/${encodeURIComponent(req.toUser.username || req.toUid)}`}
+                          className="ig-person-left"
+                        >
                           {renderAvatar(req.toUser)}
                           <div style={{ minWidth: 0 }}>
-                            <div className="la-friend-name">
-                              <Link href={`/u/${encodeURIComponent(req.toUser.username || req.toUid)}`}>
-                                {req.toUser.displayName}
-                              </Link>
+                            <div className="ig-person-name-row">
+                              <span className="ig-person-name">{req.toUser.displayName}</span>
                               {req.toUser.username ? (
-                                <span className="la-friend-handle">@{req.toUser.username}</span>
+                                <span className="ig-person-handle">@{req.toUser.username}</span>
                               ) : null}
                             </div>
-                            <div className="la-friend-sub">
-                              Pending · {formatRelativeDate(req.createdAt)}
+                            <div className="ig-person-sub">
+                              Requested · {formatRelativeDate(req.createdAt)}
                             </div>
                           </div>
-                        </div>
-                        <div className="la-friend-actions">
+                        </Link>
+                        <div className="ig-person-actions">
                           <button
                             type="button"
-                            className="ws-btn ws-btn-sm"
+                            className="ig-btn-secondary"
                             disabled={busyId === req.id}
                             onClick={() => runAction(req.id, "cancel_request", { requestId: req.id })}
                           >
-                            Cancel Request
+                            Cancel
                           </button>
                         </div>
                       </div>
@@ -527,56 +599,59 @@ export function FriendsView() {
                 )
               ) : null}
 
-              {/* TAB 4: SUGGESTED FRIENDS */}
+              {/* TAB 4: DISCOVER / SUGGESTED (Instagram Discover People Grid) */}
               {tab === "suggested" ? (
-                data.suggestedFriends.length === 0 ? (
+                visibleSuggested.length === 0 ? (
                   <EmptyState
                     icon={<IconSparkles size={24} />}
                     title="No suggestions right now"
                     description="Add your learning interests, skills, and goals in your Profile so we can match you with compatible peers."
                     action={
-                      <Link href="/profile" className="ws-btn ws-btn-primary ws-btn-sm">
-                        Update Learning Profile
+                      <Link href="/profile" className="ig-btn-primary">
+                        Update Profile
                       </Link>
                     }
                   />
                 ) : (
-                  <div className="la-friends-grid">
-                    {data.suggestedFriends.map((s) => (
-                      <div key={s.uid} className="ws-panel la-friend-card">
-                        <div className="la-friend-left">
-                          {renderAvatar(s)}
-                          <div style={{ minWidth: 0 }}>
-                            <div className="la-friend-name">
-                              <Link href={`/u/${encodeURIComponent(s.username || s.uid)}`}>
-                                {s.displayName}
-                              </Link>
-                              {s.username ? <span className="la-friend-handle">@{s.username}</span> : null}
-                            </div>
-                            {s.reason ? (
-                              <div className="la-suggest-reason">
-                                <IconSparkles size={12} />
-                                <span>{s.reason}</span>
-                              </div>
-                            ) : null}
+                  <div className="ig-discover-grid">
+                    {visibleSuggested.map((s) => (
+                      <div key={s.uid} className="ig-discover-card">
+                        <button
+                          type="button"
+                          className="ig-suggest-dismiss"
+                          aria-label={`Dismiss ${s.displayName}`}
+                          onClick={() => setDismissedIds((prev) => new Set(prev).add(s.uid))}
+                        >
+                          <IconX size={14} />
+                        </button>
+                        <Link
+                          href={`/u/${encodeURIComponent(s.username || s.uid)}`}
+                          className="ig-discover-card-link"
+                        >
+                          <div className="ig-story-ring is-xl">
+                            {renderAvatar(s, "is-xl")}
                           </div>
-                        </div>
-                        <div className="la-friend-actions">
-                          <Link
-                            href={`/u/${encodeURIComponent(s.username || s.uid)}`}
-                            className="ws-btn ws-btn-sm"
-                          >
-                            Profile
-                          </Link>
+                          <div className="ig-discover-name">{s.displayName}</div>
+                          {s.username ? <div className="ig-discover-handle">@{s.username}</div> : null}
+                          <div className="ig-discover-reason">
+                            {s.reason || s.headline || "Suggested for you"}
+                          </div>
+                        </Link>
+                        <div className="ig-discover-actions">
                           <button
                             type="button"
-                            className="ws-btn ws-btn-primary ws-btn-sm"
+                            className="ig-btn-primary is-full"
                             disabled={busyId === s.uid}
                             onClick={() => runAction(s.uid, "send_request", { toUid: s.uid })}
                           >
-                            <IconUserPlus size={14} />
-                            <span>Add Friend</span>
+                            Add Friend
                           </button>
+                          <Link
+                            href={`/u/${encodeURIComponent(s.username || s.uid)}`}
+                            className="ig-btn-secondary is-full"
+                          >
+                            View Profile
+                          </Link>
                         </div>
                       </div>
                     ))}

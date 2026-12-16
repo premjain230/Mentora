@@ -15,6 +15,7 @@ import { MarkdownView } from "./MarkdownView";
 import { AdaptiveAnswerView } from "./AdaptiveAnswerView";
 import { EmbeddedPlanCard } from "./EmbeddedPlanCard";
 import { EmbeddedSkillStudio } from "./EmbeddedSkillStudio";
+import { AiVoiceOverlay } from "./AiVoiceOverlay";
 import {
   ConfirmDialog,
   ErrorBanner,
@@ -203,6 +204,46 @@ export function GeneralChatView() {
   const renamingLockRef = useRef<string | null>(null);
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [voiceChatOpen, setVoiceChatOpen] = useState(false);
+  const [dictating, setDictating] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  const toggleDictation = () => {
+    if (dictating && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+      setDictating(false);
+      return;
+    }
+    const SpeechRec =
+      typeof window !== "undefined"
+        ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+        : null;
+    if (!SpeechRec) {
+      setVoiceChatOpen(true);
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (event: any) => {
+      const transcript = event?.results?.[0]?.[0]?.transcript || "";
+      if (transcript) {
+        setInput((prev) => (prev.trim() ? `${prev.trim()} ${transcript}` : transcript));
+      }
+    };
+    rec.onerror = () => setDictating(false);
+    rec.onend = () => setDictating(false);
+    recognitionRef.current = rec;
+    setDictating(true);
+    try {
+      rec.start();
+    } catch {
+      setDictating(false);
+    }
+  };
 
   const loadChats = useCallback(async () => {
     setLoadingChats(true);
@@ -750,29 +791,56 @@ export function GeneralChatView() {
               <option value="advanced">Advanced</option>
             </select>
           </div>
-          {streaming ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <button
               type="button"
-              className="ws-chat-send-btn is-stop"
-              aria-label="Stop generating"
-              onClick={() => abortRef.current?.abort()}
+              className={`la-chat-icon-btn ${dictating ? "active" : ""}`}
+              aria-label={dictating ? "Stop voice dictation" : "Dictate message"}
+              title={dictating ? "Stop dictation" : "Voice dictation"}
+              onClick={toggleDictation}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <rect x="6" y="6" width="12" height="12" rx="2" />
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="22" />
               </svg>
             </button>
-          ) : (
             <button
-              type="submit"
-              className="ws-chat-send-btn"
-              aria-label="Send message"
-              disabled={!input.trim()}
+              type="button"
+              className="ws-chat-tool-btn la-voice-launch-btn"
+              aria-label="Talk with AI in voice"
+              title="Talk with AI in real-time voice"
+              onClick={() => setVoiceChatOpen(true)}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 19V5M5 12l7-7 7 7" />
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3v18M8 7v10M16 7v10M4 11v2M20 11v2" />
               </svg>
+              <span>Voice</span>
             </button>
-          )}
+            {streaming ? (
+              <button
+                type="button"
+                className="ws-chat-send-btn is-stop"
+                aria-label="Stop generating"
+                onClick={() => abortRef.current?.abort()}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                </svg>
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="ws-chat-send-btn"
+                aria-label="Send message"
+                disabled={!input.trim()}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </form>
@@ -1354,6 +1422,8 @@ export function GeneralChatView() {
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDeleteChat}
       />
+
+      <AiVoiceOverlay open={voiceChatOpen} onClose={() => setVoiceChatOpen(false)} />
     </div>
   );
 }

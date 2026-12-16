@@ -38,6 +38,7 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { user, userData, isPro, loading, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [host, setHost] = useState<string>("");
   const [isLightMode, setIsLightMode] = useState<boolean>(true);
   const [unreadMsgs, setUnreadMsgs] = useState(0);
@@ -121,6 +122,42 @@ export function AppSidebar() {
   };
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("la-sidebar-collapsed");
+      if (saved === "1") setDesktopCollapsed(true);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const syncWidth = () => {
+      if (window.innerWidth > 880) {
+        document.documentElement.style.setProperty(
+          "--sidebar-w",
+          desktopCollapsed ? "72px" : "260px"
+        );
+      } else {
+        document.documentElement.style.removeProperty("--sidebar-w");
+      }
+    };
+    syncWidth();
+    window.addEventListener("resize", syncWidth, { passive: true });
+    return () => {
+      window.removeEventListener("resize", syncWidth);
+      document.documentElement.style.removeProperty("--sidebar-w");
+    };
+  }, [desktopCollapsed]);
+
+  const toggleDesktopCollapse = () => {
+    setDesktopCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("la-sidebar-collapsed", next ? "1" : "0");
+      } catch {}
+      return next;
+    });
+  };
+
+  useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
@@ -201,30 +238,20 @@ export function AppSidebar() {
     isActivePath(pathname, "/chat") ||
     isActivePath(pathname, "/study-host/tutor");
 
+  const isMainTabActive = !inStudyContext
+    ? isActivePath(pathname, "/home") ||
+      isActivePath(pathname, "/chat") ||
+      isActivePath(pathname, "/skills") ||
+      isActivePath(pathname, "/crucible")
+    : isStudyDashboardActive ||
+      isStudyTutorActive ||
+      isActivePath(pathname, "/learning-hub") ||
+      isActivePath(pathname, "/arena");
+
+  const isMoreActive = mobileOpen || !isMainTabActive;
+
   return (
     <>
-      <button
-        className="menu-btn sidebar-mobile-toggle"
-        id="menuBtn"
-        type="button"
-        aria-label="Open navigation menu"
-        aria-expanded={mobileOpen}
-        onClick={() => setMobileOpen(true)}
-      >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M4 7h16M4 12h16M4 17h16" />
-        </svg>
-      </button>
-
       <div
         className={`la-swipe-edge-hint ${mobileOpen ? "is-hidden" : ""}`}
         aria-hidden="true"
@@ -237,12 +264,12 @@ export function AppSidebar() {
       />
 
       <aside
-        className={`sidebar ${mobileOpen ? "open" : ""}`}
+        className={`sidebar ${mobileOpen ? "open" : ""} ${desktopCollapsed ? "is-collapsed" : ""}`}
         id="sidebar"
         aria-label="Main navigation"
       >
         <div className="logo-area">
-          <Link href={inStudyContext ? studyHomeHref : "/home"} className="logo">
+          <Link href={inStudyContext ? studyHomeHref : "/home"} className="logo" title="Learning Allied">
             <img
               src="/learningallied-white.svg"
               alt="Learning Allied"
@@ -261,6 +288,31 @@ export function AppSidebar() {
               {inStudyContext ? "Learning Allied Study" : "Learning Allied"}
             </span>
           </Link>
+          <button
+            className="sidebar-collapse-btn"
+            type="button"
+            aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={toggleDesktopCollapse}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {desktopCollapsed ? (
+                <path d="m9 18 6-6-6-6" />
+              ) : (
+                <path d="m15 18-6-6 6-6" />
+              )}
+            </svg>
+          </button>
           <button
             className="sidebar-close"
             id="sidebarClose"
@@ -785,95 +837,104 @@ export function AppSidebar() {
             <>
               <Link
                 href="/home"
-                className={`mbn-item ${isActivePath(pathname, "/home") ? "active" : ""}`}
+                aria-label="Home"
+                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/home") ? "active" : ""}`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
                 </svg>
-                <span>Home</span>
+                <span className="mbn-label">Home</span>
               </Link>
               <Link
                 href="/chat"
-                className={`mbn-item ${isActivePath(pathname, "/chat") ? "active" : ""}`}
+                aria-label="Chat"
+                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/chat") ? "active" : ""}`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
-                <span>Chat</span>
+                <span className="mbn-label">Chat</span>
               </Link>
               <Link
                 href="/skills"
-                className={`mbn-item ${isActivePath(pathname, "/skills") ? "active" : ""}`}
+                aria-label="Skills"
+                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/skills") ? "active" : ""}`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m8 7-5 5 5 5" />
                   <path d="m16 7 5 5-5 5" />
                 </svg>
-                <span>Skills</span>
+                <span className="mbn-label">Skills</span>
               </Link>
               <Link
                 href="/crucible"
-                className={`mbn-item ${isActivePath(pathname, "/crucible") ? "active" : ""}`}
+                aria-label="Practice"
+                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/crucible") ? "active" : ""}`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 2 4 6v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V6l-8-4z" />
                   <path d="M9.5 12.5 11.5 14.5 15 10" />
                 </svg>
-                <span>Practice</span>
+                <span className="mbn-label">Practice</span>
               </Link>
             </>
           ) : (
             <>
               <Link
                 href={studyHomeHref}
-                className={`mbn-item ${isStudyDashboardActive ? "active" : ""}`}
+                aria-label="Home"
+                className={`mbn-item ${!mobileOpen && isStudyDashboardActive ? "active" : ""}`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
                 </svg>
-                <span>Home</span>
+                <span className="mbn-label">Home</span>
               </Link>
               <Link
                 href={studyTutorHref}
-                className={`mbn-item ${isStudyTutorActive ? "active" : ""}`}
+                aria-label="Tutor"
+                className={`mbn-item ${!mobileOpen && isStudyTutorActive ? "active" : ""}`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
-                <span>Tutor</span>
+                <span className="mbn-label">Tutor</span>
               </Link>
               <Link
                 href="/learning-hub"
-                className={`mbn-item ${isActivePath(pathname, "/learning-hub") ? "active" : ""}`}
+                aria-label="Hub"
+                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/learning-hub") ? "active" : ""}`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19v20H6.5a2.5 2.5 0 0 1 0-5H19" />
                 </svg>
-                <span>Hub</span>
+                <span className="mbn-label">Hub</span>
               </Link>
               <Link
                 href="/arena"
-                className={`mbn-item ${isActivePath(pathname, "/arena") ? "active" : ""}`}
+                aria-label="Arena"
+                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/arena") ? "active" : ""}`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M8 21h8M12 17v4M7 4h10l-1 8a4 4 0 0 1-8 0L7 4z" />
                 </svg>
-                <span>Arena</span>
+                <span className="mbn-label">Arena</span>
               </Link>
             </>
           )}
           <button
             type="button"
-            className="mbn-item"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open full navigation menu"
+            className={`mbn-item ${isMoreActive ? "active" : ""}`}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="More navigation options"
+            aria-expanded={mobileOpen}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="5" cy="12" r="1.5" />
               <circle cx="12" cy="12" r="1.5" />
               <circle cx="19" cy="12" r="1.5" />
             </svg>
-            <span>More</span>
+            <span className="mbn-label">More</span>
           </button>
         </nav>
       )}
