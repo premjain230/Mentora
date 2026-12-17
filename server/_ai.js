@@ -1130,10 +1130,14 @@ async function groqComplete({
     // Automatic resilience: If Groq returns 404 (decommissioned), 429 (rate limit), or 413 (TPM/payload limit), retry with an allowed/faster model
     const triedSet = _triedModels instanceof Set ? new Set(_triedModels) : new Set();
     triedSet.add(targetModel);
-    if ((status === 404 || status === 429 || status === 413) && _retryCount < 2 && triedSet.size < 3) {
-      const staticFallback = targetModel !== GROQ_DEFAULT_MODEL ? GROQ_DEFAULT_MODEL : GROQ_FAST_MODEL;
+    if ((status === 404 || status === 429 || status === 413) && _retryCount < 3 && triedSet.size < 4) {
+      const staticFallback = targetModel !== GROQ_DEFAULT_MODEL
+        ? GROQ_DEFAULT_MODEL
+        : GROQ_FAST_MODEL;
       const fallbackTarget = !triedSet.has(staticFallback) && _retryCount === 0
         ? staticFallback
+        : !triedSet.has(GROQ_FAST_MODEL)
+        ? GROQ_FAST_MODEL
         : await discoverGroqFallbackModel(apiKey, triedSet, signal);
       if (fallbackTarget && !triedSet.has(fallbackTarget)) {
         triedSet.add(fallbackTarget);
@@ -1454,10 +1458,14 @@ async function groqStream({
 
     const triedSet = _triedModels instanceof Set ? new Set(_triedModels) : new Set();
     triedSet.add(targetModel);
-    if ((status === 404 || status === 429) && _retryCount < 2 && triedSet.size < 3) {
-      const staticFallback = targetModel !== GROQ_DEFAULT_MODEL ? GROQ_DEFAULT_MODEL : GROQ_FAST_MODEL;
+    if ((status === 404 || status === 429 || status === 413) && _retryCount < 3 && triedSet.size < 4) {
+      const staticFallback = targetModel !== GROQ_DEFAULT_MODEL
+        ? GROQ_DEFAULT_MODEL
+        : GROQ_FAST_MODEL;
       const fallbackTarget = !triedSet.has(staticFallback) && _retryCount === 0
         ? staticFallback
+        : !triedSet.has(GROQ_FAST_MODEL)
+        ? GROQ_FAST_MODEL
         : await discoverGroqFallbackModel(apiKey, triedSet, signal);
       if (fallbackTarget && !triedSet.has(fallbackTarget)) {
         triedSet.add(fallbackTarget);

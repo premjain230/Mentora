@@ -39,7 +39,7 @@ const {
   provisionJarvisVoiceToken,
 } = require("./providers");
 const { detectIntent, resolveContext } = require("./intent");
-const { getToolDeclarations, executeTool } = require("./tools");
+const { getToolDeclarations, getToolDefinition, executeTool } = require("./tools");
 const settingsAdapter = require("./adapters/settings");
 
 const JARVIS_SYSTEM_PROMPT = `You are JARVIS, the central personal AI assistant of Learning Allied.
@@ -345,7 +345,26 @@ TOOL USAGE POLICY:
   ];
 
   // Steps 8–13: Tool Orchestration Loop (up to 3 iterations)
-  const toolDeclarations = getToolDeclarations();
+  const allToolDeclarations = getToolDeclarations();
+  const isPureGreeting =
+    intent.requiredModules.length === 0 &&
+    !intent.intents.includes("web_search") &&
+    /^(hi|hello|hey|thanks|thank you|ok|okay|cool|got it|bye|good morning|good evening)[\s!?.]*$/i.test(
+      cleanMessage
+    );
+  const allowedModules = new Set(intent.requiredModules);
+  if (intent.intents.includes("web_search")) allowedModules.add("general");
+  const scopedTools = isPureGreeting
+    ? []
+    : allowedModules.size > 0
+    ? allToolDeclarations.filter((t) => {
+        const mod = getToolDefinition(t.name)?.module;
+        return allowedModules.has(mod) || (mod === "general" && intent.intents.includes("web_search"));
+      })
+    : allToolDeclarations.filter((t) =>
+        ["get_recommendations", "get_user_plans", "web_search"].includes(t.name)
+      );
+
   const executedTools = [];
   const actionCards = [];
   let pendingActionForUi = null;
@@ -358,10 +377,10 @@ TOOL USAGE POLICY:
   for (let step = 0; step < 3; step++) {
     emit("status", { stage: step === 0 ? "thinking" : "executing_tools", step: step + 1 });
 
-    // On synthesis step after tools executed, skip re-sending the 23-tool catalog unless chaining write actions
+    // On synthesis step after tools executed, skip re-sending tool catalog unless chaining write actions
     const needsMultiStepChain =
-      step === 1 && /\b(and\s+then|create|add|update|send|message)\b/i.test(cleanMessage);
-    const activeToolsForStep = step === 0 || needsMultiStepChain ? toolDeclarations : [];
+      step === 1 && /\b(and\s+then|create|add|update|send|message|email)\b/i.test(cleanMessage);
+    const activeToolsForStep = step === 0 || needsMultiStepChain ? scopedTools : [];
 
     let turnResult;
     try {
@@ -467,12 +486,12 @@ TOOL USAGE POLICY:
       } catch {}
     }
     if (!finalReplyText) {
-      finalReplyText = buildDeterministicSummaryFromData(executedTools, contextData);
+      finalReplyText = buildDeterministicSummaryFromData(executedTools, contextData, intent);
     }
   }
 
   if (!finalReplyText && planningErrored) {
-    const contextSummary = buildDeterministicSummaryFromData([], contextData);
+    const contextSummary = buildDeterministicSummaryFromData([], contextData, intent);
     finalReplyText =
       contextSummary ||
       "I couldn't reach the AI reasoning service right now. Please try again in a moment.";
@@ -656,7 +675,7 @@ function collectResourceIds(executedTools) {
   return Array.from(new Set(ids)).slice(0, 10);
 }
 
-function buildDeterministicSummaryFromData(executedTools = [], contextData = {}) {
+function buildDeterministicSummaryFromData(executedTools = [], contextData = {}, intent = null) {
   for (const t of executedTools) {
     const r = t?.result;
     if (!r || t.status === "failed" || t.status === "denied") continue;
@@ -680,6 +699,52 @@ function buildDeterministicSummaryFromData(executedTools = [], contextData = {})
         .map((p) => `"${p.title}"`)
         .join(", ")}${top.nextAction ? `. Next step: ${top.nextAction}.` : "."}`;
     }
+    if (t.toolName === "get_skills_progress") {
+      const enrolled = Array.isArray(r.enrolled) ? r.enrolled : [];
+      return enrolled.length > 0
+        ? `You're enrolled in ${enrolled.length} skill track${enrolled.length === 1 ? "" : "s"} (${enrolled
+            .slice(0, 3)
+            .map((s) => s.title || s.skillName)
+            .join(", ")}) with ${r.totalCompletedLessons || 0} completed lessons.`
+        : "You haven't enrolled in any Skills Hub tracks yet.";
+    }
+    if (t.toolName === "get_user_profile" && r.profile) {
+      return `Profile: ${r.profile.displayName || "User"}${
+        r.profile.occupationRole ? ` (${r.profile.occupationRole})` : ""
+      }${r.profile.username ? ` · @${r.profile.username}` : ""}.`;
+    }
+    if (t.toolName === "get_user_settings") {
+      const jp = r.jarvisPreferences || {};
+      return `Settings: Theme ${r.theme || "dark"}, Voice ${jp.preferredVoice || "Puck"}, Speech ${
+        jp.speechEnabled !== false ? "on" : "off"
+      }, Subtitles ${jp.subtitlesEnabled !== false ? "on" : "off"}.`;
+    }
+    if (t.toolName === "get_shared_spaces") {
+      const spaces = Array.isArray(r.spaces) ? r.spaces : [];
+      return spaces.length > 0
+        ? `You belong to ${spaces.length} Shared Space${spaces.length === 1 ? "" : "s"}: ${spaces
+            .slice(0, 3)
+            .map((s) => `"${s.name}"`)
+            .join(", ")}.`
+        : "You don't belong to any Shared Spaces yet.";
+    }
+    if (t.toolName === "search_friends") {
+      const matches = Array.isArray(r.matches) ? r.matches : [];
+      return matches.length > 0
+        ? `Found ${matches.length} friend${matches.length === 1 ? "" : "s"}: ${matches
+            .slice(0, 4)
+            .map((f) => f.displayName)
+            .join(", ")}.`
+        : "No matching friends found.";
+    }
+    if (t.toolName === "get_google_workspace_status") {
+      return r.canSendEmail
+        ? `Google Gmail Send is connected (${r.email || "active"}).`
+        : "Google Gmail Send is not connected yet. Connect it in Settings -> Integrations.";
+    }
+    if (t.toolName === "send_email" && r.needsConnection) {
+      return r.message || "Gmail Send is not connected yet. Connect it in Settings -> Integrations.";
+    }
     if (t.toolName === "web_search") {
       if (r.orgContext) {
         return clip(r.orgContext.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), 320);
@@ -695,12 +760,15 @@ function buildDeterministicSummaryFromData(executedTools = [], contextData = {})
       }
     }
   }
-  const activePlans = (contextData?.plans || []).filter((p) => p.status === "active");
-  if (activePlans.length > 0) {
-    const top = activePlans[0];
-    return top.nextAction
-      ? `Your active plan "${top.title}" has next step: ${top.nextAction}.`
-      : `You have ${activePlans.length} active plan${activePlans.length === 1 ? "" : "s"}, starting with "${top.title}".`;
+  const mods = intent?.requiredModules || [];
+  if (mods.includes("plans") || mods.includes("dashboard")) {
+    const activePlans = (contextData?.plans || []).filter((p) => p.status === "active");
+    if (activePlans.length > 0) {
+      const top = activePlans[0];
+      return top.nextAction
+        ? `Your active plan "${top.title}" has next step: ${top.nextAction}.`
+        : `You have ${activePlans.length} active plan${activePlans.length === 1 ? "" : "s"}, starting with "${top.title}".`;
+    }
   }
   return "";
 }

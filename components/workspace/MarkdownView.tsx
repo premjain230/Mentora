@@ -29,11 +29,12 @@ function formatInline(raw: string): string {
   });
 
   const mathSegments: string[] = [];
-  text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
+  text = text.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (_, dExpr, bExpr) => {
+    const expr = (dExpr ?? bExpr ?? "").trim();
     const idx = mathSegments.length;
     try {
       mathSegments.push(
-        `<span class="ws-math-block">${katex.renderToString(expr.trim(), {
+        `<span class="ws-math-block">${katex.renderToString(expr, {
           displayMode: true,
           throwOnError: false,
         })}</span>`
@@ -44,11 +45,12 @@ function formatInline(raw: string): string {
     return `\u0000MATH${idx}\u0000`;
   });
 
-  text = text.replace(/(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)/g, (_, expr) => {
+  text = text.replace(/(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)|\\\((.+?)\\\)/g, (_, iExpr, pExpr) => {
+    const expr = (iExpr ?? pExpr ?? "").trim();
     const idx = mathSegments.length;
     try {
       mathSegments.push(
-        katex.renderToString(expr.trim(), {
+        katex.renderToString(expr, {
           displayMode: false,
           throwOnError: false,
         })
@@ -60,6 +62,7 @@ function formatInline(raw: string): string {
   });
 
   text = escapeHtml(text);
+  text = text.replace(/&lt;br\s*\/?&gt;/gi, "<br />");
   text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 

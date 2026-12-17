@@ -55,9 +55,9 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
     modules.add("shared_space");
   }
 
-  // Pending clarification / confirmation follow-up
+  // Pending clarification / confirmation or explicit short follow-up
   const isShortFollowUp =
-    /^(yes|confirm|do it|go ahead|send it|approve|no|cancel|never mind|the first|the second|add them|pick one|choose|you pick|think yourself|tink yourseld|now\??|1|2|\w+\s+\w+)$/i.test(
+    /^(yes|confirm|do it|go ahead|send it|approve|no|cancel|never mind|the first|the second|add them|pick one|choose|you pick|think yourself|tink yourseld|now\??|1|2)$/i.test(
       raw
     ) || /\b(add\s+them|think\s+(?:for\s+)?yourself|tink\s+yourseld|you\s+choose|pick\s+for\s+me)\b/i.test(lower);
   if (hasPendingAction && isShortFollowUp) {
@@ -65,7 +65,7 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
   }
 
   // Messaging / Friends
-  const mentionsMessage = /\b(message|msg|dm|text|tell|send\s+(?:a\s+)?message|reply\s+to|inbox|chat\s+with)\b/i.test(lower);
+  const mentionsMessage = /\b(message|msg|dm|text|tell|send\s+(?:a\s+)?message|reply\s+to|inbox|chat\s+with|unread\s+messages?)\b/i.test(lower);
   const mentionsFriend = /\b(friend|friends|buddy|peer|classmate|connect(?:ion)?s?)\b/i.test(lower);
   if (mentionsMessage) {
     modules.add("friends");
@@ -80,9 +80,10 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
 
   // Plans & Milestones (typo-tolerant for voice/mobile input like "next plant")
   const mentionsMilestone = /\b(milestone|milestones|checkpoint|checkpoints)\b/i.test(lower);
+  const isPlanFollowUp = /\b(add\s+them|think\s+(?:for\s+)?yourself|tink\s+yourseld|you\s+choose|pick\s+for\s+me)\b/i.test(lower);
   const mentionsPlan =
     /\b(plan|plans|plant|roadmap|deadline|deadlines|target\s*date|next\s*action|schedule|goal)\b/i.test(lower) ||
-    isShortFollowUp;
+    isPlanFollowUp;
   const isCreateVerb = /\b(create|make|start|new|build|set\s*up)\b/i.test(lower);
   const isModifyVerb = /\b(update|edit|modify|change|add|complete|finish|mark|note|rename|pause|resume)\b/i.test(lower);
 

@@ -172,6 +172,7 @@ export function JarvisWorkspaceView() {
       body: { action: "create", interactionMode: "hybrid" },
     });
     const newId = res.session.id;
+    activeSessionRef.current = newId;
     setActiveSessionId(newId);
     setActiveTitle("New conversation");
     setMessages([]);
@@ -317,6 +318,10 @@ export function JarvisWorkspaceView() {
           }
         );
 
+        if (meta?.sessionId) {
+          activeSessionRef.current = meta.sessionId;
+          setActiveSessionId(meta.sessionId);
+        }
         if (meta?.sessionTitle) {
           setActiveTitle(meta.sessionTitle);
         }
