@@ -80,11 +80,17 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
 
   // Plans & Milestones (typo-tolerant for voice/mobile input like "next plant")
   const mentionsMilestone = /\b(milestone|milestones|checkpoint|checkpoints)\b/i.test(lower);
-  const isPlanFollowUp = /\b(add\s+them|think\s+(?:for\s+)?yourself|tink\s+yourseld|you\s+choose|pick\s+for\s+me)\b/i.test(lower);
+  const isPlanFollowUp =
+    /\b(add\s+them|think\s+(?:for\s+)?yourself|tink\s+yourseld|you\s+choose|pick\s+for\s+me|all\s+things?\s+(?:u|you)\s+decide)\b/i.test(
+      lower
+    ) ||
+    (/\btitle\b/i.test(lower) && /\b(description|goal|objective|milestone)\b/i.test(lower));
   const mentionsPlan =
     /\b(plan|plans|plant|roadmap|deadline|deadlines|target\s*date|next\s*action|schedule|goal)\b/i.test(lower) ||
     isPlanFollowUp;
-  const isCreateVerb = /\b(create|make|start|new|build|set\s*up)\b/i.test(lower);
+  const isCreateVerb =
+    /\b(create|make|start|new|build|set\s*up)\b/i.test(lower) ||
+    (/\btitle\b/i.test(lower) && /\b(description|goal|objective)\b/i.test(lower));
   const isModifyVerb = /\b(update|edit|modify|change|add|complete|finish|mark|note|rename|pause|resume)\b/i.test(lower);
 
   if (mentionsMilestone) {

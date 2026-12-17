@@ -895,15 +895,25 @@ export function AppSidebar() {
                 <span className="mbn-label">Chat</span>
               </Link>
               <Link
-                href="/skills"
-                aria-label="Skills"
-                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/skills") ? "active" : ""}`}
+                href="/jarvis"
+                aria-label="JARVIS"
+                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/jarvis") ? "active" : ""}`}
+                onClick={() => {
+                  setMobileOpen(false);
+                  if (typeof window !== "undefined") {
+                    try {
+                      sessionStorage.setItem("la-jarvis-force-new", "1");
+                    } catch {}
+                    window.dispatchEvent(new CustomEvent("la:jarvis-new-chat"));
+                  }
+                }}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m8 7-5 5 5 5" />
-                  <path d="m16 7 5 5-5 5" />
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
                 </svg>
-                <span className="mbn-label">Skills</span>
+                <span className="mbn-label">JARVIS</span>
               </Link>
               <Link
                 href="/crucible"

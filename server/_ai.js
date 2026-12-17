@@ -86,9 +86,19 @@ function resolveGroqModel(model) {
   return isUsableKey(envModel) && KNOWN_GROQ_MODELS.has(envModel) ? envModel : GROQ_DEFAULT_MODEL;
 }
 
-const DEFAULT_GEMINI_TIMEOUT_MS = 10000;
-const DEFAULT_GROQ_TIMEOUT_MS = 12000;
-const DEFAULT_GLOBAL_TIMEOUT_MS = 22000;
+const DEFAULT_GEMINI_TIMEOUT_MS = 15000;
+const DEFAULT_GROQ_TIMEOUT_MS = 15000;
+const DEFAULT_GLOBAL_TIMEOUT_MS = 28000;
+
+function shouldRetryGroqWithFallbackModel(status, safeError = "") {
+  if (status === 404 || status === 429 || status === 413 || status === 500 || status === 502 || status === 503) {
+    return true;
+  }
+  if (status === 400 && /tool|choice|called a tool|tool_use_failed/i.test(String(safeError))) {
+    return true;
+  }
+  return false;
+}
 
 const RESERVED_BODY_KEYS = ["model", "messages", "max_tokens", "temperature", "response_format", "stream"];
 
@@ -1165,10 +1175,10 @@ async function groqComplete({
       });
     }
 
-    // Automatic resilience: If Groq returns 404 (decommissioned), 429 (rate limit), or 413 (TPM/payload limit), retry with an allowed/faster model
+    // Automatic resilience: If Groq returns 404/429/413/5xx or 400 tool-choice error, retry with an allowed/faster model
     const triedSet = _triedModels instanceof Set ? new Set(_triedModels) : new Set();
     triedSet.add(targetModel);
-    if ((status === 404 || status === 429 || status === 413) && _retryCount < 3 && triedSet.size < 4) {
+    if (shouldRetryGroqWithFallbackModel(status, safeError) && _retryCount < 3 && triedSet.size < 4) {
       const staticFallback = targetModel !== GROQ_DEFAULT_MODEL
         ? GROQ_DEFAULT_MODEL
         : GROQ_FAST_MODEL;
@@ -1496,7 +1506,7 @@ async function groqStream({
 
     const triedSet = _triedModels instanceof Set ? new Set(_triedModels) : new Set();
     triedSet.add(targetModel);
-    if ((status === 404 || status === 429 || status === 413) && _retryCount < 3 && triedSet.size < 4) {
+    if (shouldRetryGroqWithFallbackModel(status, safeError) && _retryCount < 3 && triedSet.size < 4) {
       const staticFallback = targetModel !== GROQ_DEFAULT_MODEL
         ? GROQ_DEFAULT_MODEL
         : GROQ_FAST_MODEL;

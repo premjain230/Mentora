@@ -58,7 +58,7 @@
 }
 
 .jarvis-layout.is-left-collapsed {
-  grid-template-columns: 0px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .jarvis-layout.is-left-collapsed .jarvis-left {

@@ -783,13 +783,23 @@ function buildDeterministicSummaryFromData(executedTools = [], contextData = {},
     }
   }
   const mods = intent?.requiredModules || [];
-  if (mods.includes("plans") || mods.includes("dashboard")) {
+  const intentList = intent?.intents || [];
+  const isWritePlanIntent =
+    intentList.includes("plan_creation") ||
+    intentList.includes("plan_modification") ||
+    intentList.includes("milestone_management");
+  if (!isWritePlanIntent && (mods.includes("plans") || mods.includes("dashboard"))) {
+    const isPlaceholderText = (val) =>
+      /^(what the user wants to achieve|the smallest actionable next step)\.?$/i.test(String(val || "").trim());
     const activePlans = (contextData?.plans || []).filter((p) => p.status === "active");
-    if (activePlans.length > 0) {
-      const top = activePlans[0];
-      return top.nextAction
-        ? `Your active plan "${top.title}" has next step: ${top.nextAction}.`
-        : `You have ${activePlans.length} active plan${activePlans.length === 1 ? "" : "s"}, starting with "${top.title}".`;
+    const realPlans = activePlans.filter((p) => !isPlaceholderText(p.title));
+    const pool = realPlans.length > 0 ? realPlans : activePlans;
+    if (pool.length > 0) {
+      const top = pool[0];
+      const nextStep = top.nextAction && !isPlaceholderText(top.nextAction) ? top.nextAction : "";
+      return nextStep
+        ? `Your active plan "${top.title}" has next step: ${nextStep}.`
+        : `You have ${pool.length} active plan${pool.length === 1 ? "" : "s"}, starting with "${top.title}".`;
     }
   }
   return "";
