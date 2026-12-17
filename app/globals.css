@@ -13,6 +13,7 @@
 @import "../css/seo.css";
 @import "../css/workspace.css";
 @import "../css/skills.css";
+@import "../css/jarvis.css";
 
 /* Public & marketing theme tokens (--la-*) and Next.js layout utilities */
 :root {

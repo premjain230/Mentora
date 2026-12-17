@@ -49,6 +49,14 @@ export function CommandPalette() {
       action: () => router.push("/home"),
     },
     {
+      id: "ws-jarvis",
+      title: "JARVIS Central Assistant",
+      desc: "Simultaneous voice and text AI across all Learning Allied modules",
+      category: "Workspace",
+      badge: "JARVIS",
+      action: () => router.push("/jarvis"),
+    },
+    {
       id: "ws-skills",
       title: "Skills Learning & Code Studio",
       desc: "Learn practical skills interactively across 11 categories with HTML/CSS/JS & Python",

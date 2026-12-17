@@ -983,6 +983,8 @@ module.exports = {
   createNotification,
   defaultPrivacy,
   projectUserSummary,
+  buildPublicProfile,
+  batchGetDocs,
   getVerifiedCrucibleStats,
   handleSocialGet,
   handleSocialPost,

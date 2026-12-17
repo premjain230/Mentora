@@ -24,6 +24,7 @@ import {
   WorkspaceTopbar,
   formatRelativeDate,
 } from "./UiPrimitives";
+import { PlansJarvisPanel } from "@/components/jarvis/PlansJarvisPanel";
 
 const SOURCE_LABELS: Record<ReferenceSourceType, string> = {
   research: "Research Workspace",
@@ -727,6 +728,8 @@ export function PlanDetailView({ planId }: { planId: string }) {
           </section>
 
           {/* 2-Column Workspace Grid */}
+          <PlansJarvisPanel planId={plan.id} planTitle={plan.title} onPlansMutated={loadPlan} />
+
           <div className="pc-detail-grid">
             {/* Left Column */}
             <div className="pc-col">

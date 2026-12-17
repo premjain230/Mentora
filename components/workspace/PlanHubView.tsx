@@ -20,6 +20,7 @@ import {
   WorkspaceTopbar,
   formatRelativeDate,
 } from "./UiPrimitives";
+import { PlansJarvisPanel } from "@/components/jarvis/PlansJarvisPanel";
 
 const STATUS_SECTIONS: Array<{
   status: ContinuityPlanStatus;
@@ -377,6 +378,10 @@ export function PlanHubView() {
                 Never lose the thread. Organize ongoing goals, preserve context across Learning Allied, and resume unfinished work without starting from zero.
               </p>
             </div>
+          </div>
+
+          <div style={{ marginBottom: 18 }}>
+            <PlansJarvisPanel onPlansMutated={loadPlans} />
           </div>
 
           {/* Architectural Overview Strip */}

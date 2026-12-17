@@ -389,6 +389,22 @@ export function AppSidebar() {
               </Link>
 
               <Link
+                href="/jarvis"
+                data-nav="jarvis"
+                className={`nav-item ${isActivePath(pathname, "/jarvis") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+                  </svg>
+                </span>
+                <span className="nav-text">JARVIS</span>
+                <span className="nav-badge">Live</span>
+              </Link>
+
+              <Link
                 href="/plan"
                 data-nav="plan"
                 className={`nav-item ${isActivePath(pathname, "/plan") ? "active" : ""}`}

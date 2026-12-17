@@ -662,6 +662,41 @@ service cloud.firestore {
         // via Admin SDK in Next.js API routes.
         allow create, update, delete: if false;
       }
+
+      /* ── JARVIS Workspace Collections (Server-authoritative, Owner-isolated) ── */
+
+      match /jarvisSessions/{sessionId} {
+        allow read: if isOwner(userId);
+        // JARVIS sessions are server-authoritative and written exclusively
+        // via Admin SDK in authenticated Next.js API routes.
+        allow create, update, delete: if false;
+
+        match /messages/{messageId} {
+          allow read: if isOwner(userId);
+          allow create, update, delete: if false;
+        }
+
+        match /activities/{activityId} {
+          allow read: if isOwner(userId);
+          allow create, update, delete: if false;
+        }
+
+        match /pendingActions/{actionId} {
+          allow read: if isOwner(userId);
+          allow create, update, delete: if false;
+        }
+      }
+
+      match /jarvisPreferences/{prefId} {
+        allow read: if isOwner(userId);
+        // JARVIS preferences are server-authoritative and written exclusively
+        // via Admin SDK in authenticated Next.js API routes.
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisIdempotency/{keyId} {
+        allow read, write: if false;
+      }
     }
 
     /* ──────────────────────────────────────────────

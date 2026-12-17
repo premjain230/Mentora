@@ -1392,6 +1392,9 @@ module.exports = {
   getEffectiveActivityContext,
   buildDeterministicSummary,
   syncReminderSubscriptionIndex,
+  recomputeMilestoneStats,
+  appendPlanActivity,
+  logContinuityAnalytics,
   handleContinuityGet,
   handleContinuityPost,
 };

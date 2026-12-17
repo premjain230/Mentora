@@ -1311,6 +1311,11 @@ module.exports = {
   normalizePermissions,
   defaultMemberPrivacy,
   canViewerSeeDashboard,
+  serializeWorkspace,
+  requireMember,
+  assertPerm,
+  getMemberPrivacyMap,
+  logWorkspaceActivity,
   handleCollabGet,
   handleCollabPost,
 };

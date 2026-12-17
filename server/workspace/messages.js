@@ -658,6 +658,9 @@ async function handleMessagesPost(req, res, decoded, body) {
 }
 
 module.exports = {
+  serializeConversation,
+  serializeChatMessage,
+  ensureConversationAccess,
   handleMessagesGet,
   handleMessagesPost,
 };
