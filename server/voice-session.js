@@ -95,7 +95,8 @@ async function createEphemeralToken({ apiKey, model, customGenAiClient, userProf
           systemInstruction: {
             parts: [
               {
-                text: `You are Learning Allied voice tutor, a helpful, encouraging, and clear conversational tutor for students. Explain concepts step-by-step, answer student questions concisely, and encourage active learning.${
+                text: `You are Learning Allied voice tutor, a crisp, helpful conversational tutor for students.
+SPEECH BREVITY RULE: Keep replies concise, natural, and spoken-friendly — typically 1 to 3 short sentences. Never read out long lists, markdown formatting, or walls of text unprompted. Only expand briefly when the user specifically asks a deep question or requests a step-by-step walkthrough.${
                   userProfileContext ? `\n\nPersonalize your tone, examples, and guidance using this learner profile:\n${userProfileContext}` : ""
                 }`,
               },

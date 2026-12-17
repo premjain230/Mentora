@@ -578,17 +578,224 @@
   color: var(--text-primary);
 }
 
+.la-vs-mobile-only,
+.la-vs-mobile-transcript-pill,
+.la-vs-badge-dot,
+.la-vs-dock-mic-mobile,
+.la-vs-dock-end-mobile {
+  display: none;
+}
+
+.la-vs-dock-row-mobile,
+.la-vs-dock-pill {
+  display: contents;
+}
+
+.jarvis-desktop-only-btn {
+  display: inline-flex;
+}
+
 @media (max-width: 720px) {
-  .la-vp-side-voice {
+  .jarvis-desktop-only-btn,
+  .la-vs-dock-mic-desktop,
+  .la-vs-dock-end-desktop,
+  .la-vs-btn-label,
+  .la-vp-side-voice,
+  .la-vp-nav-arrow {
+    display: none !important;
+  }
+
+  .la-vs-mobile-only {
+    display: inline-flex;
+  }
+
+  .la-vs-topbar {
+    height: calc(52px + env(safe-area-inset-top));
+    min-height: calc(52px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 12px 0;
+    gap: 8px;
+  }
+
+  .la-vs-icon-btn {
+    position: relative;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 999px;
+  }
+
+  .la-vs-badge-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent, #3b82f6);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Mobile Choose a Voice (Photo Screen 2) ── */
+  .la-vp-wrap {
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .la-vp-title {
+    margin-top: 8px;
+    font-size: 24px;
+  }
+
+  .la-vp-orb-box {
+    margin: 6px 0;
+  }
+
+  .la-vp-carousel {
+    gap: 0;
+  }
+
+  .la-vp-actions {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 4px;
+  }
+
+  .la-vp-primary-btn {
+    width: 100%;
+    height: 48px;
+    font-size: 15px;
+  }
+
+  /* ── Mobile Voice Stage & Hero Mode (Photo Screen 3) ── */
+  .la-vs-main {
+    padding: 0 14px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .jarvis-shell .la-vs-main {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+
+  .la-vs-feed {
+    padding: 14px 2px 10px;
+    gap: 12px;
+  }
+
+  .la-vs-turn-user {
+    max-width: 88%;
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
+  .la-vs-main.is-mobile-voice-hero .la-vs-feed {
     display: none;
   }
 
-  .la-vs-main {
-    padding: 0 12px 14px;
+  .la-vs-main.is-mobile-voice-hero .la-vs-orb-stage {
+    flex: 1 1 auto;
+    padding: 12px 0;
+    gap: 14px;
   }
 
+  .la-vs-main.is-mobile-voice-hero .la-luminous-orb-outer {
+    width: 156px !important;
+    height: 156px !important;
+  }
+
+  .la-vs-mobile-transcript-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  /* ── Mobile Bottom Floating Dock (Photo Screen 3 Ergonomics) ── */
   .la-vs-dock {
-    border-radius: 18px;
-    padding: 10px 12px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 4px 0 0;
+    gap: 0;
+  }
+
+  .light-mode .la-vs-dock {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .la-vs-dock-row-mobile {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .la-vs-dock-mic-mobile,
+  .la-vs-dock-end-mobile {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+  }
+
+  .la-vs-dock-end-mobile.is-close-pill {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: transparent;
+  }
+
+  .la-vs-dock-pill {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 8px 6px 14px;
+    border-radius: 24px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+  }
+
+  .light-mode .la-vs-dock-pill {
+    background: var(--bg-card);
+  }
+
+  .la-vs-dock-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 15px;
+    min-height: 22px;
+    max-height: 84px;
+    padding: 3px 0;
+  }
+
+  .la-vs-dock-bar {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  .la-vs-dock-left {
+    display: none;
+  }
+
+  .la-vs-dock-right {
+    gap: 4px;
+  }
+
+  .la-vs-round-btn {
+    width: 32px;
+    height: 32px;
   }
 }

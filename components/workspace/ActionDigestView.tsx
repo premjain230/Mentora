@@ -296,23 +296,40 @@ export function ActionDigestView() {
           { label: "Action Digest" },
         ]}
         actions={
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <Link href="/library" className="ws-btn ws-btn-sm">
-              Open Knowledge Library
+          <div style={{ display: "flex", gap: 8, flexWrap: "nowrap" }}>
+            <Link href="/library" className="ws-btn ws-btn-sm" aria-label="Open Knowledge Library" title="Open Knowledge Library">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19v20H6.5a2.5 2.5 0 0 1 0-5H19" />
+              </svg>
+              <span className="ws-btn-label">Open Knowledge Library</span>
             </Link>
             {activeDigest ? (
               <>
                 <Link
                   href={`/mental-model?fromDigest=${activeDigest.id}`}
                   className="ws-btn ws-btn-sm ws-btn-primary"
+                  aria-label="Build Mental Model"
+                  title="Build Mental Model"
                 >
-                  Build Mental Model
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="5" r="3" />
+                    <circle cx="5" cy="19" r="3" />
+                    <circle cx="19" cy="19" r="3" />
+                    <path d="M12 8v4l-5 4M12 12l5 4" />
+                  </svg>
+                  <span className="ws-btn-label">Build Mental Model</span>
                 </Link>
                 <Link
                   href={`/crucible?fromDigest=${activeDigest.id}`}
                   className="ws-btn ws-btn-sm"
+                  aria-label="Practice in Live Practice"
+                  title="Practice in Live Practice"
                 >
-                  Practice in Live Practice
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 2 4 6v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V6l-8-4z" />
+                    <path d="M9.5 12.5 11.5 14.5 15 10" />
+                  </svg>
+                  <span className="ws-btn-label">Practice in Live Practice</span>
                 </Link>
               </>
             ) : null}

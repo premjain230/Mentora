@@ -690,24 +690,50 @@
     max-width: none;
   }
   .ws-topbar-actions .ws-btn-label,
+  .ws-topbar-actions .ws-btn > span:not(.ws-btn-badge),
   .la-icon-action-btn .ws-btn-label {
     display: none;
   }
   .ws-topbar-actions .ws-btn,
   .la-icon-action-btn {
     flex-shrink: 0;
-    width: 34px;
-    min-width: 34px;
-    height: 34px;
-    min-height: 34px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
     padding: 0;
-    border-radius: 10px;
+    border-radius: 999px;
   }
   .ws-scroll {
     padding: 16px 14px calc(94px + env(safe-area-inset-bottom));
   }
+  .ws-chat-dock {
+    padding: 8px 10px calc(72px + env(safe-area-inset-bottom));
+  }
+  .ws-chat-composer-box {
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+  .ws-chat-composer-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ws-chat-composer-tools {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ws-chat-composer-tools::-webkit-scrollbar {
+    display: none;
+  }
+  .ws-chat-tool-btn {
+    flex-shrink: 0;
+  }
   .ig-dm-composer-wrap {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    padding: 8px 10px calc(72px + env(safe-area-inset-bottom));
   }
   .ig-dm-list-scroll {
     padding-bottom: calc(88px + env(safe-area-inset-bottom));
@@ -6960,6 +6986,31 @@
   .ig-dm-thread.is-hidden-mobile {
     display: none;
   }
+  .ig-dm-details {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    border-left: 0;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  .ig-dm-inbox-head {
+    padding: 12px 14px 8px;
+    gap: 10px;
+  }
+  .ig-dm-filter-bar {
+    padding: 6px 14px 8px;
+  }
+  .ig-dm-thread-head {
+    height: 56px;
+    padding: 0 10px;
+  }
+  .ig-dm-messages-scroll {
+    padding: 12px 12px 16px;
+  }
+  .ig-dm-composer-pill {
+    gap: 6px;
+    padding: 0 8px 0 10px;
+  }
   .ig-discover-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -6969,8 +7020,38 @@
   .ig-discover-grid {
     grid-template-columns: 1fr;
   }
+  .ig-people-container {
+    padding: 14px 12px calc(84px + env(safe-area-inset-bottom));
+  }
+  .ig-people-header {
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .ig-people-search-form {
+    max-width: none;
+    min-width: 0;
+    width: 100%;
+  }
+  .ig-suggest-card {
+    width: 152px;
+    padding: 14px 12px;
+  }
+  .ig-people-tabs {
+    gap: 16px;
+    scrollbar-width: none;
+  }
+  .ig-people-tabs::-webkit-scrollbar {
+    display: none;
+  }
   .ig-person-row {
     flex-wrap: wrap;
+    padding: 12px;
+    gap: 10px;
+  }
+  .ig-person-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 }
 

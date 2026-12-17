@@ -276,16 +276,38 @@ export function ProfileView() {
         actions={
           <>
             {publicHandle ? (
-              <Link href={`/u/${encodeURIComponent(publicHandle)}`} className="ws-btn ws-btn-sm">
-                View Public Profile
+              <Link
+                href={`/u/${encodeURIComponent(publicHandle)}`}
+                className="ws-btn ws-btn-sm"
+                aria-label="View Public Profile"
+                title="View Public Profile"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span className="ws-btn-label">View Public Profile</span>
               </Link>
             ) : null}
-            <Link href="/settings" className="ws-btn ws-btn-sm ws-btn-ghost">
+            <Link
+              href="/settings"
+              className="ws-btn ws-btn-sm ws-btn-ghost"
+              aria-label="Privacy & Settings"
+              title="Privacy & Settings"
+            >
               <IconShield size={14} />
-              <span>Privacy &amp; Settings</span>
+              <span className="ws-btn-label">Privacy &amp; Settings</span>
             </Link>
-            <a href={getStudyUrl("/profile", host)} className="ws-btn ws-btn-sm ws-btn-ghost">
-              Study Profile ↗
+            <a
+              href={getStudyUrl("/profile", host)}
+              className="ws-btn ws-btn-sm ws-btn-ghost"
+              aria-label="Study Profile"
+              title="Study Profile"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
+              <span className="ws-btn-label">Study Profile</span>
             </a>
           </>
         }

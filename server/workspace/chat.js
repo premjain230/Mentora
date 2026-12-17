@@ -183,6 +183,7 @@ async function handleChatPost(req, res, decoded, body) {
     const id = newId("wchat");
     const title = clipInline(body.title || "New Chat", 200) || "New Chat";
     const mode = VALID_MODES.has(body.mode) ? body.mode : "general";
+    const voiceMode = body.voiceMode === true;
     await col.doc(id).set({
       id,
       uid,
@@ -354,6 +355,7 @@ async function handleChatPost(req, res, decoded, body) {
     }
 
     const mode = VALID_MODES.has(body.mode) ? body.mode : "general";
+    const voiceMode = body.voiceMode === true;
     const useWebSearch =
       mode === "research" && body.useWebSearch !== false
         ? true
@@ -586,7 +588,24 @@ async function handleChatPost(req, res, decoded, body) {
     const orgContext = getOrganizationContextForQuery(question, history);
 
     // ── INTELLIGENT PROMPT ENGINEERING ENGINE ────────────────────────────────
-    const analysis = await analyzeAndOptimizePrompt({
+    const analysis = voiceMode
+      ? {
+          intent: "question",
+          confidence: 1,
+          answerFormat: "conversational",
+          needsClarification: false,
+          clarifyingQuestions: [],
+          shouldCreatePlan: false,
+          planBrief: null,
+          shouldLaunchStudio: false,
+          studioBrief: null,
+          suggestedAction: null,
+          understoodGoal: clipInline(question, 160),
+          strategySummary: ["Concise spoken-friendly voice reply."],
+          optimizedDirective: "Reply naturally in 1 to 3 concise sentences unless deep detail is explicitly requested.",
+          contextUsed: webSources.length > 0 ? ["Live web research"] : [],
+        }
+      : await analyzeAndOptimizePrompt({
       question,
       history,
       mode,
@@ -608,7 +627,7 @@ async function handleChatPost(req, res, decoded, body) {
     let newLinkedStudioId = linkedStudioId;
     let refreshedPlanSummary = activePlanSummary;
 
-    if (analysis.shouldCreatePlan && analysis.planBrief) {
+    if (!voiceMode && analysis.shouldCreatePlan && analysis.planBrief) {
       try {
         const transcript = [...history.slice(-6), { role: "user", content: question }]
           .map((m) => `${m.role.toUpperCase()}: ${m.content}`)
@@ -630,7 +649,7 @@ async function handleChatPost(req, res, decoded, body) {
         logAiEvent("warn", "CHAT_EMBEDDED_PLAN_ERR", { error: String(planErr?.message || planErr).slice(0, 120) });
         outcomeLogs.push("PLAN_CREATE_FAILED: Plan generation encountered an error.");
       }
-    } else if (analysis.intent === "plan_update" && linkedPlanId) {
+    } else if (!voiceMode && analysis.intent === "plan_update" && linkedPlanId) {
       const mutRes = await applyChatPlanMutation(uid, linkedPlanId, question);
       if (mutRes.ok) {
         refreshedPlanSummary = await summarizePlanStateForAI(uid, linkedPlanId).catch(() => activePlanSummary);
@@ -642,7 +661,7 @@ async function handleChatPost(req, res, decoded, body) {
       }
     }
 
-    if (analysis.shouldLaunchStudio && analysis.studioBrief) {
+    if (!voiceMode && analysis.shouldLaunchStudio && analysis.studioBrief) {
       try {
         const studio = await createSkillStudioForUser(uid, analysis.studioBrief, chatId);
         if (studio?.id) {
@@ -706,7 +725,10 @@ async function handleChatPost(req, res, decoded, body) {
       Array.isArray(runtimeConfig.promptDirectives) && runtimeConfig.promptDirectives.length
         ? `\n\nLEARNED QUALITY GUARDRAILS (v${runtimeConfig.version}):\n${runtimeConfig.promptDirectives.map((d) => `- ${d}`).join("\n")}`
         : "";
-    const systemContext = `${baseSystemContext}${directivesBlock}`;
+    const voiceBrevityBlock = voiceMode
+      ? `\n\nVOICE SESSION BREVITY MODE:\n- Keep your reply concise, natural, and spoken-ready: typically 1 to 3 short sentences for normal questions.\n- Match depth to complexity only if the user explicitly asks a deep or multi-part question.\n- Avoid markdown tables, heavy formatting, or long bullet lists.`
+      : "";
+    const systemContext = `${baseSystemContext}${directivesBlock}${voiceBrevityBlock}`;
 
     const messages = [
       { role: "system", content: systemContext },

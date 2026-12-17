@@ -329,6 +329,7 @@ async function geminiComplete({
   _isRetry = false,
   _triedModels = null,
   _retryCount = 0,
+  _disableJsonFormat = false,
 }) {
   const diag = { requestId: requestId || undefined, apiRoute: apiRoute || undefined };
   const apiKey = cleanEnvValue(process.env.GEMINI_API_KEY);
@@ -996,6 +997,7 @@ async function groqComplete({
   _isRetry = false,
   _triedModels = null,
   _retryCount = 0,
+  _disableJsonFormat = false,
 }) {
   const diag = { requestId: requestId || undefined, apiRoute: apiRoute || undefined };
   const apiKey = cleanEnvValue(process.env.GROQ_API_KEY);
@@ -1043,7 +1045,7 @@ async function groqComplete({
         messages,
         temperature: Math.max(0, Math.min(2, Number(temperature) || 0.6)),
         max_tokens: Math.max(1, Math.min(4096, Number(maxTokens) || 3000)),
-        response_format: json && hasJsonWord ? { type: "json_object" } : undefined,
+        response_format: json && hasJsonWord && !_disableJsonFormat ? { type: "json_object" } : undefined,
         ...(extraBody || {}),
       }),
     });
@@ -1097,10 +1099,38 @@ async function groqComplete({
     const status = resp.status;
     const failureCategory = classifyFailure(status, { message: safeError });
 
-    // Automatic resilience: If Groq returns 404 (model decommissioned/not allowed) or 429 (per-model rate limit), discover & retry with an allowed model
+    // Automatic resilience: If Groq rejects strict json_object formatting (400), retry without response_format and parse JSON via extractJson
+    if (status === 400 && json && !_disableJsonFormat && /json/i.test(safeError)) {
+      logAiEvent("warn", "GROQ_JSON_FORMAT_RETRY", {
+        ...diag,
+        providerAttempted: "groq",
+        model: targetModel,
+        status,
+      });
+      return groqComplete({
+        messages,
+        json,
+        temperature,
+        maxTokens,
+        model: targetModel,
+        extra,
+        signal,
+        timeoutMs,
+        usageOut,
+        metaOut,
+        requestId,
+        apiRoute,
+        _isRetry: true,
+        _triedModels,
+        _retryCount: _retryCount + 1,
+        _disableJsonFormat: true,
+      });
+    }
+
+    // Automatic resilience: If Groq returns 404 (decommissioned), 429 (rate limit), or 413 (TPM/payload limit), retry with an allowed/faster model
     const triedSet = _triedModels instanceof Set ? new Set(_triedModels) : new Set();
     triedSet.add(targetModel);
-    if ((status === 404 || status === 429) && _retryCount < 2 && triedSet.size < 3) {
+    if ((status === 404 || status === 429 || status === 413) && _retryCount < 2 && triedSet.size < 3) {
       const staticFallback = targetModel !== GROQ_DEFAULT_MODEL ? GROQ_DEFAULT_MODEL : GROQ_FAST_MODEL;
       const fallbackTarget = !triedSet.has(staticFallback) && _retryCount === 0
         ? staticFallback
@@ -1131,6 +1161,7 @@ async function groqComplete({
           _isRetry: true,
           _triedModels: triedSet,
           _retryCount: _retryCount + 1,
+          _disableJsonFormat,
         });
       }
     }
@@ -1329,6 +1360,7 @@ async function groqStream({
   _isRetry = false,
   _triedModels = null,
   _retryCount = 0,
+  _disableJsonFormat = false,
 }) {
   const diag = { requestId: requestId || undefined, apiRoute: apiRoute || undefined };
   const apiKey = cleanEnvValue(process.env.GROQ_API_KEY);

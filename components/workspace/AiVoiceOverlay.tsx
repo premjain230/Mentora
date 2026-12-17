@@ -46,6 +46,7 @@ export function AiVoiceOverlay({
 
   const [selectedVoice, setSelectedVoice] = useState<GeminiVoiceName>("Puck");
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [mobileTranscriptOpen, setMobileTranscriptOpen] = useState(false);
   const [sessionSeed, setSessionSeed] = useState(0);
 
   const [turns, setTurns] = useState<VoiceTurn[]>([]);
@@ -324,14 +325,27 @@ export function AiVoiceOverlay({
           {chatTitle && <span className="la-vs-topbar-context">· {chatTitle}</span>}
         </div>
         <div className="la-vs-topbar-actions">
+          {turns.length > 0 && (
+            <button
+              type="button"
+              className={`la-vs-icon-btn la-vs-mobile-only ${mobileTranscriptOpen ? "is-active" : ""}`}
+              onClick={() => setMobileTranscriptOpen((v) => !v)}
+              aria-label={mobileTranscriptOpen ? "Focus voice orb" : "Show transcript"}
+              title={mobileTranscriptOpen ? "Voice view" : "Transcript"}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
-            className="la-vs-icon-btn"
+            className={`la-vs-icon-btn ${pickerOpen ? "is-active" : ""}`}
             onClick={() => setPickerOpen((v) => !v)}
             title="Choose a voice"
             aria-label="Choose a voice"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <line x1="4" y1="21" x2="4" y2="14" />
               <line x1="4" y1="10" x2="4" y2="3" />
               <line x1="12" y1="21" x2="12" y2="12" />
@@ -342,15 +356,18 @@ export function AiVoiceOverlay({
               <line x1="9" y1="8" x2="15" y2="8" />
               <line x1="17" y1="16" x2="23" y2="16" />
             </svg>
-            <span>{selectedVoice}</span>
+            <span className="la-vs-btn-label">{selectedVoice}</span>
           </button>
           <button
             type="button"
             className="la-vs-icon-btn"
             onClick={handleEnd}
             aria-label="Close voice chat"
+            title="Close voice chat"
           >
-            ×
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         </div>
       </header>
@@ -358,7 +375,7 @@ export function AiVoiceOverlay({
       {pickerOpen ? (
         <VoicePickerView
           initialVoice={selectedVoice}
-          primaryLabel="Use this voice"
+          primaryLabel="Get Started"
           onConfirm={(voice) => {
             setSelectedVoice(voice);
             try {
@@ -370,7 +387,7 @@ export function AiVoiceOverlay({
           onCancel={() => setPickerOpen(false)}
         />
       ) : (
-        <main className="la-vs-main">
+        <main className={`la-vs-main ${!mobileTranscriptOpen ? "is-mobile-voice-hero" : ""}`}>
           {/* Upper Scrollable Conversation Feed */}
           <div className="la-vs-feed">
             {turns.length === 0 ? (
@@ -401,113 +418,167 @@ export function AiVoiceOverlay({
             <VoiceSessionOrb
               state={voiceState}
               audioLevel={audioLevel}
-              size={108}
+              size={140}
               accentHue={currentVoiceMeta.hue}
             />
             <div className="la-vs-state-label">{statusMessage}</div>
             {liveCaption && <div className="la-vs-live-caption">{liveCaption}</div>}
+            {turns.length > 0 && !mobileTranscriptOpen && (
+              <button
+                type="button"
+                className="la-vs-chip la-vs-mobile-transcript-pill"
+                onClick={() => setMobileTranscriptOpen(true)}
+              >
+                {turns.length} {turns.length === 1 ? "message" : "messages"} · View transcript
+              </button>
+            )}
           </div>
 
           {/* Floating Rounded Composer Dock */}
           <form className="la-vs-dock" onSubmit={handleSendText}>
-            <textarea
-              className="la-vs-dock-input"
-              rows={1}
-              placeholder="Add to the conversation"
-              value={draftText}
-              onChange={(e) => setDraftText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  void handleSendText(e);
-                }
-              }}
-            />
-            <div className="la-vs-dock-bar">
-              <div className="la-vs-dock-left">
-                <button
-                  type="button"
-                  className="la-vs-round-btn"
-                  title="New voice turn / restart connection"
-                  aria-label="Restart voice connection"
-                  onClick={() => setSessionSeed((s) => s + 1)}
-                >
-                  +
-                </button>
-              </div>
-              <div className="la-vs-dock-right">
-                {draftText.trim() && (
-                  <button
-                    type="submit"
-                    className="la-vs-round-btn is-primary-pill"
-                    disabled={sendingText}
-                  >
-                    {sendingText ? "..." : "Send"}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={`la-vs-round-btn ${muted ? "is-muted" : voiceState === "listening" ? "is-listening" : ""}`}
-                  onClick={handleToggleMute}
-                  aria-label={muted ? "Unmute microphone" : "Mute microphone"}
-                  title={muted ? "Unmute microphone" : "Mute microphone"}
-                >
-                  {muted ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <line x1="2" y1="2" x2="22" y2="22" />
-                      <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
-                      <path d="M5 10v2a7 7 0 0 0 12 5" />
-                      <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
-                      <line x1="12" y1="19" x2="12" y2="22" />
-                    </svg>
-                  ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                      <line x1="12" y1="19" x2="12" y2="22" />
-                    </svg>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className="la-vs-round-btn"
-                  onClick={() => {
-                    const next = !soundEnabled;
-                    if (!next) {
-                      stopSpeaking();
-                      coordRef.current?.interrupt?.();
-                    }
-                    setSoundEnabled(next);
-                  }}
-                  aria-label={soundEnabled ? "Mute AI voice output" : "Unmute AI voice output"}
-                  title={soundEnabled ? "Sound on" : "Sound off"}
-                >
-                  {soundEnabled ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                    </svg>
-                  ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                      <line x1="23" y1="9" x2="17" y2="15" />
-                      <line x1="17" y1="9" x2="23" y2="15" />
-                    </svg>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className="la-vs-round-btn is-close-pill"
-                  onClick={handleEnd}
-                  aria-label="End voice chat"
-                  title="End voice chat"
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                    <path d="M18 6 6 18M6 6l12 12" />
+            <div className="la-vs-dock-row-mobile">
+              <button
+                type="button"
+                className={`la-vs-round-btn la-vs-dock-mic-mobile ${muted ? "is-muted" : voiceState === "listening" ? "is-listening" : ""}`}
+                onClick={handleToggleMute}
+                aria-label={muted ? "Unmute microphone" : "Mute microphone"}
+              >
+                {muted ? (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="2" y1="2" x2="22" y2="22" />
+                    <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
+                    <path d="M5 10v2a7 7 0 0 0 12 5" />
+                    <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
+                    <line x1="12" y1="19" x2="12" y2="22" />
                   </svg>
-                </button>
+                ) : (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="22" />
+                  </svg>
+                )}
+              </button>
+
+              <div className="la-vs-dock-pill">
+                <textarea
+                  className="la-vs-dock-input"
+                  rows={1}
+                  placeholder="Add to the conversation"
+                  value={draftText}
+                  onChange={(e) => setDraftText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      void handleSendText(e);
+                    }
+                  }}
+                />
+                <div className="la-vs-dock-bar">
+                  <div className="la-vs-dock-left">
+                    <button
+                      type="button"
+                      className="la-vs-round-btn"
+                      title="New voice turn / restart connection"
+                      aria-label="Restart voice connection"
+                      onClick={() => setSessionSeed((s) => s + 1)}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="la-vs-dock-right">
+                    {draftText.trim() && (
+                      <button
+                        type="submit"
+                        className="la-vs-round-btn is-primary-pill"
+                        disabled={sendingText}
+                        aria-label="Send message"
+                      >
+                        {sendingText ? "..." : (
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M12 19V5M5 12l7-7 7 7" />
+                          </svg>
+                        )}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={`la-vs-round-btn la-vs-dock-mic-desktop ${muted ? "is-muted" : voiceState === "listening" ? "is-listening" : ""}`}
+                      onClick={handleToggleMute}
+                      aria-label={muted ? "Unmute microphone" : "Mute microphone"}
+                      title={muted ? "Unmute microphone" : "Mute microphone"}
+                    >
+                      {muted ? (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <line x1="2" y1="2" x2="22" y2="22" />
+                          <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
+                          <path d="M5 10v2a7 7 0 0 0 12 5" />
+                          <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
+                          <line x1="12" y1="19" x2="12" y2="22" />
+                        </svg>
+                      ) : (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                          <line x1="12" y1="19" x2="12" y2="22" />
+                        </svg>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="la-vs-round-btn"
+                      onClick={() => {
+                        const next = !soundEnabled;
+                        if (!next) {
+                          stopSpeaking();
+                          coordRef.current?.interrupt?.();
+                        }
+                        setSoundEnabled(next);
+                      }}
+                      aria-label={soundEnabled ? "Mute AI voice output" : "Unmute AI voice output"}
+                      title={soundEnabled ? "Sound on" : "Sound off"}
+                    >
+                      {soundEnabled ? (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                      ) : (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                          <line x1="23" y1="9" x2="17" y2="15" />
+                          <line x1="17" y1="9" x2="23" y2="15" />
+                        </svg>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="la-vs-round-btn is-close-pill la-vs-dock-end-desktop"
+                      onClick={handleEnd}
+                      aria-label="End voice chat"
+                      title="End voice chat"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
               </div>
+
+              <button
+                type="button"
+                className="la-vs-round-btn is-close-pill la-vs-dock-end-mobile"
+                onClick={handleEnd}
+                aria-label="End voice chat"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
             </div>
           </form>
         </main>

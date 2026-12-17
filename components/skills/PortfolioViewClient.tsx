@@ -190,14 +190,26 @@ export function PortfolioViewClient() {
               type="button"
               className="ws-btn ws-btn-sm"
               onClick={handleCopyMarkdownSummary}
+              aria-label="Copy Summary"
+              title="Copy Summary"
             >
-              Copy Summary
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span className="ws-btn-label">Copy Summary</span>
             </button>
-            <Link href="/skills" className="ws-btn ws-btn-sm">
-              ← Skills Hub
+            <Link href="/skills" className="ws-btn ws-btn-sm" aria-label="Skills Hub" title="Skills Hub">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+              <span className="ws-btn-label">Skills Hub</span>
             </Link>
-            <Link href="/skills/studio" className="ws-btn ws-btn-primary ws-btn-sm">
-              Code Studio
+            <Link href="/skills/studio" className="ws-btn ws-btn-primary ws-btn-sm" aria-label="Code Studio" title="Code Studio">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+              </svg>
+              <span className="ws-btn-label">Code Studio</span>
             </Link>
           </div>
         }

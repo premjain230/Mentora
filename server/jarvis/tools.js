@@ -30,6 +30,8 @@ const sharedSpaceAdapter = require("./adapters/sharedSpace");
 const profileAdapter = require("./adapters/profile");
 const settingsAdapter = require("./adapters/settings");
 const { generateRecommendations } = require("./recommendations");
+const { runWebResearch } = require("../_web-research");
+const { getOrganizationContextForQuery } = require("../_org-knowledge");
 
 const PENDING_ACTION_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -325,10 +327,45 @@ const TOOL_DEFINITIONS = [
     execute: async ({ uid, args }) => {
       const target = await resolveTargetPlan(uid, args);
       if (target.ambiguous) {
-        return { clarificationRequired: true, ambiguous: true, candidates: target.candidates };
+        return {
+          clarificationRequired: true,
+          ambiguous: true,
+          candidates: target.candidates,
+          pendingActionTemplate: {
+            toolName: "add_plan_milestones",
+            summary: "Select the plan to add these milestones to:",
+            baseArgs: { milestones: args.milestones },
+            candidates: target.candidates,
+          },
+        };
       }
       if (!target.resolved) {
-        throw Object.assign(new Error("Could not find the target plan."), { statusCode: 404 });
+        const listRes = await plansAdapter.listPlans(uid, { limit: 6 }).catch(() => ({ plans: [] }));
+        const plans = (listRes.plans || []).filter((p) => p.status !== "completed");
+        if (plans.length === 1) {
+          return plansAdapter.addPlanMilestones(uid, plans[0].id, args.milestones);
+        }
+        if (plans.length > 1) {
+          const candidates = plans.slice(0, 6).map((p) => ({
+            id: p.id,
+            planId: p.id,
+            title: p.title,
+            status: p.status,
+            href: p.href,
+          }));
+          return {
+            clarificationRequired: true,
+            ambiguous: true,
+            candidates,
+            pendingActionTemplate: {
+              toolName: "add_plan_milestones",
+              summary: "Choose which plan to add these milestones to:",
+              baseArgs: { milestones: args.milestones },
+              candidates,
+            },
+          };
+        }
+        throw Object.assign(new Error("Could not find a target plan."), { statusCode: 404 });
       }
       return plansAdapter.addPlanMilestones(uid, target.resolved.plan.id, args.milestones);
     },
@@ -796,6 +833,52 @@ const TOOL_DEFINITIONS = [
       return args;
     },
     execute: async ({ uid, args }) => settingsAdapter.updateUserSettings(uid, args),
+  },
+  {
+    name: "web_search",
+    module: "general",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description:
+      "Search Google / the live web (plus Learning Allied platform context when relevant) for external information, marketing/strategy research, or live facts.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Concise search query." },
+      },
+      required: ["query"],
+    },
+    validate: (args) => {
+      const query = clipInline(args?.query, 240);
+      if (!query) throw Object.assign(new Error("Search query is required."), { statusCode: 400 });
+      return { query };
+    },
+    execute: async ({ args }) => {
+      const [webRes, orgCtx] = await Promise.all([
+        runWebResearch({
+          question: args.query,
+          strategy: "web_search",
+          count: 5,
+          readPages: true,
+        }).catch((err) => ({ sources: [], contextBlock: "", error: err?.message || "Web search failed" })),
+        Promise.resolve().then(() => getOrganizationContextForQuery(args.query)).catch(() => ""),
+      ]);
+      const sources = (webRes?.sources || []).slice(0, 5).map((s) => ({
+        title: clipInline(s.title, 120),
+        url: s.url,
+        snippet: clipInline(s.snippet || s.excerpt || "", 260),
+      }));
+      return {
+        query: args.query,
+        sourceCount: sources.length,
+        sources,
+        webContext: clip(webRes?.contextBlock || "", 2800),
+        orgContext: orgCtx ? clip(orgCtx, 1600) : "",
+        href: sources[0]?.url || null,
+      };
+    },
   },
 ];
 

@@ -242,17 +242,33 @@ export function FriendsView() {
         breadcrumbs={[{ label: "Workspace", href: "/home" }, { label: "Friends" }]}
         actions={
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <button type="button" className="ws-btn ws-btn-sm" onClick={handleInviteFriend}>
+            <button
+              type="button"
+              className="ws-btn ws-btn-sm"
+              onClick={handleInviteFriend}
+              aria-label="Invite Friend"
+              title="Invite Friend"
+            >
               <IconUserPlus size={14} />
-              <span>Invite Friend</span>
+              <span className="ws-btn-label">Invite Friend</span>
             </button>
-            <Link href="/messages" className="ws-btn ws-btn-sm">
+            <Link
+              href="/messages"
+              className="ws-btn ws-btn-sm"
+              aria-label="Messages"
+              title="Messages"
+            >
               <IconMessageCircle size={14} />
-              <span>Messages</span>
+              <span className="ws-btn-label">Messages</span>
             </Link>
-            <Link href="/collab" className="ws-btn ws-btn-sm ws-btn-primary">
+            <Link
+              href="/collab"
+              className="ws-btn ws-btn-sm ws-btn-primary"
+              aria-label="Shared Spaces"
+              title="Shared Spaces"
+            >
               <IconFolderPlus size={14} />
-              <span>Shared Spaces</span>
+              <span className="ws-btn-label">Shared Spaces</span>
             </Link>
           </div>
         }

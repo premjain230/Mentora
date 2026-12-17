@@ -149,9 +149,15 @@ export function CollabListView() {
       <WorkspaceTopbar
         breadcrumbs={[{ label: "Workspace", href: "/home" }, { label: "Shared Spaces" }]}
         actions={
-          <button type="button" className="ws-btn ws-btn-sm ws-btn-primary" onClick={openCreateModal}>
+          <button
+            type="button"
+            className="ws-btn ws-btn-sm ws-btn-primary"
+            onClick={openCreateModal}
+            aria-label={`Create ${wsName.trim() || "Workspace"}`}
+            title={`Create ${wsName.trim() || "Workspace"}`}
+          >
             <IconFolderPlus size={14} />
-            <span>Create {wsName.trim() || "Workspace"}</span>
+            <span className="ws-btn-label">Create {wsName.trim() || "Workspace"}</span>
           </button>
         }
       />

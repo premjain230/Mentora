@@ -392,6 +392,15 @@ export function AppSidebar() {
                 href="/jarvis"
                 data-nav="jarvis"
                 className={`nav-item ${isActivePath(pathname, "/jarvis") ? "active" : ""}`}
+                onClick={() => {
+                  setMobileOpen(false);
+                  if (typeof window !== "undefined") {
+                    try {
+                      sessionStorage.setItem("la-jarvis-force-new", "1");
+                    } catch {}
+                    window.dispatchEvent(new CustomEvent("la:jarvis-new-chat"));
+                  }
+                }}
               >
                 <span className="nav-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

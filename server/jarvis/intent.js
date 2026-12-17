@@ -56,7 +56,11 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
   }
 
   // Pending clarification / confirmation follow-up
-  if (hasPendingAction && /^(yes|confirm|do it|go ahead|send it|approve|no|cancel|never mind|the first|the second|1|2|\w+\s+\w+)$/i.test(raw)) {
+  const isShortFollowUp =
+    /^(yes|confirm|do it|go ahead|send it|approve|no|cancel|never mind|the first|the second|add them|pick one|choose|you pick|think yourself|tink yourseld|now\??|1|2|\w+\s+\w+)$/i.test(
+      raw
+    ) || /\b(add\s+them|think\s+(?:for\s+)?yourself|tink\s+yourseld|you\s+choose|pick\s+for\s+me)\b/i.test(lower);
+  if (hasPendingAction && isShortFollowUp) {
     matchedIntents.push("clarification_request");
   }
 
@@ -74,9 +78,11 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
     matchedIntents.push("friend_search");
   }
 
-  // Plans & Milestones
+  // Plans & Milestones (typo-tolerant for voice/mobile input like "next plant")
   const mentionsMilestone = /\b(milestone|milestones|checkpoint|checkpoints)\b/i.test(lower);
-  const mentionsPlan = /\b(plan|plans|roadmap|deadline|deadlines|target\s*date|next\s*action|schedule|goal)\b/i.test(lower);
+  const mentionsPlan =
+    /\b(plan|plans|plant|roadmap|deadline|deadlines|target\s*date|next\s*action|schedule|goal)\b/i.test(lower) ||
+    isShortFollowUp;
   const isCreateVerb = /\b(create|make|start|new|build|set\s*up)\b/i.test(lower);
   const isModifyVerb = /\b(update|edit|modify|change|add|complete|finish|mark|note|rename|pause|resume)\b/i.test(lower);
 
@@ -88,6 +94,16 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
     if (isCreateVerb) matchedIntents.push("plan_creation");
     else if (isModifyVerb) matchedIntents.push("plan_modification");
     else matchedIntents.push("personal_info_retrieval");
+  }
+
+  // Web search / Google lookup
+  if (
+    /\b(search\s+(?:on\s+)?google|google\s+search|look\s+up|search\s+online|search\s+the\s+web|learningallied\.world|learningallied)\b/i.test(
+      lower
+    ) ||
+    (/\bsearch\b/i.test(lower) && /\bgoogle|web|online|learningallied|marketing|strategy|statergy\b/i.test(lower))
+  ) {
+    matchedIntents.push("web_search");
   }
 
   // Skills

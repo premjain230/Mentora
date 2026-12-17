@@ -845,7 +845,7 @@ export function GeneralChatView() {
             </button>
             <button
               type="button"
-              className={`ws-chat-tool-btn ${autoSpeakReplies ? "active" : ""}`}
+              className={`la-chat-icon-btn ${autoSpeakReplies ? "active" : ""}`}
               aria-label={autoSpeakReplies ? "Disable auto voice replies" : "Read AI replies aloud"}
               title={autoSpeakReplies ? "Auto voice replies on" : "Read AI replies aloud"}
               onClick={() => {
@@ -859,7 +859,18 @@ export function GeneralChatView() {
                 });
               }}
             >
-              <span>{autoSpeakReplies ? "🔊 Voice On" : "🔈 Read Aloud"}</span>
+              {autoSpeakReplies ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
+              )}
             </button>
             <button
               type="button"
@@ -871,7 +882,7 @@ export function GeneralChatView() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 3v18M8 7v10M16 7v10M4 11v2M20 11v2" />
               </svg>
-              <span>Voice</span>
+              <span className="la-chat-voice-label">Voice</span>
             </button>
             {streaming ? (
               <button
@@ -1505,6 +1516,7 @@ export function GeneralChatView() {
               useWebSearch,
               userLevel,
               attachedResourceIds: attachedDocs.map((d) => d.id),
+              voiceMode: true,
             },
             {
               onDelta: (c) => {

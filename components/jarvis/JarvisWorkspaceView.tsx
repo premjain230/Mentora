@@ -75,6 +75,7 @@ export function JarvisWorkspaceView() {
 
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [mobileLeftOpen, setMobileLeftOpen] = useState(false);
+  const [mobileTranscriptOpen, setMobileTranscriptOpen] = useState(false);
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const [voicePickerOpen, setVoicePickerOpen] = useState(false);
 
@@ -140,6 +141,28 @@ export function JarvisWorkspaceView() {
     }
   }, []);
 
+  const resetToFreshChat = useCallback(() => {
+    stopSpeaking();
+    void voiceEngineRef.current?.stop();
+    voiceEngineRef.current?.setSessionId("");
+    activeSessionRef.current = "";
+    setActiveSessionId("");
+    setActiveTitle("New conversation");
+    setMessages([]);
+    setActivities([]);
+    setSubtitle(null);
+    setComposerText("");
+    setVoiceActive(false);
+    setMuted(false);
+    setVoiceState("idle");
+    setStatusMessage("Ready");
+    setErrorBanner("");
+    setVoicePickerOpen(false);
+    setActivityDrawerOpen(false);
+    setMobileLeftOpen(false);
+    setMobileTranscriptOpen(false);
+  }, []);
+
   const createNewSession = useCallback(async () => {
     if (!user) return "";
     stopSpeaking();
@@ -153,6 +176,8 @@ export function JarvisWorkspaceView() {
     setMessages([]);
     setActivities([]);
     setSubtitle(null);
+    setVoicePickerOpen(false);
+    setMobileLeftOpen(false);
     voiceEngineRef.current?.setSessionId(newId);
     router.replace(`/jarvis?sessionId=${encodeURIComponent(newId)}`);
     await loadSessions();
@@ -164,18 +189,25 @@ export function JarvisWorkspaceView() {
     let cancelled = false;
     (async () => {
       try {
-        const list = await loadSessions();
+        await loadSessions();
         if (cancelled) return;
         const urlSid = searchParams?.get("sessionId");
-        if (urlSid) {
+        let forceNew = searchParams?.get("new") === "1";
+        try {
+          if (sessionStorage.getItem("la-jarvis-force-new") === "1") {
+            sessionStorage.removeItem("la-jarvis-force-new");
+            forceNew = true;
+          }
+        } catch {}
+        if (urlSid && !forceNew) {
           await openSession(urlSid);
           await loadActivityAndPrefs(urlSid);
-        } else if (list.length > 0) {
-          await openSession(list[0].id);
-          await loadActivityAndPrefs(list[0].id);
         } else {
-          const sid = await createNewSession();
-          await loadActivityAndPrefs(sid);
+          resetToFreshChat();
+          await loadActivityAndPrefs();
+          if (forceNew) {
+            router.replace("/jarvis");
+          }
         }
       } catch (err: any) {
         if (!cancelled) setErrorBanner(err?.message || "Failed to initialize JARVIS.");
@@ -185,6 +217,29 @@ export function JarvisWorkspaceView() {
       cancelled = true;
     };
   }, [authLoading, user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const onNavbarNewChat = () => {
+      try {
+        sessionStorage.removeItem("la-jarvis-force-new");
+      } catch {}
+      resetToFreshChat();
+      void loadSessions().catch(() => {});
+      void loadActivityAndPrefs().catch(() => {});
+      router.replace("/jarvis");
+    };
+    window.addEventListener("la:jarvis-new-chat", onNavbarNewChat);
+    return () => window.removeEventListener("la:jarvis-new-chat", onNavbarNewChat);
+  }, [resetToFreshChat, loadSessions, loadActivityAndPrefs, router]);
+
+  useEffect(() => {
+    if (searchParams?.get("new") === "1" && user && !authLoading) {
+      resetToFreshChat();
+      void loadSessions().catch(() => {});
+      void loadActivityAndPrefs().catch(() => {});
+      router.replace("/jarvis");
+    }
+  }, [searchParams, user, authLoading, resetToFreshChat, loadSessions, loadActivityAndPrefs, router]);
 
   useEffect(() => {
     if (!user) return;
@@ -581,8 +636,11 @@ export function JarvisWorkspaceView() {
               className="jarvis-ctrl-btn jarvis-mobile-only"
               onClick={() => setMobileLeftOpen(false)}
               aria-label="Close history"
+              title="Close history"
             >
-              Close
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
             </button>
           </div>
 
@@ -693,30 +751,71 @@ export function JarvisWorkspaceView() {
                 type="button"
                 className="la-vs-icon-btn jarvis-mobile-only"
                 onClick={() => setMobileLeftOpen(true)}
+                aria-label="Conversation history"
+                title="History"
               >
-                History
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+                <span className="la-vs-btn-label">History</span>
               </button>
               <button
                 type="button"
-                className="la-vs-icon-btn"
-                style={{ display: "inline-flex" }}
+                className="la-vs-icon-btn jarvis-desktop-only-btn"
                 onClick={() => setLeftCollapsed((p) => !p)}
                 title={leftCollapsed ? "Show history" : "Hide history"}
                 aria-label="Toggle history sidebar"
               >
-                {leftCollapsed ? "›" : "‹"}
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M9 4v16" />
+                </svg>
               </button>
-              <span className="la-vs-topbar-title">Voice chat</span>
+              <span className="la-vs-topbar-title">JARVIS</span>
               <span className="la-vs-topbar-context">· {activeTitle}</span>
             </div>
 
             <div className="la-vs-topbar-actions">
+              {voiceActive && messages.length > 0 && (
+                <button
+                  type="button"
+                  className={`la-vs-icon-btn jarvis-mobile-only ${mobileTranscriptOpen ? "is-active" : ""}`}
+                  onClick={() => setMobileTranscriptOpen((v) => !v)}
+                  aria-label={mobileTranscriptOpen ? "Focus voice orb" : "Show transcript"}
+                  title={mobileTranscriptOpen ? "Voice view" : "Transcript"}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </button>
+              )}
               <button
                 type="button"
-                className="la-vs-icon-btn"
-                onClick={() => setActivityDrawerOpen((v) => !v)}
+                className="la-vs-icon-btn jarvis-mobile-only"
+                onClick={() => void createNewSession()}
+                aria-label="New JARVIS chat"
+                title="New chat"
               >
-                Activity ({activities.length})
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={`la-vs-icon-btn ${activityDrawerOpen ? "is-active" : ""}`}
+                onClick={() => setActivityDrawerOpen((v) => !v)}
+                aria-label={`Activity (${activities.length})`}
+                title={`Activity (${activities.length})`}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                <span className="la-vs-btn-label">Activity ({activities.length})</span>
+                {activities.length > 0 && (
+                  <span className="la-vs-badge-dot" aria-hidden="true">{activities.length}</span>
+                )}
               </button>
               <button
                 type="button"
@@ -725,7 +824,7 @@ export function JarvisWorkspaceView() {
                 title="Choose a voice"
                 aria-label="Choose a voice"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <line x1="4" y1="21" x2="4" y2="14" />
                   <line x1="4" y1="10" x2="4" y2="3" />
                   <line x1="12" y1="21" x2="12" y2="12" />
@@ -736,7 +835,7 @@ export function JarvisWorkspaceView() {
                   <line x1="9" y1="8" x2="15" y2="8" />
                   <line x1="17" y1="16" x2="23" y2="16" />
                 </svg>
-                <span>{prefs.preferredVoice}</span>
+                <span className="la-vs-btn-label">{prefs.preferredVoice}</span>
               </button>
             </div>
           </header>
@@ -744,12 +843,12 @@ export function JarvisWorkspaceView() {
           {voicePickerOpen ? (
             <VoicePickerView
               initialVoice={prefs.preferredVoice}
-              primaryLabel="Use this voice"
+              primaryLabel="Get Started"
               onConfirm={(v) => void handleVoiceSelected(v)}
               onCancel={() => setVoicePickerOpen(false)}
             />
           ) : (
-            <main className="la-vs-main">
+            <main className={`la-vs-main ${voiceActive && !mobileTranscriptOpen ? "is-mobile-voice-hero" : ""}`}>
               {/* Upper Scrollable Live Conversation & Verified Action Steps */}
               <div className="la-vs-feed">
                 {errorBanner && (
@@ -909,7 +1008,7 @@ export function JarvisWorkspaceView() {
                 <VoiceSessionOrb
                   state={voiceState}
                   audioLevel={audioLevel}
-                  size={104}
+                  size={voiceActive ? 142 : 104}
                   accentHue={currentVoiceMeta.hue}
                 />
                 <div className="la-vs-state-label">{statusMessage || STATE_LABELS[voiceState]}</div>
@@ -918,6 +1017,15 @@ export function JarvisWorkspaceView() {
                     {subtitle.role === "user" ? "You: " : ""}
                     {subtitle.text}
                   </div>
+                )}
+                {voiceActive && messages.length > 0 && !mobileTranscriptOpen && (
+                  <button
+                    type="button"
+                    className="la-vs-chip la-vs-mobile-transcript-pill"
+                    onClick={() => setMobileTranscriptOpen(true)}
+                  >
+                    {messages.length} {messages.length === 1 ? "message" : "messages"} · View transcript
+                  </button>
                 )}
               </div>
 
@@ -929,126 +1037,185 @@ export function JarvisWorkspaceView() {
                   void sendTextTurn(composerText);
                 }}
               >
-                <textarea
-                  className="la-vs-dock-input"
-                  rows={1}
-                  placeholder="Add to the conversation"
-                  value={composerText}
-                  onChange={(e) => setComposerText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      void sendTextTurn(composerText);
+                <div className="la-vs-dock-row-mobile">
+                  <button
+                    type="button"
+                    className={`la-vs-round-btn la-vs-dock-mic-mobile ${
+                      voiceActive
+                        ? muted
+                          ? "is-muted"
+                          : "is-listening"
+                        : ""
+                    }`}
+                    onClick={() => void handleMicButton()}
+                    aria-label={
+                      !voiceActive
+                        ? "Start voice"
+                        : muted
+                        ? "Unmute microphone"
+                        : "Mute microphone"
                     }
-                  }}
-                />
-                <div className="la-vs-dock-bar">
-                  <div className="la-vs-dock-left">
-                    <button
-                      type="button"
-                      className="la-vs-round-btn"
-                      title="New conversation"
-                      aria-label="New conversation"
-                      onClick={() => void createNewSession()}
-                    >
-                      +
-                    </button>
-                  </div>
-                  <div className="la-vs-dock-right">
-                    {composerText.trim() && (
-                      <button
-                        type="submit"
-                        className="la-vs-round-btn is-primary-pill"
-                        disabled={sending}
-                      >
-                        {sending ? "..." : "Send"}
-                      </button>
+                  >
+                    {muted ? (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <line x1="2" y1="2" x2="22" y2="22" />
+                        <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
+                        <path d="M5 10v2a7 7 0 0 0 12 5" />
+                        <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
+                        <line x1="12" y1="19" x2="12" y2="22" />
+                      </svg>
+                    ) : (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" y1="19" x2="12" y2="22" />
+                      </svg>
                     )}
-                    <button
-                      type="button"
-                      className={`la-vs-round-btn ${
-                        voiceActive
-                          ? muted
-                            ? "is-muted"
-                            : "is-listening"
-                          : ""
-                      }`}
-                      onClick={() => void handleMicButton()}
-                      aria-label={
-                        !voiceActive
-                          ? "Start voice"
-                          : muted
-                          ? "Unmute microphone"
-                          : "Mute microphone"
-                      }
-                      title={
-                        !voiceActive
-                          ? "Start live voice"
-                          : muted
-                          ? "Unmute microphone"
-                          : "Mute microphone"
-                      }
-                    >
-                      {muted ? (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <line x1="2" y1="2" x2="22" y2="22" />
-                          <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
-                          <path d="M5 10v2a7 7 0 0 0 12 5" />
-                          <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
-                          <line x1="12" y1="19" x2="12" y2="22" />
-                        </svg>
-                      ) : (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                          <line x1="12" y1="19" x2="12" y2="22" />
-                        </svg>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="la-vs-round-btn"
-                      onClick={() => {
-                        const next = !prefs.speechEnabled;
-                        if (!next) stopSpeaking();
-                        const nextPrefs = { ...prefs, speechEnabled: next };
-                        setPrefs(nextPrefs);
-                        void jarvisFetch("/api/jarvis/session", {
-                          method: "POST",
-                          body: { action: "update_preferences", preferences: nextPrefs },
-                        }).catch(() => {});
+                  </button>
+
+                  <div className="la-vs-dock-pill">
+                    <textarea
+                      className="la-vs-dock-input"
+                      rows={1}
+                      placeholder="Add to the conversation"
+                      value={composerText}
+                      onChange={(e) => setComposerText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault();
+                          void sendTextTurn(composerText);
+                        }
                       }}
-                      aria-label={prefs.speechEnabled ? "Mute voice output" : "Enable voice output"}
-                      title={prefs.speechEnabled ? "Sound on" : "Sound off"}
-                    >
-                      {prefs.speechEnabled ? (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                        </svg>
-                      ) : (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                          <line x1="23" y1="9" x2="17" y2="15" />
-                          <line x1="17" y1="9" x2="23" y2="15" />
-                        </svg>
-                      )}
-                    </button>
-                    {(voiceActive || voiceState === "speaking") && (
-                      <button
-                        type="button"
-                        className="la-vs-round-btn is-close-pill"
-                        onClick={() => void handleEndOrInterrupt()}
-                        aria-label={voiceState === "speaking" ? "Interrupt speech" : "End voice session"}
-                        title={voiceState === "speaking" ? "Interrupt" : "End voice"}
-                      >
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                          <path d="M18 6 6 18M6 6l12 12" />
-                        </svg>
-                      </button>
-                    )}
+                    />
+                    <div className="la-vs-dock-bar">
+                      <div className="la-vs-dock-left">
+                        <button
+                          type="button"
+                          className="la-vs-round-btn"
+                          title="New conversation"
+                          aria-label="New conversation"
+                          onClick={() => void createNewSession()}
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14" />
+                          </svg>
+                        </button>
+                      </div>
+                      <div className="la-vs-dock-right">
+                        {composerText.trim() && (
+                          <button
+                            type="submit"
+                            className="la-vs-round-btn is-primary-pill"
+                            disabled={sending}
+                            aria-label="Send message"
+                          >
+                            {sending ? "..." : (
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M12 19V5M5 12l7-7 7 7" />
+                              </svg>
+                            )}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className={`la-vs-round-btn la-vs-dock-mic-desktop ${
+                            voiceActive
+                              ? muted
+                                ? "is-muted"
+                                : "is-listening"
+                              : ""
+                          }`}
+                          onClick={() => void handleMicButton()}
+                          aria-label={
+                            !voiceActive
+                              ? "Start voice"
+                              : muted
+                              ? "Unmute microphone"
+                              : "Mute microphone"
+                          }
+                          title={
+                            !voiceActive
+                              ? "Start live voice"
+                              : muted
+                              ? "Unmute microphone"
+                              : "Mute microphone"
+                          }
+                        >
+                          {muted ? (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <line x1="2" y1="2" x2="22" y2="22" />
+                              <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
+                              <path d="M5 10v2a7 7 0 0 0 12 5" />
+                              <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
+                              <line x1="12" y1="19" x2="12" y2="22" />
+                            </svg>
+                          ) : (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                              <line x1="12" y1="19" x2="12" y2="22" />
+                            </svg>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="la-vs-round-btn"
+                          onClick={() => {
+                            const next = !prefs.speechEnabled;
+                            if (!next) stopSpeaking();
+                            const nextPrefs = { ...prefs, speechEnabled: next };
+                            setPrefs(nextPrefs);
+                            void jarvisFetch("/api/jarvis/session", {
+                              method: "POST",
+                              body: { action: "update_preferences", preferences: nextPrefs },
+                            }).catch(() => {});
+                          }}
+                          aria-label={prefs.speechEnabled ? "Mute voice output" : "Enable voice output"}
+                          title={prefs.speechEnabled ? "Sound on" : "Sound off"}
+                        >
+                          {prefs.speechEnabled ? (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                            </svg>
+                          ) : (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                              <line x1="23" y1="9" x2="17" y2="15" />
+                              <line x1="17" y1="9" x2="23" y2="15" />
+                            </svg>
+                          )}
+                        </button>
+                        {(voiceActive || voiceState === "speaking") && (
+                          <button
+                            type="button"
+                            className="la-vs-round-btn is-close-pill la-vs-dock-end-desktop"
+                            onClick={() => void handleEndOrInterrupt()}
+                            aria-label={voiceState === "speaking" ? "Interrupt speech" : "End voice session"}
+                            title={voiceState === "speaking" ? "Interrupt" : "End voice"}
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                              <path d="M18 6 6 18M6 6l12 12" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
+
+                  {(voiceActive || voiceState === "speaking") && (
+                    <button
+                      type="button"
+                      className="la-vs-round-btn is-close-pill la-vs-dock-end-mobile"
+                      onClick={() => void handleEndOrInterrupt()}
+                      aria-label={voiceState === "speaking" ? "Interrupt speech" : "End voice session"}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                      </svg>
+                    </button>
+                  )}
                 </div>
               </form>
             </main>

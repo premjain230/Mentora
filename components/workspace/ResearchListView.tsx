@@ -144,8 +144,13 @@ export function ResearchListView() {
             type="button"
             className="ws-btn ws-btn-primary ws-btn-sm"
             onClick={openCreateModal}
+            aria-label="New Research"
+            title="New Research"
           >
-            + New Research
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span className="ws-btn-label">New Research</span>
           </button>
         }
       />

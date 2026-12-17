@@ -160,13 +160,21 @@ export function PublicProfileView({ identifier }: { identifier: string }) {
         ]}
         actions={
           profile?.relationship === "self" ? (
-            <Link href="/profile" className="ws-btn ws-btn-sm ws-btn-primary">
+            <Link
+              href="/profile"
+              className="ws-btn ws-btn-sm ws-btn-primary"
+              aria-label="Edit Profile"
+              title="Edit Profile"
+            >
               <IconEdit size={14} />
-              <span>Edit Profile</span>
+              <span className="ws-btn-label">Edit Profile</span>
             </Link>
           ) : (
-            <Link href="/friends" className="ws-btn ws-btn-sm">
-              Back to Friends
+            <Link href="/friends" className="ws-btn ws-btn-sm" aria-label="Back to Friends" title="Back to Friends">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+              <span className="ws-btn-label">Back to Friends</span>
             </Link>
           )
         }

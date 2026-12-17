@@ -93,13 +93,24 @@ export function SkillPathViewClient({
         actions={
           <div style={{ display: "flex", gap: 8 }}>
             {isCodeWorkspace && (
-              <Link href={studioHref} className="ws-btn ws-btn-sm">
-                Code Studio
+              <Link href={studioHref} className="ws-btn ws-btn-sm" aria-label="Code Studio" title="Code Studio">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+                </svg>
+                <span className="ws-btn-label">Code Studio</span>
               </Link>
             )}
             {nextLesson && (
-              <Link href={`${basePath}/${nextLesson.slug}`} className="ws-btn ws-btn-primary ws-btn-sm">
-                {completedCount > 0 ? "Continue →" : "Start Step 1 →"}
+              <Link
+                href={`${basePath}/${nextLesson.slug}`}
+                className="ws-btn ws-btn-primary ws-btn-sm"
+                aria-label={completedCount > 0 ? "Continue lesson" : "Start Step 1"}
+                title={completedCount > 0 ? "Continue lesson" : "Start Step 1"}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polygon points="6 3 20 12 6 21 6 3" />
+                </svg>
+                <span className="ws-btn-label">{completedCount > 0 ? "Continue →" : "Start Step 1 →"}</span>
               </Link>
             )}
           </div>

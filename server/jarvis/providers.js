@@ -139,8 +139,9 @@ async function callGeminiWithTools({
   messages,
   functionDeclarations,
   temperature = 0.25,
-  maxTokens = 1800,
+  maxTokens = 1600,
   timeoutMs,
+  modelOverride,
   requestId = generateRequestId(),
 }) {
   const apiKey = cleanEnvValue(process.env.GEMINI_API_KEY);
@@ -151,7 +152,7 @@ async function callGeminiWithTools({
     });
   }
 
-  const targetModel = resolveGeminiModel();
+  const targetModel = modelOverride || resolveGeminiModel();
   const { systemParts, contents } = convertMessagesToGemini(messages);
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     targetModel
@@ -161,7 +162,7 @@ async function callGeminiWithTools({
     contents,
     generationConfig: {
       temperature: Math.max(0, Math.min(1, Number(temperature) || 0.25)),
-      maxOutputTokens: Math.max(256, Math.min(4096, Number(maxTokens) || 1800)),
+      maxOutputTokens: Math.max(256, Math.min(4096, Number(maxTokens) || 1600)),
     },
     ...(systemParts.length > 0 ? { systemInstruction: { parts: systemParts } } : {}),
     ...(Array.isArray(functionDeclarations) && functionDeclarations.length > 0
@@ -172,8 +173,10 @@ async function callGeminiWithTools({
       : {}),
   };
 
+  const hasGroq = isUsableKey(process.env.GROQ_API_KEY);
+  const effectiveTimeout = timeoutMs || (hasGroq ? Math.min(11000, getTimeoutMs("gemini")) : getTimeoutMs("gemini"));
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), getTimeoutMs("gemini", timeoutMs));
+  const timer = setTimeout(() => controller.abort(), effectiveTimeout);
   try {
     const resp = await fetch(endpoint, {
       method: "POST",
@@ -186,6 +189,17 @@ async function callGeminiWithTools({
     });
     const raw = await resp.text();
     if (!resp.ok) {
+      if (resp.status === 404 && !modelOverride && targetModel !== "gemini-2.5-flash") {
+        return callGeminiWithTools({
+          messages,
+          functionDeclarations,
+          temperature,
+          maxTokens,
+          timeoutMs,
+          modelOverride: "gemini-2.5-flash",
+          requestId,
+        });
+      }
       throw Object.assign(
         new Error(sanitizeKey(`Gemini tool call failed (${resp.status}): ${raw.slice(0, 240)}`, apiKey)),
         { statusCode: resp.status, provider: "gemini" }
@@ -199,7 +213,7 @@ async function callGeminiWithTools({
 
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
-      if (typeof part?.text === "string" && part.text.trim()) {
+      if (!part?.thought && typeof part?.text === "string" && part.text.trim()) {
         textParts.push(part.text);
       }
       if (part?.functionCall && typeof part.functionCall.name === "string") {
@@ -214,9 +228,18 @@ async function callGeminiWithTools({
       }
     }
 
+    const joinedText = textParts.join("\n").trim();
+    if (!joinedText && toolCalls.length === 0) {
+      const finishReason = candidate?.finishReason || "EMPTY";
+      throw Object.assign(
+        new Error(`Gemini returned empty tool-turn content (${finishReason})`),
+        { statusCode: 502, provider: "gemini", failureCategory: "empty_response" }
+      );
+    }
+
     const usageMeta = parsed?.usageMetadata || {};
     return {
-      text: textParts.join("\n").trim(),
+      text: joinedText,
       toolCalls,
       provider: "gemini",
       model: targetModel,
@@ -234,26 +257,32 @@ async function callGeminiWithTools({
 
 /**
  * Provider-agnostic tool orchestration turn:
- * 1. Tries Gemini native function calling.
- * 2. On recoverable failure or missing Gemini key, falls back to structured JSON
- *    tool routing via aiComplete (Groq/Gemini) so tools still work reliably.
+ * 1. Tries Gemini native function calling (when toolDeclarations are supplied).
+ * 2. On recoverable failure or missing Gemini key, falls back cleanly to Groq
+ *    (without re-hitting the just-failed Gemini call) using a compact tool catalog.
  */
 async function runToolPlanningTurn({
   systemPrompt,
   messages,
   toolDeclarations,
+  maxTokens = 1400,
+  temperature = 0.25,
   requestId = generateRequestId(),
 }) {
   const fullMessages = [{ role: "system", content: systemPrompt }, ...messages];
+  let geminiFailed = false;
 
   if (isUsableKey(process.env.GEMINI_API_KEY)) {
     try {
       return await callGeminiWithTools({
         messages: fullMessages,
         functionDeclarations: toolDeclarations,
+        maxTokens,
+        temperature,
         requestId,
       });
     } catch (err) {
+      geminiFailed = true;
       logAiEvent("warn", "JARVIS_GEMINI_TOOLS_FALLBACK", {
         requestId,
         reason: err?.message || "Gemini tool call failed",
@@ -261,34 +290,59 @@ async function runToolPlanningTurn({
     }
   }
 
-  // Controlled fallback: structured JSON planning turn via aiComplete (Groq or Gemini JSON)
-  const toolCatalogText = (toolDeclarations || [])
-    .map((t) => `- ${t.name}: ${t.description} | params: ${JSON.stringify(t.parameters?.properties || {})}`)
+  const hasGroq = isUsableKey(process.env.GROQ_API_KEY);
+  const useDirectGroq = geminiFailed && hasGroq;
+
+  // Compact tool catalog to keep Groq fallback prompt well within TPM & latency budgets
+  const hasTools = Array.isArray(toolDeclarations) && toolDeclarations.length > 0;
+  if (!hasTools) {
+    const directRes = await aiComplete({
+      messages: fullMessages,
+      ...(useDirectGroq ? { provider: "groq", allowFallback: false } : {}),
+      temperature,
+      maxTokens,
+      requestId,
+      apiRoute: "/api/jarvis/message:direct_fallback",
+    });
+    return {
+      text: String(directRes || "").trim(),
+      toolCalls: [],
+      provider: useDirectGroq ? "groq" : "gemini",
+      model: useDirectGroq ? "llama-3.3-70b-versatile" : resolveGeminiModel(),
+      fallbackUsed: geminiFailed,
+      usage: {},
+    };
+  }
+
+  const toolCatalogText = toolDeclarations
+    .map((t) => {
+      const propNames = Object.keys(t.parameters?.properties || {});
+      return `- ${t.name}(${propNames.join(", ")}): ${String(t.description || "").slice(0, 120)}`;
+    })
     .join("\n");
 
   const fallbackPrompt = `${systemPrompt}
 
-AVAILABLE TOOLS:
+TOOLS:
 ${toolCatalogText}
 
-Respond in strict JSON (no markdown fences):
-{
-  "toolCalls": [
-    { "name": "tool_name", "args": { ... } }
-  ],
-  "reply": "Direct helpful response if no toolCalls are needed, or empty string if calling tools."
-}`;
+Reply in JSON: { "toolCalls": [{ "name": "tool_name", "args": {} }], "reply": "Concise response if no toolCalls needed." }`;
 
-  const res = await generateCompletion({
+  const metaOut = {};
+  const usageOut = {};
+  const rawContent = await aiComplete({
     messages: [{ role: "system", content: fallbackPrompt }, ...messages],
+    ...(useDirectGroq ? { provider: "groq", allowFallback: false } : {}),
     json: true,
     temperature: 0.2,
-    maxTokens: 1600,
+    maxTokens,
+    usageOut,
+    metaOut,
     requestId,
     apiRoute: "/api/jarvis/message:tool_fallback",
   });
 
-  const parsed = typeof res.content === "object" ? res.content : extractJson(String(res.content || ""));
+  const parsed = typeof rawContent === "object" ? rawContent : extractJson(String(rawContent || ""));
   const toolCalls = Array.isArray(parsed?.toolCalls)
     ? parsed.toolCalls
         .filter((tc) => tc && typeof tc.name === "string")
@@ -300,13 +354,20 @@ Respond in strict JSON (no markdown fences):
         }))
     : [];
 
+  const textReply =
+    typeof parsed?.reply === "string"
+      ? parsed.reply.trim()
+      : parsed === null && typeof rawContent === "string"
+      ? rawContent.trim()
+      : "";
+
   return {
-    text: typeof parsed?.reply === "string" ? parsed.reply.trim() : "",
+    text: textReply,
     toolCalls,
-    provider: res.provider,
-    model: res.model,
+    provider: metaOut.provider || (useDirectGroq ? "groq" : "gemini"),
+    model: metaOut.model || (useDirectGroq ? "llama-3.3-70b-versatile" : resolveGeminiModel()),
     fallbackUsed: true,
-    usage: res.usage,
+    usage: usageOut,
   };
 }
 

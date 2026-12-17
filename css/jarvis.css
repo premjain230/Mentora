@@ -879,6 +879,7 @@
   }
 
   .jarvis-shell {
-    padding-bottom: 62px; /* clear mobile bottom nav */
+    height: var(--app-height, 100dvh);
+    padding-bottom: 0;
   }
 }

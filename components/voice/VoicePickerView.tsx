@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { VoiceSessionOrb } from "./VoiceSessionOrb";
 
 export type GeminiVoiceName = "Puck" | "Charon" | "Kore" | "Fenrir" | "Aoede";
@@ -20,7 +20,7 @@ export const VOICE_CATALOG: Array<{
 
 export function VoicePickerView({
   initialVoice = "Puck",
-  primaryLabel = "Start voice",
+  primaryLabel = "Get Started",
   onConfirm,
   onCancel,
 }: {
@@ -31,6 +31,7 @@ export function VoicePickerView({
 }) {
   const initialIdx = Math.max(0, VOICE_CATALOG.findIndex((v) => v.id === initialVoice));
   const [index, setIndex] = useState(initialIdx);
+  const touchStartXRef = useRef<number | null>(null);
 
   const total = VOICE_CATALOG.length;
   const prevIdx = (index - 1 + total) % total;
@@ -40,10 +41,28 @@ export function VoicePickerView({
   const next = VOICE_CATALOG[nextIdx];
 
   return (
-    <div className="la-vp-wrap" role="region" aria-label="Choose a voice">
+    <div
+      className="la-vp-wrap"
+      role="region"
+      aria-label="Choose a voice"
+      onTouchStart={(e) => {
+        touchStartXRef.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        const startX = touchStartXRef.current;
+        touchStartXRef.current = null;
+        if (startX === null) return;
+        const endX = e.changedTouches[0]?.clientX ?? startX;
+        const dx = endX - startX;
+        if (dx > 40) setIndex(prevIdx);
+        else if (dx < -40) setIndex(nextIdx);
+      }}
+    >
       <h2 className="la-vp-title">Choose a voice</h2>
 
-      <VoiceSessionOrb state="listening" audioLevel={0.22} size={146} accentHue={current.hue} />
+      <div className="la-vp-orb-box">
+        <VoiceSessionOrb state="listening" audioLevel={0.22} size={160} accentHue={current.hue} />
+      </div>
 
       <div className="la-vp-carousel">
         <div
@@ -59,11 +78,13 @@ export function VoicePickerView({
 
         <button
           type="button"
-          className="la-vs-round-btn"
+          className="la-vs-round-btn la-vp-nav-arrow"
           aria-label="Previous voice"
           onClick={() => setIndex(prevIdx)}
         >
-          ‹
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
         </button>
 
         <div className="la-vp-center-voice">
@@ -73,11 +94,13 @@ export function VoicePickerView({
 
         <button
           type="button"
-          className="la-vs-round-btn"
+          className="la-vs-round-btn la-vp-nav-arrow"
           aria-label="Next voice"
           onClick={() => setIndex(nextIdx)}
         >
-          ›
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
         </button>
 
         <div

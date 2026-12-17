@@ -979,16 +979,22 @@ export function MessagesView() {
         breadcrumbs={[{ label: "Workspace", href: "/home" }, { label: "Messages" }]}
         actions={
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Link href="/friends" className="ws-btn ws-btn-sm">
+            <Link href="/friends" className="ws-btn ws-btn-sm" aria-label="Friends" title="Friends">
               <IconUsers size={14} />
-              <span>Friends</span>
+              <span className="ws-btn-label">Friends</span>
             </Link>
-            <button type="button" className="ws-btn ws-btn-sm ws-btn-primary" onClick={handleOpenNewChat}>
+            <button
+              type="button"
+              className="ws-btn ws-btn-sm ws-btn-primary"
+              onClick={handleOpenNewChat}
+              aria-label="New Message"
+              title="New Message"
+            >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
               </svg>
-              <span>New Message</span>
+              <span className="ws-btn-label">New Message</span>
             </button>
           </div>
         }
@@ -1746,7 +1752,7 @@ export function MessagesView() {
 
         {/* RIGHT COLUMN: Instagram-Style Details Drawer */}
         {activeConv && infoOpen ? (
-          <aside className="ig-dm-details la-desktop-only">
+          <aside className="ig-dm-details">
             <div className="ig-dm-details-head">
               <strong>Details</strong>
               <button
