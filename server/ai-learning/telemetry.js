@@ -16,6 +16,7 @@ const serverTs = () => adminSdk().firestore.FieldValue.serverTimestamp();
 
 // Estimated USD per 1M tokens (input / output)
 const MODEL_PRICING_PER_1M = {
+  "gemini-4-hydrogen": { input: 0.15, output: 0.60 },
   "gemini-3.8-flash": { input: 0.15, output: 0.60 },
   "gemini-2.5-flash": { input: 0.15, output: 0.60 },
   "gemini-2.0-flash": { input: 0.10, output: 0.40 },

@@ -324,9 +324,9 @@ async function runSuite() {
 
   // ── 6. Gemini Primary Model & 404 Recovery ───────────────────────────────
   console.log("\n[6] Testing Gemini Primary Model & 404 Recovery...");
-  await test("GEMINI_DEFAULT_MODEL is gemini-3.8-flash and recovers from custom model 404 on Gemini", async () => {
-    assert.strictEqual(GEMINI_DEFAULT_MODEL, "gemini-3.8-flash");
-    assert.ok(GEMINI_FALLBACK_MODELS.includes("gemini-3.8-flash"));
+  await test("GEMINI_DEFAULT_MODEL is gemini-4-hydrogen and recovers from custom model 404 on Gemini", async () => {
+    assert.strictEqual(GEMINI_DEFAULT_MODEL, "gemini-4-hydrogen");
+    assert.ok(GEMINI_FALLBACK_MODELS.includes("gemini-4-hydrogen"));
 
     let groqCalled = false;
     let geminiUrls = [];
@@ -335,7 +335,7 @@ async function runSuite() {
       mockServer = http.createServer((req, res) => {
         if (req.url.includes("generateContent")) {
           geminiUrls.push(req.url);
-          if (!req.url.includes("gemini-3.8-flash")) {
+          if (!req.url.includes("gemini-4-hydrogen")) {
             res.writeHead(404, { "Content-Type": "application/json" });
             return res.end(JSON.stringify({ error: { code: 404, message: "Model not found" } }));
           }
@@ -373,8 +373,8 @@ async function runSuite() {
       });
       assert.ok(out.includes("Prem Jain"));
       assert.strictEqual(meta.provider, "gemini");
-      assert.strictEqual(meta.model, "gemini-3.8-flash");
-      assert.strictEqual(groqCalled, false, "Should recover on gemini-3.8-flash without falling back to Groq");
+      assert.strictEqual(meta.model, "gemini-4-hydrogen");
+      assert.strictEqual(groqCalled, false, "Should recover on gemini-4-hydrogen without falling back to Groq");
       assert.strictEqual(geminiUrls.length, 2);
     } finally {
       global.fetch = realFetch;

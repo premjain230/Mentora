@@ -656,7 +656,7 @@ Return strict JSON (no markdown fences) with this exact shape:
       workspace: "research",
       intent: "research",
       provider: metaOut.provider || "gemini",
-      model: metaOut.model || "gemini-3.8-flash",
+      model: metaOut.model || "gemini-4-hydrogen",
       fallbackTriggered: Boolean(metaOut.diagnostics?.fallbackTriggered),
       latencyMs: Number(metaOut.durationMs) || 0,
       prompt: question,

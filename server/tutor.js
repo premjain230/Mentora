@@ -159,7 +159,7 @@ module.exports = async function handler(req, res) {
       workspace: "tutor",
       intent: "learning",
       provider: payload?.meta?.provider || "gemini",
-      model: payload?.meta?.model || "gemini-3.8-flash",
+      model: payload?.meta?.model || "gemini-4-hydrogen",
       fallbackTriggered: Boolean(payload?.meta?.fallbackTriggered),
       latencyMs: Date.now() - reqStart,
       prompt: body?.question || body?.message || "",

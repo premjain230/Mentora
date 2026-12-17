@@ -113,18 +113,18 @@ async function runConsecutive404Suite() {
     });
 
     assert.ok(res1, "Response must exist");
-    assert.strictEqual(requestedGeminiUrls.length, 1, "Must NOT silently downgrade gemini-3.8-flash to 2.5/2.0/1.5");
-    assert.ok(requestedGeminiUrls[0].includes("gemini-3.8-flash"), "Attempt must be gemini-3.8-flash");
-    assert.strictEqual(groqCalls, 1, "Groq fallback must be called immediately on gemini-3.8-flash 404");
+    assert.strictEqual(requestedGeminiUrls.length, 1, "Must NOT silently downgrade gemini-4-hydrogen to 2.5/2.0/1.5");
+    assert.ok(requestedGeminiUrls[0].includes("gemini-4-hydrogen"), "Attempt must be gemini-4-hydrogen");
+    assert.strictEqual(groqCalls, 1, "Groq fallback must be called immediately on gemini-4-hydrogen 404");
     assert.strictEqual(meta1.provider, "groq", "Final provider must be groq");
-    console.log("  ✓ Confirmed: Standard endpoint tried gemini-3.8-flash -> Groq fallback without downgrading to 2.5.\n");
+    console.log("  ✓ Confirmed: Standard endpoint tried gemini-4-hydrogen -> Groq fallback without downgrading to 2.5.\n");
 
-    // ── Test 2: Standard endpoint partial 404 recovery (custom model 404, gemini-3.8-flash succeeds 200) ──
-    console.log("[Test 2] Standard endpoint: custom model 404, gemini-3.8-flash succeeds 200 -> Gemini returns successfully");
+    // ── Test 2: Standard endpoint partial 404 recovery (custom model 404, gemini-4-hydrogen succeeds 200) ──
+    console.log("[Test 2] Standard endpoint: custom model 404, gemini-4-hydrogen succeeds 200 -> Gemini returns successfully");
     requestedGeminiUrls = [];
     groqCalls = 0;
     geminiResponseHandler = (req, res) => {
-      if (!req.url.includes("gemini-3.8-flash")) {
+      if (!req.url.includes("gemini-4-hydrogen")) {
         res.writeHead(404, { "Content-Type": "application/json" });
         return res.end(JSON.stringify({ error: { code: 404, message: "Model not found" } }));
       }
@@ -141,11 +141,11 @@ async function runConsecutive404Suite() {
     });
 
     assert.ok(res2, "Response must exist");
-    assert.strictEqual(requestedGeminiUrls.length, 2, "Must stop retrying after gemini-3.8-flash succeeds");
-    assert.strictEqual(groqCalls, 0, "Groq must NOT be called when gemini-3.8-flash succeeds");
+    assert.strictEqual(requestedGeminiUrls.length, 2, "Must stop retrying after gemini-4-hydrogen succeeds");
+    assert.strictEqual(groqCalls, 0, "Groq must NOT be called when gemini-4-hydrogen succeeds");
     assert.strictEqual(meta2.provider, "gemini", "Provider must remain gemini");
-    assert.strictEqual(meta2.model, "gemini-3.8-flash", "Winning model must be gemini-3.8-flash");
-    console.log("  ✓ Confirmed: Standard endpoint recovered on gemini-3.8-flash without triggering Groq fallback.\n");
+    assert.strictEqual(meta2.model, "gemini-4-hydrogen", "Winning model must be gemini-4-hydrogen");
+    console.log("  ✓ Confirmed: Standard endpoint recovered on gemini-4-hydrogen without triggering Groq fallback.\n");
 
     // ── Test 3: Streaming endpoint consecutive 404s (all 3 models fail -> Groq stream fallback) ──
     console.log("[Test 3] Streaming endpoint: all 3 Gemini models 404 -> Groq stream fallback");
@@ -162,18 +162,18 @@ async function runConsecutive404Suite() {
       onChunk: (chunk) => { chunks3.push(chunk); },
     });
 
-    assert.strictEqual(requestedGeminiUrls.length, 1, "Streaming must NOT silently downgrade gemini-3.8-flash to 2.5/2.0/1.5");
-    assert.ok(requestedGeminiUrls[0].includes("gemini-3.8-flash"), "Stream attempt 1: gemini-3.8-flash");
-    assert.strictEqual(groqCalls, 1, "Groq stream must be invoked after gemini-3.8-flash 404");
+    assert.strictEqual(requestedGeminiUrls.length, 1, "Streaming must NOT silently downgrade gemini-4-hydrogen to 2.5/2.0/1.5");
+    assert.ok(requestedGeminiUrls[0].includes("gemini-4-hydrogen"), "Stream attempt 1: gemini-4-hydrogen");
+    assert.strictEqual(groqCalls, 1, "Groq stream must be invoked after gemini-4-hydrogen 404");
     assert.ok(chunks3.length > 0, "Stream must deliver tokens from Groq fallback");
-    console.log("  ✓ Confirmed: Streaming endpoint tried gemini-3.8-flash -> Groq stream without downgrading.\n");
+    console.log("  ✓ Confirmed: Streaming endpoint tried gemini-4-hydrogen -> Groq stream without downgrading.\n");
 
-    // ── Test 4: Streaming endpoint partial 404 recovery (custom model 404, gemini-3.8-flash streams successfully) ──
-    console.log("[Test 4] Streaming endpoint: custom model 404, gemini-3.8-flash succeeds 200 -> Gemini streams successfully");
+    // ── Test 4: Streaming endpoint partial 404 recovery (custom model 404, gemini-4-hydrogen streams successfully) ──
+    console.log("[Test 4] Streaming endpoint: custom model 404, gemini-4-hydrogen succeeds 200 -> Gemini streams successfully");
     requestedGeminiUrls = [];
     groqCalls = 0;
     geminiResponseHandler = (req, res) => {
-      if (!req.url.includes("gemini-3.8-flash")) {
+      if (!req.url.includes("gemini-4-hydrogen")) {
         res.writeHead(404, { "Content-Type": "application/json" });
         return res.end(JSON.stringify({ error: { code: 404, message: "Model not found" } }));
       }
@@ -195,10 +195,10 @@ async function runConsecutive404Suite() {
       onChunk: (chunk) => { chunks4.push(chunk); },
     });
 
-    assert.strictEqual(requestedGeminiUrls.length, 2, "Stream must stop on gemini-3.8-flash once 200 OK");
-    assert.strictEqual(groqCalls, 0, "Groq stream must NOT be called when gemini-3.8-flash stream succeeds");
+    assert.strictEqual(requestedGeminiUrls.length, 2, "Stream must stop on gemini-4-hydrogen once 200 OK");
+    assert.strictEqual(groqCalls, 0, "Groq stream must NOT be called when gemini-4-hydrogen stream succeeds");
     assert.ok(chunks4.join("").includes("Action and reaction are equal"), "Tokens must be from Gemini");
-    console.log("  ✓ Confirmed: Streaming endpoint recovered on gemini-3.8-flash without Groq fallback.\n");
+    console.log("  ✓ Confirmed: Streaming endpoint recovered on gemini-4-hydrogen without Groq fallback.\n");
 
     console.log("============================================================");
     console.log("ALL MULTI-MODEL CONSECUTIVE 404 FALLBACK TESTS PASSED!");

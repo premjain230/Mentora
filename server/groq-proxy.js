@@ -38,6 +38,7 @@ const ALLOWED_MODELS = new Set([
   "auto",
   "default",
   "gemini",
+  "gemini-4-hydrogen",
   "gemini-3.8-flash",
   "gemini-2.5-flash",
   "gemini-2.0-flash",

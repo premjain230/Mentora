@@ -817,7 +817,7 @@ async function handleChatPost(req, res, decoded, body) {
         workspace: "chat",
         intent: analysis.intent,
         provider: metaOut.provider || "gemini",
-        model: metaOut.model || "gemini-3.8-flash",
+        model: metaOut.model || "gemini-4-hydrogen",
         fallbackTriggered: Boolean(metaOut.diagnostics?.fallbackTriggered),
         latencyMs: Date.now() - reqStartMs,
         prompt: question,
@@ -846,7 +846,7 @@ async function handleChatPost(req, res, decoded, body) {
     let accumulated = "";
     const metaOut = {};
     const defaultModel =
-      typeof resolveGeminiModel === "function" ? resolveGeminiModel() : "gemini-3.8-flash";
+      typeof resolveGeminiModel === "function" ? resolveGeminiModel() : "gemini-4-hydrogen";
 
     let metaSent = false;
     const ensureHeaders = () => {

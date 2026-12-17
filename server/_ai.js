@@ -26,8 +26,8 @@ const crypto = require("crypto");
 const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
 const GROQ_FAST_MODEL = "llama-3.1-8b-instant";
 const GROQ_MODEL = process.env.GROQ_MODEL || GROQ_DEFAULT_MODEL;
-const GEMINI_DEFAULT_MODEL = "gemini-3.8-flash";
-const GEMINI_FALLBACK_MODELS = ["gemini-3.8-flash"];
+const GEMINI_DEFAULT_MODEL = "gemini-4-hydrogen";
+const GEMINI_FALLBACK_MODELS = ["gemini-4-hydrogen"];
 
 const KNOWN_GROQ_MODELS = new Set([
   "llama-3.3-70b-versatile",

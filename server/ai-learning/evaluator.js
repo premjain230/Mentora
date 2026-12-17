@@ -493,7 +493,7 @@ async function runEvaluationSuite(
           apiRoute: "ai-learning:eval-suite",
         });
         const cost = estimateCostUsd({
-          model: metaOut.model || "gemini-3.8-flash",
+          model: metaOut.model || "gemini-4-hydrogen",
           usage: metaOut.usage,
           promptChars: sys.length + userMsg.length,
           completionChars: responseText.length,
