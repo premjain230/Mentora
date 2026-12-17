@@ -292,7 +292,11 @@ class GeminiLiveClient {
 
       if (sc.modelTurn && typeof this.onServerContent === "function") {
         try {
-          this.onServerContent(sc.modelTurn);
+          this.onServerContent(sc.modelTurn, sc);
+        } catch (_) {}
+      } else if ((sc.inputTranscription || sc.interimInputTranscription || sc.outputTranscription) && typeof this.onServerContent === "function") {
+        try {
+          this.onServerContent(null, sc);
         } catch (_) {}
       }
 
@@ -405,6 +409,27 @@ class GeminiLiveClient {
       return true;
     } catch (sendErr) {
       console.error("[LiveClient] Failed to send audio chunk:", sendErr);
+      return false;
+    }
+  }
+
+  sendClientText(text) {
+    if (this.state !== "connected" || !this.setupCompleted || !this.ws || this.ws.readyState !== 1) {
+      return false;
+    }
+    const clean = typeof text === "string" ? text.trim() : "";
+    if (!clean) return false;
+    try {
+      this.ws.send(
+        JSON.stringify({
+          clientContent: {
+            turns: [{ role: "user", parts: [{ text: clean }] }],
+            turnComplete: true,
+          },
+        })
+      );
+      return true;
+    } catch {
       return false;
     }
   }

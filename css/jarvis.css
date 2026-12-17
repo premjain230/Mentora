@@ -51,13 +51,18 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr) 410px;
+  grid-template-columns: 268px minmax(0, 1fr);
   width: 100%;
   height: 100%;
+  position: relative;
 }
 
-.jarvis-layout.is-right-collapsed {
-  grid-template-columns: 272px minmax(0, 1fr) 0px;
+.jarvis-layout.is-left-collapsed {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+.jarvis-layout.is-left-collapsed .jarvis-left {
+  display: none;
 }
 
 /* ── Left Sidebar (History & Settings) ── */
@@ -832,6 +837,7 @@
 
 @media (max-width: 960px) {
   .jarvis-layout,
+  .jarvis-layout.is-left-collapsed,
   .jarvis-layout.is-right-collapsed {
     grid-template-columns: 1fr;
   }
@@ -840,7 +846,7 @@
     display: none;
   }
 
-  .jarvis-left.is-mobile-open {
+  .jarvis-layout .jarvis-left.is-mobile-open {
     display: flex;
     position: fixed;
     inset: 0;

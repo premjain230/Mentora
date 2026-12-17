@@ -697,6 +697,10 @@ service cloud.firestore {
       match /jarvisIdempotency/{keyId} {
         allow read, write: if false;
       }
+
+      match /integrations/{integrationId} {
+        allow read, write: if false;
+      }
     }
 
     /* ──────────────────────────────────────────────
@@ -1243,6 +1247,14 @@ service cloud.firestore {
       allow read: if isSignedIn()
         && (request.auth.uid == resource.data.inviteeId || request.auth.uid == resource.data.inviterId);
       allow write: if false;
+    }
+
+    match /oauthStates/{stateId} {
+      allow read, write: if false;
+    }
+
+    match /googleAccountLinks/{linkId} {
+      allow read, write: if false;
     }
 
 /* ──────────────────────────────────────────────

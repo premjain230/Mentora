@@ -22,6 +22,19 @@ import {
   WorkspaceTopbar,
 } from "./UiPrimitives";
 
+interface GoogleIntegrationState {
+  status: "not_connected" | "connecting" | "connected" | "needs_attention";
+  connected: boolean;
+  email: string | null;
+  displayName: string | null;
+  services: {
+    profile: boolean;
+    drive_file: boolean;
+    gmail_send: boolean;
+  };
+  lastError: string | null;
+}
+
 interface MemoryItem {
   id: string;
   text: string;
@@ -123,6 +136,17 @@ export function SettingsView() {
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [host, setHost] = useState("");
 
+  // Google Workspace Integration
+  const [googleInt, setGoogleInt] = useState<GoogleIntegrationState>({
+    status: "not_connected",
+    connected: false,
+    email: null,
+    displayName: null,
+    services: { profile: false, drive_file: false, gmail_send: false },
+    lastError: null,
+  });
+  const [googleBusy, setGoogleBusy] = useState(false);
+
   useEffect(() => {
     setHost(window.location.host);
   }, []);
@@ -188,13 +212,110 @@ export function SettingsView() {
     }
   }, [user]);
 
+  const loadGoogleStatus = useCallback(async () => {
+    if (!user) return;
+    try {
+      const token = await user.getIdToken();
+      const resp = await fetch("/api/integrations/google/status", {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        cache: "no-store",
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        setGoogleInt({
+          status: data.status || "not_connected",
+          connected: Boolean(data.connected),
+          email: data.email || null,
+          displayName: data.displayName || null,
+          services: data.services || { profile: false, drive_file: false, gmail_send: false },
+          lastError: data.lastError || null,
+        });
+      }
+    } catch {
+      // Non-fatal
+    }
+  }, [user]);
+
   useEffect(() => {
     if (!authLoading && user) {
       loadSettings();
+      void loadGoogleStatus();
     } else if (!authLoading && !user) {
       setLoading(false);
     }
-  }, [authLoading, user, loadSettings]);
+  }, [authLoading, user, loadSettings, loadGoogleStatus]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("integration") === "google") {
+      const st = params.get("status");
+      if (st === "connected") {
+        setToast({ type: "ok", text: "Google Workspace connected successfully." });
+      } else if (st === "cancelled") {
+        setToast({ type: "err", text: "Google connection was cancelled." });
+      } else if (st === "error") {
+        setToast({ type: "err", text: "Google connection failed. Please try again." });
+      }
+      void loadGoogleStatus();
+    }
+  }, [loadGoogleStatus]);
+
+  const handleConnectGoogle = async (services: Array<"profile" | "drive_file" | "gmail_send">) => {
+    if (!user || googleBusy) return;
+    setGoogleBusy(true);
+    setGoogleInt((prev) => ({ ...prev, status: "connecting" }));
+    try {
+      const token = await user.getIdToken();
+      const resp = await fetch("/api/integrations/google/connect", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ services }),
+      });
+      const payload = await resp.json().catch(() => null);
+      if (!resp.ok || !payload?.authUrl) {
+        throw new Error(payload?.error || "Could not start Google authorization.");
+      }
+      window.location.href = payload.authUrl;
+    } catch (err: any) {
+      showToast("err", err?.message || "Could not start Google authorization.");
+      setGoogleBusy(false);
+      void loadGoogleStatus();
+    }
+  };
+
+  const handleDisconnectGoogle = async () => {
+    if (!user || googleBusy) return;
+    setGoogleBusy(true);
+    try {
+      const token = await user.getIdToken();
+      const resp = await fetch("/api/integrations/google/disconnect", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      });
+      if (!resp.ok) {
+        const p = await resp.json().catch(() => null);
+        throw new Error(p?.error || "Could not disconnect Google Workspace.");
+      }
+      setGoogleInt({
+        status: "not_connected",
+        connected: false,
+        email: null,
+        displayName: null,
+        services: { profile: false, drive_file: false, gmail_send: false },
+        lastError: null,
+      });
+      showToast("ok", "Google Workspace disconnected.");
+    } catch (err: any) {
+      showToast("err", err?.message || "Could not disconnect Google Workspace.");
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
 
   const showToast = (type: "ok" | "err", text: string) => {
     setToast({ type, text });
@@ -770,6 +891,125 @@ export function SettingsView() {
                     ))}
                   </div>
                 )}
+              </section>
+
+              {/* 3.5 Integrations (Google Workspace OAuth) */}
+              <section className="ws-panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <div className="ws-section-head" style={{ marginBottom: 0 }}>
+                  <h2 className="ws-section-title">Integrations</h2>
+                  <span
+                    className={`ws-pill ${
+                      googleInt.status === "connected" ? "ws-pill-accent" : ""
+                    }`}
+                  >
+                    {googleInt.status === "connecting"
+                      ? "Connecting…"
+                      : googleInt.status === "connected"
+                      ? "Connected"
+                      : googleInt.status === "needs_attention"
+                      ? "Connection expired or needs attention"
+                      : "Not connected"}
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                  Connect your Google account with progressive, minimum-necessary permissions. Google Drive and Gmail Send permissions are separated; mailbox-reading scopes are disabled.
+                </p>
+
+                {googleInt.status === "needs_attention" && googleInt.lastError && (
+                  <div
+                    role="alert"
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: 8,
+                      border: "1px solid rgba(239,68,68,0.4)",
+                      background: "rgba(239,68,68,0.08)",
+                      fontSize: 12.5,
+                      color: "var(--text-primary)",
+                    }}
+                  >
+                    {googleInt.lastError}
+                  </div>
+                )}
+
+                {googleInt.connected && googleInt.email && (
+                  <div
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: 8,
+                      border: "1px solid var(--border)",
+                      background: "var(--bg-elevated)",
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 10,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-primary)" }}>
+                        {googleInt.displayName || "Google Account"}
+                      </div>
+                      <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                        {googleInt.email}
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      {googleInt.services.profile && <span className="ws-pill">Profile</span>}
+                      {googleInt.services.drive_file && <span className="ws-pill">Drive (App Files)</span>}
+                      {googleInt.services.gmail_send && <span className="ws-pill">Gmail (Send Only)</span>}
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {googleInt.status === "not_connected" || googleInt.status === "needs_attention" ? (
+                    <button
+                      type="button"
+                      className="ws-btn ws-btn-primary ws-btn-sm"
+                      disabled={googleBusy}
+                      onClick={() => void handleConnectGoogle(["profile"])}
+                    >
+                      {googleBusy
+                        ? "Connecting…"
+                        : googleInt.status === "needs_attention"
+                        ? "Reconnect Google Account"
+                        : "Connect Google Account"}
+                    </button>
+                  ) : null}
+
+                  {!googleInt.services.drive_file && (
+                    <button
+                      type="button"
+                      className="ws-btn ws-btn-sm"
+                      disabled={googleBusy}
+                      onClick={() => void handleConnectGoogle(["drive_file"])}
+                    >
+                      {googleInt.connected ? "Enable Google Drive (App Files)" : "Connect with Google Drive"}
+                    </button>
+                  )}
+
+                  {!googleInt.services.gmail_send && (
+                    <button
+                      type="button"
+                      className="ws-btn ws-btn-sm"
+                      disabled={googleBusy}
+                      onClick={() => void handleConnectGoogle(["gmail_send"])}
+                    >
+                      {googleInt.connected ? "Enable Gmail Send" : "Connect with Gmail Send"}
+                    </button>
+                  )}
+
+                  {(googleInt.connected || googleInt.status === "needs_attention") && (
+                    <button
+                      type="button"
+                      className="ws-btn ws-btn-danger ws-btn-sm"
+                      disabled={googleBusy}
+                      onClick={() => void handleDisconnectGoogle()}
+                    >
+                      Disconnect
+                    </button>
+                  )}
+                </div>
               </section>
 
               {/* 4. Account, Plan & Security */}

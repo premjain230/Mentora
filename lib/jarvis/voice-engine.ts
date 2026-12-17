@@ -2,6 +2,7 @@
 
 import { AudioInputManager } from "@/vanilla/voice/audio-input.js";
 import { AudioPlaybackManager } from "@/vanilla/voice/audio-playback.js";
+import { speakText, stopSpeaking } from "@/lib/voice/speech";
 import { jarvisFetch, type JarvisPageContext, type JarvisVoiceState } from "./client";
 
 export type VoiceTransport = "none" | "gemini_live" | "web_speech";
@@ -15,6 +16,7 @@ export interface SubtitleUpdate {
 export interface JarvisVoiceEngineCallbacks {
   sessionId: string;
   pageContext?: JarvisPageContext | null;
+  audioContext?: AudioContext | null;
   onStateChange?: (state: JarvisVoiceState, details?: { message?: string; code?: string; transport?: VoiceTransport }) => void;
   onSubtitle?: (update: SubtitleUpdate) => void;
   onTurnFinalized?: (turn: { role: "user" | "assistant"; text: string }) => void;
@@ -72,6 +74,7 @@ export class JarvisVoiceEngine {
   constructor(callbacks: JarvisVoiceEngineCallbacks) {
     this.callbacks = callbacks;
     this.sessionId = callbacks.sessionId;
+    this.audioContext = callbacks.audioContext || null;
     if (typeof document !== "undefined") {
       this.visibilityHandler = () => {
         if (
@@ -173,13 +176,14 @@ export class JarvisVoiceEngine {
       throw new Error("AudioWorklet microphone capture is not supported in this browser.");
     }
 
-    const AudioCtxClass =
-      typeof window !== "undefined" && (window.AudioContext || (window as any).webkitAudioContext);
-    if (!AudioCtxClass) {
-      throw new Error("Web Audio API is unavailable.");
+    if (!this.audioContext || this.audioContext.state === "closed") {
+      const AudioCtxClass =
+        typeof window !== "undefined" && (window.AudioContext || (window as any).webkitAudioContext);
+      if (!AudioCtxClass) {
+        throw new Error("Web Audio API is unavailable.");
+      }
+      this.audioContext = new AudioCtxClass();
     }
-
-    this.audioContext = new AudioCtxClass();
     if (this.audioContext.state === "suspended") {
       await this.audioContext.resume();
     }
@@ -377,17 +381,28 @@ export class JarvisVoiceEngine {
     // Start microphone capture ONLY after Live setup succeeds
     this.audioInput = new AudioInputManager({
       workletUrl: "/audio-processor.js",
-      onChunk: ({ base64, rms }: { base64: string; rms?: number }) => {
+      onChunk: ({ base64, pcm16 }: { base64: string; pcm16?: Int16Array }) => {
         if (this.runToken !== tokenId || this.muted || this.paused) {
           this.callbacks.onAudioLevel?.(0);
           return;
         }
-        const level = Math.min(1, (Number(rms) || 0) / 5000);
+        let rmsVal = 0;
+        if (pcm16 && pcm16.length > 0) {
+          let sumSq = 0;
+          const step = 4;
+          let count = 0;
+          for (let i = 0; i < pcm16.length; i += step) {
+            const v = pcm16[i];
+            sumSq += v * v;
+            count++;
+          }
+          rmsVal = count > 0 ? Math.sqrt(sumSq / count) : 0;
+        }
+        const level = Math.min(1, rmsVal / 4200);
         this.callbacks.onAudioLevel?.(level);
 
         // Acoustic barge-in detection while AI is speaking
         if (this.state === "speaking") {
-          const rmsVal = Number(rms) || 0;
           if (rmsVal > 4200) {
             this.consecutiveSpeechChunks = 2;
           } else if (rmsVal > 1800) {
@@ -525,11 +540,7 @@ export class JarvisVoiceEngine {
       this.audioPlayback?.interrupt();
       this.finalizeAssistantSubtitleIfAny();
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {}
-    }
+    stopSpeaking();
     if (this.state === "speaking") {
       this.emitState("interrupted", { message: "Interrupted" });
       setTimeout(() => {
@@ -567,32 +578,24 @@ export class JarvisVoiceEngine {
   }
 
   /**
-   * Speaks a text response via browser SpeechSynthesis when using web_speech transport.
+   * Speaks a text response via browser SpeechSynthesis (clean markdown stripping + natural voice).
    * Ensures only one utterance speaks at a time.
    */
   speakTextWithFallback(text: string) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(text);
-      this.activeUtterance = utt;
-      utt.rate = 1.02;
-      utt.onstart = () => {
+    if (!text.trim()) return;
+    speakText(text, {
+      onStart: () => {
         this.emitState("speaking", { message: "JARVIS is speaking..." });
-      };
-      utt.onend = () => {
-        this.activeUtterance = null;
+      },
+      onEnd: () => {
         if (this.transport === "web_speech" && this.state !== "idle" && this.state !== "error") {
           this.emitState(this.paused || this.muted ? "paused" : "listening", {
             message: this.paused || this.muted ? "Microphone paused" : "Listening...",
           });
         }
-      };
-      utt.onerror = () => {
-        this.activeUtterance = null;
-      };
-      window.speechSynthesis.speak(utt);
-    } catch {}
+      },
+      onError: () => {},
+    });
   }
 
   private startWebSpeechFallback(tokenId: number) {

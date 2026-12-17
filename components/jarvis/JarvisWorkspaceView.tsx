@@ -15,7 +15,9 @@ import {
   type JarvisVoiceState,
 } from "@/lib/jarvis/client";
 import { JarvisVoiceEngine } from "@/lib/jarvis/voice-engine";
-import { JarvisVoiceOrb } from "./JarvisVoiceOrb";
+import { createUnlockedAudioContext, speakText, stopSpeaking } from "@/lib/voice/speech";
+import { VoiceSessionOrb } from "@/components/voice/VoiceSessionOrb";
+import { VOICE_CATALOG, VoicePickerView, type GeminiVoiceName } from "@/components/voice/VoicePickerView";
 
 const STATE_LABELS: Record<JarvisVoiceState, string> = {
   idle: "Ready",
@@ -54,13 +56,14 @@ export function JarvisWorkspaceView() {
 
   const [sessions, setSessions] = useState<JarvisSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string>("");
+  const [activeTitle, setActiveTitle] = useState<string>("JARVIS");
   const [messages, setMessages] = useState<JarvisMessage[]>([]);
   const [activities, setActivities] = useState<JarvisActivityItem[]>([]);
   const [historySearch, setHistorySearch] = useState("");
   const [historyFilter, setHistoryFilter] = useState<"all" | "saved">("all");
 
   const [voiceState, setVoiceState] = useState<JarvisVoiceState>("idle");
-  const [statusMessage, setStatusMessage] = useState("Ready for voice or text");
+  const [statusMessage, setStatusMessage] = useState("Ready");
   const [audioLevel, setAudioLevel] = useState(0);
   const [voiceActive, setVoiceActive] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -70,13 +73,11 @@ export function JarvisWorkspaceView() {
   const [sending, setSending] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string>("");
 
-  const [rightCollapsed, setRightCollapsed] = useState(false);
-  const [rightTab, setRightTab] = useState<"transcript" | "activity">("transcript");
+  const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [mobileLeftOpen, setMobileLeftOpen] = useState(false);
-  const [mobileRightOpen, setMobileRightOpen] = useState(false);
+  const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
+  const [voicePickerOpen, setVoicePickerOpen] = useState(false);
 
-  // Settings modal state
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [prefs, setPrefs] = useState<JarvisPreferences>({
     preferredVoice: "Puck",
     speechEnabled: true,
@@ -84,25 +85,18 @@ export function JarvisWorkspaceView() {
     preferredInteractionMode: "hybrid",
     personalizationEnabled: true,
   });
-  const [savingPrefs, setSavingPrefs] = useState(false);
 
   const voiceEngineRef = useRef<JarvisVoiceEngine | null>(null);
-  const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+  const feedEndRef = useRef<HTMLDivElement | null>(null);
   const activeSessionRef = useRef<string>("");
 
   useEffect(() => {
     activeSessionRef.current = activeSessionId;
   }, [activeSessionId]);
 
-  const scrollTranscriptToBottom = useCallback(() => {
-    requestAnimationFrame(() => {
-      transcriptEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-    });
-  }, []);
-
   useEffect(() => {
-    scrollTranscriptToBottom();
-  }, [messages, scrollTranscriptToBottom]);
+    feedEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages]);
 
   const loadSessions = useCallback(async () => {
     if (!user) return [];
@@ -136,6 +130,7 @@ export function JarvisWorkspaceView() {
         activities: JarvisActivityItem[];
       }>(`/api/jarvis/session/${encodeURIComponent(sessionId)}`);
       setActiveSessionId(res.session.id);
+      setActiveTitle(res.session.title || "JARVIS");
       setMessages(res.messages || []);
       setActivities(res.activities || []);
       voiceEngineRef.current?.setSessionId(res.session.id);
@@ -147,12 +142,14 @@ export function JarvisWorkspaceView() {
 
   const createNewSession = useCallback(async () => {
     if (!user) return "";
+    stopSpeaking();
     const res = await jarvisFetch<{ session: JarvisSession }>("/api/jarvis/session", {
       method: "POST",
       body: { action: "create", interactionMode: "hybrid" },
     });
     const newId = res.session.id;
     setActiveSessionId(newId);
+    setActiveTitle("New conversation");
     setMessages([]);
     setActivities([]);
     setSubtitle(null);
@@ -162,7 +159,6 @@ export function JarvisWorkspaceView() {
     return newId;
   }, [user, loadSessions, router]);
 
-  // Initial load: restore session from ?sessionId=... or latest session
   useEffect(() => {
     if (authLoading || !user) return;
     let cancelled = false;
@@ -190,7 +186,6 @@ export function JarvisWorkspaceView() {
     };
   }, [authLoading, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Refresh sessions list when search/filter changes
   useEffect(() => {
     if (!user) return;
     const t = setTimeout(() => {
@@ -199,9 +194,9 @@ export function JarvisWorkspaceView() {
     return () => clearTimeout(t);
   }, [user, historyFilter, historySearch, loadSessions]);
 
-  // Cleanup voice engine on unmount
   useEffect(() => {
     return () => {
+      stopSpeaking();
       voiceEngineRef.current?.destroy();
       voiceEngineRef.current = null;
     };
@@ -218,6 +213,7 @@ export function JarvisWorkspaceView() {
       if (!text || sending) return;
 
       // Interrupt any active speech immediately while preserving transcript & same session
+      stopSpeaking();
       if (voiceState === "speaking" || voiceEngineRef.current?.getState() === "speaking") {
         voiceEngineRef.current?.interruptSpeech();
       }
@@ -232,23 +228,11 @@ export function JarvisWorkspaceView() {
 
       setMessages((prev) => [
         ...prev,
-        {
-          id: tempUserId,
-          role: "user",
-          text,
-          inputMode: "text",
-          transcriptStatus: "final",
-        },
-        {
-          id: tempAiId,
-          role: "assistant",
-          text: "",
-          inputMode: "text",
-          transcriptStatus: "streaming",
-        },
+        { id: tempUserId, role: "user", text, inputMode: "text", transcriptStatus: "final" },
+        { id: tempAiId, role: "assistant", text: "", inputMode: "text", transcriptStatus: "streaming" },
       ]);
 
-      setSubtitle({ role: "user", text, isFinal: true });
+      setSubtitle(null);
       if (!voiceActive) {
         setVoiceState("processing");
         setStatusMessage("Thinking...");
@@ -264,21 +248,22 @@ export function JarvisWorkspaceView() {
           },
           {
             onStatus: (stage) => {
-              if (stage === "resolving_context") setStatusMessage("Checking Learning Allied...");
-              else if (stage === "running_tool") setStatusMessage("Executing authorized action...");
+              if (stage === "resolving_context") setStatusMessage("Checking workspace...");
+              else if (stage === "running_tool") setStatusMessage("Running action...");
               else setStatusMessage("Thinking...");
             },
             onDelta: (chunk) => {
               setMessages((prev) =>
                 prev.map((m) => (m.id === tempAiId ? { ...m, text: m.text + chunk } : m))
               );
-              setSubtitle({ role: "assistant", text: chunk, isFinal: false });
             },
-            onError: (errMsg) => {
-              setErrorBanner(errMsg);
-            },
+            onError: (errMsg) => setErrorBanner(errMsg),
           }
         );
+
+        if (meta?.sessionTitle) {
+          setActiveTitle(meta.sessionTitle);
+        }
 
         if (meta?.userMessage && meta?.assistantMessage) {
           setMessages((prev) =>
@@ -288,18 +273,35 @@ export function JarvisWorkspaceView() {
               return m;
             })
           );
-          setSubtitle({
-            role: "assistant",
-            text: meta.assistantMessage.text,
-            isFinal: true,
-          });
 
-          // Synchronize typed turn into live voice session context if voice is connected
           voiceEngineRef.current?.syncTypedContextToLive(text, meta.assistantMessage.text);
 
-          // Speak in Web Speech fallback if active
-          if (voiceActive && voiceEngineRef.current?.getTransport() === "web_speech" && prefs.speechEnabled) {
-            voiceEngineRef.current.speakTextWithFallback(meta.assistantMessage.text);
+          if (prefs.speechEnabled) {
+            const transport = voiceEngineRef.current?.getTransport();
+            if (transport === "web_speech" && voiceActive) {
+              voiceEngineRef.current?.speakTextWithFallback(meta.assistantMessage.text);
+            } else if (!voiceActive || transport !== "gemini_live") {
+              speakText(meta.assistantMessage.text, {
+                onStart: () => {
+                  if (!voiceActive) {
+                    setVoiceState("speaking");
+                    setStatusMessage("Speaking");
+                  }
+                },
+                onEnd: () => {
+                  if (!voiceActive) {
+                    setVoiceState("idle");
+                    setStatusMessage("Ready");
+                  }
+                },
+                onError: () => {
+                  if (!voiceActive) {
+                    setVoiceState("idle");
+                    setStatusMessage("Ready");
+                  }
+                },
+              });
+            }
           }
         }
 
@@ -321,49 +323,44 @@ export function JarvisWorkspaceView() {
         setSending(false);
         if (!voiceActive) {
           setVoiceState("idle");
-          setStatusMessage("Ready for voice or text");
+          setStatusMessage("Ready");
         }
       }
     },
     [sending, voiceState, ensureSessionId, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs]
   );
 
-  const handleToggleVoice = async () => {
-    if (voiceActive) {
-      await voiceEngineRef.current?.stop();
-      setVoiceActive(false);
-      setMuted(false);
-      setVoiceState("idle");
-      setStatusMessage("Ready for voice or text");
-      return;
-    }
-
+  const startVoiceSession = async () => {
+    stopSpeaking();
+    const unlockedAudioCtx = createUnlockedAudioContext();
     const sid = await ensureSessionId();
     setErrorBanner("");
     setVoiceActive(true);
+    setMuted(false);
 
     const engine = new JarvisVoiceEngine({
       sessionId: sid,
-      onSessionIdResolved: (resolvedSid) => {
-        setActiveSessionId(resolvedSid);
-      },
+      audioContext: unlockedAudioCtx,
+      onSessionIdResolved: (resolvedSid) => setActiveSessionId(resolvedSid),
       onStateChange: (nextState, details) => {
         setVoiceState(nextState);
-        if (details?.message) setStatusMessage(details.message);
-        else setStatusMessage(STATE_LABELS[nextState]);
+        setStatusMessage(
+          nextState === "error"
+            ? details?.message || "Voice unavailable"
+            : STATE_LABELS[nextState]
+        );
         if (nextState === "error") {
           setVoiceActive(false);
           if (details?.message) setErrorBanner(details.message);
         }
       },
-      onSubtitle: (sub) => {
-        setSubtitle(sub);
-      },
+      onSubtitle: (sub) => setSubtitle(sub),
       onTurnFinalized: ({ role, text }) => {
         if (voiceEngineRef.current?.getTransport() === "web_speech" && role === "user") {
           void sendTextTurn(text);
           return;
         }
+        setSubtitle(null);
         setMessages((prev) => [
           ...prev,
           {
@@ -378,32 +375,30 @@ export function JarvisWorkspaceView() {
       },
       onToolExecuted: (execRes) => {
         void loadActivityAndPrefs(activeSessionRef.current);
-        if (execRes?.result?.href) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `tool_${Date.now()}`,
-              role: "assistant",
-              text:
-                execRes.status === "denied"
-                  ? execRes.error || "Access denied."
-                  : `Completed: ${execRes.toolName.replace(/_/g, " ")}`,
-              inputMode: "voice",
-              transcriptStatus: "final",
-              actionCards: [
-                {
-                  id: `vc_${Date.now()}`,
-                  toolName: execRes.toolName,
-                  module: execRes.module,
-                  status: execRes.status,
-                  title: execRes.toolName.replace(/_/g, " "),
-                  summary: execRes.status,
-                  href: execRes.result?.href,
-                },
-              ],
-            },
-          ]);
-        }
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `tool_${Date.now()}`,
+            role: "assistant",
+            text: "",
+            inputMode: "voice",
+            transcriptStatus: "final",
+            actionCards: [
+              {
+                id: `vc_${Date.now()}`,
+                toolName: execRes.toolName,
+                module: execRes.module,
+                status: execRes.status,
+                title:
+                  execRes.status === "denied"
+                    ? execRes.error || "Access denied"
+                    : execRes.toolName.replace(/_/g, " "),
+                summary: execRes.status,
+                href: execRes.result?.href || null,
+              },
+            ],
+          },
+        ]);
       },
       onAudioLevel: (lvl) => setAudioLevel(lvl),
     });
@@ -412,14 +407,39 @@ export function JarvisWorkspaceView() {
     await engine.start();
   };
 
-  const handleToggleMute = () => {
+  const stopVoiceSession = async () => {
+    stopSpeaking();
+    await voiceEngineRef.current?.stop();
+    setVoiceActive(false);
+    setMuted(false);
+    setSubtitle(null);
+    setVoiceState("idle");
+    setStatusMessage("Ready");
+  };
+
+  const handleMicButton = async () => {
+    if (!voiceActive) {
+      await startVoiceSession();
+      return;
+    }
     if (!voiceEngineRef.current) return;
     const nextMuted = voiceEngineRef.current.toggleMute();
     setMuted(nextMuted);
   };
 
-  const handleInterrupt = () => {
-    voiceEngineRef.current?.interruptSpeech();
+  const handleEndOrInterrupt = async () => {
+    stopSpeaking();
+    if (voiceState === "speaking") {
+      voiceEngineRef.current?.interruptSpeech();
+      if (!voiceActive) {
+        setVoiceState("idle");
+        setStatusMessage("Ready");
+      }
+      return;
+    }
+    if (voiceActive) {
+      await stopVoiceSession();
+    }
   };
 
   const handleConfirmCandidate = async (actionId: string, candidate: JarvisPendingCandidate) => {
@@ -439,8 +459,8 @@ export function JarvisWorkspaceView() {
       const ok = res.status === "completed" && res.result?.verified;
       const followUpText = ok
         ? res.toolName === "send_friend_message"
-          ? `Message sent to ${res.result?.recipientName || candidate.displayName || "your friend"}.`
-          : `Confirmed and updated ${res.result?.plan?.title || "your selection"}.`
+          ? `Sent message to ${res.result?.recipientName || candidate.displayName || "your friend"}.`
+          : `Confirmed update for ${res.result?.plan?.title || "your selection"}.`
         : res.error || "Could not complete that action.";
 
       setMessages((prev) =>
@@ -463,7 +483,7 @@ export function JarvisWorkspaceView() {
                     toolName: res.toolName,
                     module: res.module,
                     status: res.status,
-                    title: ok ? "Action Verified" : "Action Status",
+                    title: ok ? "Action verified" : "Action status",
                     summary: followUpText,
                     href: res.result.href,
                   },
@@ -519,20 +539,19 @@ export function JarvisWorkspaceView() {
     } catch {}
   };
 
-  const handleSavePrefs = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingPrefs(true);
+  const handleVoiceSelected = async (voice: GeminiVoiceName) => {
+    const nextPrefs = { ...prefs, preferredVoice: voice };
+    setPrefs(nextPrefs);
+    setVoicePickerOpen(false);
     try {
-      const res = await jarvisFetch<{ jarvisPreferences: JarvisPreferences }>("/api/jarvis/session", {
+      await jarvisFetch("/api/jarvis/session", {
         method: "POST",
-        body: { action: "update_preferences", preferences: prefs },
+        body: { action: "update_preferences", preferences: nextPrefs },
       });
-      if (res.jarvisPreferences) setPrefs(res.jarvisPreferences);
-      setSettingsOpen(false);
-    } catch (err: any) {
-      setErrorBanner(err?.message || "Could not save JARVIS preferences.");
-    } finally {
-      setSavingPrefs(false);
+    } catch {}
+    if (voiceActive) {
+      await stopVoiceSession();
+      await startVoiceSession();
     }
   };
 
@@ -541,17 +560,20 @@ export function JarvisWorkspaceView() {
     return raw ? raw.split(" ")[0] : "";
   }, [userData, user]);
 
+  const currentVoiceMeta =
+    VOICE_CATALOG.find((v) => v.id === prefs.preferredVoice) || VOICE_CATALOG[0];
+
   return (
     <div className="jarvis-shell">
-      <div className={`jarvis-layout ${rightCollapsed ? "is-right-collapsed" : ""}`}>
-        {/* ── LEFT SIDEBAR ── */}
+      <div className={`jarvis-layout ${leftCollapsed ? "is-left-collapsed" : ""}`}>
+        {/* ── LEFT HISTORY SIDEBAR ── */}
         <aside className={`jarvis-left ${mobileLeftOpen ? "is-mobile-open" : ""}`} aria-label="JARVIS conversations">
           <div className="jarvis-left-head">
             <div className="jarvis-brand">
               <JarvisLogoMark />
               <div>
                 <h1 className="jarvis-brand-title">JARVIS</h1>
-                <div className="jarvis-brand-sub">Learning Allied Intelligence</div>
+                <div className="jarvis-brand-sub">Learning Allied</div>
               </div>
             </div>
             <button
@@ -649,269 +671,433 @@ export function JarvisWorkspaceView() {
           </div>
 
           <div className="jarvis-left-foot">
-            <button type="button" className="jarvis-ctrl-btn" style={{ width: "100%", justifyContent: "center" }} onClick={() => setSettingsOpen(true)}>
-              Voice &amp; Subtitle Settings
+            <button
+              type="button"
+              className="jarvis-ctrl-btn"
+              style={{ width: "100%", justifyContent: "center" }}
+              onClick={() => {
+                setVoicePickerOpen(true);
+                setMobileLeftOpen(false);
+              }}
+            >
+              Voice: {prefs.preferredVoice}
             </button>
           </div>
         </aside>
 
-        {/* ── CENTER STAGE ── */}
-        <section className="jarvis-center" aria-label="JARVIS Voice and Live Subtitles">
-          <header className="jarvis-center-head">
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        {/* ── UNIFIED VOICE + CONVERSATION STAGE (Reference Architecture) ── */}
+        <section className="la-vs-shell" aria-label="JARVIS Voice and Conversation Stage">
+          <header className="la-vs-topbar">
+            <div className="la-vs-topbar-left">
               <button
                 type="button"
-                className="jarvis-ctrl-btn jarvis-mobile-only"
+                className="la-vs-icon-btn jarvis-mobile-only"
                 onClick={() => setMobileLeftOpen(true)}
               >
                 History
               </button>
-              <div className={`jarvis-status-chip is-${voiceState}`}>
-                <span className="jarvis-status-dot" />
-                <span>{statusMessage || STATE_LABELS[voiceState]}</span>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <button
                 type="button"
-                className="jarvis-ctrl-btn jarvis-mobile-only"
-                onClick={() => setMobileRightOpen(true)}
+                className="la-vs-icon-btn"
+                style={{ display: "inline-flex" }}
+                onClick={() => setLeftCollapsed((p) => !p)}
+                title={leftCollapsed ? "Show history" : "Hide history"}
+                aria-label="Toggle history sidebar"
               >
-                Transcript ({messages.length})
+                {leftCollapsed ? "›" : "‹"}
+              </button>
+              <span className="la-vs-topbar-title">Voice chat</span>
+              <span className="la-vs-topbar-context">· {activeTitle}</span>
+            </div>
+
+            <div className="la-vs-topbar-actions">
+              <button
+                type="button"
+                className="la-vs-icon-btn"
+                onClick={() => setActivityDrawerOpen((v) => !v)}
+              >
+                Activity ({activities.length})
               </button>
               <button
                 type="button"
-                className="jarvis-ctrl-btn"
-                style={{ display: "inline-flex" }}
-                onClick={() => setRightCollapsed((p) => !p)}
-                title={rightCollapsed ? "Show transcript panel" : "Collapse transcript panel"}
+                className={`la-vs-icon-btn ${voicePickerOpen ? "is-active" : ""}`}
+                onClick={() => setVoicePickerOpen((v) => !v)}
+                title="Choose a voice"
+                aria-label="Choose a voice"
               >
-                {rightCollapsed ? "Show Transcript" : "Hide Transcript"}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="4" y1="21" x2="4" y2="14" />
+                  <line x1="4" y1="10" x2="4" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12" y2="3" />
+                  <line x1="20" y1="21" x2="20" y2="16" />
+                  <line x1="20" y1="12" x2="20" y2="3" />
+                  <line x1="1" y1="14" x2="7" y2="14" />
+                  <line x1="9" y1="8" x2="15" y2="8" />
+                  <line x1="17" y1="16" x2="23" y2="16" />
+                </svg>
+                <span>{prefs.preferredVoice}</span>
               </button>
             </div>
           </header>
 
-          <div className="jarvis-stage">
-            {errorBanner && (
-              <div
-                role="alert"
-                style={{
-                  width: "100%",
-                  maxWidth: 620,
-                  padding: "10px 14px",
-                  borderRadius: 10,
-                  border: "1px solid rgba(239,68,68,0.45)",
-                  background: "rgba(239,68,68,0.1)",
-                  fontSize: 13,
-                }}
-              >
-                {errorBanner}
-              </div>
-            )}
+          {voicePickerOpen ? (
+            <VoicePickerView
+              initialVoice={prefs.preferredVoice}
+              primaryLabel="Use this voice"
+              onConfirm={(v) => void handleVoiceSelected(v)}
+              onCancel={() => setVoicePickerOpen(false)}
+            />
+          ) : (
+            <main className="la-vs-main">
+              {/* Upper Scrollable Live Conversation & Verified Action Steps */}
+              <div className="la-vs-feed">
+                {errorBanner && (
+                  <div
+                    role="alert"
+                    style={{
+                      padding: "10px 14px",
+                      borderRadius: 12,
+                      border: "1px solid rgba(239,68,68,0.45)",
+                      background: "rgba(239,68,68,0.1)",
+                      fontSize: 13,
+                    }}
+                  >
+                    {errorBanner}
+                  </div>
+                )}
 
-            <div className="jarvis-greeting-block">
-              <h2 className="jarvis-greeting-title">
-                {firstName ? `Hello, ${firstName}` : "Learning Allied JARVIS"}
-              </h2>
-              <p className="jarvis-greeting-sub">
-                Speak or type in the same session across your plans, skills, dashboard, friends, messages, and shared spaces.
-              </p>
-            </div>
-
-            <JarvisVoiceOrb state={voiceState} audioLevel={audioLevel} />
-
-            {/* Live Subtitles (Mandatory) */}
-            {prefs.subtitlesEnabled && (
-              <div className="jarvis-subtitles" aria-live="polite" aria-label="Live subtitles">
-                <div className="jarvis-subtitle-label">
-                  {subtitle
-                    ? subtitle.role === "user"
-                      ? "You (Live)"
-                      : "JARVIS (Live Subtitles)"
-                    : "Live Subtitles"}
-                </div>
-                {subtitle ? (
-                  <p className="jarvis-subtitle-text">{subtitle.text}</p>
+                {messages.length === 0 ? (
+                  <div className="la-vs-empty-intro">
+                    <h2 className="la-vs-empty-title">
+                      {firstName ? `Hello, ${firstName}` : "Learning Allied JARVIS"}
+                    </h2>
+                    <p className="la-vs-empty-sub">
+                      Talk naturally or type below in the same session across your plans, skills, dashboard, friends, messages, and shared spaces.
+                    </p>
+                    <div className="la-vs-suggestions">
+                      {QUICK_PROMPTS.map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          className="la-vs-chip"
+                          onClick={() => void sendTextTurn(q)}
+                        >
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 ) : (
-                  <p className="jarvis-subtitle-placeholder">
-                    Synchronized subtitles appear here while you speak or JARVIS responds.
-                  </p>
+                  messages.map((m) =>
+                    m.role === "user" ? (
+                      <div key={m.id} className="la-vs-turn-user">
+                        {m.text}
+                      </div>
+                    ) : (
+                      <div key={m.id} className="la-vs-turn-ai">
+                        {m.text ? (
+                          <div className="la-vs-turn-ai-text">{m.text}</div>
+                        ) : m.transcriptStatus === "streaming" ? (
+                          <div className="la-vs-turn-ai-text" style={{ color: "var(--text-muted)" }}>
+                            Thinking...
+                          </div>
+                        ) : null}
+
+                        {/* Inline Checkmark Execution Steps (Reference Image 3 style) */}
+                        {m.actionCards && m.actionCards.length > 0 && (
+                          <div className="la-vs-step-list">
+                            {m.actionCards.map((card) => (
+                              <div key={card.id} className="la-vs-step-row">
+                                <span
+                                  className={`la-vs-step-check ${
+                                    card.status === "denied" || card.status === "failed"
+                                      ? "is-err"
+                                      : card.status === "clarification_required"
+                                      ? "is-warn"
+                                      : ""
+                                  }`}
+                                  aria-hidden="true"
+                                >
+                                  {card.status === "denied" || card.status === "failed" ? "!" : "✓"}
+                                </span>
+                                <span>
+                                  {card.title}
+                                  {card.summary ? ` — ${card.summary}` : ""}
+                                </span>
+                                {card.href && (
+                                  <Link href={card.href} className="la-vs-step-link">
+                                    Open →
+                                  </Link>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Pending Clarification / Confirmation Candidates */}
+                        {m.pendingAction && m.pendingAction.status === "pending" && (
+                          <div className="jarvis-pending-card">
+                            <div style={{ fontSize: 12.5, fontWeight: 600 }}>{m.pendingAction.summary}</div>
+                            <div className="jarvis-pending-options">
+                              {(m.pendingAction.candidates || []).map((cand, idx) => (
+                                <button
+                                  key={cand.friendUid || cand.id || idx}
+                                  type="button"
+                                  className="jarvis-ctrl-btn"
+                                  onClick={() => void handleConfirmCandidate(m.pendingAction!.id, cand)}
+                                >
+                                  {cand.displayName || cand.title}
+                                  {cand.username ? ` (@${cand.username})` : ""}
+                                </button>
+                              ))}
+                              <button
+                                type="button"
+                                className="jarvis-ctrl-btn is-danger"
+                                onClick={() => void handleCancelPending(m.pendingAction!.id)}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Source Pills & Listen Action */}
+                        {(m.text || (m.sourceRefs && m.sourceRefs.length > 0)) && (
+                          <div className="la-vs-turn-meta">
+                            {m.text && (
+                              <button
+                                type="button"
+                                className="la-vs-chip"
+                                style={{ padding: "2px 9px", fontSize: 11 }}
+                                onClick={() =>
+                                  speakText(m.text, {
+                                    onStart: () => {
+                                      if (!voiceActive) {
+                                        setVoiceState("speaking");
+                                        setStatusMessage("Speaking");
+                                      }
+                                    },
+                                    onEnd: () => {
+                                      if (!voiceActive) {
+                                        setVoiceState("idle");
+                                        setStatusMessage("Ready");
+                                      }
+                                    },
+                                  })
+                                }
+                              >
+                                Listen
+                              </button>
+                            )}
+                            {(m.sourceRefs || []).map((ref) => (
+                              <Link key={ref.href} href={ref.href} className="la-vs-step-link">
+                                {ref.label} ↗
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  )
+                )}
+                <div ref={feedEndRef} />
+              </div>
+
+              {/* Centered Luminous Voice Orb & Live Subtitles */}
+              <div className="la-vs-orb-stage">
+                <VoiceSessionOrb
+                  state={voiceState}
+                  audioLevel={audioLevel}
+                  size={104}
+                  accentHue={currentVoiceMeta.hue}
+                />
+                <div className="la-vs-state-label">{statusMessage || STATE_LABELS[voiceState]}</div>
+                {prefs.subtitlesEnabled && subtitle && (
+                  <div className="la-vs-live-caption" aria-live="polite">
+                    {subtitle.role === "user" ? "You: " : ""}
+                    {subtitle.text}
+                  </div>
                 )}
               </div>
-            )}
 
-            {/* Voice Controls */}
-            <div className="jarvis-controls">
-              <button
-                type="button"
-                className={`jarvis-mic-btn ${voiceActive ? "is-active" : ""}`}
-                onClick={handleToggleVoice}
+              {/* Bottom Floating Composer Dock ("Add to the conversation") */}
+              <form
+                className="la-vs-dock"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void sendTextTurn(composerText);
+                }}
               >
-                {voiceActive ? "End Voice" : "Start Voice"}
-              </button>
-
-              {voiceActive && (
-                <button type="button" className="jarvis-ctrl-btn" onClick={handleToggleMute}>
-                  {muted ? "Unmute Mic" : "Pause / Mute"}
-                </button>
-              )}
-
-              {voiceState === "speaking" && (
-                <button type="button" className="jarvis-ctrl-btn is-danger" onClick={handleInterrupt}>
-                  Interrupt
-                </button>
-              )}
-            </div>
-
-            {/* Quick grounded starter suggestions */}
-            {messages.length === 0 && (
-              <div className="jarvis-suggestions-row">
-                {QUICK_PROMPTS.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    className="jarvis-suggestion-chip"
-                    onClick={() => void sendTextTurn(q)}
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Always-accessible inline text composer for mobile & collapsed right-panel mode */}
-            <form
-              className={`jarvis-center-composer-wrap ${rightCollapsed ? "" : "jarvis-mobile-only"}`}
-              style={{ width: "100%", gap: 8 }}
-              onSubmit={(e) => {
-                e.preventDefault();
-                void sendTextTurn(composerText);
-              }}
-            >
-              <input
-                type="text"
-                className="jarvis-search-input"
-                style={{ height: 42, fontSize: 13.5, flex: 1 }}
-                placeholder="Type to JARVIS anytime (even while speaking)..."
-                value={composerText}
-                onChange={(e) => setComposerText(e.target.value)}
-              />
-              <button type="submit" className="jarvis-send-btn" disabled={!composerText.trim() || sending}>
-                {sending ? "..." : "Send"}
-              </button>
-            </form>
-          </div>
-        </section>
-
-        {/* ── RIGHT PANEL (Transcript, Composer, Cards, Activity) ── */}
-        <aside className={`jarvis-right ${mobileRightOpen ? "is-mobile-open" : ""}`} aria-label="Transcript and Actions">
-          <div className="jarvis-right-head">
-            <div className="jarvis-right-tabs">
-              <button
-                type="button"
-                className={`jarvis-tab-btn ${rightTab === "transcript" ? "is-active" : ""}`}
-                onClick={() => setRightTab("transcript")}
-              >
-                Transcript
-              </button>
-              <button
-                type="button"
-                className={`jarvis-tab-btn ${rightTab === "activity" ? "is-active" : ""}`}
-                onClick={() => setRightTab("activity")}
-              >
-                Activity ({activities.length})
-              </button>
-            </div>
-            <button
-              type="button"
-              className="jarvis-ctrl-btn jarvis-mobile-only"
-              onClick={() => setMobileRightOpen(false)}
-            >
-              Done
-            </button>
-          </div>
-
-          {rightTab === "transcript" ? (
-            <div className="jarvis-transcript-scroll">
-              {messages.length === 0 ? (
-                <div style={{ padding: "24px 8px", fontSize: 13, color: "var(--jv-text-muted)", lineHeight: 1.55 }}>
-                  Voice and text stay synchronized in this single session. Ask about your plans, skills, dashboard, friends, or shared spaces.
-                </div>
-              ) : (
-                messages.map((m) => (
-                  <div key={m.id} className={`jarvis-msg is-${m.role}`}>
-                    <div className="jarvis-msg-head">
-                      <span className="jarvis-msg-role">{m.role === "user" ? "You" : "JARVIS"}</span>
-                      <span className="jarvis-mode-tag">{m.inputMode}</span>
-                    </div>
-                    <div className="jarvis-msg-bubble">{m.text || (m.transcriptStatus === "streaming" ? "..." : "")}</div>
-
-                    {/* Contextual Action Cards */}
-                    {m.actionCards && m.actionCards.length > 0 && (
-                      <div className="jarvis-cards-stack">
-                        {m.actionCards.map((card) => (
-                          <div key={card.id} className="jarvis-action-card">
-                            <div style={{ minWidth: 0 }}>
-                              <div className="jarvis-action-card-title">{card.title}</div>
-                              {card.summary && <div className="jarvis-action-card-sub">{card.summary}</div>}
-                            </div>
-                            {card.href && (
-                              <Link href={card.href} className="jarvis-action-link">
-                                Open →
-                              </Link>
-                            )}
-                          </div>
-                        ))}
-                      </div>
+                <textarea
+                  className="la-vs-dock-input"
+                  rows={1}
+                  placeholder="Add to the conversation"
+                  value={composerText}
+                  onChange={(e) => setComposerText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      void sendTextTurn(composerText);
+                    }
+                  }}
+                />
+                <div className="la-vs-dock-bar">
+                  <div className="la-vs-dock-left">
+                    <button
+                      type="button"
+                      className="la-vs-round-btn"
+                      title="New conversation"
+                      aria-label="New conversation"
+                      onClick={() => void createNewSession()}
+                    >
+                      +
+                    </button>
+                  </div>
+                  <div className="la-vs-dock-right">
+                    {composerText.trim() && (
+                      <button
+                        type="submit"
+                        className="la-vs-round-btn is-primary-pill"
+                        disabled={sending}
+                      >
+                        {sending ? "..." : "Send"}
+                      </button>
                     )}
-
-                    {/* Pending Clarification / Confirmation Card */}
-                    {m.pendingAction && m.pendingAction.status === "pending" && (
-                      <div className="jarvis-pending-card">
-                        <div style={{ fontSize: 12.5, fontWeight: 600 }}>{m.pendingAction.summary}</div>
-                        <div className="jarvis-pending-options">
-                          {(m.pendingAction.candidates || []).map((cand, idx) => (
-                            <button
-                              key={cand.friendUid || cand.id || idx}
-                              type="button"
-                              className="jarvis-ctrl-btn"
-                              onClick={() => void handleConfirmCandidate(m.pendingAction!.id, cand)}
-                            >
-                              {cand.displayName || cand.title}
-                              {cand.username ? ` (@${cand.username})` : ""}
-                            </button>
-                          ))}
-                          <button
-                            type="button"
-                            className="jarvis-ctrl-btn is-danger"
-                            onClick={() => void handleCancelPending(m.pendingAction!.id)}
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Source References */}
-                    {m.sourceRefs && m.sourceRefs.length > 0 && (
-                      <div className="jarvis-source-row">
-                        {m.sourceRefs.map((ref) => (
-                          <Link key={ref.href} href={ref.href} className="jarvis-source-pill">
-                            {ref.label} ↗
-                          </Link>
-                        ))}
-                      </div>
+                    <button
+                      type="button"
+                      className={`la-vs-round-btn ${
+                        voiceActive
+                          ? muted
+                            ? "is-muted"
+                            : "is-listening"
+                          : ""
+                      }`}
+                      onClick={() => void handleMicButton()}
+                      aria-label={
+                        !voiceActive
+                          ? "Start voice"
+                          : muted
+                          ? "Unmute microphone"
+                          : "Mute microphone"
+                      }
+                      title={
+                        !voiceActive
+                          ? "Start live voice"
+                          : muted
+                          ? "Unmute microphone"
+                          : "Mute microphone"
+                      }
+                    >
+                      {muted ? (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <line x1="2" y1="2" x2="22" y2="22" />
+                          <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
+                          <path d="M5 10v2a7 7 0 0 0 12 5" />
+                          <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
+                          <line x1="12" y1="19" x2="12" y2="22" />
+                        </svg>
+                      ) : (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                          <line x1="12" y1="19" x2="12" y2="22" />
+                        </svg>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="la-vs-round-btn"
+                      onClick={() => {
+                        const next = !prefs.speechEnabled;
+                        if (!next) stopSpeaking();
+                        const nextPrefs = { ...prefs, speechEnabled: next };
+                        setPrefs(nextPrefs);
+                        void jarvisFetch("/api/jarvis/session", {
+                          method: "POST",
+                          body: { action: "update_preferences", preferences: nextPrefs },
+                        }).catch(() => {});
+                      }}
+                      aria-label={prefs.speechEnabled ? "Mute voice output" : "Enable voice output"}
+                      title={prefs.speechEnabled ? "Sound on" : "Sound off"}
+                    >
+                      {prefs.speechEnabled ? (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                      ) : (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                          <line x1="23" y1="9" x2="17" y2="15" />
+                          <line x1="17" y1="9" x2="23" y2="15" />
+                        </svg>
+                      )}
+                    </button>
+                    {(voiceActive || voiceState === "speaking") && (
+                      <button
+                        type="button"
+                        className="la-vs-round-btn is-close-pill"
+                        onClick={() => void handleEndOrInterrupt()}
+                        aria-label={voiceState === "speaking" ? "Interrupt speech" : "End voice session"}
+                        title={voiceState === "speaking" ? "Interrupt" : "End voice"}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                          <path d="M18 6 6 18M6 6l12 12" />
+                        </svg>
+                      </button>
                     )}
                   </div>
-                ))
-              )}
-              <div ref={transcriptEndRef} />
+                </div>
+              </form>
+            </main>
+          )}
+        </section>
+      </div>
+
+      {/* ── Slide-over Activity Log Drawer ── */}
+      {activityDrawerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="JARVIS Activity Log"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 90,
+            background: "rgba(0,0,0,0.55)",
+            display: "flex",
+            justifyContent: "flex-end",
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActivityDrawerOpen(false);
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: 380,
+              height: "100%",
+              background: "var(--bg-card)",
+              borderLeft: "1px solid var(--border)",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <div className="jarvis-right-head">
+              <strong style={{ fontSize: 14 }}>Authorized Action History</strong>
+              <button
+                type="button"
+                className="la-vs-icon-btn"
+                onClick={() => setActivityDrawerOpen(false)}
+              >
+                ×
+              </button>
             </div>
-          ) : (
             <div className="jarvis-transcript-scroll">
               {activities.length === 0 ? (
-                <div style={{ padding: "24px 8px", fontSize: 13, color: "var(--jv-text-muted)" }}>
+                <div style={{ padding: "20px 8px", fontSize: 13, color: "var(--text-muted)" }}>
                   No authorized actions recorded in this session yet.
                 </div>
               ) : (
@@ -932,106 +1118,7 @@ export function JarvisWorkspaceView() {
                 ))
               )}
             </div>
-          )}
-
-          {/* Right Panel Text Composer */}
-          <form
-            className="jarvis-composer"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void sendTextTurn(composerText);
-            }}
-          >
-            <textarea
-              className="jarvis-composer-input"
-              rows={1}
-              placeholder="Message JARVIS (interrupts active speech)..."
-              value={composerText}
-              onChange={(e) => setComposerText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  void sendTextTurn(composerText);
-                }
-              }}
-            />
-            <button type="submit" className="jarvis-send-btn" disabled={!composerText.trim() || sending}>
-              {sending ? "..." : "Send"}
-            </button>
-          </form>
-        </aside>
-      </div>
-
-      {/* ── Voice & Subtitle Settings Modal ── */}
-      {settingsOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="JARVIS Preferences"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 80,
-            background: "rgba(0,0,0,0.7)",
-            display: "grid",
-            placeItems: "center",
-            padding: 16,
-          }}
-        >
-          <form
-            onSubmit={handleSavePrefs}
-            style={{
-              width: "100%",
-              maxWidth: 420,
-              background: "var(--bg-card)",
-              border: "1px solid var(--border-strong)",
-              borderRadius: 14,
-              padding: 20,
-              display: "flex",
-              flexDirection: "column",
-              gap: 14,
-            }}
-          >
-            <h3 style={{ margin: 0, fontSize: 16 }}>JARVIS Settings</h3>
-            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13 }}>
-              <span>Preferred Voice</span>
-              <select
-                className="ws-input"
-                value={prefs.preferredVoice}
-                onChange={(e) => setPrefs((p) => ({ ...p, preferredVoice: e.target.value as any }))}
-              >
-                <option value="Puck">Puck (Balanced)</option>
-                <option value="Charon">Charon (Deep)</option>
-                <option value="Kore">Kore (Warm)</option>
-                <option value="Fenrir">Fenrir (Crisp)</option>
-                <option value="Aoede">Aoede (Bright)</option>
-              </select>
-            </label>
-            <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 13 }}>
-              <span>Live Subtitles</span>
-              <input
-                type="checkbox"
-                checked={prefs.subtitlesEnabled}
-                onChange={(e) => setPrefs((p) => ({ ...p, subtitlesEnabled: e.target.checked }))}
-              />
-            </label>
-            <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 13 }}>
-              <span>Voice Speech Output</span>
-              <input
-                type="checkbox"
-                checked={prefs.speechEnabled}
-                onChange={(e) => setPrefs((p) => ({ ...p, speechEnabled: e.target.checked }))}
-              />
-            </label>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
-              <button type="button" className="ws-btn ws-btn-sm" onClick={() => setSettingsOpen(false)}>
-                Cancel
-              </button>
-              <button type="submit" className="ws-btn ws-btn-primary ws-btn-sm" disabled={savingPrefs}>
-                {savingPrefs ? "Saving..." : "Save"}
-              </button>
-            </div>
-          </form>
+          </div>
         </div>
       )}
     </div>

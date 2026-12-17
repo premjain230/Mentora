@@ -16,6 +16,7 @@ const { verifyIdToken } = require("./_admin");
 const { buildUserProfileContext } = require("./workspace/profile");
 
 const DEFAULT_LIVE_MODEL = "models/gemini-2.5-flash-native-audio-preview-12-2025";
+const ALLOWED_VOICES = new Set(["Puck", "Charon", "Kore", "Fenrir", "Aoede"]);
 const CANDIDATE_LIVE_MODELS = [
   process.env.GEMINI_LIVE_MODEL,
   DEFAULT_LIVE_MODEL,
@@ -51,8 +52,9 @@ function sanitizeKey(text, key) {
  * Creates an ephemeral token using Google Gen AI SDK.
  * Exported for independent unit testing and dependency injection.
  */
-async function createEphemeralToken({ apiKey, model, customGenAiClient, userProfileContext = "" } = {}) {
+async function createEphemeralToken({ apiKey, model, customGenAiClient, userProfileContext = "", voiceName = "Puck" } = {}) {
   const activeKey = apiKey || getGeminiApiKey();
+  const safeVoice = ALLOWED_VOICES.has(voiceName) ? voiceName : "Puck";
   if (!activeKey) {
     const err = new Error("GEMINI_API_KEY is not configured or invalid on the server.");
     err.statusCode = 503;
@@ -84,10 +86,12 @@ async function createEphemeralToken({ apiKey, model, customGenAiClient, userProf
           speechConfig: {
             voiceConfig: {
               prebuiltVoiceConfig: {
-                voiceName: "Puck",
+                voiceName: safeVoice,
               },
             },
           },
+          inputAudioTranscription: {},
+          outputAudioTranscription: {},
           systemInstruction: {
             parts: [
               {
@@ -172,9 +176,13 @@ async function handler(req, res, { customVerifier, customTokenCreator } = {}) {
   // 2. Enforce Rate Limiting
   if (!rateLimit(req, res, VOICE_INIT_RATE_LIMIT)) return;
 
-  // 3. Parse and validate JSON body (optional parameters such as model override if permitted)
+  // 3. Parse and validate JSON body (optional parameters such as voiceName if permitted)
+  let requestedVoice = "Puck";
   try {
-    await readJsonBody(req);
+    const parsedBody = await readJsonBody(req);
+    if (parsedBody && typeof parsedBody.voiceName === "string" && ALLOWED_VOICES.has(parsedBody.voiceName)) {
+      requestedVoice = parsedBody.voiceName;
+    }
   } catch (_) {
     // Non-fatal if body is empty or malformed; voice session uses defaults
   }
@@ -183,7 +191,7 @@ async function handler(req, res, { customVerifier, customTokenCreator } = {}) {
   const userProfileContext = await buildUserProfileContext(decoded.uid).catch(() => "");
   const tokenCreator = customTokenCreator || createEphemeralToken;
   try {
-    const sessionData = await tokenCreator({ userProfileContext });
+    const sessionData = await tokenCreator({ userProfileContext, voiceName: requestedVoice });
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     return res.status(200).json(sessionData);
   } catch (err) {

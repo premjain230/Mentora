@@ -1,0 +1,594 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Learning Allied — Unified Voice Session UI (Chat Voice + JARVIS)
+   Follows the user's reference voice architecture while preserving Learning
+   Allied's pure black dark theme and crisp white light theme tokens.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.la-vs-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+}
+
+.la-vs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  animation: laVsFadeIn 0.18s ease-out;
+}
+
+@keyframes laVsFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.la-vs-topbar {
+  height: 54px;
+  min-height: 54px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.la-vs-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.la-vs-topbar-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.la-vs-topbar-context {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.la-vs-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.la-vs-icon-btn {
+  height: 34px;
+  min-width: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.la-vs-icon-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+.la-vs-icon-btn.is-active {
+  border-color: rgba(59, 130, 246, 0.5);
+  color: var(--text-primary);
+  background: rgba(59, 130, 246, 0.12);
+}
+
+/* ── Main Unified Stage ── */
+.la-vs-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0 20px 20px;
+  box-sizing: border-box;
+}
+
+.la-vs-feed {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 740px;
+  overflow-y: auto;
+  padding: 24px 4px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.la-vs-empty-intro {
+  margin: auto 0;
+  text-align: center;
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.la-vs-empty-title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.la-vs-empty-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  max-width: 48ch;
+  line-height: 1.55;
+}
+
+.la-vs-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.la-vs-chip {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.la-vs-chip:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+/* ── Message Turns (Reference Image 3 style) ── */
+.la-vs-turn-user {
+  align-self: flex-end;
+  max-width: min(82%, 520px);
+  padding: 11px 16px;
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.la-vs-turn-ai {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.la-vs-turn-ai-text {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.la-vs-turn-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.la-vs-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.la-vs-step-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.la-vs-step-check {
+  color: #34d399;
+  flex-shrink: 0;
+}
+
+.la-vs-step-check.is-warn {
+  color: #fbbf24;
+}
+
+.la-vs-step-check.is-err {
+  color: #f87171;
+}
+
+.la-vs-step-link {
+  color: #38bdf8;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.la-vs-step-link:hover {
+  text-decoration: underline;
+}
+
+/* ── Luminous Orb Stage (Centered above dock) ── */
+.la-vs-orb-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 0 14px;
+  flex-shrink: 0;
+}
+
+.la-luminous-orb-outer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.la-luminous-orb-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.22) 0%, rgba(34, 211, 238, 0.06) 55%, transparent 74%);
+  pointer-events: none;
+  transition: transform 0.14s ease-out, opacity 0.2s ease;
+}
+
+.light-mode .la-luminous-orb-halo {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, rgba(6, 182, 212, 0.05) 55%, transparent 74%);
+}
+
+.la-luminous-orb-sphere {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow:
+    inset -10px -14px 28px rgba(29, 78, 216, 0.48),
+    inset 12px 12px 26px rgba(255, 255, 255, 0.92),
+    0 10px 32px rgba(59, 130, 246, 0.22);
+  background:
+    radial-gradient(circle at 34% 26%, #ffffff 0%, #e0f2fe 30%, #93c5fd 64%, #3b82f6 100%);
+  transition: transform 0.14s ease-out, filter 0.25s ease;
+}
+
+.la-luminous-orb-cloud {
+  position: absolute;
+  inset: -20%;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 68% 72%, rgba(56, 189, 248, 0.55) 0%, transparent 52%),
+    radial-gradient(circle at 26% 78%, rgba(37, 99, 235, 0.5) 0%, transparent 48%),
+    radial-gradient(circle at 46% 24%, rgba(255, 255, 255, 0.94) 0%, transparent 56%);
+  filter: blur(8px);
+  animation: laOrbDrift 9s ease-in-out infinite alternate;
+}
+
+.la-luminous-orb-outer.is-speaking .la-luminous-orb-cloud {
+  animation: laOrbDrift 3.4s ease-in-out infinite alternate;
+}
+
+.la-luminous-orb-outer.is-listening .la-luminous-orb-cloud {
+  animation: laOrbDrift 5.5s ease-in-out infinite alternate;
+}
+
+.la-luminous-orb-outer.is-error .la-luminous-orb-sphere {
+  filter: hue-rotate(135deg) saturate(1.1);
+}
+
+.la-luminous-orb-outer.is-paused .la-luminous-orb-sphere,
+.la-luminous-orb-outer.is-idle .la-luminous-orb-sphere {
+  opacity: 0.92;
+}
+
+@keyframes laOrbDrift {
+  0% {
+    transform: translate(-4%, -3%) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(5%, 3%) rotate(8deg) scale(1.06);
+  }
+  100% {
+    transform: translate(-2%, 5%) rotate(-6deg) scale(1.02);
+  }
+}
+
+.la-vs-state-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+.la-vs-live-caption {
+  max-width: 580px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* ── Bottom Floating Composer Dock (Reference Image 3) ── */
+.la-vs-dock {
+  width: 100%;
+  max-width: 740px;
+  border-radius: 22px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  flex-shrink: 0;
+}
+
+.light-mode .la-vs-dock {
+  background: var(--bg-card);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.la-vs-dock-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+  min-height: 24px;
+  max-height: 110px;
+}
+
+.la-vs-dock-input::placeholder {
+  color: var(--text-muted);
+}
+
+.la-vs-dock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.la-vs-dock-left,
+.la-vs-dock-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.la-vs-round-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.la-vs-round-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.la-vs-round-btn.is-listening {
+  border-color: rgba(34, 211, 238, 0.65);
+  background: rgba(34, 211, 238, 0.14);
+  color: #22d3ee;
+}
+
+.la-vs-round-btn.is-muted {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #f87171;
+}
+
+.la-vs-round-btn.is-primary-pill {
+  width: auto;
+  padding: 0 14px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.la-vs-round-btn.is-close-pill {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: transparent;
+}
+
+/* ── Choose a Voice View (Reference Image 1 & 2) ── */
+.la-vp-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  gap: 28px;
+  text-align: center;
+}
+
+.la-vp-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.la-vp-carousel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.la-vp-side-voice {
+  width: 118px;
+  opacity: 0.35;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.la-vp-side-voice:hover {
+  opacity: 0.7;
+}
+
+.la-vp-center-voice {
+  min-width: 150px;
+}
+
+.la-vp-voice-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.la-vp-voice-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.la-vp-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.la-vp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.la-vp-dot.is-active {
+  background: var(--text-primary);
+  transform: scale(1.25);
+}
+
+.la-vp-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.la-vp-primary-btn {
+  min-width: 180px;
+  height: 42px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: none;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.la-vp-cancel-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.la-vp-cancel-btn:hover {
+  color: var(--text-primary);
+}
+
+@media (max-width: 720px) {
+  .la-vp-side-voice {
+    display: none;
+  }
+
+  .la-vs-main {
+    padding: 0 12px 14px;
+  }
+
+  .la-vs-dock {
+    border-radius: 18px;
+    padding: 10px 12px;
+  }
+}

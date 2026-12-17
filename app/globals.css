@@ -14,6 +14,7 @@
 @import "../css/workspace.css";
 @import "../css/skills.css";
 @import "../css/jarvis.css";
+@import "../css/voice-session-ui.css";
 
 /* Public & marketing theme tokens (--la-*) and Next.js layout utilities */
 :root {

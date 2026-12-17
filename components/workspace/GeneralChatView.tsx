@@ -16,6 +16,7 @@ import { AdaptiveAnswerView } from "./AdaptiveAnswerView";
 import { EmbeddedPlanCard } from "./EmbeddedPlanCard";
 import { EmbeddedSkillStudio } from "./EmbeddedSkillStudio";
 import { AiVoiceOverlay } from "./AiVoiceOverlay";
+import { createUnlockedAudioContext, speakText, stopSpeaking } from "@/lib/voice/speech";
 import {
   ConfirmDialog,
   ErrorBanner,
@@ -205,8 +206,38 @@ export function GeneralChatView() {
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [voiceChatOpen, setVoiceChatOpen] = useState(false);
+  const [voiceAudioCtx, setVoiceAudioCtx] = useState<AudioContext | null>(null);
+  const [autoSpeakReplies, setAutoSpeakReplies] = useState(false);
+  const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
   const [dictating, setDictating] = useState(false);
   const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
+
+  const handleToggleReadAloud = (msgId: string, content: string) => {
+    if (speakingMsgId === msgId) {
+      stopSpeaking();
+      setSpeakingMsgId(null);
+      return;
+    }
+    setSpeakingMsgId(msgId);
+    const ok = speakText(content, {
+      onEnd: () => setSpeakingMsgId((cur) => (cur === msgId ? null : cur)),
+      onError: () => setSpeakingMsgId((cur) => (cur === msgId ? null : cur)),
+    });
+    if (!ok) setSpeakingMsgId(null);
+  };
+
+  const handleOpenVoiceChat = () => {
+    stopSpeaking();
+    const ctx = createUnlockedAudioContext();
+    setVoiceAudioCtx(ctx);
+    setVoiceChatOpen(true);
+  };
 
   const toggleDictation = () => {
     if (dictating && recognitionRef.current) {
@@ -426,6 +457,13 @@ export function GeneralChatView() {
         createdAt: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, finalMsg]);
+      if (autoSpeakReplies && finalMsg.content) {
+        setSpeakingMsgId(finalMsg.id);
+        speakText(finalMsg.content, {
+          onEnd: () => setSpeakingMsgId((cur) => (cur === finalMsg.id ? null : cur)),
+          onError: () => setSpeakingMsgId((cur) => (cur === finalMsg.id ? null : cur)),
+        });
+      }
       setStreamBuffer("");
       setStreamStatus(null);
       setStreamApproach(null);
@@ -807,10 +845,28 @@ export function GeneralChatView() {
             </button>
             <button
               type="button"
+              className={`ws-chat-tool-btn ${autoSpeakReplies ? "active" : ""}`}
+              aria-label={autoSpeakReplies ? "Disable auto voice replies" : "Read AI replies aloud"}
+              title={autoSpeakReplies ? "Auto voice replies on" : "Read AI replies aloud"}
+              onClick={() => {
+                setAutoSpeakReplies((prev) => {
+                  const next = !prev;
+                  if (!next) {
+                    stopSpeaking();
+                    setSpeakingMsgId(null);
+                  }
+                  return next;
+                });
+              }}
+            >
+              <span>{autoSpeakReplies ? "🔊 Voice On" : "🔈 Read Aloud"}</span>
+            </button>
+            <button
+              type="button"
               className="ws-chat-tool-btn la-voice-launch-btn"
               aria-label="Talk with AI in voice"
               title="Talk with AI in real-time voice"
-              onClick={() => setVoiceChatOpen(true)}
+              onClick={handleOpenVoiceChat}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 3v18M8 7v10M16 7v10M4 11v2M20 11v2" />
@@ -1164,8 +1220,16 @@ export function GeneralChatView() {
                       </div>
                     ) : (
                       <div key={m.id} className="ws-chat-msg is-assistant">
-                        <div className="ws-chat-msg-head">
+                        <div className="ws-chat-msg-head" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                           <span className="ws-chat-sender">Learning Allied</span>
+                          <button
+                            type="button"
+                            className="ws-chat-action-mini"
+                            onClick={() => handleToggleReadAloud(m.id, m.content)}
+                            title={speakingMsgId === m.id ? "Stop speaking" : "Listen to response"}
+                          >
+                            {speakingMsgId === m.id ? "Stop" : "Listen"}
+                          </button>
                         </div>
 
                         {m.attachments && m.attachments.length > 0 ? (
@@ -1423,7 +1487,35 @@ export function GeneralChatView() {
         onConfirm={handleDeleteChat}
       />
 
-      <AiVoiceOverlay open={voiceChatOpen} onClose={() => setVoiceChatOpen(false)} />
+      <AiVoiceOverlay
+        open={voiceChatOpen}
+        audioContext={voiceAudioCtx}
+        chatTitle={activeChat?.title}
+        onClose={() => {
+          setVoiceChatOpen(false);
+          setVoiceAudioCtx(null);
+        }}
+        onFallbackPrompt={async (spokenText) => {
+          let reply = "";
+          await streamWorkspaceChat(
+            {
+              chatId: activeChat?.id,
+              question: spokenText,
+              mode,
+              useWebSearch,
+              userLevel,
+              attachedResourceIds: attachedDocs.map((d) => d.id),
+            },
+            {
+              onDelta: (c) => {
+                reply += c;
+              },
+            }
+          );
+          void loadChats();
+          return reply;
+        }}
+      />
     </div>
   );
 }

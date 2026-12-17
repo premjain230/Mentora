@@ -24,17 +24,24 @@ class VoiceSessionCoordinator {
   constructor({
     getAuthHeaders = null, // async () => ({ Authorization: "Bearer ..." })
     onStateChange = null,  // (state, details) => {}
+    onTranscript = null,   // ({ role, text, isFinal }) => {}
+    onAudioLevel = null,   // (level: number) => {}
+    voiceName = "Puck",
     apiBase = "",
+    audioContext = null,
   } = {}) {
     this.getAuthHeaders = getAuthHeaders;
     this.onStateChange = onStateChange;
+    this.onTranscript = onTranscript;
+    this.onAudioLevel = onAudioLevel;
+    this.voiceName = voiceName || "Puck";
     this.apiBase = apiBase;
 
     this.state = "idle"; // "idle" | "connecting" | "listening" | "speaking" | "muted" | "error"
     this.audioInput = null;
     this.liveClient = null;
     this.audioPlayback = null;
-    this.audioContext = null;
+    this.audioContext = audioContext;
 
     // Session lifecycle & concurrency tokens
     this._sessionId = 0;
@@ -106,12 +113,14 @@ class VoiceSessionCoordinator {
     this._setState("connecting", { message: "Initializing voice session..." });
 
     try {
-      // 1. Initialize Web Audio Context on user gesture for autoplay compliance
-      const AudioCtxClass = (typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext)) || global.AudioContext;
-      if (!AudioCtxClass) {
-        throw new Error("Web Audio API is not supported by your browser.");
+      // 1. Initialize Web Audio Context on user gesture for autoplay compliance (reuse pre-unlocked context if provided)
+      if (!this.audioContext || this.audioContext.state === "closed") {
+        const AudioCtxClass = (typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext)) || global.AudioContext;
+        if (!AudioCtxClass) {
+          throw new Error("Web Audio API is not supported by your browser.");
+        }
+        this.audioContext = new AudioCtxClass();
       }
-      this.audioContext = new AudioCtxClass();
       if (this.audioContext.state === "suspended") {
         await this.audioContext.resume();
       }
@@ -166,6 +175,7 @@ class VoiceSessionCoordinator {
           const resp = await fetch(endpoint, {
             method: "POST",
             headers,
+            body: JSON.stringify({ voiceName: this.voiceName }),
           });
 
           if (!resp.ok) {
@@ -190,8 +200,26 @@ class VoiceSessionCoordinator {
             });
           }
         },
-        onServerContent: (modelTurn) => {
+        onServerContent: (modelTurn, rawServerContent) => {
           if (this._sessionId !== currentSessionId) return;
+          if (rawServerContent && typeof this.onTranscript === "function") {
+            const inTxt = rawServerContent.inputTranscription?.text || rawServerContent.interimInputTranscription?.text;
+            if (typeof inTxt === "string" && inTxt.trim()) {
+              this.onTranscript({
+                role: "user",
+                text: inTxt.trim(),
+                isFinal: Boolean(rawServerContent.inputTranscription?.finished),
+              });
+            }
+            const outTxt = rawServerContent.outputTranscription?.text;
+            if (typeof outTxt === "string" && outTxt) {
+              this.onTranscript({
+                role: "assistant",
+                text: outTxt,
+                isFinal: Boolean(rawServerContent.outputTranscription?.finished),
+              });
+            }
+          }
           if (modelTurn && Array.isArray(modelTurn.parts) && this.audioPlayback) {
             for (const part of modelTurn.parts) {
               if (part.inlineData) {
@@ -276,19 +304,29 @@ class VoiceSessionCoordinator {
         onChunk: ({ base64, pcm16 }) => {
           if (this._sessionId !== currentSessionId) return;
 
+          let rms = 0;
+          if (pcm16 && pcm16.length > 0) {
+            let sumSq = 0;
+            const step = 4;
+            let count = 0;
+            for (let i = 0; i < pcm16.length; i += step) {
+              const val = pcm16[i];
+              sumSq += val * val;
+              count++;
+            }
+            rms = count > 0 ? Math.sqrt(sumSq / count) : 0;
+          }
+          if (typeof this.onAudioLevel === "function") {
+            try {
+              this.onAudioLevel(this._userMuted ? 0 : Math.min(1, rms / 4200));
+            } catch {}
+          }
+
           // Client-side acoustic barge-in filter:
           // Prevents false positives from background room noise or minor clicks.
           // Fast path: RMS > 4200 (loud speech onset) triggers instantly in 1 chunk (100ms).
           // Sustained path: RMS > 1800 across 2 consecutive chunks (~200ms) triggers barge-in.
           if (this.audioPlayback && this.audioPlayback.isPlaying && pcm16) {
-            let sumSq = 0;
-            const step = 4;
-            for (let i = 0; i < pcm16.length; i += step) {
-              const val = pcm16[i];
-              sumSq += val * val;
-            }
-            const rms = Math.sqrt(sumSq / (pcm16.length / step));
-
             if (rms > 4200) {
               this._consecutiveSpeechChunks = 0;
               this.audioPlayback.interrupt();
@@ -374,6 +412,19 @@ class VoiceSessionCoordinator {
 
   isMuted() {
     return this._userMuted;
+  }
+
+  interrupt() {
+    if (this.audioPlayback) {
+      this.audioPlayback.interrupt();
+    }
+  }
+
+  sendText(text) {
+    if (this.audioPlayback) {
+      this.audioPlayback.interrupt();
+    }
+    return this.liveClient ? this.liveClient.sendClientText(text) : false;
   }
 
   /**

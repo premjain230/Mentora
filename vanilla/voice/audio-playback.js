@@ -115,6 +115,10 @@ class AudioPlaybackManager {
       }
 
       const base64Data = part.inlineData.data;
+      const mimeType = String(part.inlineData.mimeType || "");
+      const rateMatch = mimeType.match(/rate=(\d+)/i);
+      const sampleRate = rateMatch ? Math.max(8000, Math.min(96000, Number(rateMatch[1]))) : GEMINI_OUTPUT_SAMPLE_RATE;
+
       const rawBytes = base64ToUint8Array(base64Data);
       const float32Samples = pcm16LittleEndianToFloat32(rawBytes);
 
@@ -122,7 +126,7 @@ class AudioPlaybackManager {
         return false;
       }
 
-      this._scheduleBuffer(float32Samples);
+      this._scheduleBuffer(float32Samples, sampleRate);
       return true;
     } catch (err) {
       console.error("[AudioPlayback] Failed to enqueue audio chunk:", err);
@@ -136,13 +140,16 @@ class AudioPlaybackManager {
   /**
    * Schedules a Float32 buffer sequentially on the Web Audio API timeline.
    */
-  _scheduleBuffer(float32Samples) {
+  _scheduleBuffer(float32Samples, sampleRate = GEMINI_OUTPUT_SAMPLE_RATE) {
     if (this.state === "stopped" || !this.audioContext || this.audioContext.state === "closed") {
       return;
     }
+    if (this.audioContext.state === "suspended" && typeof this.audioContext.resume === "function") {
+      this.audioContext.resume().catch(() => {});
+    }
 
-    // Create 24 kHz mono buffer
-    const audioBuffer = this.audioContext.createBuffer(1, float32Samples.length, GEMINI_OUTPUT_SAMPLE_RATE);
+    // Create mono buffer matching incoming PCM sample rate (default 24 kHz)
+    const audioBuffer = this.audioContext.createBuffer(1, float32Samples.length, sampleRate);
     audioBuffer.getChannelData(0).set(float32Samples);
 
     const source = this.audioContext.createBufferSource();
