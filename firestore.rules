@@ -489,6 +489,70 @@ service cloud.firestore {
         }
       }
 
+      match /continuityPlans/{planId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.title.size() <= 160
+          && request.resource.data.status in ['active', 'upcoming', 'paused', 'completed', 'archived'];
+        allow update: if isOwner(userId)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.title.size() <= 160
+          && request.resource.data.status in ['active', 'upcoming', 'paused', 'completed', 'archived'];
+        allow delete: if isOwner(userId);
+
+        match /milestones/{milestoneId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 200
+            && request.resource.data.status in ['pending', 'completed'];
+          allow delete: if isOwner(userId);
+        }
+
+        match /decisions/{decisionId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 200;
+          allow update: if false;
+          allow delete: if isOwner(userId);
+        }
+
+        match /activities/{activityId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid;
+          allow update, delete: if false;
+        }
+
+        match /references/{refId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.sourceType in ['research', 'chat', 'library', 'skills', 'arena'];
+          allow delete: if isOwner(userId);
+        }
+      }
+
+      match /continuityReminderLogs/{logId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /continuityAnalytics/{eventId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if false;
+      }
+
       match /workspaceChats/{chatId} {
         allow read: if isOwner(userId);
         allow create: if isOwner(userId)

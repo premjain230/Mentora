@@ -22,59 +22,121 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function buildEmailLayout({ title, preheader, bodyHtml, ctaLabel, ctaHref, footerNote }) {
+function buildEmailLayout({
+  eyebrow,
+  title,
+  preheader,
+  bodyHtml,
+  contextCardHtml,
+  ctaLabel,
+  ctaHref,
+  secondaryLabel,
+  secondaryHref,
+  footerNote,
+  unsubscribeUrl,
+  manageUrl,
+}) {
+  const safeEyebrow = eyebrow ? escapeHtml(eyebrow) : "Learning Allied";
   const safeTitle = escapeHtml(title);
   const safePreheader = escapeHtml(preheader || title);
   const safeCtaLabel = ctaLabel ? escapeHtml(ctaLabel) : "";
   const safeCtaHref = ctaHref || APP_ORIGIN;
+  const safeSecondaryLabel = secondaryLabel ? escapeHtml(secondaryLabel) : "";
+  const safeSecondaryHref = secondaryHref || "";
   const safeFooter = escapeHtml(
     footerNote || "You received this email because of your Learning Allied account settings."
   );
+  const safeManageUrl = manageUrl || `${APP_ORIGIN}/settings`;
+  const safeUnsubUrl = unsubscribeUrl || "";
+
+  // Zero-width spaces prevent email clients from pulling body text into preview text
+  const preheaderSpacer = "&nbsp;&zwnj;".repeat(42);
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
   <title>${safeTitle}</title>
+  <style>
+    @media only screen and (max-width: 600px) {
+      .la-outer { padding: 16px 10px !important; }
+      .la-head, .la-body, .la-foot { padding-left: 20px !important; padding-right: 20px !important; }
+      .la-h1 { font-size: 20px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .la-bg { background-color: #09090b !important; }
+      .la-card { background-color: #111114 !important; border-color: #27272a !important; }
+      .la-border-b { border-bottom-color: #27272a !important; }
+      .la-border-t { border-top-color: #27272a !important; }
+      .la-eyebrow { color: #a1a1aa !important; }
+      .la-h1 { color: #fafafa !important; }
+      .la-copy { color: #d4d4d8 !important; }
+      .la-ctx { background-color: #18181b !important; border-color: #27272a !important; }
+      .la-cta { background-color: #fafafa !important; color: #09090b !important; }
+      .la-foot-txt { color: #71717a !important; }
+      .la-link { color: #a1a1aa !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background:#0a0a0a;color:#fafafa;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${safePreheader}</div>
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#0a0a0a;padding:32px 16px;">
+<body class="la-bg" style="margin:0;padding:0;background-color:#f4f4f5;color:#18181b;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${safePreheader}${preheaderSpacer}</div>
+  <table role="presentation" class="la-bg la-outer" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f4f5;padding:36px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#111111;border:1px solid #262626;border-radius:14px;overflow:hidden;">
+        <!--[if mso]><table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" class="la-card" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:14px;overflow:hidden;">
           <tr>
-            <td style="padding:24px 28px;border-bottom:1px solid #222222;">
-              <div style="font-size:15px;font-weight:700;letter-spacing:-0.02em;color:#fafafa;">
-                Learning Allied
-              </div>
+            <td class="la-head la-border-b" style="padding:20px 28px;border-bottom:1px solid #f0f0f2;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="font-size:13px;font-weight:700;letter-spacing:-0.01em;color:#09090b;" class="la-h1">
+                    Learning Allied
+                  </td>
+                  <td align="right" class="la-eyebrow" style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#71717a;">
+                    ${safeEyebrow}
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
-            <td style="padding:28px;">
-              <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;font-weight:600;color:#fafafa;">${safeTitle}</h1>
-              <div style="font-size:14.5px;line-height:1.6;color:#d4d4d8;">
+            <td class="la-body" style="padding:28px;">
+              <h1 class="la-h1" style="margin:0 0 14px;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-0.025em;color:#09090b;">${safeTitle}</h1>
+              <div class="la-copy" style="font-size:14.5px;line-height:1.65;color:#3f3f46;">
                 ${bodyHtml}
               </div>
+              ${contextCardHtml || ""}
               ${
                 safeCtaLabel
                   ? `<div style="margin-top:24px;">
-                      <a href="${safeCtaHref}" style="display:inline-block;padding:11px 20px;background:#fafafa;color:#0a0a0a;text-decoration:none;font-size:13.5px;font-weight:600;border-radius:8px;">
+                      <a href="${escapeHtml(safeCtaHref)}" class="la-cta" style="display:inline-block;padding:12px 22px;background-color:#09090b;color:#ffffff;text-decoration:none;font-size:13.5px;font-weight:600;letter-spacing:-0.01em;border-radius:8px;">
                         ${safeCtaLabel}
                       </a>
+                      ${
+                        safeSecondaryLabel && safeSecondaryHref
+                          ? `<a href="${escapeHtml(safeSecondaryHref)}" class="la-link" style="display:inline-block;margin-left:16px;font-size:13px;font-weight:500;color:#52525b;text-decoration:underline;">${safeSecondaryLabel}</a>`
+                          : ""
+                      }
                     </div>`
                   : ""
               }
             </td>
           </tr>
           <tr>
-            <td style="padding:18px 28px;border-top:1px solid #222222;font-size:12px;line-height:1.5;color:#71717a;">
+            <td class="la-foot la-border-t la-foot-txt" style="padding:18px 28px;border-top:1px solid #f0f0f2;font-size:12px;line-height:1.55;color:#71717a;">
               ${safeFooter}<br/>
-              <a href="${APP_ORIGIN}/settings" style="color:#a1a1aa;text-decoration:underline;">Manage notification preferences</a>
+              <a href="${escapeHtml(safeManageUrl)}" class="la-link" style="color:#52525b;text-decoration:underline;">Manage preferences</a>${
+                safeUnsubUrl
+                  ? ` &middot; <a href="${escapeHtml(safeUnsubUrl)}" class="la-link" style="color:#52525b;text-decoration:underline;">Unsubscribe</a>`
+                  : ""
+              }
             </td>
           </tr>
         </table>
+        <!--[if mso]></td></tr></table><![endif]-->
       </td>
     </tr>
   </table>
@@ -106,7 +168,17 @@ async function claimIdempotencyKey(key, meta = {}) {
   }
 }
 
-async function dispatchBrevoEmail({ toEmail, toName, subject, htmlContent, textContent, idempotencyKey, eventType, recipientUid }) {
+async function dispatchBrevoEmail({
+  toEmail,
+  toName,
+  subject,
+  htmlContent,
+  textContent,
+  idempotencyKey,
+  eventType,
+  recipientUid,
+  unsubscribeUrl,
+}) {
   const cleanEmail = typeof toEmail === "string" ? toEmail.trim().toLowerCase() : "";
   if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
     return { sent: false, reason: "invalid_recipient" };
@@ -131,19 +203,27 @@ async function dispatchBrevoEmail({ toEmail, toName, subject, htmlContent, textC
   }
 
   try {
+    const payload = {
+      sender: { name: SENDER_NAME, email: SENDER_EMAIL },
+      to: [{ email: cleanEmail, name: clipInline(toName || "Learner", 100) }],
+      subject: clipInline(subject, 180),
+      htmlContent,
+      textContent: clipInline(textContent, 2400),
+    };
+    if (unsubscribeUrl) {
+      payload.headers = {
+        "List-Unsubscribe": `<${unsubscribeUrl}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      };
+    }
+
     const response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "api-key": apiKey,
       },
-      body: JSON.stringify({
-        sender: { name: SENDER_NAME, email: SENDER_EMAIL },
-        to: [{ email: cleanEmail, name: clipInline(toName || "Learner", 100) }],
-        subject: clipInline(subject, 180),
-        htmlContent,
-        textContent: clipInline(textContent, 2000),
-      }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(10_000),
     });
 
@@ -153,10 +233,51 @@ async function dispatchBrevoEmail({ toEmail, toName, subject, htmlContent, textC
       return { sent: false, reason: `provider_http_${response.status}` };
     }
 
-    return { sent: true };
+    const resData = await response.json().catch(() => null);
+    return { sent: true, messageId: resData?.messageId || null };
   } catch (err) {
     console.warn("[email] Brevo dispatch error:", err?.message || err);
     return { sent: false, reason: "network_error" };
+  }
+}
+
+/**
+ * Queries Brevo sender domain authentication status (SPF, DKIM, DMARC)
+ * for learningallied.world without exposing API credentials.
+ */
+async function checkBrevoDomainHealth(domain = "learningallied.world") {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) {
+    return { configured: false, domain, reason: "BREVO_API_KEY missing" };
+  }
+  try {
+    const resp = await fetch("https://api.brevo.com/v3/senders/domains", {
+      method: "GET",
+      headers: { "api-key": apiKey, Accept: "application/json" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!resp.ok) {
+      return { configured: true, domain, ok: false, status: resp.status };
+    }
+    const data = await resp.json().catch(() => ({}));
+    const domains = Array.isArray(data?.domains) ? data.domains : [];
+    const match = domains.find(
+      (d) => String(d.domain_name || "").toLowerCase() === domain.toLowerCase()
+    );
+    if (!match) {
+      return { configured: true, domain, found: false, verified: false };
+    }
+    return {
+      configured: true,
+      domain,
+      found: true,
+      verified: Boolean(match.authenticated || match.verified),
+      dkim: match.dns_records?.dkim_record?.status ?? null,
+      spf: match.dns_records?.spf_record?.status ?? null,
+      dmarc: match.dns_records?.dmarc_record?.status ?? null,
+    };
+  } catch (err) {
+    return { configured: true, domain, ok: false, error: err?.message || "network_error" };
   }
 }
 
@@ -249,7 +370,7 @@ async function sendNewMessageEmail({ conversationId, fromName, toUid, previewTex
       title: `New message from ${senderLabel}`,
       preheader: snippet,
       bodyHtml: `<p style="margin:0 0 12px;"><strong>${escapeHtml(senderLabel)}</strong> sent you a message on Learning Allied:</p>
-        <div style="padding:12px 14px;background:#18181b;border:1px solid #27272a;border-radius:8px;color:#e4e4e7;font-size:13.5px;">
+        <div class="la-ctx" style="margin-top:14px;padding:14px 16px;background-color:#fafafa;border:1px solid #e4e4e7;border-radius:10px;font-size:13.5px;">
           &ldquo;${escapeHtml(snippet)}&rdquo;
         </div>`,
       ctaLabel: "Reply in Messages",
@@ -317,6 +438,7 @@ module.exports = {
   escapeHtml,
   buildEmailLayout,
   dispatchBrevoEmail,
+  checkBrevoDomainHealth,
   sendWelcomeEmail,
   sendFriendRequestEmail,
   sendNewMessageEmail,

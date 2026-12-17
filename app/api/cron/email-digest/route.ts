@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const { requireCron } = require("../../../../server/_admin");
 const { processDueDigests } = require("../../../../server/workspace/notification-queue");
+const { processDueContinuityReminders } = require("../../../../server/workspace/continuity-reminders");
 
 export const maxDuration = 30;
 export const dynamic = "force-dynamic";
@@ -31,10 +32,14 @@ async function handleDigestCron(req: NextRequest) {
 
   try {
     const results = await processDueDigests({ limit: 40 });
+    const continuityReminders = await processDueContinuityReminders({ limit: 40 }).catch((e: any) => ({
+      error: e?.message || "continuity_reminder_error",
+    }));
     return NextResponse.json({
       ok: true,
       processed: results.length,
       results,
+      continuityReminders,
     });
   } catch (err: any) {
     console.error("[cron/email-digest] error:", err);

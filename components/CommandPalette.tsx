@@ -113,6 +113,22 @@ export function CommandPalette() {
       action: () => router.push("/chat?mode=research"),
     },
     {
+      id: "ws-plan",
+      title: "My Plans (Personal Continuity)",
+      desc: "Ongoing plans, milestones, decisions, linked work, and next actions",
+      category: "Workspace",
+      badge: "Plan",
+      action: () => router.push("/plan"),
+    },
+    {
+      id: "ws-plan-new",
+      title: "Create New Plan",
+      desc: "Start a continuous plan with milestones and next action",
+      category: "Action",
+      badge: "Plan",
+      action: () => router.push("/plan?new=1"),
+    },
+    {
       id: "ws-planning",
       title: "Planning Workspace",
       desc: "Roadmaps, goal plans, schedules, strategies, and task execution",

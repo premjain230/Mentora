@@ -200,6 +200,13 @@ async function routeCron(req, res) {
       console.warn("[cron/growth] Email digest sweep skipped:", digestErr?.message || digestErr);
     }
 
+    try {
+      const { processDueContinuityReminders } = require("./workspace/continuity-reminders");
+      await processDueContinuityReminders({ limit: 40 });
+    } catch (contErr) {
+      console.warn("[cron/growth] Continuity reminders sweep skipped:", contErr?.message || contErr);
+    }
+
     return res.status(200).json({ ok: true, day: today, published, learningSummary, retentionSummary });
   } catch (err) {
     console.error("[cron/growth]", err);

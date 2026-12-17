@@ -528,7 +528,7 @@ export function SettingsView() {
                         />
                         <span>Streak ended alerts</span>
                       </label>
-                      <label style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 6, borderTop: "1px solid var(--border)" }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 8, borderTop: "1px solid var(--border)" }}>
                         <input
                           type="checkbox"
                           checked={emailPrefs.disableNonEssential}
@@ -536,6 +536,35 @@ export function SettingsView() {
                         />
                         <span>Disable all non-essential emails (keep security &amp; account alerts)</span>
                       </label>
+                    </div>
+
+                    <div
+                      style={{
+                        marginTop: 14,
+                        padding: "12px 14px",
+                        borderRadius: 10,
+                        border: "1px solid var(--border)",
+                        background: "var(--bg-input)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 12,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>
+                          Personal Continuity Plan Reminders
+                        </div>
+                        <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
+                          {emailPrefs.disableNonEssential
+                            ? "Paused while non-essential emails are disabled above."
+                            : "Configured per plan (48h+ inactivity, quiet hours, max 2/week)."}
+                        </div>
+                      </div>
+                      <Link href="/plan?manageReminders=1" className="ws-btn ws-btn-sm">
+                        Manage in My Plans
+                      </Link>
                     </div>
                   </div>
                 </div>

@@ -41,7 +41,8 @@ export type WorkspaceDomain =
   | "action-digest"
   | "social"
   | "messages"
-  | "collab";
+  | "collab"
+  | "continuity";
 
 export async function workspaceRequest<T = any>(
   domain: WorkspaceDomain | `${WorkspaceDomain}?${string}`,

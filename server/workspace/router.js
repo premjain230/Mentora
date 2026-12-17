@@ -18,6 +18,7 @@ const { handleActionDigestGet, handleActionDigestPost } = require("./action-dige
 const { handleSocialGet, handleSocialPost } = require("./social");
 const { handleMessagesGet, handleMessagesPost } = require("./messages");
 const { handleCollabGet, handleCollabPost } = require("./collab");
+const { handleContinuityGet, handleContinuityPost } = require("./continuity");
 
 const VALID_DOMAINS = new Set([
   "dashboard",
@@ -33,6 +34,7 @@ const VALID_DOMAINS = new Set([
   "social",
   "messages",
   "collab",
+  "continuity",
 ]);
 
 module.exports = async function workspaceHandler(req, res) {
@@ -67,6 +69,7 @@ module.exports = async function workspaceHandler(req, res) {
       if (domain === "social") return await handleSocialGet(req, res, decoded);
       if (domain === "messages") return await handleMessagesGet(req, res, decoded);
       if (domain === "collab") return await handleCollabGet(req, res, decoded);
+      if (domain === "continuity") return await handleContinuityGet(req, res, decoded);
     }
 
     if (req.method === "POST") {
@@ -83,6 +86,7 @@ module.exports = async function workspaceHandler(req, res) {
       if (domain === "social") return await handleSocialPost(req, res, decoded, body);
       if (domain === "messages") return await handleMessagesPost(req, res, decoded, body);
       if (domain === "collab") return await handleCollabPost(req, res, decoded, body);
+      if (domain === "continuity") return await handleContinuityPost(req, res, decoded, body);
       return res.status(405).json({ error: "Method not allowed for this domain." });
     }
 

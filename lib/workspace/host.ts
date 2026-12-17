@@ -44,6 +44,7 @@ const STUDY_ONLY_PATHS = [
 ];
 
 const MAIN_ONLY_PATHS = [
+  "/plan",
   "/research",
   "/planning",
   "/library",
