@@ -96,6 +96,12 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
     else matchedIntents.push("personal_info_retrieval");
   }
 
+  // Email / Gmail sending
+  if (/\b(email|e-mail|gmail|send\s+(?:an?\s+)?mail|mail\s+to)\b/i.test(lower)) {
+    modules.add("settings");
+    matchedIntents.push("message_sending");
+  }
+
   // Web search / Google lookup
   if (
     /\b(search\s+(?:on\s+)?google|google\s+search|look\s+up|search\s+online|search\s+the\s+web|learningallied\.world|learningallied)\b/i.test(

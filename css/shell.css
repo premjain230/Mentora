@@ -342,7 +342,7 @@ body:has(> #sidebarMount),
 
 /* ── Mobile Floating Pill Navigation Bar (AppShell, <= 880px) ─────────────── */
 .mobile-bottom-nav {
-  display: none;
+  display: none !important;
 }
 
 @media (max-width: 880px) {
@@ -355,7 +355,7 @@ body:has(> #sidebarMount),
     height: 60px;
     padding: 6px;
     border-radius: 9999px;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: space-between;
     gap: 4px;

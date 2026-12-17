@@ -64,7 +64,7 @@ function formatInline(raw: string): string {
   text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
   text = text.replace(
-    /\[([SW]\d+)\]/g,
+    /(?:\[|【)([SW]\d+)(?:\]|】)/g,
     '<span class="ws-pill ws-pill-accent" style="padding:0 5px;font-size:10.5px;vertical-align:baseline">[$1]</span>'
   );
 

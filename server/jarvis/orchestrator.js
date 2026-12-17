@@ -64,7 +64,8 @@ STRICT ACCURACY & ANTI-FABRICATION RULES (IMMUTABLE):
    - Match depth proportionally to the question: only give a detailed, structured response when the user asks a substantive, multi-part, analytical, planning, or strategy question that genuinely benefits from thoroughness—and keep every point tight and actionable.
 8. FOLLOW-UPS & CAPABILITIES:
    - Understand natural phrasing, brief follow-ups ("now?", "add them"), and voice typos ("next plant" -> next plan).
-   - Use web_search whenever the user asks to search Google/the web or needs external/marketing information.`;
+   - Use web_search whenever the user asks to search Google/the web or needs external/marketing information. NEVER confuse unrelated lookalike entities (like "Learning Ally") with Learning Allied (learningallied.world); rely on verified orgContext and exact-domain results.
+   - When the user says "create more milestones" or "add them" without listing titles, proactively propose 3–4 concrete milestones tailored to the plan, and call add_plan_milestones (without planName if multiple plans exist so clickable plan buttons appear, or with the clear target plan).`;
 
 function serializeSession(docSnap) {
   const d = docSnap.data ? docSnap.data() : docSnap;
@@ -438,6 +439,11 @@ TOOL USAGE POLICY:
             : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
         finalReplyText = `I found multiple options: ${listStr}. Which one would you like?`;
         break;
+      } else if (names.length === 1) {
+        finalReplyText = `Please confirm: ${
+          needsClarification.result?.pendingActionTemplate?.summary || names[0]
+        }`;
+        break;
       }
     }
   }
@@ -592,6 +598,24 @@ function buildActionCardFromExecution(execOut) {
     title = `Searched Web: ${clipInline(r.query || "", 48)}`;
     summary = `${r.sourceCount || 0} verified source${r.sourceCount === 1 ? "" : "s"}`;
     href = r.href || null;
+  } else if (execOut.toolName === "send_email") {
+    if (r.verified) {
+      title = `Email Sent to ${r.to || "Recipient"}`;
+      summary = r.subject || "Delivered via Gmail";
+      href = "/settings";
+    } else if (r.needsConnection) {
+      title = "Gmail Connection Required";
+      summary = "Connect Gmail Send in Settings -> Integrations";
+      href = "/settings";
+    } else {
+      title = "Confirm Email Send";
+      summary = "Review recipient and subject before sending";
+      href = "/settings";
+    }
+  } else if (execOut.toolName === "get_google_workspace_status") {
+    title = "Google Workspace Status";
+    summary = r.canSendEmail ? `Gmail Send ready (${r.email || "connected"})` : "Gmail Send not connected";
+    href = "/settings";
   } else {
     summary = "Verified data retrieved";
   }
@@ -657,14 +681,17 @@ function buildDeterministicSummaryFromData(executedTools = [], contextData = {})
         .join(", ")}${top.nextAction ? `. Next step: ${top.nextAction}.` : "."}`;
     }
     if (t.toolName === "web_search") {
-      if (Array.isArray(r.sources) && r.sources.length > 0) {
-        return `Found ${r.sources.length} web results for "${r.query}": ${r.sources
+      if (r.orgContext) {
+        return clip(r.orgContext.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), 320);
+      }
+      const exactSources = Array.isArray(r.sources)
+        ? r.sources.filter((s) => !/learning\s*ally\b/i.test(s.title || "") && !/dyslexiaida\.org/i.test(s.url || ""))
+        : [];
+      if (exactSources.length > 0) {
+        return `Found ${exactSources.length} web results for "${r.query}": ${exactSources
           .slice(0, 2)
           .map((s) => `${s.title} (${s.url})`)
           .join("; ")}.`;
-      }
-      if (r.orgContext) {
-        return clip(r.orgContext.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), 280);
       }
     }
   }

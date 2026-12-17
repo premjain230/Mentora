@@ -333,8 +333,8 @@ Reply in JSON: { "toolCalls": [{ "name": "tool_name", "args": {} }], "reply": "C
   const rawContent = await aiComplete({
     messages: [{ role: "system", content: fallbackPrompt }, ...messages],
     ...(useDirectGroq ? { provider: "groq", allowFallback: false } : {}),
-    json: true,
-    temperature: 0.2,
+    json: false,
+    temperature: 0.25,
     maxTokens,
     usageOut,
     metaOut,

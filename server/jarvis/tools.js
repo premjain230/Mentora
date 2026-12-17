@@ -32,6 +32,7 @@ const settingsAdapter = require("./adapters/settings");
 const { generateRecommendations } = require("./recommendations");
 const { runWebResearch } = require("../_web-research");
 const { getOrganizationContextForQuery } = require("../_org-knowledge");
+const googleService = require("../integrations/google/service");
 
 const PENDING_ACTION_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -878,6 +879,88 @@ const TOOL_DEFINITIONS = [
         orgContext: orgCtx ? clip(orgCtx, 1600) : "",
         href: sources[0]?.url || null,
       };
+    },
+  },
+  {
+    name: "get_google_workspace_status",
+    module: "settings",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description:
+      "Check whether the user has connected Google Workspace (Gmail Send / Drive) in Settings -> Integrations.",
+    parameters: { type: "OBJECT", properties: {} },
+    validate: () => ({}),
+    execute: async ({ uid }) => {
+      const status = await googleService.getIntegrationStatus(uid);
+      const canSendEmail = await googleService.hasRequiredScopes(uid, "gmail_send").catch(() => false);
+      return {
+        connected: Boolean(status?.connected),
+        status: status?.status || "not_connected",
+        email: status?.email || null,
+        canSendEmail,
+        href: "/settings",
+      };
+    },
+  },
+  {
+    name: "send_email",
+    module: "settings",
+    operation: "write",
+    riskLevel: "high",
+    requiresAuth: true,
+    idempotent: false,
+    description:
+      "Send an email via the user's connected Google Gmail integration. Requires recipient email address, subject, and body.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        to: { type: "STRING", description: "Recipient email address." },
+        subject: { type: "STRING", description: "Email subject line." },
+        body: { type: "STRING", description: "Plain-text email body." },
+        confirmed: { type: "BOOLEAN", description: "Set true only after user explicitly confirms sending." },
+      },
+      required: ["to", "subject", "body"],
+    },
+    validate: (args) => {
+      const to = clipInline(args?.to, 254);
+      const subject = clipInline(args?.subject, 200);
+      const body = clip(args?.body, 16000);
+      if (!googleService.isValidEmailAddress(to)) {
+        throw Object.assign(new Error("Please provide a valid recipient email address."), { statusCode: 400 });
+      }
+      if (!subject) throw Object.assign(new Error("Email subject is required."), { statusCode: 400 });
+      if (!body) throw Object.assign(new Error("Email body is required."), { statusCode: 400 });
+      return { to, subject, body, confirmed: args?.confirmed === true };
+    },
+    execute: async ({ uid, args }) => {
+      const canSend = await googleService.hasRequiredScopes(uid, "gmail_send").catch(() => false);
+      if (!canSend) {
+        return {
+          connected: false,
+          needsConnection: true,
+          message:
+            "Gmail Send is not connected yet. Please connect Google with Gmail Send in Settings -> Integrations first.",
+          href: "/settings",
+        };
+      }
+      if (!args.confirmed) {
+        return {
+          clarificationRequired: true,
+          pendingActionTemplate: {
+            toolName: "send_email",
+            summary: `Send email to ${args.to} — Subject: "${args.subject}"`,
+            baseArgs: { to: args.to, subject: args.subject, body: args.body, confirmed: true },
+            candidates: [{ id: "send_email_confirm", title: `Send email to ${args.to}` }],
+          },
+        };
+      }
+      return googleService.sendGmailMessage(uid, {
+        to: args.to,
+        subject: args.subject,
+        body: args.body,
+      });
     },
   },
 ];

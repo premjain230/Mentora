@@ -414,6 +414,13 @@ export function GeneralChatView() {
     const controller = new AbortController();
     abortRef.current = controller;
 
+    let streamAccum = "";
+    let streamRaf = 0;
+    const flushStreamBuffer = () => {
+      streamRaf = 0;
+      setStreamBuffer(streamAccum);
+    };
+
     try {
       const result = await streamWorkspaceChat(
         {
@@ -427,9 +434,19 @@ export function GeneralChatView() {
         {
           onDelta: (chunk) => {
             setStreamStatus(null);
-            setStreamBuffer((prev) => prev + chunk);
+            streamAccum += chunk;
+            if (!streamRaf && typeof window !== "undefined") {
+              streamRaf = window.requestAnimationFrame(flushStreamBuffer);
+            }
           },
-          onReset: () => setStreamBuffer(""),
+          onReset: () => {
+            streamAccum = "";
+            if (streamRaf && typeof window !== "undefined") {
+              window.cancelAnimationFrame(streamRaf);
+              streamRaf = 0;
+            }
+            setStreamBuffer("");
+          },
           onStatus: (status) => setStreamStatus(status),
           onMeta: (meta) => {
             if (meta.webSources?.length) setStreamSources(meta.webSources);
@@ -498,6 +515,10 @@ export function GeneralChatView() {
         }
       }
     } finally {
+      if (streamRaf && typeof window !== "undefined") {
+        window.cancelAnimationFrame(streamRaf);
+        streamRaf = 0;
+      }
       setStreaming(false);
       abortRef.current = null;
     }

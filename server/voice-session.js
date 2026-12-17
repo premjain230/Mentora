@@ -137,8 +137,10 @@ SPEECH BREVITY RULE: Keep replies concise, natural, and spoken-friendly — typi
   }
 
   const sanitizedMsg = sanitizeKey(lastRawErr && lastRawErr.message ? lastRawErr.message : String(lastRawErr), activeKey);
+  const rawStatus = lastRawErr && (lastRawErr.status || lastRawErr.statusCode);
   const err = new Error(sanitizedMsg);
-  err.statusCode = (lastRawErr && (lastRawErr.status || lastRawErr.statusCode)) || 503;
+  // Never propagate upstream Google 401/403 as HTTP 401 (which clients treat as logged-out Firebase auth)
+  err.statusCode = rawStatus && rawStatus !== 401 && rawStatus !== 403 ? rawStatus : 503;
   err.code = (lastRawErr && lastRawErr.code) || "TOKEN_GENERATION_FAILED";
   throw err;
 }

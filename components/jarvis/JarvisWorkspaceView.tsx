@@ -18,6 +18,7 @@ import { JarvisVoiceEngine } from "@/lib/jarvis/voice-engine";
 import { createUnlockedAudioContext, speakText, stopSpeaking } from "@/lib/voice/speech";
 import { VoiceSessionOrb } from "@/components/voice/VoiceSessionOrb";
 import { VOICE_CATALOG, VoicePickerView, type GeminiVoiceName } from "@/components/voice/VoicePickerView";
+import { MarkdownView } from "@/components/workspace/MarkdownView";
 
 const STATE_LABELS: Record<JarvisVoiceState, string> = {
   idle: "Ready",
@@ -896,7 +897,9 @@ export function JarvisWorkspaceView() {
                     ) : (
                       <div key={m.id} className="la-vs-turn-ai">
                         {m.text ? (
-                          <div className="la-vs-turn-ai-text">{m.text}</div>
+                          <div className="la-vs-turn-ai-text">
+                            <MarkdownView content={m.text} />
+                          </div>
                         ) : m.transcriptStatus === "streaming" ? (
                           <div className="la-vs-turn-ai-text" style={{ color: "var(--text-muted)" }}>
                             Thinking...
