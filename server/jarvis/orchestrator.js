@@ -31,7 +31,7 @@ const {
   newId,
 } = require("../workspace/common");
 const { buildUserProfileContext } = require("../workspace/profile");
-const { generateRequestId } = require("../_ai");
+const { generateRequestId, selectGeminiModelForQuery } = require("../_ai");
 const {
   getProviderCapabilities,
   generateCompletion,
@@ -354,7 +354,9 @@ TOOL USAGE POLICY:
     );
   const allowedModules = new Set(intent.requiredModules);
   if (intent.intents.includes("web_search")) allowedModules.add("general");
-  const scopedTools = isPureGreeting
+  const googleWorkspaceToolsEnabled =
+    process.env.ENABLE_GOOGLE_WORKSPACE_TOOLS === "true";
+  const scopedTools = (isPureGreeting
     ? []
     : allowedModules.size > 0
     ? allToolDeclarations.filter((t) => {
@@ -363,7 +365,13 @@ TOOL USAGE POLICY:
       })
     : allToolDeclarations.filter((t) =>
         ["get_recommendations", "get_user_plans", "web_search"].includes(t.name)
-      );
+      )
+  ).filter((t) => {
+    if (!googleWorkspaceToolsEnabled && getToolDefinition(t.name)?.module === "google_workspace") {
+      return false;
+    }
+    return true;
+  });
 
   const executedTools = [];
   const actionCards = [];
@@ -373,6 +381,12 @@ TOOL USAGE POLICY:
   let usedModel = "";
   let fallbackUsed = false;
   let planningErrored = false;
+  let geminiUnavailableForTurn = false;
+  const jarvisModel = selectGeminiModelForQuery({
+    question: cleanMessage,
+    hasTools: scopedTools.length > 0 && !isPureGreeting,
+    hasWebResearch: intent.intents.includes("web_search"),
+  });
 
   for (let step = 0; step < 3; step++) {
     emit("status", { stage: step === 0 ? "thinking" : "executing_tools", step: step + 1 });
@@ -388,17 +402,23 @@ TOOL USAGE POLICY:
         systemPrompt,
         messages: llmMessages,
         toolDeclarations: activeToolsForStep,
+        model: jarvisModel,
+        skipGemini: geminiUnavailableForTurn,
         requestId,
       });
     } catch (aiErr) {
       planningErrored = true;
       fallbackUsed = true;
+      geminiUnavailableForTurn = true;
       break;
     }
 
     usedProvider = turnResult.provider || usedProvider;
     usedModel = turnResult.model || usedModel;
     fallbackUsed = fallbackUsed || Boolean(turnResult.fallbackUsed);
+    if (turnResult.fallbackUsed || usedProvider === "groq") {
+      geminiUnavailableForTurn = true;
+    }
 
     if (!turnResult.toolCalls || turnResult.toolCalls.length === 0) {
       finalReplyText = turnResult.text || "";
@@ -476,6 +496,8 @@ TOOL USAGE POLICY:
             { role: "system", content: systemPrompt },
             ...llmMessages,
           ],
+          model: jarvisModel,
+          skipGemini: geminiUnavailableForTurn,
           temperature: 0.3,
           maxTokens: 900,
           requestId,

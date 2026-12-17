@@ -19,6 +19,8 @@ const {
   isUsableKey,
   sanitizeKey,
   resolveGeminiModel,
+  selectGeminiModelForQuery,
+  GEMINI_FAST_MODEL,
   convertMessagesToGemini,
   getTimeoutMs,
   generateRequestId,
@@ -75,13 +77,17 @@ async function generateCompletion({
   temperature = 0.35,
   maxTokens = 1800,
   timeoutMs,
+  model,
+  skipGemini = false,
   apiRoute = "/api/jarvis/message",
   requestId = generateRequestId(),
 }) {
   const usageOut = {};
   const metaOut = {};
+  const useGroqDirectly = skipGemini && isUsableKey(process.env.GROQ_API_KEY);
   const result = await aiComplete({
     messages,
+    ...(useGroqDirectly ? { provider: "groq", allowFallback: false } : { model }),
     json,
     temperature,
     maxTokens,
@@ -93,9 +99,9 @@ async function generateCompletion({
   });
   return {
     content: result,
-    provider: metaOut.provider || "gemini",
-    model: metaOut.model || resolveGeminiModel(),
-    fallbackUsed: Boolean(metaOut.fallbackUsed),
+    provider: metaOut.provider || (useGroqDirectly ? "groq" : "gemini"),
+    model: metaOut.model || (useGroqDirectly ? "llama-3.3-70b-versatile" : resolveGeminiModel(model)),
+    fallbackUsed: useGroqDirectly || Boolean(metaOut.fallbackUsed),
     usage: usageOut,
     requestId,
   };
@@ -174,7 +180,7 @@ async function callGeminiWithTools({
   };
 
   const hasGroq = isUsableKey(process.env.GROQ_API_KEY);
-  const effectiveTimeout = timeoutMs || (hasGroq ? Math.min(11000, getTimeoutMs("gemini")) : getTimeoutMs("gemini"));
+  const effectiveTimeout = timeoutMs || (hasGroq ? Math.min(8000, getTimeoutMs("gemini")) : getTimeoutMs("gemini"));
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), effectiveTimeout);
   try {
@@ -189,14 +195,14 @@ async function callGeminiWithTools({
     });
     const raw = await resp.text();
     if (!resp.ok) {
-      if (resp.status === 404 && !modelOverride && targetModel !== "gemini-2.5-flash") {
+      if (resp.status === 404 && !modelOverride && targetModel !== GEMINI_FAST_MODEL) {
         return callGeminiWithTools({
           messages,
           functionDeclarations,
           temperature,
           maxTokens,
           timeoutMs,
-          modelOverride: "gemini-2.5-flash",
+          modelOverride: GEMINI_FAST_MODEL,
           requestId,
         });
       }
@@ -267,18 +273,21 @@ async function runToolPlanningTurn({
   toolDeclarations,
   maxTokens = 1400,
   temperature = 0.25,
+  model,
+  skipGemini = false,
   requestId = generateRequestId(),
 }) {
   const fullMessages = [{ role: "system", content: systemPrompt }, ...messages];
-  let geminiFailed = false;
+  let geminiFailed = Boolean(skipGemini);
 
-  if (isUsableKey(process.env.GEMINI_API_KEY)) {
+  if (!skipGemini && isUsableKey(process.env.GEMINI_API_KEY)) {
     try {
       return await callGeminiWithTools({
         messages: fullMessages,
         functionDeclarations: toolDeclarations,
         maxTokens,
         temperature,
+        modelOverride: model,
         requestId,
       });
     } catch (err) {
@@ -296,19 +305,21 @@ async function runToolPlanningTurn({
   // Compact tool catalog to keep Groq fallback prompt well within TPM & latency budgets
   const hasTools = Array.isArray(toolDeclarations) && toolDeclarations.length > 0;
   if (!hasTools) {
+    const directMeta = {};
     const directRes = await aiComplete({
       messages: fullMessages,
-      ...(useDirectGroq ? { provider: "groq", allowFallback: false } : {}),
+      ...(useDirectGroq ? { provider: "groq", allowFallback: false } : { model }),
       temperature,
       maxTokens,
+      metaOut: directMeta,
       requestId,
       apiRoute: "/api/jarvis/message:direct_fallback",
     });
     return {
       text: String(directRes || "").trim(),
       toolCalls: [],
-      provider: useDirectGroq ? "groq" : "gemini",
-      model: useDirectGroq ? "llama-3.3-70b-versatile" : resolveGeminiModel(),
+      provider: directMeta.provider || (useDirectGroq ? "groq" : "gemini"),
+      model: directMeta.model || (useDirectGroq ? "llama-3.3-70b-versatile" : resolveGeminiModel(model)),
       fallbackUsed: geminiFailed,
       usage: {},
     };
@@ -317,7 +328,7 @@ async function runToolPlanningTurn({
   const toolCatalogText = toolDeclarations
     .map((t) => {
       const propNames = Object.keys(t.parameters?.properties || {});
-      return `- ${t.name}(${propNames.join(", ")}): ${String(t.description || "").slice(0, 120)}`;
+      return `- ${t.name}(${propNames.join(", ")}): ${String(t.description || "").slice(0, 90)}`;
     })
     .join("\n");
 
@@ -332,10 +343,10 @@ Reply in JSON: { "toolCalls": [{ "name": "tool_name", "args": {} }], "reply": "C
   const usageOut = {};
   const rawContent = await aiComplete({
     messages: [{ role: "system", content: fallbackPrompt }, ...messages],
-    ...(useDirectGroq ? { provider: "groq", allowFallback: false } : {}),
+    ...(useDirectGroq ? { provider: "groq", allowFallback: false } : { model }),
     json: false,
     temperature: 0.25,
-    maxTokens,
+    maxTokens: Math.min(maxTokens, 1000),
     usageOut,
     metaOut,
     requestId,
@@ -354,12 +365,31 @@ Reply in JSON: { "toolCalls": [{ "name": "tool_name", "args": {} }], "reply": "C
         }))
     : [];
 
-  const textReply =
-    typeof parsed?.reply === "string"
+  let textReply =
+    typeof parsed?.reply === "string" && parsed.reply.trim()
       ? parsed.reply.trim()
+      : typeof parsed?.response === "string" && parsed.response.trim()
+      ? parsed.response.trim()
+      : typeof parsed?.answer === "string" && parsed.answer.trim()
+      ? parsed.answer.trim()
+      : typeof parsed?.message === "string" && parsed.message.trim()
+      ? parsed.message.trim()
       : parsed === null && typeof rawContent === "string"
       ? rawContent.trim()
       : "";
+
+  if (toolCalls.length === 0 && !textReply) {
+    const plainRes = await aiComplete({
+      messages: fullMessages,
+      ...(useDirectGroq ? { provider: "groq", allowFallback: false } : { model }),
+      temperature,
+      maxTokens: Math.min(maxTokens, 900),
+      metaOut,
+      requestId,
+      apiRoute: "/api/jarvis/message:direct_recovery",
+    });
+    textReply = String(plainRes || "").trim();
+  }
 
   return {
     text: textReply,

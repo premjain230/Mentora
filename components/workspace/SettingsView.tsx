@@ -136,6 +136,9 @@ export function SettingsView() {
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [host, setHost] = useState("");
 
+  const showGoogleIntegrations =
+    process.env.NEXT_PUBLIC_ENABLE_GOOGLE_INTEGRATIONS === "true";
+
   // Google Workspace Integration
   const [googleInt, setGoogleInt] = useState<GoogleIntegrationState>({
     status: "not_connected",
@@ -239,7 +242,9 @@ export function SettingsView() {
   useEffect(() => {
     if (!authLoading && user) {
       loadSettings();
-      void loadGoogleStatus();
+      if (showGoogleIntegrations) {
+        void loadGoogleStatus();
+      }
     } else if (!authLoading && !user) {
       setLoading(false);
     }
@@ -897,7 +902,8 @@ export function SettingsView() {
                 )}
               </section>
 
-              {/* 3.5 Integrations (Google Workspace OAuth) */}
+              {/* 3.5 Integrations (Google Workspace OAuth — hidden until Google app verification is approved) */}
+              {showGoogleIntegrations && (
               <section className="ws-panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <div className="ws-section-head" style={{ marginBottom: 0 }}>
                   <h2 className="ws-section-title">Integrations</h2>
@@ -1015,6 +1021,7 @@ export function SettingsView() {
                   )}
                 </div>
               </section>
+              )}
 
               {/* 4. Account, Plan & Security */}
               <section className="ws-panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>

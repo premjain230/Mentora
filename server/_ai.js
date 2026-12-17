@@ -26,6 +26,7 @@ const crypto = require("crypto");
 const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
 const GROQ_FAST_MODEL = "llama-3.1-8b-instant";
 const GROQ_MODEL = process.env.GROQ_MODEL || GROQ_DEFAULT_MODEL;
+const GEMINI_FAST_MODEL = "gemini-3.8-flash";
 const GEMINI_DEFAULT_MODEL = "gemini-4-hydrogen";
 const GEMINI_FALLBACK_MODELS = ["gemini-4-hydrogen"];
 
@@ -85,9 +86,9 @@ function resolveGroqModel(model) {
   return isUsableKey(envModel) && KNOWN_GROQ_MODELS.has(envModel) ? envModel : GROQ_DEFAULT_MODEL;
 }
 
-const DEFAULT_GEMINI_TIMEOUT_MS = 15000;
-const DEFAULT_GROQ_TIMEOUT_MS = 20000;
-const DEFAULT_GLOBAL_TIMEOUT_MS = 24000;
+const DEFAULT_GEMINI_TIMEOUT_MS = 10000;
+const DEFAULT_GROQ_TIMEOUT_MS = 12000;
+const DEFAULT_GLOBAL_TIMEOUT_MS = 22000;
 
 const RESERVED_BODY_KEYS = ["model", "messages", "max_tokens", "temperature", "response_format", "stream"];
 
@@ -309,6 +310,43 @@ function resolveGeminiModel(model) {
   }
 
   return targetModel;
+}
+
+/**
+ * Selects the optimal Gemini model based on query complexity:
+ * - Normal / fast / conversational questions -> gemini-3.8-flash
+ * - Real / complex / analytical / tool / research / planning questions -> gemini-4-hydrogen
+ */
+function selectGeminiModelForQuery({
+  question = "",
+  mode = "general",
+  complexity = "",
+  hasTools = false,
+  hasWebResearch = false,
+  hasAttachments = false,
+  voiceMode = false,
+} = {}) {
+  if (voiceMode) return GEMINI_FAST_MODEL;
+  const comp = String(complexity || "").toLowerCase();
+  if (comp === "fast" || comp === "normal") return GEMINI_FAST_MODEL;
+  if (comp === "deep" || comp === "complex" || comp === "high") return GEMINI_DEFAULT_MODEL;
+  if (hasTools || hasWebResearch || hasAttachments) return GEMINI_DEFAULT_MODEL;
+  if (["research", "analysis", "writing", "planning"].includes(String(mode || "").toLowerCase())) {
+    return GEMINI_DEFAULT_MODEL;
+  }
+  const clean = String(question || "").trim();
+  if (!clean) return GEMINI_FAST_MODEL;
+  if (clean.length >= 140 || clean.includes("\n") || /\?[^?]*\?/.test(clean)) {
+    return GEMINI_DEFAULT_MODEL;
+  }
+  if (
+    /\b(analy[sz]e|architect|architecture|compare|comparison|trade-?offs?|strategy|roadmap|business\s+plan|debug|optimi[sz]e|implement|design|prove|derive|step[- ]by[- ]step|in\s+detail|comprehensive|deep\s+dive|evaluate|critique|research|recommend|what\s+should\s+i\s+work\s+on|code\s+review|refactor|system\s+design|full\s+plan)\b/i.test(
+      clean
+    )
+  ) {
+    return GEMINI_DEFAULT_MODEL;
+  }
+  return GEMINI_FAST_MODEL;
 }
 
 /**
@@ -2441,6 +2479,8 @@ module.exports = {
   GROQ_FAST_MODEL,
   resolveGroqModel,
   resolveGeminiModel,
+  selectGeminiModelForQuery,
+  GEMINI_FAST_MODEL,
   GEMINI_DEFAULT_MODEL,
   GEMINI_FALLBACK_MODELS,
   convertMessagesToGemini,

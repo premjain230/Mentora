@@ -11,6 +11,7 @@
  * - Strict prompt-injection fencing; internal directives never exposed to clients
  */
 
+const { GEMINI_FAST_MODEL } = require("../_ai");
 const { aiComplete, generateRequestId } = require("./ai-service");
 const { clip, clipInline } = require("./common");
 
@@ -215,6 +216,27 @@ async function analyzeAndOptimizePrompt({
     return defaultAnalysisForTrivial(question);
   }
 
+  const trimmedQ = String(question || "").trim();
+  const needsWorkspaceIntentClassification =
+    /\b(plan|roadmap|schedule|milestone|studio|build\s+me|create\s+a|learn\s+|teach\s+me|practice|research|analy[sz]e|compare|diagram|calculate|solve)\b/i.test(
+      trimmedQ
+    );
+  if (
+    mode === "general" &&
+    searchStrategy === "direct" &&
+    !activePlanSummary &&
+    !activeStudioSummary &&
+    trimmedQ.length <= 95 &&
+    !needsWorkspaceIntentClassification
+  ) {
+    return {
+      ...defaultAnalysisForTrivial(question),
+      answerFormat: "explanation",
+      optimizedDirective: "Answer clearly, accurately, and concisely.",
+      contextUsed: history.length > 0 ? ["Conversation history"] : [],
+    };
+  }
+
   const contextUsed = [];
   if (history.length > 0) contextUsed.push("Conversation history");
   if (hasOrgContext) contextUsed.push("Organization knowledge");
@@ -301,6 +323,8 @@ ${escapeAnalysisTags(clip(question, 3000))}
         { role: "system", content: analyzerSystemPrompt },
         { role: "user", content: analyzerUserPrompt },
       ],
+      model: GEMINI_FAST_MODEL,
+      timeoutMs: 4500,
       json: true,
       temperature: 0.2,
       maxTokens: 780,

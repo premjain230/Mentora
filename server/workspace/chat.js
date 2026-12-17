@@ -11,6 +11,7 @@ const {
   checkAndIncrementChat,
   firestore,
 } = require("./common");
+const { selectGeminiModelForQuery } = require("../_ai");
 const {
   GENERAL_CHAT_SYSTEM_PROMPT,
   aiComplete,
@@ -752,6 +753,22 @@ async function handleChatPost(req, res, decoded, body) {
       createdAt: serverTs(),
     });
 
+    const selectedChatModel =
+      runtimeConfig.activeModelOverride?.modelId ||
+      selectGeminiModelForQuery({
+        question,
+        mode,
+        complexity:
+          analysis.intent && analysis.intent !== "question"
+            ? "deep"
+            : analysis.answerFormat === "conversational"
+            ? "normal"
+            : undefined,
+        hasWebResearch: webSources.length > 0,
+        hasAttachments: validAttachments.length > 0,
+        voiceMode,
+      });
+
     if (action === "send") {
       const metaOut = {};
       let rawReply = null;
@@ -767,7 +784,7 @@ async function handleChatPost(req, res, decoded, body) {
       if (!rawReply) {
         rawReply = await aiComplete({
           messages,
-          model: runtimeConfig.activeModelOverride?.provider !== "openai_compatible" ? runtimeConfig.activeModelOverride?.modelId || undefined : undefined,
+          model: selectedChatModel,
           allowFallback: true,
           temperature: mode === "brainstorm" ? 0.75 : 0.55,
           maxTokens: 3200,
@@ -867,9 +884,10 @@ async function handleChatPost(req, res, decoded, body) {
     };
 
     try {
+      ensureHeaders();
       await aiStream({
         messages,
-        model: runtimeConfig.activeModelOverride?.modelId || undefined,
+        model: selectedChatModel,
         allowFallback: true,
         temperature: mode === "brainstorm" ? 0.75 : 0.55,
         maxTokens: 3200,
