@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "reviewedAt": "2026-11-22T17:00:45.380Z",
+  "reviewedAt": "2026-12-18",
   "packs": [
     {
       "id": "ohm-law",
@@ -392,7 +392,9 @@
         "image",
         "magnification",
         "optics",
-        "pole"
+        "pole",
+        "reflection of light",
+        "spherical mirrors"
       ],
       "reviewed": true,
       "reviewer": "Learning Allied curriculum review",
@@ -2391,7 +2393,8 @@
         "molecular mass",
         "law of conservation of mass",
         "law of constant proportion",
-        "valency"
+        "valency",
+        "measurement of matter"
       ],
       "reviewed": true,
       "reviewer": "Learning Allied curriculum review",
@@ -2907,7 +2910,8 @@
         "graphene",
         "covalent network",
         "catenation",
-        "tetravalency"
+        "tetravalency",
+        "carbon an important element"
       ],
       "reviewed": true,
       "reviewer": "Learning Allied curriculum review",
@@ -3077,7 +3081,8 @@
         "cryptogams",
         "phanerogams",
         "cotyledon",
-        "vascular tissue"
+        "vascular tissue",
+        "classification of plants"
       ],
       "reviewed": true,
       "reviewer": "Learning Allied curriculum review",
@@ -3423,7 +3428,8 @@
         "periodic trends",
         "valency",
         "atomic radius",
-        "electronegativity"
+        "electronegativity",
+        "classification of elements"
       ],
       "reviewed": true,
       "reviewer": "Learning Allied curriculum review",
@@ -3772,7 +3778,8 @@
         "hypermetropia",
         "presbyopia",
         "retina",
-        "focal length"
+        "focal length",
+        "lenses"
       ],
       "reviewed": true,
       "reviewer": "Learning Allied curriculum review",
@@ -4423,6 +4430,777 @@
       "visualParams": {
         "type": "circulatory-system",
         "chambers": 4
+      },
+      "revisionDays": [
+        1,
+        3,
+        7
+      ]
+    },
+    {
+      "id": "useful-harmful-microbes",
+      "title": "Useful and Harmful Microorganisms",
+      "subjects": [
+        "Biology",
+        "Science",
+        "Science & Technology - Part 2"
+      ],
+      "keywords": [
+        "useful and harmful microbes",
+        "microbes",
+        "lactobacilli",
+        "rhizobium",
+        "yeast",
+        "penicillium",
+        "antibiotic",
+        "clostridium",
+        "fermentation"
+      ],
+      "reviewed": true,
+      "reviewer": "Learning Allied curriculum review",
+      "prerequisites": [
+        {
+          "name": "Cell structure and prokaryotic vs eukaryotic cells",
+          "note": "Bacteria are unicellular prokaryotes while fungi like yeast and Penicillium are eukaryotes."
+        }
+      ],
+      "levelIntros": {
+        "foundation": "Microorganisms are microscopic living organisms found everywhere. While some cause diseases or spoil food, many are essential for making curd, bread, nitrogen-rich soil, and life-saving antibiotics.",
+        "intermediate": "Useful microbes such as Lactobacilli (lactic acid fermentation), Rhizobium (symbiotic nitrogen fixation in leguminous root nodules), Yeast (alcoholic fermentation), and Penicillium (antibiotic production) play vital roles in food, agriculture, and medicine.",
+        "advanced": "Microbial metabolism drives industrial biotechnology and ecological nutrient cycling. Conversely, pathogenic microbes such as Clostridium botulinum (anaerobic food poisoning), HIV, and fungal mycotoxins cause targeted cellular damage and require specific sterilization or immunization controls."
+      },
+      "alternate": {
+        "heading": "Microbes as microscopic chemical factories",
+        "body": "Think of each microbe as a tiny biochemical factory. Lactobacilli take lactose sugar in milk and convert it into lactic acid, which coagulates milk proteins into curd. Rhizobium lives inside root nodules of pea or soybean plants and converts atmospheric N₂ into soluble nitrates that plants can absorb."
+      },
+      "sections": [
+        {
+          "heading": "Useful Microbes: Lactobacilli, Rhizobium, Yeast, and Penicillium",
+          "body": "Lactobacilli convert lactose into lactic acid (fermentation), turning milk into curd and buttermilk. Rhizobium lives symbiotically in root nodules of leguminous plants, fixing atmospheric nitrogen into nitrogenous compounds. Yeast (Saccharomyces cerevisiae) performs anaerobic respiration to produce CO₂ (making bread rise) and ethanol. Penicillium chrysogenum yields penicillin, the first antibiotic discovered by Alexander Fleming."
+        },
+        {
+          "heading": "Harmful Microbes and Disease Prevention",
+          "body": "Clostridium species are anaerobic rod-shaped bacteria that spoil cooked food and produce deadly neurotoxins. Harmful fungi produce mycotoxins on damp grains, and viruses/protozoa cause infections like influenza, dengue, and malaria. Proper boiling, refrigeration, vaccination, and pasteurization prevent microbial spoilage and infection."
+        }
+      ],
+      "derivation": {
+        "heading": "Nitrogen Fixation and Fermentation Pathways",
+        "body": "1. Milk Fermentation: Lactose (milk sugar) --[Lactobacilli]--> Lactic acid (lowers pH, coagulates casein proteins).\n2. Bread Baking: Glucose --[Yeast, anaerobic]--> Ethanol + 2 CO₂ (gas pockets leaven dough).\n3. Symbiotic Fixation: Atmospheric N₂ --[Rhizobium nitrogenase]--> Ammonia / Nitrates (usable by host legumes)."
+      },
+      "workedExample": {
+        "problem": "Why do farmers rotate cereal crops like wheat with leguminous crops like groundnut or soybean?",
+        "steps": [
+          "Cereal crops like wheat consume large amounts of nitrates from the soil.",
+          "Leguminous plants (peas, beans, soybean, groundnut) host Rhizobium bacteria in their root nodules.",
+          "Rhizobium fixes atmospheric nitrogen (N₂) into soluble nitrogenous compounds in the soil.",
+          "After harvesting legumes, the enriched soil naturally supplies nitrogen to the next cereal crop, reducing chemical fertilizer use."
+        ],
+        "answer": "Crop rotation with legumes uses Rhizobium to naturally replenish soil nitrates."
+      },
+      "misconceptions": [
+        {
+          "id": "all-microbes-harmful",
+          "label": "Assuming all bacteria and fungi cause disease",
+          "explanation": "Only a small fraction of microorganisms are pathogenic. Most microbes are beneficial decomposers, nitrogen fixers, gut symbionts, or industrial producers of curd, bread, and antibiotics.",
+          "remediation": "Distinguish between beneficial symbionts/fermenters (Lactobacilli, Rhizobium, Yeast) and specific pathogens (Clostridium, Mycobacterium)."
+        },
+        {
+          "id": "antibiotics-kill-viruses",
+          "label": "Believing antibiotics like penicillin cure viral infections",
+          "explanation": "Antibiotics target bacterial cell walls or bacterial ribosomes. Viruses lack cell walls and replicate inside host cells, so antibiotics do not kill viruses.",
+          "remediation": "Remember: Antibiotics treat bacterial infections; viral infections require vaccines or antiviral therapy."
+        }
+      ],
+      "questions": [
+        {
+          "id": "microbes-q1",
+          "difficulty": 1,
+          "kind": "short",
+          "prompt": "Which bacterium converts milk into yoghurt (curd) by producing lactic acid?",
+          "expected": "Lactobacilli",
+          "accept": [
+            "lactobacilli",
+            "lactobacillus"
+          ],
+          "keywords": [
+            "lactobacilli",
+            "lactobacillus"
+          ],
+          "explanation": "Lactobacilli ferment lactose sugar in milk into lactic acid, lowering the pH and coagulating milk proteins into curd.",
+          "hint": "Starts with 'Lacto-', referring to milk sugar lactose."
+        },
+        {
+          "id": "microbes-q2",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "Which microorganism lives in the root nodules of leguminous plants and fixes atmospheric nitrogen?",
+          "expected": "Rhizobium",
+          "accept": [
+            "rhizobium",
+            "rhizobia"
+          ],
+          "keywords": [
+            "rhizobium"
+          ],
+          "explanation": "Rhizobium forms a mutualistic symbiosis with leguminous plants: the plant provides shelter and food, while Rhizobium converts atmospheric N₂ into usable nitrates.",
+          "hint": "Named after roots ('rhizo-')."
+        },
+        {
+          "id": "microbes-q3",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "During bread making, yeast produces a gas that makes the dough spongy and rise. Name this gas.",
+          "expected": "Carbon dioxide (CO₂)",
+          "accept": [
+            "carbon dioxide",
+            "co2",
+            "co₂"
+          ],
+          "keywords": [
+            "carbon dioxide",
+            "co2"
+          ],
+          "explanation": "Yeast respires anaerobically using sugar in the dough, releasing carbon dioxide (CO₂) gas bubbles that get trapped and make the bread soft and spongy.",
+          "hint": "The same gas released during respiration that turns limewater milky."
+        },
+        {
+          "id": "microbes-q4",
+          "difficulty": 3,
+          "kind": "short",
+          "prompt": "Why are broad-spectrum antibiotics like penicillin ineffective against the common cold or influenza?",
+          "expected": "Because common cold and influenza are caused by viruses, and antibiotics only target bacteria.",
+          "accept": [
+            "they are caused by viruses",
+            "antibiotics only kill bacteria not viruses",
+            "viruses do not have bacterial cell walls"
+          ],
+          "keywords": [
+            "virus",
+            "viruses",
+            "bacteria"
+          ],
+          "explanation": "Antibiotics disrupt bacterial cell processes (like cell wall synthesis). Since influenza and the common cold are viral diseases, antibiotics have no effect on them.",
+          "hint": "Think about what kind of pathogen causes influenza versus what penicillin targets.",
+          "misconceptionId": "antibiotics-kill-viruses"
+        }
+      ],
+      "visualId": "cycle-process",
+      "visualParams": {
+        "process": "nitrogen-cycle",
+        "steps": 4
+      },
+      "revisionDays": [
+        1,
+        3,
+        7
+      ]
+    },
+    {
+      "id": "substances-common-use",
+      "title": "Substances in Common Use",
+      "subjects": [
+        "Chemistry",
+        "Science",
+        "Science & Technology - Part 2"
+      ],
+      "keywords": [
+        "substances in common use",
+        "sodium chloride",
+        "baking soda",
+        "bleaching powder",
+        "washing soda",
+        "plaster of paris",
+        "nahco3",
+        "caocl2",
+        "na2co3"
+      ],
+      "reviewed": true,
+      "reviewer": "Learning Allied curriculum review",
+      "prerequisites": [
+        {
+          "name": "Acids, bases, and neutralization salts",
+          "note": "Ionic salts form from acid-base reactions and can be neutral, acidic, or basic."
+        }
+      ],
+      "levelIntros": {
+        "foundation": "Many everyday household chemicals—table salt, baking soda, washing soda, bleaching powder, and Plaster of Paris—are specific ionic compounds with distinct chemical formulas and uses.",
+        "intermediate": "Each common salt has a characteristic preparation and pH behavior: NaCl (neutral), NaHCO₃ (baking soda, mild base), Na₂CO₃·10H₂O (washing soda), CaOCl₂ (bleaching powder), and CaSO₄·½H₂O (Plaster of Paris).",
+        "advanced": "Understanding the hydration states and hydrolysis of industrial salts explains why baking soda releases CO₂ upon heating, why bleaching powder liberates chlorine gas in acid, and why Plaster of Paris sets exothermically into gypsum (CaSO₄·2H₂O)."
+      },
+      "alternate": {
+        "heading": "Everyday salts and their chemical jobs",
+        "body": "Baking soda (NaHCO₃) is a gentle base that neutralizes excess stomach acid and releases CO₂ bubbles in cake batter. Washing soda (Na₂CO₃·10H₂O) is a stronger base that softens hard water by precipitating Ca²⁺ and Mg²⁺ ions. Bleaching powder (CaOCl₂) releases chlorine to disinfect drinking water."
+      },
+      "sections": [
+        {
+          "heading": "Sodium Salts: NaCl, Baking Soda (NaHCO₃), and Washing Soda (Na₂CO₃·10H₂O)",
+          "body": "Sodium chloride (NaCl) is obtained from seawater and rock salt and serves as the raw material for brine electrolysis. Sodium bicarbonate (NaHCO₃, baking soda) is mildly basic, used in antacids, fire extinguishers, and baking (2NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑). Sodium carbonate decahydrate (Na₂CO₃·10H₂O, washing soda) removes permanent hardness of water and is used in glass and soap manufacturing."
+        },
+        {
+          "heading": "Calcium Salts: Bleaching Powder (CaOCl₂) and Plaster of Paris (CaSO₄·½H₂O)",
+          "body": "Bleaching powder (calcium oxychloride, CaOCl₂) is prepared by passing Cl₂ gas over dry slaked lime Ca(OH)₂; it disinfects water and bleaches cotton. Plaster of Paris (CaSO₄·½H₂O) is made by heating gypsum (CaSO₄·2H₂O) at 373 K; mixing it with water reforms hard solid gypsum for casts and moulds."
+        }
+      ],
+      "derivation": {
+        "heading": "Key Preparation and Setting Reactions",
+        "body": "1. Bleaching Powder: Ca(OH)₂ + Cl₂ → CaOCl₂ + H₂O\n2. Baking Soda Heating: 2NaHCO₃ --[heat]--> Na₂CO₃ + H₂O + CO₂↑\n3. Plaster of Paris Setting: CaSO₄·½H₂O + 1½H₂O → CaSO₄·2H₂O (Gypsum)"
+      },
+      "workedExample": {
+        "problem": "Why must Plaster of Paris be stored in a moisture-proof container?",
+        "steps": [
+          "Plaster of Paris has the formula CaSO₄·½H₂O (calcium sulfate hemihydrate).",
+          "If exposed to atmospheric moisture, it absorbs water molecules.",
+          "It reacts to form calcium sulfate dihydrate (CaSO₄·2H₂O), which is hard solid gypsum.",
+          "Once set into gypsum, it loses its moulding property and becomes useless."
+        ],
+        "answer": "Moisture turns Plaster of Paris irreversibly into hard solid gypsum (CaSO₄·2H₂O)."
+      },
+      "misconceptions": [
+        {
+          "id": "confusing-baking-and-washing-soda",
+          "label": "Confusing baking soda (NaHCO₃) with washing soda (Na₂CO₃·10H₂O)",
+          "explanation": "Baking soda is sodium hydrogen carbonate (NaHCO₃), safe for cooking and antacids. Washing soda is sodium carbonate (Na₂CO₃·10H₂O), which is strongly alkaline and used for laundry and water softening.",
+          "remediation": "Remember: 'Bi-' in bicarbonate (NaHCO₃) = Baking; 'Washing' = Carbonate (Na₂CO₃·10H₂O)."
+        }
+      ],
+      "questions": [
+        {
+          "id": "substances-q1",
+          "difficulty": 1,
+          "kind": "short",
+          "prompt": "What is the chemical name of baking soda?",
+          "expected": "Sodium bicarbonate (or sodium hydrogen carbonate)",
+          "accept": [
+            "sodium bicarbonate",
+            "sodium hydrogen carbonate",
+            "nahco3"
+          ],
+          "keywords": [
+            "sodium bicarbonate",
+            "sodium hydrogen carbonate"
+          ],
+          "explanation": "Baking soda has the formula NaHCO₃ and is chemically named sodium bicarbonate or sodium hydrogen carbonate.",
+          "hint": "Formula is NaHCO₃."
+        },
+        {
+          "id": "substances-q2",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "Which gas is passed over dry slaked lime Ca(OH)₂ to manufacture bleaching powder (CaOCl₂)?",
+          "expected": "Chlorine (Cl₂)",
+          "accept": [
+            "chlorine",
+            "cl2",
+            "chlorine gas"
+          ],
+          "keywords": [
+            "chlorine"
+          ],
+          "explanation": "Ca(OH)₂ + Cl₂ → CaOCl₂ + H₂O. Dry slaked lime absorbs chlorine gas to yield bleaching powder.",
+          "hint": "Look at the halogen present in CaOCl₂."
+        },
+        {
+          "id": "substances-q3",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "Which compound is formed when Plaster of Paris (CaSO₄·½H₂O) is mixed with water and sets into a hard mass?",
+          "expected": "Gypsum (CaSO₄·2H₂O)",
+          "accept": [
+            "gypsum",
+            "caso4.2h2o",
+            "calcium sulfate dihydrate"
+          ],
+          "keywords": [
+            "gypsum"
+          ],
+          "explanation": "Plaster of Paris rehydrates with 1.5 molecules of water to form hard, crystalline gypsum (CaSO₄·2H₂O).",
+          "hint": "It is the dihydrate mineral used to make Plaster of Paris."
+        },
+        {
+          "id": "substances-q4",
+          "difficulty": 3,
+          "kind": "short",
+          "prompt": "A student wants to soften permanently hard water containing dissolved CaCl₂ and MgSO₄. Should they add baking soda or washing soda, and why?",
+          "expected": "Washing soda (Na₂CO₃), because carbonate ions precipitate insoluble CaCO₃ and MgCO₃.",
+          "accept": [
+            "washing soda",
+            "washing soda precipitates calcium and magnesium",
+            "na2co3"
+          ],
+          "keywords": [
+            "washing soda",
+            "precipitate",
+            "carbonate"
+          ],
+          "explanation": "Washing soda (Na₂CO₃·10H₂O) supplies carbonate (CO₃²⁻) ions that react with dissolved Ca²⁺ and Mg²⁺ ions to form insoluble CaCO₃ and MgCO₃ precipitates.",
+          "hint": "Only the strongly alkaline carbonate salt precipitates hardness ions effectively.",
+          "misconceptionId": "confusing-baking-and-washing-soda"
+        }
+      ],
+      "visualId": "cycle-process",
+      "visualParams": {
+        "process": "hydration",
+        "steps": 3
+      },
+      "revisionDays": [
+        1,
+        3,
+        7
+      ]
+    },
+    {
+      "id": "biotechnology-basics",
+      "title": "Introduction to Biotechnology",
+      "subjects": [
+        "Biology",
+        "Science",
+        "Science & Technology - Part 2"
+      ],
+      "keywords": [
+        "biotechnology",
+        "tissue culture",
+        "explant",
+        "totipotency",
+        "stem cells",
+        "genetically modified",
+        "bt cotton",
+        "cloning"
+      ],
+      "reviewed": true,
+      "reviewer": "Learning Allied curriculum review",
+      "prerequisites": [
+        {
+          "name": "Cell division (mitosis) and DNA structure",
+          "note": "Cells divide identically via mitosis and carry genetic instructions in DNA."
+        }
+      ],
+      "levelIntros": {
+        "foundation": "Biotechnology uses living cells, tissues, and genetic knowledge to create useful products—from disease-free banana plants grown by tissue culture to pest-resistant crops and regenerative stem-cell therapies.",
+        "intermediate": "Plant tissue culture relies on totipotency to grow whole plants from a small explant on nutrient agar. Modern genetic engineering transfers specific genes across species (e.g., Bt cotton) and uses stem cells for organ repair.",
+        "advanced": "Biotechnological workflows combine aseptic ex-vivo proliferation (micropropagation via callus induction and hormone-regulated shoot/root differentiation) with recombinant DNA technology (restriction enzymes, vectors, transgenic expression) and pluripotent stem-cell differentiation."
+      },
+      "alternate": {
+        "heading": "Growing a whole forest from one leaf tip",
+        "body": "In plant tissue culture, a tiny piece of leaf or stem (explant) placed in sterile nutrient jelly divides into a mass of cells (callus) and then grows roots and shoots under plant hormones. Because every plant cell holds the complete genetic blueprint (totipotency), thousands of identical disease-free saplings can be grown in a small lab."
+      },
+      "sections": [
+        {
+          "heading": "Plant Tissue Culture and Micropropagation",
+          "body": "Tissue culture is the ex-vivo growth of cells or tissues in an aseptic, nutrient-rich medium. Starting from a small source tissue (explant), cells multiply into an unorganized callus and differentiate into plantlets when treated with auxins and cytokinins. This produces high-yielding, disease-free clones rapidly."
+        },
+        {
+          "heading": "Genetically Modified (GM) Crops and Stem Cells",
+          "body": "GM crops carry a foreign gene for desirable traits: Bt cotton expresses a Bacillus thuringiensis toxin that kills bollworm pests, and Golden Rice produces beta-carotene (vitamin A precursor). Stem cells are specialized undifferentiated cells capable of self-renewal and differentiating into blood, nerve, or muscle cells for regenerative medicine."
+        }
+      ],
+      "derivation": {
+        "heading": "Stages of Plant Tissue Culture",
+        "body": "1. Explant Selection & Surface Sterilization → 2. Inoculation on Nutrient Agar Medium → 3. Callus Formation (undifferentiated cell mass) → 4. Organogenesis (shooting & rooting via hormones) → 5. Hardening in polyhouse before field planting."
+      },
+      "workedExample": {
+        "problem": "Why must tissue culture media and glassware be strictly sterilized before placing the explant?",
+        "steps": [
+          "Nutrient agar contains sucrose, vitamins, and minerals that also support rapid bacterial and fungal growth.",
+          "Bacteria and fungi multiply much faster than plant cells.",
+          "Without aseptic sterilization (autoclaving), microbes would contaminate the medium and kill the plant explant."
+        ],
+        "answer": "Sterilization prevents fast-growing fungi and bacteria from overgrowing the nutrient medium and destroying the explant."
+      },
+      "misconceptions": [
+        {
+          "id": "tissue-culture-creates-new-species",
+          "label": "Thinking tissue culture alters DNA to create genetically modified organisms",
+          "explanation": "Standard tissue culture (micropropagation) uses mitotic division from one parent plant, producing genetically identical clones—not GMOs.",
+          "remediation": "Separate cloning/micropropagation (identical DNA) from genetic engineering (inserting foreign DNA)."
+        }
+      ],
+      "questions": [
+        {
+          "id": "biotech-q1",
+          "difficulty": 1,
+          "kind": "short",
+          "prompt": "What is the small piece of plant tissue taken from the parent plant to start tissue culture called?",
+          "expected": "Explant",
+          "accept": [
+            "explant",
+            "explants"
+          ],
+          "keywords": [
+            "explant"
+          ],
+          "explanation": "An explant is any excised piece of plant tissue (leaf, shoot tip, node) placed into sterile nutrient medium for tissue culture.",
+          "hint": "Starts with 'ex-' (taken out of the plant)."
+        },
+        {
+          "id": "biotech-q2",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "Which property of a single plant cell allows it to divide and regenerate into a complete whole plant?",
+          "expected": "Totipotency",
+          "accept": [
+            "totipotency",
+            "totipotent"
+          ],
+          "keywords": [
+            "totipotency",
+            "totipotent"
+          ],
+          "explanation": "Totipotency is the inherent genetic potential of a living plant cell to give rise to all cell types and a complete organism.",
+          "hint": "Means 'total potential' in Latin."
+        },
+        {
+          "id": "biotech-q3",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "In Bt cotton, a gene from which bacterium is inserted into cotton to protect it against bollworms?",
+          "expected": "Bacillus thuringiensis",
+          "accept": [
+            "bacillus thuringiensis",
+            "b. thuringiensis",
+            "bt"
+          ],
+          "keywords": [
+            "bacillus thuringiensis"
+          ],
+          "explanation": "The 'Bt' in Bt cotton stands for the soil bacterium Bacillus thuringiensis, whose cry gene produces a protein toxic to bollworm larvae.",
+          "hint": "The initials 'B' and 't' stand for its genus and species."
+        },
+        {
+          "id": "biotech-q4",
+          "difficulty": 3,
+          "kind": "short",
+          "prompt": "Are banana plants produced by tissue culture considered genetically modified (GM) crops? Explain briefly.",
+          "expected": "No, tissue culture produces genetically identical clones by mitosis without inserting foreign DNA.",
+          "accept": [
+            "no",
+            "no, they are clones",
+            "no, no foreign gene is inserted"
+          ],
+          "keywords": [
+            "no",
+            "clone",
+            "clones",
+            "identical"
+          ],
+          "explanation": "Tissue culture uses asexual mitotic propagation from an explant, preserving the exact parent DNA. GM crops require introducing foreign genes.",
+          "hint": "Does tissue culture insert DNA from another organism, or just copy the parent?",
+          "misconceptionId": "tissue-culture-creates-new-species"
+        }
+      ],
+      "visualId": "cycle-process",
+      "visualParams": {
+        "process": "tissue-culture",
+        "steps": 5
+      },
+      "revisionDays": [
+        1,
+        3,
+        7
+      ]
+    },
+    {
+      "id": "metals-nonmetals-metallurgy",
+      "title": "Metals, Non-metals, and Metallurgy",
+      "subjects": [
+        "Chemistry",
+        "Science",
+        "Science & Technology",
+        "Science & Technology - Part 1"
+      ],
+      "keywords": [
+        "metals and non-metals",
+        "metallurgy",
+        "reactivity series",
+        "roasting",
+        "calcination",
+        "thermite",
+        "bauxite",
+        "corrosion",
+        "galvanizing",
+        "ionic bond"
+      ],
+      "reviewed": true,
+      "reviewer": "Learning Allied curriculum review",
+      "prerequisites": [
+        {
+          "name": "Electronic configuration and valency",
+          "note": "Metals lose valence electrons to form cations; non-metals gain or share electrons."
+        }
+      ],
+      "levelIntros": {
+        "foundation": "Metals are lustrous, malleable conductors that lose electrons to form positive ions, while non-metals gain electrons. Metallurgy is the science of extracting pure metals from their natural ores.",
+        "intermediate": "The method used to extract a metal depends on its position in the reactivity series: highly reactive metals (Na, Ca, Al) require electrolytic reduction, moderately reactive metals (Zn, Fe) use roasting/calcination + carbon reduction, and low-reactivity metals (Cu, Ag) are extracted by simple heating.",
+        "advanced": "Metallurgical extraction pairs ore concentration (froth floatation for sulfides, Bayer's process for bauxite) with thermodynamic reduction: sulfide ores undergo roasting in excess O₂, carbonate ores undergo calcination in limited air, and Hall-Héroult electrolysis reduces molten Al₂O₃ with cryolite."
+      },
+      "alternate": {
+        "heading": "Matching extraction strength to metal reactivity",
+        "body": "Think of extracting a metal like prying a magnet off steel. Gold (bottom of the reactivity series) barely holds onto other elements and is found free. Iron and zinc hold on moderately, so heating with carbon (coke) pries them loose. Aluminum and sodium hold onto oxygen so tightly that only raw electricity (electrolysis) can separate them."
+      },
+      "sections": [
+        {
+          "heading": "Reactivity Series and Ionic Bonding",
+          "body": "Metals arranged in decreasing reactivity (K > Na > Ca > Mg > Al > Zn > Fe > Pb > Cu > Ag > Au) predict displacement reactions and extraction methods. Metals react with non-metals by transferring valence electrons to form stable ionic compounds (e.g. NaCl, MgCl₂) with high melting points."
+        },
+        {
+          "heading": "Metallurgical Extraction: Roasting, Calcination, Thermite & Electrolysis",
+          "body": "Sulfide ores are converted to oxides by heating strongly in excess air (Roasting: 2ZnS + 3O₂ → 2ZnO + 2SO₂). Carbonate ores are heated in limited air (Calcination: ZnCO₃ → ZnO + CO₂). In the thermite reaction, aluminum reduces iron(III) oxide (Fe₂O₃ + 2Al → 2Fe + Al₂O₃ + Heat) to weld railway tracks. Aluminum is extracted from bauxite (Al₂O₃·2H₂O) via Hall-Héroult electrolysis."
+        }
+      ],
+      "derivation": {
+        "heading": "Roasting vs Calcination & Corrosion Prevention",
+        "body": "1. Roasting (Sulfide + Excess O₂): 2ZnS + 3O₂ --[Δ]--> 2ZnO + 2SO₂↑\n2. Calcination (Carbonate + Limited Air): ZnCO₃ --[Δ]--> ZnO + CO₂↑\n3. Reduction with Carbon: ZnO + C → Zn + CO↑\n4. Corrosion Protection: Galvanizing (zinc coat), anodizing (thick Al₂O₃ layer), alloying (stainless steel = Fe + Cr + Ni)."
+      },
+      "workedExample": {
+        "problem": "Why is cryolite (Na₃AlF₆) added to molten alumina (Al₂O₃) during the Hall-Héroult electrolytic extraction of aluminum?",
+        "steps": [
+          "Pure alumina (Al₂O₃) has a very high melting point above 2000 °C, making direct melting extremely costly.",
+          "Adding cryolite (Na₃AlF₆) and fluorspar (CaF₂) lowers the melting point of the mixture to around 1000 °C.",
+          "Cryolite also increases the electrical conductivity of the molten electrolyte."
+        ],
+        "answer": "Cryolite lowers the melting point of alumina from >2000 °C to ~1000 °C and increases electrical conductivity."
+      },
+      "misconceptions": [
+        {
+          "id": "carbon-reduces-aluminum",
+          "label": "Thinking highly reactive metals like aluminum or sodium can be extracted by heating their oxides with carbon",
+          "explanation": "Aluminum, magnesium, and sodium have a much stronger affinity for oxygen than carbon does. Carbon cannot reduce Al₂O₃ or NaCl; electrolytic reduction of molten salts/oxides is required.",
+          "remediation": "Use carbon reduction only for moderately reactive metals (Zn, Fe, Pb); use electrolysis for K, Na, Ca, Mg, and Al."
+        }
+      ],
+      "questions": [
+        {
+          "id": "metals-q1",
+          "difficulty": 1,
+          "kind": "short",
+          "prompt": "Which process involves coating iron or steel with a thin protective layer of zinc to prevent rusting?",
+          "expected": "Galvanizing (or galvanization)",
+          "accept": [
+            "galvanizing",
+            "galvanization"
+          ],
+          "keywords": [
+            "galvanizing",
+            "galvanization"
+          ],
+          "explanation": "Galvanization coats iron with zinc; even if scratched, zinc oxidizes preferentially (sacrificial protection) to protect the iron.",
+          "hint": "Starts with 'G'."
+        },
+        {
+          "id": "metals-q2",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "Distinguish between roasting and calcination in terms of ore type and air supply.",
+          "expected": "Roasting heats sulfide ores in excess air; calcination heats carbonate ores in limited or no air.",
+          "accept": [
+            "roasting heats sulfide ores in excess air and calcination heats carbonate ores in limited air",
+            "roasting is for sulfide ores in excess oxygen, calcination is for carbonate ores in limited air"
+          ],
+          "keywords": [
+            "sulfide",
+            "carbonate",
+            "excess",
+            "limited"
+          ],
+          "explanation": "Roasting oxidizes sulfide ores (2ZnS + 3O₂ → 2ZnO + 2SO₂) in excess air, whereas calcination thermally decomposes carbonate ores (ZnCO₃ → ZnO + CO₂) in limited air.",
+          "hint": "Match sulfide vs carbonate, and excess air vs limited air."
+        },
+        {
+          "id": "metals-q3",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "In the thermite reaction Fe₂O₃ + 2Al → 2Fe + Al₂O₃ + Heat, which metal acts as the reducing agent?",
+          "expected": "Aluminum (Al)",
+          "accept": [
+            "aluminum",
+            "aluminium",
+            "al"
+          ],
+          "keywords": [
+            "aluminum",
+            "aluminium"
+          ],
+          "explanation": "Aluminum is more reactive than iron, so it removes oxygen from Fe₂O₃ (reducing iron oxide to molten iron) while getting oxidized to Al₂O₃.",
+          "hint": "Which metal takes the oxygen away from iron?"
+        },
+        {
+          "id": "metals-q4",
+          "difficulty": 3,
+          "kind": "short",
+          "prompt": "Why cannot pure aluminum metal be obtained by heating bauxite (Al₂O₃) with carbon (coke) in a blast furnace?",
+          "expected": "Aluminum has a stronger affinity for oxygen than carbon, so carbon cannot reduce Al₂O₃; electrolysis is required.",
+          "accept": [
+            "aluminum has a higher affinity for oxygen than carbon",
+            "aluminum is more reactive than carbon",
+            "alumina requires electrolysis"
+          ],
+          "keywords": [
+            "affinity",
+            "reactive",
+            "electrolysis"
+          ],
+          "explanation": "Aluminum sits high in the reactivity series and binds oxygen more tightly than carbon. Thus carbon reduction fails, and Hall-Héroult electrolysis is required.",
+          "hint": "Compare aluminum's affinity for oxygen with carbon's.",
+          "misconceptionId": "carbon-reduces-aluminum"
+        }
+      ],
+      "visualId": "cycle-process",
+      "visualParams": {
+        "process": "metallurgy",
+        "steps": 4
+      },
+      "revisionDays": [
+        1,
+        3,
+        7
+      ]
+    },
+    {
+      "id": "carbon-compounds-organic",
+      "title": "Carbon Compounds and Functional Groups",
+      "subjects": [
+        "Chemistry",
+        "Science",
+        "Science & Technology",
+        "Science & Technology - Part 1"
+      ],
+      "keywords": [
+        "carbon compounds",
+        "catenation",
+        "homologous series",
+        "functional group",
+        "alkane",
+        "alkene",
+        "alkyne",
+        "ethanol",
+        "ethanoic acid",
+        "esterification",
+        "saponification"
+      ],
+      "reviewed": true,
+      "reviewer": "Learning Allied curriculum review",
+      "prerequisites": [
+        {
+          "name": "Covalent bonding and tetravalency of carbon",
+          "note": "Carbon has valency 4 and shares electrons to form stable covalent bonds."
+        }
+      ],
+      "levelIntros": {
+        "foundation": "Carbon forms millions of organic compounds because carbon atoms can bond with one another into long chains and rings (catenation) and form four covalent bonds (tetravalency).",
+        "intermediate": "Hydrocarbons are classified as saturated alkanes (single bonds, CₙH₂ₙ₊₂) or unsaturated alkenes (C=C, CₙH₂ₙ) and alkynes (C≡C, CₙH₂ₙ₋₂). Functional groups like -OH, -CHO, -COOH determine chemical reactivity.",
+        "advanced": "Organic reactions follow predictable group transformations: ethanol oxidizes to ethanoic acid with alkaline KMnO₄, carboxylic acids react with alcohols via acid-catalyzed esterification to form fruity esters, and esters hydrolyze with NaOH (saponification) to make soap."
+      },
+      "alternate": {
+        "heading": "Hydrocarbon skeletons and functional badges",
+        "body": "Imagine the carbon chain as a train track and a functional group (-OH alcohol, -COOH carboxylic acid) as the engine attached to it. Members of a homologous series (like CH₃OH, C₂H₅OH, C₃H₇OH) share the same engine so they behave alike chemically, differing only by one -CH₂- car (14 u mass)."
+      },
+      "sections": [
+        {
+          "heading": "Catenation, Saturated vs Unsaturated Hydrocarbons, and Homologous Series",
+          "body": "Carbon's self-linking ability (catenation) and tetravalency create straight chains, branched chains, and rings. Alkanes (CₙH₂ₙ₊₂) contain only single C-C bonds and undergo substitution reactions; Alkenes (CₙH₂ₙ) and Alkynes (CₙH₂ₙ₋₂) contain double or triple bonds and undergo addition reactions. Consecutive members of a homologous series differ by -CH₂- (14 u)."
+        },
+        {
+          "heading": "Ethanol, Ethanoic Acid, Esterification, and Saponification",
+          "body": "Ethanol (CH₃CH₂OH) reacts with sodium to release H₂ gas and dehydrates with hot conc. H₂SO₄ to form ethene. Ethanoic acid (CH₃COOH) reacts with ethanol in the presence of an acid catalyst to form sweet-smelling ethyl ethanoate (Esterification). Hydrolysis of esters with NaOH yields alcohol and sodium salt of the acid (Saponification)."
+        }
+      ],
+      "derivation": {
+        "heading": "Homologous Series & Esterification Formula",
+        "body": "1. Alkane: CₙH₂ₙ₊₂ (CH₄, C₂H₆, C₃H₈)\n2. Alkene: CₙH₂ₙ (C₂H₄, C₃H₆)\n3. Alkyne: CₙH₂ₙ₋₂ (C₂H₂, C₃H₄)\n4. Esterification: CH₃COOH + C₂H₅OH --[H⁺]--> CH₃COOC₂H₅ + H₂O"
+      },
+      "workedExample": {
+        "problem": "Identify the molecular formula and homologous series of a 4-carbon alkyne.",
+        "steps": [
+          "An alkyne follows the general formula CₙH₂ₙ₋₂.",
+          "Here, the number of carbon atoms is n = 4.",
+          "Substitute n = 4: H = 2(4) - 2 = 6.",
+          "Therefore, the formula is C₄H₆ (Butyne), an unsaturated hydrocarbon."
+        ],
+        "answer": "C₄H₆ (Butyne), belonging to the alkyne homologous series."
+      },
+      "misconceptions": [
+        {
+          "id": "saturated-undergo-addition",
+          "label": "Thinking saturated alkanes undergo addition reactions like alkenes",
+          "explanation": "Alkanes already have all four valencies satisfied by single bonds, so nothing can be added without removing an atom first (substitution). Only unsaturated alkenes/alkynes undergo addition across double/triple bonds.",
+          "remediation": "Remember: Saturated = Substitution; Unsaturated (double/triple bond) = Addition."
+        }
+      ],
+      "questions": [
+        {
+          "id": "carbon-org-q1",
+          "difficulty": 1,
+          "kind": "short",
+          "prompt": "What is the unique property of carbon atoms to form strong covalent bonds with other carbon atoms into long chains and rings called?",
+          "expected": "Catenation",
+          "accept": [
+            "catenation"
+          ],
+          "keywords": [
+            "catenation"
+          ],
+          "explanation": "Catenation is the self-linking property of carbon atoms through covalent bonds to form straight chains, branched chains, and rings.",
+          "hint": "Starts with 'Cat-', meaning chain in Latin."
+        },
+        {
+          "id": "carbon-org-q2",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "By what atomic group and molecular mass do two consecutive members of any homologous series differ?",
+          "expected": "-CH₂- group and 14 u",
+          "accept": [
+            "ch2 and 14 u",
+            "-ch2- and 14 u",
+            "ch2, 14",
+            "ch2"
+          ],
+          "keywords": [
+            "ch2",
+            "14"
+          ],
+          "explanation": "Each step in a homologous series adds 1 Carbon (12 u) and 2 Hydrogens (2 × 1 u) = -CH₂- with a mass difference of 14 u.",
+          "hint": "One carbon atom plus two hydrogen atoms."
+        },
+        {
+          "id": "carbon-org-q3",
+          "difficulty": 2,
+          "kind": "short",
+          "prompt": "Name the reaction in which ethanoic acid reacts with ethanol in the presence of concentrated H₂SO₄ to form a sweet-smelling compound.",
+          "expected": "Esterification",
+          "accept": [
+            "esterification"
+          ],
+          "keywords": [
+            "esterification"
+          ],
+          "explanation": "Carboxylic acid + Alcohol → Ester + Water is called esterification. Ethyl ethanoate gives a characteristic fruity odor.",
+          "hint": "Forms an 'ester'."
+        },
+        {
+          "id": "carbon-org-q4",
+          "difficulty": 3,
+          "kind": "short",
+          "prompt": "Between propane (C₃H₈) and propene (C₃H₆), which one will decolorize bromine water via an addition reaction, and why?",
+          "expected": "Propene (C₃H₆), because it is an unsaturated alkene with a C=C double bond that undergoes addition.",
+          "accept": [
+            "propene",
+            "c3h6 because it is unsaturated",
+            "propene because it has a double bond"
+          ],
+          "keywords": [
+            "propene",
+            "c3h6",
+            "double bond",
+            "unsaturated"
+          ],
+          "explanation": "Propene (CₙH₂ₙ) contains a reactive C=C double bond, allowing Br₂ to add across it. Propane (C₃H₈) is saturated and does not undergo addition.",
+          "hint": "Only unsaturated hydrocarbons with multiple bonds undergo rapid addition with bromine water.",
+          "misconceptionId": "saturated-undergo-addition"
+        }
+      ],
+      "visualId": "cycle-process",
+      "visualParams": {
+        "process": "homologous",
+        "steps": 4
       },
       "revisionDays": [
         1,

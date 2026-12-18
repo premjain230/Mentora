@@ -329,7 +329,7 @@ async function test(name, fn) {
     providerMode = "lesson";
     const result = await core.lessonTutor({
       uid: "test-user",
-      body: { conceptId: "cbse.10.science.metals_and_non_metals", track: "cbse", classNum: 10, mode: "start" },
+      body: { conceptId: "cbse.10.science.reproduction", track: "cbse", classNum: 10, mode: "start" },
       state: emptyState,
     });
     assert.strictEqual(providerCalls, 1);
@@ -371,14 +371,14 @@ async function test(name, fn) {
     providerMode = "lesson";
     const first = await core.lessonTutor({
       uid: "test-user",
-      body: { conceptId: "cbse.10.science.metals_and_non_metals", track: "cbse", classNum: 10, mode: "start" },
+      body: { conceptId: "cbse.10.science.reproduction", track: "cbse", classNum: 10, mode: "start" },
       state: emptyState,
     });
     const callsAfterFirst = providerCalls;
     const reteach = await core.lessonTutor({
       uid: "test-user",
       body: {
-        conceptId: "cbse.10.science.metals_and_non_metals",
+        conceptId: "cbse.10.science.reproduction",
         track: "cbse",
         classNum: 10,
         mode: "reteach",
@@ -471,7 +471,7 @@ async function test(name, fn) {
 
   await test("a generated lesson is cached by curriculum + level and reused", async () => {
     providerMode = "lesson";
-    const conceptId = "cbse.10.science.periodic_classification_of_elements";
+    const conceptId = "cbse.10.science.control_and_coordination_in_animals_and_plants";
     const first = await core.lessonTutor({
       uid: "test-user",
       body: { conceptId, track: "cbse", classNum: 10, mode: "start" },

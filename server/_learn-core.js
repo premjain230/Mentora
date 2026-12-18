@@ -278,7 +278,8 @@ const PACK_TOPIC_VALIDATORS = {
     (/\bf\s*=\s*m\s*a\b/i.test(text)),
 
   "mirror-ray-diagram": (tokens, text) =>
-    (tokens.has("mirror") && (tokens.has("ray") || tokens.has("concave") || tokens.has("convex") || tokens.has("focal") || tokens.has("reflection"))) ||
+    (tokens.has("mirror") && (tokens.has("ray") || tokens.has("concave") || tokens.has("convex") || tokens.has("focal") || tokens.has("reflection") || tokens.has("spherical"))) ||
+    (tokens.has("reflection") && tokens.has("light")) ||
     (/\bray\s+diagram\b/i.test(text)) ||
     (/\bconcave\s+mirror\b/i.test(text)) ||
     (/\bconvex\s+mirror\b/i.test(text)),
@@ -369,7 +370,7 @@ const PACK_TOPIC_VALIDATORS = {
     (/\bstudy\s+of\s+sound\b/i.test(text)),
 
   "carbon-allotropes": (tokens, text) =>
-    (tokens.has("carbon") && (tokens.has("allotrope") || tokens.has("allotropy") || tokens.has("diamond") || tokens.has("graphite") || tokens.has("fullerene") || tokens.has("graphene"))) ||
+    (tokens.has("carbon") && (tokens.has("allotrope") || tokens.has("allotropy") || tokens.has("diamond") || tokens.has("graphite") || tokens.has("fullerene") || tokens.has("graphene") || tokens.has("element"))) ||
     (/\ballotropes?\s+of\s+carbon\b/i.test(text)),
 
   "plant-classification-diversity": (tokens, text) =>
@@ -392,6 +393,7 @@ const PACK_TOPIC_VALIDATORS = {
 
   "periodic-classification-modern": (tokens, text) =>
     (tokens.has("periodic") && (tokens.has("table") || tokens.has("classification") || tokens.has("mendeleev") || tokens.has("moseley") || tokens.has("trend") || tokens.has("period") || tokens.has("group"))) ||
+    (tokens.has("classification") && tokens.has("element")) ||
     (/\bmodern\s+periodic\s+table\b/i.test(text)) ||
     (/\bperiodic\s+classification\b/i.test(text)),
 
@@ -402,6 +404,8 @@ const PACK_TOPIC_VALIDATORS = {
     (/\bfleming('?s)?\s+left\s+hand\s+rule\b/i.test(text)),
 
   "lenses-vision-defects": (tokens, text) =>
+    tokens.has("lense") ||
+    (/\blenses?\b/i.test(text)) ||
     ((tokens.has("lens") || tokens.has("lenses")) && (tokens.has("convex") || tokens.has("concave") || tokens.has("focal") || tokens.has("power") || tokens.has("myopia") || tokens.has("hypermetropia") || tokens.has("vision") || tokens.has("defect"))) ||
     (/\blens\s+formula\b/i.test(text)) ||
     (/\bhuman\s+eye\b/i.test(text)),
@@ -432,6 +436,40 @@ const PACK_TOPIC_VALIDATORS = {
     (tokens.has("transportation") && (tokens.has("plant") || tokens.has("blood") || tokens.has("circulatory") || tokens.has("heart") || tokens.has("xylem") || tokens.has("phloem"))) ||
     (/\blife\s+processes?\b/i.test(text)) ||
     (/\bcirculatory\s+system\b/i.test(text)),
+
+  "useful-harmful-microbes": (tokens, text) =>
+    tokens.has("microbe") ||
+    tokens.has("microorganism") ||
+    tokens.has("lactobacilli") ||
+    tokens.has("rhizobium") ||
+    tokens.has("penicillin") ||
+    tokens.has("antibiotic") ||
+    (/\buseful\s+and\s+harmful\s+microbes\b/i.test(text)),
+
+  "substances-common-use": (tokens, text) =>
+    (tokens.has("substance") && tokens.has("common")) ||
+    tokens.has("bleaching") ||
+    tokens.has("bicarbonate") ||
+    tokens.has("plaster") ||
+    (/\bsubstances\s+in\s+common\s+use\b/i.test(text)) ||
+    (/\bwashing\s+soda\b/i.test(text)) ||
+    (/\bbaking\s+soda\b/i.test(text)),
+
+  "biotechnology-basics": (tokens, text) =>
+    tokens.has("biotechnology") ||
+    tokens.has("cloning") ||
+    (/\btissue\s+culture\b/i.test(text)) ||
+    (/\bstem\s+cells?\b/i.test(text)),
+
+  "metals-nonmetals-metallurgy": (tokens, text) =>
+    tokens.has("metallurgy") ||
+    (tokens.has("metal") && tokens.has("nonmetal")) ||
+    (tokens.has("metal") && (tokens.has("ore") || tokens.has("roasting") || tokens.has("calcination") || tokens.has("thermite") || tokens.has("reactivity"))) ||
+    (/\bmetals\s+and\s+non-?metals\b/i.test(text)),
+
+  "carbon-compounds-organic": (tokens, text) =>
+    (tokens.has("carbon") && (tokens.has("compound") || tokens.has("alkane") || tokens.has("alkene") || tokens.has("alkyne") || tokens.has("functional") || tokens.has("homologous") || tokens.has("esterification") || tokens.has("saponification"))) ||
+    (/\bcarbon\s+compounds?\b/i.test(text)),
 };
 
 function isPackRelevantToContext(packId, text, concept) {
