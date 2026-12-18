@@ -41,7 +41,7 @@ const PRIVACY_JSON_LD = {
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-IN",
       datePublished: "2026-08-01",
-      dateModified: "2026-11-11",
+      dateModified: "2026-12-18",
     },
   ],
 };
@@ -89,7 +89,7 @@ export default function PrivacyPolicyPage() {
             <div className="legal-meta-bar">
               <div className="legal-meta-item">
                 <span>Last updated:</span>
-                <strong>November 11, 2026</strong>
+                <strong>December 18, 2026</strong>
               </div>
               <div className="legal-meta-item">
                 <span>Effective date:</span>
@@ -325,6 +325,36 @@ export default function PrivacyPolicyPage() {
                 <p>
                   We do not share your information with advertisers, credit reference agencies, or marketing companies.
                 </p>
+
+                <h3 className="legal-subsection-title">Google API Services User Data Policy (Limited Use Disclosure)</h3>
+                <p>
+                  Learning Allied&rsquo;s use and transfer to any other app of information received from Google APIs will adhere to the{" "}
+                  <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
+                    Google API Services User Data Policy
+                  </a>
+                  , including the <strong>Limited Use requirements</strong>.
+                </p>
+                <ul>
+                  <li>
+                    <strong>Minimum Necessary Scopes:</strong> Optional Google Workspace integrations request only explicitly authorized,
+                    minimum-necessary permissions (<code>openid</code>, <code>email</code>, <code>profile</code>,{" "}
+                    <code>https://www.googleapis.com/auth/drive.file</code> for saving files created with the app, and{" "}
+                    <code>https://www.googleapis.com/auth/gmail.send</code> solely to send emails you explicitly approve). We do not read or index your Gmail inbox.
+                  </li>
+                  <li>
+                    <strong>No Advertising &amp; No AI Model Training on Google User Data:</strong> Information obtained through Google Workspace APIs is
+                    used strictly to provide or improve user-facing features you initiate. We never sell Google user data, use it for targeted advertising,
+                    or transfer it to third parties to train generalized AI/ML models.
+                  </li>
+                  <li>
+                    <strong>Token Security &amp; Revocation:</strong> OAuth credentials are stored encrypted at rest using server-side AES-256-GCM encryption
+                    and are never exposed to client-side JavaScript. You may disconnect and revoke access at any time from your account settings or{" "}
+                    <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">
+                      Google Account Permissions
+                    </a>
+                    .
+                  </li>
+                </ul>
               </div>
             </article>
 
