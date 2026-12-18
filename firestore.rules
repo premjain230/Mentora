@@ -698,6 +698,71 @@ service cloud.firestore {
         allow read, write: if false;
       }
 
+      match /jarvisSuggestions/{suggestionId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisFollowUps/{followUpId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisWorkflows/{workflowId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisFeedback/{feedbackId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisIntelligenceState/{stateId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisContinuitySnapshots/{snapId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisCaptures/{captureId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisBriefings/{briefingId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisCommitments/{commitmentId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisDecisions/{decisionId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisWatches/{watchId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisRadarTopics/{topicId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /jarvisProofOfWork/{proofId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
       match /integrations/{integrationId} {
         allow read, write: if false;
       }

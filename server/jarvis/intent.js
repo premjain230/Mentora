@@ -16,6 +16,10 @@ const messagesAdapter = require("./adapters/messages");
 const sharedSpaceAdapter = require("./adapters/sharedSpace");
 const profileAdapter = require("./adapters/profile");
 const settingsAdapter = require("./adapters/settings");
+const researchAdapter = require("./adapters/research");
+const planningAdapter = require("./adapters/planning");
+const libraryAdapter = require("./adapters/library");
+const memoryAdapter = require("./adapters/memory");
 
 const INTENT_CATEGORIES = [
   "general_question",
@@ -33,6 +37,17 @@ const INTENT_CATEGORIES = [
   "shared_space_operations",
   "profile_management",
   "settings_management",
+  "research_operations",
+  "planning_operations",
+  "library_search",
+  "memory_management",
+  "catch_up_summary",
+  "decision_analysis",
+  "follow_up_management",
+  "project_monitoring",
+  "knowledge_graph_query",
+  "universal_search",
+  "google_workspace_operations",
   "multi_step_task",
   "clarification_request",
 ];
@@ -103,10 +118,133 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
     else matchedIntents.push("personal_info_retrieval");
   }
 
-  // Email / Gmail sending
-  if (/\b(email|e-mail|gmail|send\s+(?:an?\s+)?mail|mail\s+to)\b/i.test(lower)) {
-    modules.add("settings");
-    matchedIntents.push("message_sending");
+  // Research Workspace
+  if (/\b(research|paper|papers|literature|study\s*notes|research\s*workspace|research\s*project|citations|findings)\b/i.test(lower)) {
+    modules.add("research");
+    matchedIntents.push("research_operations");
+  }
+
+  // Planning Workspace
+  if (/\b(planning\s*workspace|roadmap|strategy|workstream|task\s*plan|project\s*plan)\b/i.test(lower)) {
+    modules.add("planning");
+    modules.add("plans");
+    matchedIntents.push("planning_operations");
+  }
+
+  // Knowledge Library
+  if (/\b(library|knowledge\s*library|saved\s*docs|documents|uploaded\s*files|references)\b/i.test(lower)) {
+    modules.add("library");
+    matchedIntents.push("library_search");
+  }
+
+  // Living Memory
+  if (/\b(remember|memory|memories|forget|why\s+did\s+(?:we|i)\s+decide|decision\s+reason|what\s+do\s+you\s+know\s+about\s+me)\b/i.test(lower)) {
+    modules.add("memory");
+    matchedIntents.push("memory_management");
+  }
+
+  // What Did I Miss? / Catch-up
+  if (/\b(what\s+did\s+i\s+miss|catch\s+me\s+up|catch\s*up|since\s+last\s+(?:check|visit|session)|what\s+happened\s+(?:today|this\s+week))\b/i.test(lower)) {
+    modules.add("dashboard");
+    modules.add("plans");
+    modules.add("research");
+    modules.add("memory");
+    modules.add("messages");
+    matchedIntents.push("catch_up_summary");
+  }
+
+  // Decision Intelligence
+  if (/\b(compare|trade[\s-]?offs?|pros\s+and\s+cons|should\s+i\s+choose|which\s+option|help\s+me\s+decide|decision)\b/i.test(lower)) {
+    modules.add("memory");
+    modules.add("plans");
+    matchedIntents.push("decision_analysis");
+  }
+
+  // Follow-ups
+  if (/\b(follow[\s-]?up|followups|waiting\s+on|unanswered|pending\s+actions?|remind\s+me\s+to\s+check)\b/i.test(lower)) {
+    modules.add("plans");
+    modules.add("messages");
+    matchedIntents.push("follow_up_management");
+  }
+
+  // Project Watcher ("What's happening with my project?", delays, stalled)
+  if (/\b(project\s+status|what(?:'s|\s+is)\s+happening\s+with\s+my\s+project|stalled|inactive\s+project|delays?|blockers?|progress\s+report)\b/i.test(lower)) {
+    modules.add("plans");
+    modules.add("planning");
+    modules.add("research");
+    matchedIntents.push("project_monitoring");
+  }
+
+  // Knowledge Graph
+  if (/\b(knowledge\s+graph|how\s+does\s+.+\s+relate|connections\s+between|linked\s+to)\b/i.test(lower)) {
+    modules.add("plans");
+    modules.add("research");
+    modules.add("memory");
+    matchedIntents.push("knowledge_graph_query");
+  }
+
+  // Universal Search
+  if (/\b(search\s+everywhere|search\s+all|find\s+across|universal\s+search)\b/i.test(lower)) {
+    modules.add("plans");
+    modules.add("research");
+    modules.add("library");
+    modules.add("conversations");
+    modules.add("memory");
+    matchedIntents.push("universal_search");
+  }
+
+  // Continuity / Resume Anything
+  if (
+    /\b(continue\s+(?:my|the)\s+(?:project|plan|research|work)|where\s+did\s+i\s+stop|what\s+was\s+i\s+doing|resume\s+(?:my|the)|show\s+me\s+everything\s+related\s+to)\b/i.test(
+      lower
+    )
+  ) {
+    modules.add("plans");
+    modules.add("planning");
+    modules.add("research");
+    modules.add("memory");
+    matchedIntents.push("continuity_resume");
+  }
+
+  // Universal Capture
+  if (/\b(i\s+have\s+an\s+idea|capture\s+this|save\s+this\s+idea|quick\s+capture)\b/i.test(lower)) {
+    modules.add("plans");
+    matchedIntents.push("universal_capture");
+  }
+
+  // Daily Intelligence Briefing
+  if (/\b(daily\s+briefing|morning\s+briefing|intelligence\s+briefing|what\s+matters\s+today)\b/i.test(lower)) {
+    modules.add("dashboard");
+    modules.add("plans");
+    matchedIntents.push("daily_briefing");
+  }
+
+  // Adaptive Recovery Engine
+  if (/\b(missed\s+(?:my\s+)?tasks|behind\s+schedule|off\s+track|recover\s+(?:my\s+)?plan|reschedule\s+overdue)\b/i.test(lower)) {
+    modules.add("plans");
+    modules.add("planning");
+    matchedIntents.push("adaptive_recovery");
+  }
+
+  // Commitment Tracker
+  if (/\b(what\s+did\s+i\s+promise|my\s+commitments?|track\s+commitment|promised\s+to)\b/i.test(lower)) {
+    modules.add("plans");
+    matchedIntents.push("commitment_tracker");
+  }
+
+  // Proactive Watchtower & Research Radar
+  if (/\b(monitor\s+developments|watchtower|keep\s+an\s+eye\s+on|monitor\s+this)\b/i.test(lower)) {
+    matchedIntents.push("watchtower");
+  }
+  if (/\b(research\s+radar|follow\s+topic|track\s+developments)\b/i.test(lower)) {
+    modules.add("research");
+    matchedIntents.push("research_radar");
+  }
+
+  // Google Calendar, Drive, Docs (explicitly NO Gmail)
+  if (/\b(google\s+calendar|calendar\s+events?|schedule\s+an?\s+event|my\s+calendar|google\s+drive|drive\s+files?|google\s+docs?)\b/i.test(lower)) {
+    modules.add("google_workspace");
+    matchedIntents.push("google_workspace_operations");
   }
 
   // Web search / Google lookup
@@ -335,6 +473,78 @@ async function resolveContext(uid, { messageText, intentResult, pageContext = nu
         .then((res) => {
           contextData.settings = res;
           sourceRefs.push({ module: "settings", label: "Settings", href: "/settings" });
+        })
+        .catch(() => {})
+    );
+  }
+
+  if (modules.has("research")) {
+    tasks.push(
+      researchAdapter
+        .listResearchProjects(uid, { limit: 10 })
+        .then((res) => {
+          contextData.researchProjects = res.projects || [];
+          sourceRefs.push({ module: "research", label: "Research Workspace", href: "/research" });
+        })
+        .catch(() => {})
+    );
+  }
+
+  if (modules.has("planning")) {
+    tasks.push(
+      planningAdapter
+        .listPlanningProjects(uid, { limit: 10 })
+        .then((res) => {
+          contextData.planningProjects = res.projects || [];
+          sourceRefs.push({ module: "planning", label: "Planning Workspace", href: "/planning" });
+        })
+        .catch(() => {})
+    );
+  }
+
+  if (modules.has("library")) {
+    tasks.push(
+      libraryAdapter
+        .listLibraryItems(uid, { limit: 12 })
+        .then((res) => {
+          contextData.libraryItems = (res.items || []).map((i) => ({
+            id: i.id,
+            title: i.title,
+            resourceType: i.resourceType,
+            folder: i.folder,
+            summary: i.summary,
+            href: i.href,
+          }));
+          sourceRefs.push({ module: "library", label: "Knowledge Library", href: "/library" });
+        })
+        .catch(() => {})
+    );
+  }
+
+  // Always retrieve relevant living memories for non-trivial queries (respects privacy settings)
+  const isTrivialGreeting = /^(hi|hello|hey|thanks|thank you|ok|okay|bye)[\s!?.]*$/i.test(
+    String(messageText || "").trim()
+  );
+  if (modules.has("memory") || (!isTrivialGreeting && String(messageText || "").trim().length > 4)) {
+    tasks.push(
+      memoryAdapter
+        .getRelevantMemoriesForJarvis(uid, messageText || "active goals and decisions", { maxItems: 6 })
+        .then((res) => {
+          if (res.memoryEnabled && res.memories.length > 0) {
+            contextData.memories = res.memories;
+          }
+        })
+        .catch(() => {})
+    );
+  }
+
+  if (intentResult?.intents?.includes("continuity_resume")) {
+    const continuityEngine = require("./continuity-engine");
+    tasks.push(
+      continuityEngine
+        .resumeWork(uid, { query: messageText })
+        .then((res) => {
+          if (res?.found) contextData.continuityResume = res;
         })
         .catch(() => {})
     );

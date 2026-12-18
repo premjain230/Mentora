@@ -33,6 +33,24 @@ const { generateRecommendations } = require("./recommendations");
 const { runWebResearch } = require("../_web-research");
 const { getOrganizationContextForQuery } = require("../_org-knowledge");
 const googleService = require("../integrations/google/service");
+const researchAdapter = require("./adapters/research");
+const planningAdapter = require("./adapters/planning");
+const libraryAdapter = require("./adapters/library");
+const memoryAdapter = require("./adapters/memory");
+const googleWorkspaceAdapter = require("./adapters/googleWorkspace");
+const intelligence = require("./intelligence");
+const { universalSearch } = require("./search");
+const { queryKnowledgeGraph } = require("./knowledge-graph");
+const { analyzeDecisionOptions, recordDecisionWithRationale, queryDecisions } = require("./decisions");
+const { runPlanningAgent } = require("./agents");
+const continuityEngine = require("./continuity-engine");
+const captureService = require("./capture");
+const briefingService = require("./briefing");
+const recoveryService = require("./recovery");
+const commitmentsService = require("./commitments");
+const watchtowerService = require("./watchtower");
+const radarService = require("./research-radar");
+const proofOfWorkService = require("./proof-of-work");
 
 const PENDING_ACTION_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -962,6 +980,668 @@ const TOOL_DEFINITIONS = [
         body: args.body,
       });
     },
+  },
+  // ── Research Workspace ──
+  {
+    name: "get_research_projects",
+    module: "research",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "List the user's Research Workspace projects, or search them by keyword.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Optional search keyword." },
+      },
+    },
+    validate: (args) => ({ query: args?.query ? clipInline(args.query, 160) : "" }),
+    execute: async ({ uid, args }) =>
+      args.query
+        ? researchAdapter.searchResearch(uid, args.query, { limit: 10 })
+        : researchAdapter.listResearchProjects(uid, { limit: 15 }),
+  },
+  {
+    name: "get_research_project_details",
+    module: "research",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Retrieve detailed notes, sources, and documents for a specific Research Workspace project.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        projectId: { type: "STRING", description: "Research project ID." },
+      },
+      required: ["projectId"],
+    },
+    validate: (args) => {
+      if (!isSafeId(args?.projectId)) throw Object.assign(new Error("Invalid projectId."), { statusCode: 400 });
+      return { projectId: args.projectId.trim() };
+    },
+    execute: async ({ uid, args }) => {
+      const detail = await researchAdapter.getResearchProjectDetail(uid, args.projectId);
+      if (!detail) throw Object.assign(new Error("Research project not found."), { statusCode: 404 });
+      return detail;
+    },
+  },
+  // ── Planning Workspace & Knowledge Library ──
+  {
+    name: "get_planning_projects",
+    module: "planning",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "List the user's Planning Workspace roadmaps, strategies, and task plans.",
+    parameters: { type: "OBJECT", properties: {} },
+    validate: () => ({}),
+    execute: async ({ uid }) => planningAdapter.listPlanningProjects(uid, { limit: 15 }),
+  },
+  {
+    name: "search_knowledge_library",
+    module: "library",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Search the user's Knowledge Library for saved documents, notes, and references.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Search keywords." },
+      },
+      required: ["query"],
+    },
+    validate: (args) => ({ query: clipInline(args?.query || "", 200) }),
+    execute: async ({ uid, args }) => libraryAdapter.searchLibrary(uid, args.query, { limit: 10 }),
+  },
+  // ── Living Memory ──
+  {
+    name: "remember_fact",
+    module: "memory",
+    operation: "write",
+    riskLevel: "low",
+    requiresAuth: true,
+    idempotent: true,
+    description:
+      "Save an important fact, user preference, instruction, or decision (including WHY it was made) to JARVIS Living Memory.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        text: { type: "STRING", description: "The fact, preference, or decision to remember." },
+        rationale: { type: "STRING", description: "Why this decision was made or why it matters." },
+        factType: {
+          type: "STRING",
+          description: "One of: confirmed_fact, assumption, preference, decision, unfinished_work, instruction",
+        },
+        tags: { type: "ARRAY", items: { type: "STRING" } },
+      },
+      required: ["text"],
+    },
+    validate: (args) => {
+      const text = clip(args?.text || "", 800);
+      if (!text || text.length < 4) throw Object.assign(new Error("Memory text is too short."), { statusCode: 400 });
+      return {
+        text,
+        rationale: args?.rationale ? clip(args.rationale, 500) : null,
+        factType: args?.factType ? clipInline(args.factType, 40) : "confirmed_fact",
+        tags: Array.isArray(args?.tags) ? args.tags.slice(0, 6) : [],
+      };
+    },
+    execute: async ({ uid, args }) => memoryAdapter.saveJarvisMemory(uid, args),
+  },
+  {
+    name: "recall_memories",
+    module: "memory",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Retrieve relevant living memories, past decisions, and their rationales.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Topic or question to recall memories for." },
+      },
+    },
+    validate: (args) => ({ query: clipInline(args?.query || "", 200) }),
+    execute: async ({ uid, args }) =>
+      args.query
+        ? memoryAdapter.getRelevantMemoriesForJarvis(uid, args.query, { maxItems: 10 })
+        : memoryAdapter.listJarvisMemories(uid, { limit: 15 }),
+  },
+  {
+    name: "forget_memory",
+    module: "memory",
+    operation: "write",
+    riskLevel: "medium",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Delete a specific JARVIS memory by its memoryId when requested by the user.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        memoryId: { type: "STRING", description: "ID of the memory to delete." },
+      },
+      required: ["memoryId"],
+    },
+    validate: (args) => {
+      if (!isSafeId(args?.memoryId)) throw Object.assign(new Error("Invalid memoryId."), { statusCode: 400 });
+      return { memoryId: args.memoryId.trim() };
+    },
+    execute: async ({ uid, args }) => memoryAdapter.removeJarvisMemory(uid, args.memoryId),
+  },
+  // ── Goal-to-Action, Catch-up, Project Watcher, Predictive, Follow-ups ──
+  {
+    name: "decompose_goal_to_plan",
+    module: "plans",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description:
+      "Break a natural-language goal into structured stages, milestones, and deadlines, proposing a plan for user approval before saving.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        goal: { type: "STRING", description: "Natural-language goal description." },
+        targetDate: { type: "STRING", description: "Optional YYYY-MM-DD target date." },
+        category: { type: "STRING", description: "Optional plan category." },
+      },
+      required: ["goal"],
+    },
+    validate: (args) => ({
+      goal: clip(args?.goal || "", 600),
+      targetDate: args?.targetDate ? clipInline(args.targetDate, 24) : null,
+      category: args?.category ? clipInline(args.category, 40) : "personal",
+    }),
+    execute: async ({ uid, args }) => {
+      const agentOut = await runPlanningAgent(uid, {
+        goalText: args.goal,
+        targetDate: args.targetDate,
+        category: args.category,
+      });
+      return {
+        proposal: agentOut.data,
+        requiresApproval: true,
+        pendingActionTemplate: {
+          toolName: "create_plan",
+          summary: `Create plan "${agentOut.data.title}" with ${agentOut.data.milestones.length} milestones`,
+          baseArgs: {
+            title: agentOut.data.title,
+            desiredOutcome: agentOut.data.desiredOutcome,
+            nextAction: agentOut.data.nextAction,
+            targetDate: agentOut.data.targetDate,
+            category: agentOut.data.category,
+            milestones: agentOut.data.milestones,
+          },
+          candidates: [{ id: "approve_goal_plan", title: `Approve & Create "${agentOut.data.title}"` }],
+        },
+      };
+    },
+  },
+  {
+    name: "get_catch_up_summary",
+    module: "dashboard",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Summarize what the user missed (today, this week, or since last check-in) across authorized modules.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        period: { type: "STRING", description: "today | week | since_last_checkin" },
+      },
+    },
+    validate: (args) => ({ period: clipInline(args?.period || "since_last_checkin", 32) }),
+    execute: async ({ uid, args }) => intelligence.generateCatchUpSummary(uid, { period: args.period }),
+  },
+  {
+    name: "get_project_watcher_report",
+    module: "plans",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Monitor active plans and research projects, identifying delays, stalled projects, and next practical steps.",
+    parameters: { type: "OBJECT", properties: {} },
+    validate: () => ({}),
+    execute: async ({ uid }) => intelligence.getProjectWatcherReport(uid),
+  },
+  {
+    name: "get_predictive_insights",
+    module: "dashboard",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Identify upcoming deadlines, stalled projects, and pending follow-ups.",
+    parameters: { type: "OBJECT", properties: {} },
+    validate: () => ({}),
+    execute: async ({ uid }) => intelligence.generatePredictiveInsights(uid),
+  },
+  {
+    name: "get_situation_awareness",
+    module: "dashboard",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Synthesize active goals, upcoming deadlines, stalled work, follow-ups, and recent decisions to recommend the best next action.",
+    parameters: { type: "OBJECT", properties: {} },
+    validate: () => ({}),
+    execute: async ({ uid }) => intelligence.buildSituationAwareness(uid),
+  },
+  {
+    name: "list_follow_ups",
+    module: "plans",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "List pending follow-ups, unanswered requests, and tasks waiting on others.",
+    parameters: { type: "OBJECT", properties: {} },
+    validate: () => ({}),
+    execute: async ({ uid }) => intelligence.listFollowUps(uid, { status: "pending", limit: 15 }),
+  },
+  {
+    name: "create_follow_up",
+    module: "plans",
+    operation: "write",
+    riskLevel: "low",
+    requiresAuth: true,
+    idempotent: false,
+    description: "Create a tracked follow-up reminder (does NOT send external messages).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        title: { type: "STRING", description: "Short follow-up title." },
+        reason: { type: "STRING", description: "Context or why this follow-up is needed." },
+        waitingOn: { type: "STRING", description: "Optional person or dependency." },
+        dueAt: { type: "STRING", description: "Optional YYYY-MM-DD due date." },
+      },
+      required: ["title"],
+    },
+    validate: (args) => ({
+      title: clipInline(args?.title || "", 180),
+      reason: clip(args?.reason || "", 400),
+      waitingOn: args?.waitingOn ? clipInline(args.waitingOn, 120) : null,
+      dueAt: args?.dueAt ? clipInline(args.dueAt, 40) : null,
+    }),
+    execute: async ({ uid, args }) => intelligence.createFollowUp(uid, args),
+  },
+  // ── Decision Intelligence, Universal Search, Knowledge Graph ──
+  {
+    name: "analyze_decision",
+    module: "memory",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Compare options with pros, cons, risks, uncertainty, trade-offs, and a reasoned recommendation.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        question: { type: "STRING", description: "Decision question." },
+        options: { type: "ARRAY", items: { type: "STRING" }, description: "Options to compare." },
+        criteria: { type: "ARRAY", items: { type: "STRING" }, description: "Important factors." },
+      },
+      required: ["question"],
+    },
+    validate: (args) => ({
+      question: clipInline(args?.question || "", 400),
+      options: Array.isArray(args?.options) ? args.options : [],
+      criteria: Array.isArray(args?.criteria) ? args.criteria : [],
+    }),
+    execute: async ({ uid, args }) => analyzeDecisionOptions(uid, args),
+  },
+  {
+    name: "record_decision",
+    module: "memory",
+    operation: "write",
+    riskLevel: "low",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Record an important user decision AND the reason WHY it was made into Living Memory.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        decision: { type: "STRING", description: "What was decided." },
+        rationale: { type: "STRING", description: "Why this decision was made." },
+        relatedPlanId: { type: "STRING", description: "Optional linked plan ID." },
+      },
+      required: ["decision", "rationale"],
+    },
+    validate: (args) => ({
+      decision: clip(args?.decision || "", 500),
+      rationale: clip(args?.rationale || "", 500),
+      relatedPlanId: isSafeId(args?.relatedPlanId) ? args.relatedPlanId : null,
+    }),
+    execute: async ({ uid, args }) => recordDecisionWithRationale(uid, args),
+  },
+  {
+    name: "universal_search",
+    module: "general",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Search across Plans, Planning, Research, Knowledge Library, Conversations, Memories, Shared Spaces, and authorized Google Drive.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Search query." },
+      },
+      required: ["query"],
+    },
+    validate: (args) => ({ query: clipInline(args?.query || "", 240) }),
+    execute: async ({ uid, args }) => universalSearch(uid, args.query, { limit: 15 }),
+  },
+  {
+    name: "query_knowledge_graph",
+    module: "memory",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Find connections between people, projects, plans, research, decisions, and next actions.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Topic or entity to trace connections for." },
+      },
+    },
+    validate: (args) => ({ query: clipInline(args?.query || "", 160) }),
+    execute: async ({ uid, args }) => queryKnowledgeGraph(uid, args.query, { limit: 12 }),
+  },
+  // ── Google Calendar, Drive, Docs (NO Gmail) ──
+  {
+    name: "list_calendar_events",
+    module: "google_workspace",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "List upcoming Google Calendar events (requires explicit user Google Calendar authorization).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        maxResults: { type: "INTEGER", description: "Max events to return (1-25)." },
+      },
+    },
+    validate: (args) => ({ maxResults: Math.min(25, Math.max(1, Number(args?.maxResults) || 10)) }),
+    execute: async ({ uid, args }) => googleWorkspaceAdapter.listCalendarEvents(uid, args),
+  },
+  {
+    name: "create_calendar_event",
+    module: "google_workspace",
+    operation: "write",
+    riskLevel: "high",
+    requiresAuth: true,
+    idempotent: false,
+    description: "Create a Google Calendar event (always requires explicit user confirmation).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        summary: { type: "STRING", description: "Event title." },
+        startIso: { type: "STRING", description: "Start ISO-8601 timestamp." },
+        endIso: { type: "STRING", description: "End ISO-8601 timestamp." },
+        description: { type: "STRING", description: "Optional event description." },
+        confirmed: { type: "BOOLEAN", description: "Must be true after user confirms." },
+      },
+      required: ["summary", "startIso", "endIso"],
+    },
+    validate: (args) => ({
+      summary: clipInline(args?.summary || "", 200),
+      startIso: clipInline(args?.startIso || "", 60),
+      endIso: clipInline(args?.endIso || "", 60),
+      description: clip(args?.description || "", 1000),
+      confirmed: args?.confirmed === true,
+    }),
+    execute: async ({ uid, args }) => {
+      const status = await googleWorkspaceAdapter.getGoogleStatus(uid);
+      if (!status.hasCalendarWrite) {
+        return {
+          connected: false,
+          needsConnection: true,
+          message: "Google Calendar write permission is not connected. Connect it in Settings -> Integrations.",
+          href: "/settings",
+        };
+      }
+      if (!args.confirmed) {
+        return {
+          clarificationRequired: true,
+          pendingActionTemplate: {
+            toolName: "create_calendar_event",
+            summary: `Create Calendar event "${args.summary}" (${args.startIso})`,
+            baseArgs: { ...args, confirmed: true },
+            candidates: [{ id: "confirm_cal_event", title: `Create "${args.summary}"` }],
+          },
+        };
+      }
+      return googleWorkspaceAdapter.createCalendarEvent(uid, args);
+    },
+  },
+  {
+    name: "search_drive_files",
+    module: "google_workspace",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Search files in the user's connected Google Drive.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Filename search query." },
+      },
+    },
+    validate: (args) => ({ query: clipInline(args?.query || "", 120) }),
+    execute: async ({ uid, args }) => googleWorkspaceAdapter.searchDriveFiles(uid, args),
+  },
+  {
+    name: "read_google_doc",
+    module: "google_workspace",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Read the text content of an authorized Google Doc by documentId.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        documentId: { type: "STRING", description: "Google Doc ID." },
+      },
+      required: ["documentId"],
+    },
+    validate: (args) => ({ documentId: clipInline(args?.documentId || "", 120) }),
+    execute: async ({ uid, args }) => googleWorkspaceAdapter.readGoogleDoc(uid, args.documentId),
+  },
+  // ── Continuity Engine, Universal Capture, Briefing, Recovery, Commitments, Watchtower, Radar, Proof of Work ──
+  {
+    name: "resume_work",
+    module: "plans",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description:
+      "Resume any project, goal, or research thread by reconstructing completed work, unfinished work, past decisions + WHY, and next action.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Project, goal, or topic name to resume." },
+      },
+    },
+    validate: (args) => ({ query: clipInline(args?.query || "", 200) }),
+    execute: async ({ uid, args }) => continuityEngine.resumeWork(uid, { query: args.query }),
+  },
+  {
+    name: "capture_item",
+    module: "plans",
+    operation: "write",
+    riskLevel: "low",
+    requiresAuth: true,
+    idempotent: false,
+    description: "Capture and classify an idea, reminder, task, note, or knowledge item into Universal Capture.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        text: { type: "STRING", description: "Content to capture." },
+        category: { type: "STRING", description: "Optional category: idea, reminder, task, decision, project, research, knowledge, note, milestone." },
+      },
+      required: ["text"],
+    },
+    validate: (args) => ({
+      text: clip(args?.text || "", 4000),
+      category: args?.category ? clipInline(args.category, 32) : null,
+    }),
+    execute: async ({ uid, args }) => captureService.captureItem(uid, args),
+  },
+  {
+    name: "get_daily_briefing",
+    module: "dashboard",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Generate or retrieve the user's personalized Daily or Weekly Intelligence Briefing (What matters today, Why, What next).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        period: { type: "STRING", description: "daily | weekly" },
+      },
+    },
+    validate: (args) => ({ period: args?.period === "weekly" ? "weekly" : "daily" }),
+    execute: async ({ uid, args }) => briefingService.generateBriefing(uid, { period: args.period }),
+  },
+  {
+    name: "build_recovery_plan",
+    module: "plans",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Analyze missed or overdue tasks/milestones and propose a realistic recovery plan preserving completed progress (requires approval before changing dates).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        planId: { type: "STRING", description: "Optional specific planId." },
+      },
+    },
+    validate: (args) => ({ planId: isSafeId(args?.planId) ? args.planId : null }),
+    execute: async ({ uid, args }) => recoveryService.buildRecoveryPlan(uid, { planId: args.planId }),
+  },
+  {
+    name: "list_commitments",
+    module: "plans",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "List tracked commitments, promises, and waiting-on-someone items.",
+    parameters: { type: "OBJECT", properties: {} },
+    validate: () => ({}),
+    execute: async ({ uid }) => commitmentsService.listCommitments(uid, { includeCompleted: false, limit: 20 }),
+  },
+  {
+    name: "create_commitment",
+    module: "plans",
+    operation: "write",
+    riskLevel: "low",
+    requiresAuth: true,
+    idempotent: false,
+    description: "Record a confirmed commitment or waiting-on item.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        title: { type: "STRING", description: "What was promised or is awaited." },
+        status: { type: "STRING", description: "promised | waiting_for | waiting_on_someone | needs_follow_up | requires_attention" },
+        dueAt: { type: "STRING", description: "Optional YYYY-MM-DD due date." },
+      },
+      required: ["title"],
+    },
+    validate: (args) => ({
+      title: clipInline(args?.title || "", 200),
+      status: clipInline(args?.status || "promised", 32),
+      dueAt: args?.dueAt ? clipInline(args.dueAt, 40) : null,
+    }),
+    execute: async ({ uid, args }) => commitmentsService.createCommitment(uid, args),
+  },
+  {
+    name: "query_decisions",
+    module: "memory",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Retrieve past decisions and their recorded reasoning (WHY) from Decision Memory.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Topic or project to look up decisions for." },
+      },
+    },
+    validate: (args) => ({ query: clipInline(args?.query || "", 200) }),
+    execute: async ({ uid, args }) => queryDecisions(uid, args.query, { limit: 10 }),
+  },
+  {
+    name: "create_watch",
+    module: "research",
+    operation: "write",
+    riskLevel: "low",
+    requiresAuth: true,
+    idempotent: false,
+    description: "Subscribe to Proactive Watchtower monitoring for a project, goal, company, or technology topic.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        title: { type: "STRING", description: "What to monitor." },
+        category: { type: "STRING", description: "project | goal | deadline | research_topic | company | technology | task | public_info" },
+        query: { type: "STRING", description: "Search query or topic." },
+      },
+      required: ["title"],
+    },
+    validate: (args) => ({
+      title: clipInline(args?.title || "", 180),
+      category: clipInline(args?.category || "technology", 32),
+      query: clipInline(args?.query || args?.title || "", 240),
+    }),
+    execute: async ({ uid, args }) => watchtowerService.createWatch(uid, args),
+  },
+  {
+    name: "follow_radar_topic",
+    module: "research",
+    operation: "write",
+    riskLevel: "low",
+    requiresAuth: true,
+    idempotent: false,
+    description: "Follow a topic on Research Radar for periodic sourced, dated updates.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        topic: { type: "STRING", description: "Topic to follow." },
+      },
+      required: ["topic"],
+    },
+    validate: (args) => ({ topic: clipInline(args?.topic || "", 180) }),
+    execute: async ({ uid, args }) => radarService.followRadarTopic(uid, args),
+  },
+  {
+    name: "list_proof_of_work",
+    module: "dashboard",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Retrieve Proof of Work verification records showing what JARVIS attempted, completed, or partially completed.",
+    parameters: { type: "OBJECT", properties: {} },
+    validate: () => ({}),
+    execute: async ({ uid }) => proofOfWorkService.listProofOfWork(uid, { limit: 15 }),
   },
 ];
 

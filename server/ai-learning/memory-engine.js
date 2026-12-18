@@ -131,17 +131,51 @@ function normalizeMemoryInput(uid, input = {}) {
     ? [...new Set(input.tags.map((t) => String(t).trim().toLowerCase().slice(0, 40)).filter(Boolean))].slice(0, 8)
     : [];
 
+  const VALID_FACT_TYPES = new Set([
+    "confirmed_fact",
+    "assumption",
+    "preference",
+    "decision",
+    "unfinished_work",
+    "instruction",
+  ]);
+  const factType = VALID_FACT_TYPES.has(input.factType)
+    ? input.factType
+    : input.category === "decision"
+    ? "decision"
+    : input.category === "preference"
+    ? "preference"
+    : source === "user_explicit" || source === "user_correction" || source === "research_verified"
+    ? "confirmed_fact"
+    : "assumption";
+
+  const rawRationale = input.rationale
+    ? scrubPiiAndSecrets(String(input.rationale).trim()).slice(0, 500)
+    : "";
+  const rationaleInj = rawRationale ? detectPromptInjection(rawRationale) : { suspicious: false };
+  const rationale = rationaleInj.suspicious ? "" : rawRationale;
+
+  const relatedEntityIds = Array.isArray(input.relatedEntityIds)
+    ? [...new Set(input.relatedEntityIds.map((id) => String(id).trim().slice(0, 120)).filter(Boolean))].slice(0, 8)
+    : [];
+
   return {
     uid,
     layer,
     category: String(input.category || "general").slice(0, 50),
+    factType,
     topicKey,
     text: rawText,
+    rationale: rationale || null,
+    relatedEntityIds,
     source,
     verified: Boolean(
       input.verified === true ||
+        source === "user_explicit" ||
+        source === "user_correction" ||
         source === "research_verified" ||
-        source === "admin_verified"
+        source === "admin_verified" ||
+        factType === "confirmed_fact"
     ),
     confidence,
     tags,

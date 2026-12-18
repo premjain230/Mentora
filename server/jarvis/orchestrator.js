@@ -41,6 +41,11 @@ const {
 const { detectIntent, resolveContext } = require("./intent");
 const { getToolDeclarations, getToolDefinition, executeTool } = require("./tools");
 const settingsAdapter = require("./adapters/settings");
+const { runVerificationAgent } = require("./agents");
+const { recordWorkflowExecution } = require("./workflows");
+const { extractJarvisConversationMemories } = require("./adapters/memory");
+const { recordProofOfWork } = require("./proof-of-work");
+const { updateContinuitySnapshot } = require("./continuity-engine");
 
 const JARVIS_SYSTEM_PROMPT = `You are JARVIS, the central personal AI assistant of Learning Allied.
 
@@ -353,18 +358,25 @@ TOOL USAGE POLICY:
       cleanMessage
     );
   const allowedModules = new Set(intent.requiredModules);
-  if (intent.intents.includes("web_search")) allowedModules.add("general");
+  if (intent.intents.includes("web_search") || intent.intents.includes("universal_search")) {
+    allowedModules.add("general");
+  }
   const googleWorkspaceToolsEnabled =
-    process.env.ENABLE_GOOGLE_WORKSPACE_TOOLS === "true";
+    process.env.ENABLE_GOOGLE_WORKSPACE_TOOLS === "true" ||
+    allowedModules.has("google_workspace");
   const scopedTools = (isPureGreeting
     ? []
     : allowedModules.size > 0
     ? allToolDeclarations.filter((t) => {
         const mod = getToolDefinition(t.name)?.module;
-        return allowedModules.has(mod) || (mod === "general" && intent.intents.includes("web_search"));
+        return (
+          allowedModules.has(mod) ||
+          (mod === "general" &&
+            (intent.intents.includes("web_search") || intent.intents.includes("universal_search")))
+        );
       })
     : allToolDeclarations.filter((t) =>
-        ["get_recommendations", "get_user_plans", "web_search"].includes(t.name)
+        ["get_recommendations", "get_user_plans", "web_search", "universal_search"].includes(t.name)
       )
   ).filter((t) => {
     if (!googleWorkspaceToolsEnabled && getToolDefinition(t.name)?.module === "google_workspace") {
@@ -523,6 +535,16 @@ TOOL USAGE POLICY:
     finalReplyText = "I couldn't generate a response for that request. Please try rephrasing.";
   }
 
+  // VerificationAgent pass: ensure no ungrounded action claims
+  const verification = runVerificationAgent({
+    replyText: finalReplyText,
+    executedTools,
+    pendingAction: pendingActionForUi,
+  });
+  if (verification.status === "flagged" && verification.warnings.length > 0 && !pendingActionForUi) {
+    finalReplyText = `${finalReplyText}\n\n_Note: Please verify or confirm any pending action above before it is applied._`;
+  }
+
   // Merge source references from executed tools + context resolver
   const mergedSources = mergeSourceRefs(sourceRefs, executedTools);
   const relatedModule =
@@ -563,6 +585,50 @@ TOOL USAGE POLICY:
     sessionRef.collection("messages").doc(userMsgId).get(),
     sessionRef.collection("messages").doc(aiMsgId).get(),
   ]);
+
+  // Non-blocking workflow pattern tracking, Proof of Work, Continuity snapshot & living memory extraction
+  if (executedTools.length > 0 || pendingActionForUi) {
+    recordProofOfWork(uid, {
+      sessionId: session.id,
+      requestedTask: cleanMessage,
+      intendedOutcome: intent.primaryIntent,
+      executedTools,
+      pendingAction: pendingActionForUi,
+      resultingChanges: actionCards.map((c) => c.summary),
+      evidence: mergedSources.map((s) => s.href),
+    }).catch(() => {});
+  }
+  if (executedTools.length > 0) {
+    recordWorkflowExecution(uid, {
+      intent: intent.primaryIntent,
+      toolNames: executedTools.map((t) => t.toolName),
+      success: !executedTools.some((t) => t.status === "failed"),
+    }).catch(() => {});
+
+    const planMutation = executedTools.find(
+      (t) =>
+        t.status === "completed" &&
+        ["create_plan", "update_plan", "add_plan_milestones", "update_milestone"].includes(t.toolName) &&
+        t.output?.plan?.id
+    );
+    if (planMutation?.output?.plan) {
+      const p = planMutation.output.plan;
+      updateContinuitySnapshot(uid, {
+        entityId: p.id,
+        entityType: "plan",
+        title: p.title,
+        summary: `Updated via JARVIS (${planMutation.toolName})`,
+        nextAction: p.nextAction || "",
+        sessionId: session.id,
+      }).catch(() => {});
+    }
+  }
+  if (!isPureGreeting && cleanMessage.length > 16) {
+    extractJarvisConversationMemories(uid, {
+      userMessage: cleanMessage,
+      assistantReply: finalReplyText,
+    }).catch(() => {});
+  }
 
   // Emit text deltas if streaming
   emit("delta", { chunk: finalReplyText });

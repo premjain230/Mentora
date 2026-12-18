@@ -40,6 +40,10 @@ const OAUTH_COOKIE_NAME = "la_google_oauth_state";
 const SERVICE_SCOPE_MAP = {
   profile: ["openid", "email", "profile"],
   drive_file: ["https://www.googleapis.com/auth/drive.file"],
+  drive_readonly: ["https://www.googleapis.com/auth/drive.readonly"],
+  docs_readonly: ["https://www.googleapis.com/auth/documents.readonly"],
+  calendar_readonly: ["https://www.googleapis.com/auth/calendar.readonly"],
+  calendar_events: ["https://www.googleapis.com/auth/calendar.events"],
   gmail_send: ["https://www.googleapis.com/auth/gmail.send"],
 };
 

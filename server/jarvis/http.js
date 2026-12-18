@@ -35,6 +35,20 @@ const {
 } = require("./tools");
 const { getProviderCapabilities } = require("./providers");
 const settingsAdapter = require("./adapters/settings");
+const intelligence = require("./intelligence");
+const { universalSearch } = require("./search");
+const { queryKnowledgeGraph } = require("./knowledge-graph");
+const memoryAdapter = require("./adapters/memory");
+const { recordJarvisFeedback, listWorkflowInsights } = require("./workflows");
+const continuityEngine = require("./continuity-engine");
+const captureService = require("./capture");
+const briefingService = require("./briefing");
+const recoveryService = require("./recovery");
+const commitmentsService = require("./commitments");
+const watchtowerService = require("./watchtower");
+const radarService = require("./research-radar");
+const proofOfWorkService = require("./proof-of-work");
+const { listDecisions, recordDecisionWithRationale, flagDecisionForReview } = require("./decisions");
 
 async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
   if (!applyCors(req, res, ["GET", "POST", "OPTIONS"])) return;
@@ -73,6 +87,104 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
     if (req.method === "GET" && cleanRoute === "session-detail") {
       const sid = clipInline(sessionIdParam || req.query?.sessionId || "", 120);
       const data = await getSessionDetail(uid, sid);
+      return res.status(200).json(data);
+    }
+
+    // GET /api/jarvis/dashboard
+    if (req.method === "GET" && cleanRoute === "dashboard") {
+      const timeZone = clipInline(req.query?.timeZone || "", 64) || undefined;
+      const [
+        situation,
+        predictions,
+        watcher,
+        followUps,
+        memoriesRes,
+        workflowsRes,
+        continuity,
+        briefing,
+        briefingPrefs,
+        capturesRes,
+        commitmentsRes,
+        recovery,
+        watchesRes,
+        radarRes,
+        decisionsRes,
+        proofRes,
+      ] = await Promise.all([
+        intelligence.buildSituationAwareness(uid, { timeZone }),
+        intelligence.generatePredictiveInsights(uid, { timeZone }),
+        intelligence.getProjectWatcherReport(uid),
+        intelligence.listFollowUps(uid, { status: "pending", limit: 15 }),
+        memoryAdapter.listJarvisMemories(uid, { limit: 25 }),
+        listWorkflowInsights(uid, { limit: 10 }),
+        continuityEngine.getContinuityState(uid).catch(() => ({ resumableWork: [], recentDecisions: [], outstandingCommitments: [] })),
+        briefingService.generateBriefing(uid, { period: "daily", timeZone }).catch(() => null),
+        briefingService.getBriefingPreferences(uid).catch(() => null),
+        captureService.listCaptures(uid, { limit: 20 }).catch(() => ({ captures: [] })),
+        commitmentsService.listCommitments(uid, { includeCompleted: false, limit: 20 }).catch(() => ({ commitments: [] })),
+        recoveryService.buildRecoveryPlan(uid).catch(() => ({ needsRecovery: false, proposals: [] })),
+        watchtowerService.listWatches(uid, { activeOnly: true, limit: 15 }).catch(() => ({ watches: [] })),
+        radarService.listRadarTopics(uid, { limit: 15 }).catch(() => ({ topics: [] })),
+        listDecisions(uid, { limit: 20 }).catch(() => ({ decisions: [] })),
+        proofOfWorkService.listProofOfWork(uid, { limit: 15 }).catch(() => ({ records: [] })),
+      ]);
+
+      const memories = memoriesRes.memories || [];
+      const recentDecisions = decisionsRes.decisions?.length
+        ? decisionsRes.decisions
+        : memories.filter((m) => m.factType === "decision" || m.category === "decision");
+
+      return res.status(200).json({
+        generatedAt: situation.generatedAt,
+        overview: {
+          activeGoalsCount: situation.activeGoals.length,
+          upcomingDeadlinesCount: situation.upcomingDeadlines.length,
+          delayedCount: watcher.delayedCount,
+          stalledCount: watcher.stalledCount,
+          pendingFollowUpsCount: (followUps.followUps || []).length,
+          pendingCommitmentsCount: (commitmentsRes.commitments || []).length,
+          memoriesCount: memories.length,
+          streak: situation.streak,
+        },
+        upcoming: situation.upcomingDeadlines,
+        activeGoals: situation.activeGoals,
+        projectProgress: watcher.projects,
+        suggestions: predictions.suggestions,
+        memories,
+        recentDecisions,
+        pendingFollowUps: followUps.followUps || [],
+        workflows: workflowsRes.workflows || [],
+        continuity,
+        briefing,
+        briefingPrefs,
+        captures: capturesRes.captures || [],
+        commitments: commitmentsRes.commitments || [],
+        recovery,
+        watches: watchesRes.watches || [],
+        radarTopics: radarRes.topics || [],
+        proofOfWork: proofRes.records || [],
+      });
+    }
+
+    // GET /api/jarvis/search
+    if (req.method === "GET" && cleanRoute === "search") {
+      const q = clipInline(req.query?.q || "", 240);
+      const limit = Math.min(30, Math.max(1, Number(req.query?.limit) || 15));
+      const data = await universalSearch(uid, q, { limit });
+      return res.status(200).json(data);
+    }
+
+    // GET /api/jarvis/knowledge-graph
+    if (req.method === "GET" && cleanRoute === "knowledge-graph") {
+      const q = clipInline(req.query?.q || "", 160);
+      const data = await queryKnowledgeGraph(uid, q, { limit: 15 });
+      return res.status(200).json(data);
+    }
+
+    // GET /api/jarvis/followups
+    if (req.method === "GET" && cleanRoute === "followups") {
+      const status = clipInline(req.query?.status || "pending", 24);
+      const data = await intelligence.listFollowUps(uid, { status, limit: 25 });
       return res.status(200).json(data);
     }
 
@@ -271,6 +383,105 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
         selectedArgs: body?.selectedArgs || {},
       });
       return res.status(200).json(result);
+    }
+
+    // POST /api/jarvis/followups
+    if (cleanRoute === "followups") {
+      const action = clipInline(body?.action || "create", 32);
+      if (action === "update_status") {
+        const out = await intelligence.updateFollowUpStatus(uid, body?.followUpId, body?.status);
+        return res.status(200).json(out);
+      }
+      if (action === "dismiss_suggestion") {
+        const out = await intelligence.dismissSuggestion(uid, body?.suggestionId, {
+          snoozeHours: Number(body?.snoozeHours) || 0,
+        });
+        return res.status(200).json(out);
+      }
+      const created = await intelligence.createFollowUp(uid, body || {});
+      return res.status(201).json({ followUp: created });
+    }
+
+    // POST /api/jarvis/feedback
+    if (cleanRoute === "feedback") {
+      const out = await recordJarvisFeedback(uid, {
+        sessionId: body?.sessionId,
+        messageId: body?.messageId,
+        rating: body?.rating,
+        correction: body?.correction,
+        intent: body?.intent,
+      });
+      return res.status(200).json(out);
+    }
+
+    // POST /api/jarvis/intelligence (unified endpoint for Capture, Briefing, Commitments, Watchtower, Radar, Decisions, Resume)
+    if (cleanRoute === "intelligence") {
+      const action = clipInline(body?.action || "", 48);
+      if (action === "capture") {
+        const out = await captureService.captureItem(uid, body || {});
+        return res.status(201).json(out);
+      }
+      if (action === "delete_capture") {
+        const out = await captureService.deleteCapture(uid, body?.captureId);
+        return res.status(200).json(out);
+      }
+      if (action === "refresh_briefing") {
+        const out = await briefingService.generateBriefing(uid, {
+          period: body?.period || "daily",
+          timeZone: body?.timeZone,
+          forceRefresh: true,
+        });
+        return res.status(200).json({ briefing: out });
+      }
+      if (action === "update_briefing_prefs") {
+        const out = await briefingService.updateBriefingPreferences(uid, body || {});
+        return res.status(200).json({ briefingPrefs: out });
+      }
+      if (action === "create_commitment") {
+        const out = await commitmentsService.createCommitment(uid, body || {});
+        return res.status(201).json({ commitment: out });
+      }
+      if (action === "update_commitment_status") {
+        const out = await commitmentsService.updateCommitmentStatus(uid, body?.commitmentId, body?.status);
+        return res.status(200).json(out);
+      }
+      if (action === "create_watch") {
+        const out = await watchtowerService.createWatch(uid, body || {});
+        return res.status(201).json({ watch: out });
+      }
+      if (action === "check_watch") {
+        const out = await watchtowerService.runWatchCheck(uid, body?.watchId);
+        return res.status(200).json(out);
+      }
+      if (action === "delete_watch") {
+        const out = await watchtowerService.deleteWatch(uid, body?.watchId);
+        return res.status(200).json(out);
+      }
+      if (action === "follow_radar") {
+        const out = await radarService.followRadarTopic(uid, body || {});
+        return res.status(201).json({ topic: out });
+      }
+      if (action === "refresh_radar") {
+        const out = await radarService.refreshRadarTopic(uid, body?.topicId);
+        return res.status(200).json(out);
+      }
+      if (action === "delete_radar") {
+        const out = await radarService.deleteRadarTopic(uid, body?.topicId);
+        return res.status(200).json(out);
+      }
+      if (action === "record_decision") {
+        const out = await recordDecisionWithRationale(uid, body || {});
+        return res.status(201).json(out);
+      }
+      if (action === "flag_decision") {
+        const out = await flagDecisionForReview(uid, body?.decisionId, body || {});
+        return res.status(200).json(out);
+      }
+      if (action === "resume_work") {
+        const out = await continuityEngine.resumeWork(uid, body || {});
+        return res.status(200).json(out);
+      }
+      return res.status(400).json({ error: "Unknown intelligence action." });
     }
 
     // POST /api/jarvis/action/cancel

@@ -19,6 +19,7 @@ import { createUnlockedAudioContext, speakText, stopSpeaking } from "@/lib/voice
 import { VoiceSessionOrb } from "@/components/voice/VoiceSessionOrb";
 import { VOICE_CATALOG, VoicePickerView, type GeminiVoiceName } from "@/components/voice/VoicePickerView";
 import { MarkdownView } from "@/components/workspace/MarkdownView";
+import { JarvisIntelligenceDashboard } from "@/components/jarvis/JarvisIntelligenceDashboard";
 
 const STATE_LABELS: Record<JarvisVoiceState, string> = {
   idle: "Ready",
@@ -33,9 +34,9 @@ const STATE_LABELS: Record<JarvisVoiceState, string> = {
 
 const QUICK_PROMPTS = [
   "What should I work on today?",
-  "Show my upcoming plans",
-  "What skill lesson is next?",
-  "Search my Shared Spaces",
+  "What did I miss?",
+  "What's happening with my projects?",
+  "Help me plan a new goal",
 ];
 
 function JarvisLogoMark() {
@@ -79,6 +80,8 @@ export function JarvisWorkspaceView() {
   const [mobileTranscriptOpen, setMobileTranscriptOpen] = useState(false);
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const [voicePickerOpen, setVoicePickerOpen] = useState(false);
+  const [dashboardOpen, setDashboardOpen] = useState(false);
+  const [feedbackGiven, setFeedbackGiven] = useState<Record<string, "helpful" | "not_helpful">>({});
 
   const [prefs, setPrefs] = useState<JarvisPreferences>({
     preferredVoice: "Puck",
@@ -810,6 +813,24 @@ export function JarvisWorkspaceView() {
               </button>
               <button
                 type="button"
+                className={`la-vs-icon-btn ${dashboardOpen ? "is-active" : ""}`}
+                onClick={() => {
+                  setDashboardOpen((v) => !v);
+                  setVoicePickerOpen(false);
+                }}
+                aria-label="Intelligence Dashboard"
+                title="Intelligence Dashboard"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+                <span className="la-vs-btn-label">Intelligence</span>
+              </button>
+              <button
+                type="button"
                 className={`la-vs-icon-btn ${activityDrawerOpen ? "is-active" : ""}`}
                 onClick={() => setActivityDrawerOpen((v) => !v)}
                 aria-label={`Activity (${activities.length})`}
@@ -852,6 +873,13 @@ export function JarvisWorkspaceView() {
               primaryLabel="Get Started"
               onConfirm={(v) => void handleVoiceSelected(v)}
               onCancel={() => setVoicePickerOpen(false)}
+            />
+          ) : dashboardOpen ? (
+            <JarvisIntelligenceDashboard
+              onAskJarvis={(prompt) => {
+                setDashboardOpen(false);
+                void sendTextTurn(prompt);
+              }}
             />
           ) : (
             <main className={`la-vs-main ${voiceActive && !mobileTranscriptOpen ? "is-mobile-voice-hero" : ""}`}>
@@ -1002,6 +1030,48 @@ export function JarvisWorkspaceView() {
                                 {ref.label} ↗
                               </Link>
                             ))}
+                            {m.text && (
+                              <span style={{ display: "inline-flex", gap: 4, marginLeft: "auto" }}>
+                                <button
+                                  type="button"
+                                  className="la-vs-chip"
+                                  style={{
+                                    padding: "2px 7px",
+                                    fontSize: 11,
+                                    opacity: feedbackGiven[m.id] === "helpful" ? 1 : 0.7,
+                                  }}
+                                  onClick={() => {
+                                    setFeedbackGiven((p) => ({ ...p, [m.id]: "helpful" }));
+                                    void jarvisFetch("/api/jarvis/feedback", {
+                                      method: "POST",
+                                      body: { sessionId: activeSessionId, messageId: m.id, rating: "helpful" },
+                                    }).catch(() => {});
+                                  }}
+                                  aria-label="Helpful"
+                                >
+                                  👍
+                                </button>
+                                <button
+                                  type="button"
+                                  className="la-vs-chip"
+                                  style={{
+                                    padding: "2px 7px",
+                                    fontSize: 11,
+                                    opacity: feedbackGiven[m.id] === "not_helpful" ? 1 : 0.7,
+                                  }}
+                                  onClick={() => {
+                                    setFeedbackGiven((p) => ({ ...p, [m.id]: "not_helpful" }));
+                                    void jarvisFetch("/api/jarvis/feedback", {
+                                      method: "POST",
+                                      body: { sessionId: activeSessionId, messageId: m.id, rating: "not_helpful" },
+                                    }).catch(() => {});
+                                  }}
+                                  aria-label="Not helpful"
+                                >
+                                  👎
+                                </button>
+                              </span>
+                            )}
                           </div>
                         )}
                       </div>
