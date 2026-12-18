@@ -85,7 +85,7 @@ export interface JarvisActivityItem {
 }
 
 export interface JarvisPreferences {
-  preferredVoice: "Puck" | "Charon" | "Kore" | "Fenrir" | "Aoede";
+  preferredVoice: "Sulafat" | "Zephyr" | "Leda" | "Achird" | "Aoede" | "Kore" | "Puck" | "Charon" | "Fenrir";
   speechEnabled: boolean;
   subtitlesEnabled: boolean;
   preferredInteractionMode: "hybrid" | "voice" | "text";

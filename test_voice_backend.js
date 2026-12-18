@@ -231,7 +231,7 @@ async function runTests() {
     assert.ok(constraints, "liveConnectConstraints must be defined");
     assert.strictEqual(constraints.model, "models/gemini-3.8-live");
     assert.deepStrictEqual(constraints.config.responseModalities, ["AUDIO"]);
-    assert.strictEqual(constraints.config.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, "Puck");
+    assert.strictEqual(constraints.config.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, "Sulafat");
     assert.ok(constraints.config.sessionResumption, "sessionResumption must be enabled in locked constraints");
     assert.ok(constraints.config.contextWindowCompression.slidingWindow, "contextWindowCompression slidingWindow must be enabled");
 

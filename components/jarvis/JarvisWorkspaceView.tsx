@@ -84,7 +84,7 @@ export function JarvisWorkspaceView() {
   const [feedbackGiven, setFeedbackGiven] = useState<Record<string, "helpful" | "not_helpful">>({});
 
   const [prefs, setPrefs] = useState<JarvisPreferences>({
-    preferredVoice: "Puck",
+    preferredVoice: "Sulafat",
     speechEnabled: true,
     subtitlesEnabled: true,
     preferredInteractionMode: "hybrid",

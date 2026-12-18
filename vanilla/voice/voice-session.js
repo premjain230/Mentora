@@ -26,7 +26,7 @@ class VoiceSessionCoordinator {
     onStateChange = null,  // (state, details) => {}
     onTranscript = null,   // ({ role, text, isFinal }) => {}
     onAudioLevel = null,   // (level: number) => {}
-    voiceName = "Puck",
+    voiceName = "Sulafat",
     apiBase = "",
     audioContext = null,
   } = {}) {
@@ -34,7 +34,7 @@ class VoiceSessionCoordinator {
     this.onStateChange = onStateChange;
     this.onTranscript = onTranscript;
     this.onAudioLevel = onAudioLevel;
-    this.voiceName = voiceName || "Puck";
+    this.voiceName = voiceName || "Sulafat";
     this.apiBase = apiBase;
 
     this.state = "idle"; // "idle" | "connecting" | "listening" | "speaking" | "muted" | "error"

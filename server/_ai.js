@@ -23,8 +23,8 @@
 
 const crypto = require("crypto");
 
-const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
-const GROQ_FAST_MODEL = "llama-3.1-8b-instant";
+const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
+const GROQ_FAST_MODEL = "openai/gpt-oss-20b";
 const GROQ_MODEL = process.env.GROQ_MODEL || GROQ_DEFAULT_MODEL;
 const GEMINI_FAST_MODEL = "gemini-3.8-flash";
 const GEMINI_DEFAULT_MODEL = "gemini-4-hydrogen";
@@ -338,14 +338,14 @@ function selectGeminiModelForQuery({
 } = {}) {
   if (voiceMode) return GEMINI_FAST_MODEL;
   const comp = String(complexity || "").toLowerCase();
-  if (comp === "fast" || comp === "normal") return GEMINI_FAST_MODEL;
-  if (comp === "deep" || comp === "complex" || comp === "high") return GEMINI_DEFAULT_MODEL;
+  if (comp === "fast") return GEMINI_FAST_MODEL;
+  if (comp === "normal" || comp === "deep" || comp === "complex" || comp === "high") return GEMINI_DEFAULT_MODEL;
   if (hasTools || hasWebResearch || hasAttachments) return GEMINI_DEFAULT_MODEL;
   if (["research", "analysis", "writing", "planning"].includes(String(mode || "").toLowerCase())) {
     return GEMINI_DEFAULT_MODEL;
   }
   const clean = String(question || "").trim();
-  if (!clean) return GEMINI_FAST_MODEL;
+  if (!clean) return GEMINI_DEFAULT_MODEL;
   if (clean.length >= 140 || clean.includes("\n") || /\?[^?]*\?/.test(clean)) {
     return GEMINI_DEFAULT_MODEL;
   }
@@ -356,7 +356,7 @@ function selectGeminiModelForQuery({
   ) {
     return GEMINI_DEFAULT_MODEL;
   }
-  return GEMINI_FAST_MODEL;
+  return GEMINI_DEFAULT_MODEL;
 }
 
 /**
@@ -974,10 +974,10 @@ const GROQ_MODELS_CACHE_TTL_MS = 5 * 60 * 1000;
 async function discoverGroqFallbackModel(apiKey, excludeModels = new Set(), signal) {
   const preferredOrder = [
     GROQ_DEFAULT_MODEL,
+    "llama-3.3-70b-versatile",
     GROQ_FAST_MODEL,
+    "llama-3.1-8b-instant",
     "meta-llama/llama-4-scout-17b-16e-instruct",
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
     "qwen/qwen3-32b",
     "gemma2-9b-it",
     "mixtral-8x7b-32768",

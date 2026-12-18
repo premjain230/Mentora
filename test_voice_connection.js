@@ -132,7 +132,7 @@ async function runTests() {
     assert.ok(setupPayload.setup, "Must have setup object");
     assert.strictEqual(setupPayload.setup.model, "models/gemini-3.8-live");
     assert.deepStrictEqual(setupPayload.setup.generationConfig.responseModalities, ["AUDIO"]);
-    assert.strictEqual(setupPayload.setup.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, "Puck");
+    assert.strictEqual(setupPayload.setup.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, "Sulafat");
     assert.ok(setupPayload.setup.sessionResumption, "sessionResumption must be present");
     assert.ok(setupPayload.setup.contextWindowCompression.slidingWindow, "slidingWindow compression must be present");
 

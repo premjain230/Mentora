@@ -16,7 +16,18 @@ const { verifyIdToken } = require("./_admin");
 const { buildUserProfileContext } = require("./workspace/profile");
 
 const DEFAULT_LIVE_MODEL = "models/gemini-2.5-flash-native-audio-preview-12-2025";
-const ALLOWED_VOICES = new Set(["Puck", "Charon", "Kore", "Fenrir", "Aoede"]);
+const ALLOWED_VOICES = new Set([
+  "Sulafat",
+  "Zephyr",
+  "Leda",
+  "Achird",
+  "Aoede",
+  "Kore",
+  "Puck",
+  "Charon",
+  "Fenrir",
+]);
+const DEFAULT_NATURAL_VOICE = "Sulafat";
 const CANDIDATE_LIVE_MODELS = [
   process.env.GEMINI_LIVE_MODEL,
   DEFAULT_LIVE_MODEL,
@@ -52,9 +63,9 @@ function sanitizeKey(text, key) {
  * Creates an ephemeral token using Google Gen AI SDK.
  * Exported for independent unit testing and dependency injection.
  */
-async function createEphemeralToken({ apiKey, model, customGenAiClient, userProfileContext = "", voiceName = "Puck" } = {}) {
+async function createEphemeralToken({ apiKey, model, customGenAiClient, userProfileContext = "", voiceName = DEFAULT_NATURAL_VOICE } = {}) {
   const activeKey = apiKey || getGeminiApiKey();
-  const safeVoice = ALLOWED_VOICES.has(voiceName) ? voiceName : "Puck";
+  const safeVoice = ALLOWED_VOICES.has(voiceName) ? voiceName : DEFAULT_NATURAL_VOICE;
   if (!activeKey) {
     const err = new Error("GEMINI_API_KEY is not configured or invalid on the server.");
     err.statusCode = 503;
@@ -96,7 +107,7 @@ async function createEphemeralToken({ apiKey, model, customGenAiClient, userProf
             parts: [
               {
                 text: `You are Learning Allied voice tutor, a crisp, helpful conversational tutor for students.
-SPEECH BREVITY RULE: Keep replies concise, natural, and spoken-friendly — typically 1 to 3 short sentences. Never read out long lists, markdown formatting, or walls of text unprompted. Only expand briefly when the user specifically asks a deep question or requests a step-by-step walkthrough.${
+SPEECH BREVITY RULE: Keep replies concise, natural, and spoken-friendly — typically 1 to 3 short sentences. Speak in a warm, natural, human conversational cadence without robotic phrasing. Never read out long lists, markdown formatting, or walls of text unprompted. Only expand briefly when the user specifically asks a deep question or requests a step-by-step walkthrough.${
                   userProfileContext ? `\n\nPersonalize your tone, examples, and guidance using this learner profile:\n${userProfileContext}` : ""
                 }`,
               },
@@ -180,7 +191,7 @@ async function handler(req, res, { customVerifier, customTokenCreator } = {}) {
   if (!rateLimit(req, res, VOICE_INIT_RATE_LIMIT)) return;
 
   // 3. Parse and validate JSON body (optional parameters such as voiceName if permitted)
-  let requestedVoice = "Puck";
+  let requestedVoice = DEFAULT_NATURAL_VOICE;
   try {
     const parsedBody = await readJsonBody(req);
     if (parsedBody && typeof parsedBody.voiceName === "string" && ALLOWED_VOICES.has(parsedBody.voiceName)) {

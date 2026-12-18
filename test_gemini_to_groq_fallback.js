@@ -159,7 +159,7 @@ async function runFallbackVerification() {
     assert.strictEqual(geminiCalls, 1, "Gemini should be attempted first");
     assert.strictEqual(groqCalls, 1, "Groq fallback must be triggered on Gemini 429");
     assert.strictEqual(res1.kind, "lesson");
-    assert.strictEqual(lastGroqModel, "llama-3.3-70b-versatile", "Groq should receive sanitized production model");
+    assert.strictEqual(lastGroqModel, "openai/gpt-oss-120b", "Groq should receive sanitized production model");
     console.log("  ✓ Confirmed: Gemini 429 triggered Groq fallback successfully.\n");
 
     console.log("[Test 2] Gemini 503 Unavailable -> Groq fallback triggers & succeeds");

@@ -213,7 +213,7 @@ class GeminiLiveClient {
             speechConfig: {
               voiceConfig: {
                 prebuiltVoiceConfig: {
-                  voiceName: "Puck",
+                  voiceName: "Sulafat",
                 },
               },
             },

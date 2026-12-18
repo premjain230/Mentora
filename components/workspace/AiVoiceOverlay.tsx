@@ -44,7 +44,7 @@ export function AiVoiceOverlay({
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [audioLevel, setAudioLevel] = useState(0);
 
-  const [selectedVoice, setSelectedVoice] = useState<GeminiVoiceName>("Puck");
+  const [selectedVoice, setSelectedVoice] = useState<GeminiVoiceName>("Sulafat");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [mobileTranscriptOpen, setMobileTranscriptOpen] = useState(false);
   const [sessionSeed, setSessionSeed] = useState(0);

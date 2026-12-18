@@ -3,7 +3,16 @@
 import React, { useRef, useState } from "react";
 import { VoiceSessionOrb } from "./VoiceSessionOrb";
 
-export type GeminiVoiceName = "Puck" | "Charon" | "Kore" | "Fenrir" | "Aoede";
+export type GeminiVoiceName =
+  | "Sulafat"
+  | "Zephyr"
+  | "Leda"
+  | "Achird"
+  | "Aoede"
+  | "Kore"
+  | "Puck"
+  | "Charon"
+  | "Fenrir";
 
 export const VOICE_CATALOG: Array<{
   id: GeminiVoiceName;
@@ -11,15 +20,15 @@ export const VOICE_CATALOG: Array<{
   tagline: string;
   hue: number;
 }> = [
-  { id: "Puck", label: "Puck", tagline: "Balanced and clear", hue: 0 },
-  { id: "Charon", label: "Charon", tagline: "Composed and direct", hue: -14 },
-  { id: "Kore", label: "Kore", tagline: "Warm and encouraging", hue: 14 },
-  { id: "Fenrir", label: "Fenrir", tagline: "Crisp and energetic", hue: 24 },
-  { id: "Aoede", label: "Aoede", tagline: "Bright and expressive", hue: -24 },
+  { id: "Sulafat", label: "Sulafat", tagline: "Warm and natural", hue: 14 },
+  { id: "Zephyr", label: "Zephyr", tagline: "Bright and conversational", hue: 0 },
+  { id: "Leda", label: "Leda", tagline: "Youthful and friendly", hue: 24 },
+  { id: "Achird", label: "Achird", tagline: "Calm and approachable", hue: -14 },
+  { id: "Aoede", label: "Aoede", tagline: "Clear and expressive", hue: -24 },
 ];
 
 export function VoicePickerView({
-  initialVoice = "Puck",
+  initialVoice = "Sulafat",
   primaryLabel = "Get Started",
   onConfirm,
   onCancel,

@@ -19,6 +19,7 @@ const {
   isUsableKey,
   sanitizeKey,
   resolveGeminiModel,
+  resolveGroqModel,
   selectGeminiModelForQuery,
   GEMINI_FAST_MODEL,
   convertMessagesToGemini,
@@ -319,7 +320,7 @@ async function runToolPlanningTurn({
       text: String(directRes || "").trim(),
       toolCalls: [],
       provider: directMeta.provider || (useDirectGroq ? "groq" : "gemini"),
-      model: directMeta.model || (useDirectGroq ? "llama-3.3-70b-versatile" : resolveGeminiModel(model)),
+      model: directMeta.model || (useDirectGroq ? resolveGroqModel() : resolveGeminiModel(model)),
       fallbackUsed: geminiFailed,
       usage: {},
     };
@@ -395,7 +396,7 @@ Reply in JSON: { "toolCalls": [{ "name": "tool_name", "args": {} }], "reply": "C
     text: textReply,
     toolCalls,
     provider: metaOut.provider || (useDirectGroq ? "groq" : "gemini"),
-    model: metaOut.model || (useDirectGroq ? "llama-3.3-70b-versatile" : resolveGeminiModel()),
+    model: metaOut.model || (useDirectGroq ? resolveGroqModel() : resolveGeminiModel()),
     fallbackUsed: true,
     usage: usageOut,
   };
@@ -406,7 +407,7 @@ Reply in JSON: { "toolCalls": [{ "name": "tool_name", "args": {} }], "reply": "C
  * Never exposes GEMINI_API_KEY and never pretends a non-live provider supports live audio.
  */
 async function provisionJarvisVoiceToken({
-  voiceName = "Puck",
+  voiceName = "Sulafat",
   systemInstruction = "",
   functionDeclarations = [],
   customGenAiClient,
@@ -444,7 +445,7 @@ async function provisionJarvisVoiceToken({
           speechConfig: {
             voiceConfig: {
               prebuiltVoiceConfig: {
-                voiceName: voiceName || "Puck",
+                voiceName: voiceName || "Sulafat",
               },
             },
           },

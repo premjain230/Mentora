@@ -239,7 +239,7 @@ const plansAdapter = require("./server/jarvis/adapters/plans");
     const out = await aiComplete({ messages: [{ role: "user", content: "Hi" }] });
     assert.strictEqual(out, "Short answer works.");
     assert.strictEqual(modelsSeen.length, 2);
-    assert.strictEqual(modelsSeen[1], "llama-3.1-8b-instant");
+    assert.strictEqual(modelsSeen[1], "openai/gpt-oss-20b");
   });
 
   await test("runToolPlanningTurn switches straight to Groq after Gemini fails (never hits Gemini twice)", async () => {

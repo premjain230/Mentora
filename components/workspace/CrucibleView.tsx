@@ -134,7 +134,13 @@ export function CrucibleView() {
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(lastTurn.content);
-      utter.rate = 1.02;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const naturalVoice =
+        voices.find((v) => /natural|neural|google.*english|aria|jenny|sonia|neerja/i.test(v.name) && /^en/i.test(v.lang)) ||
+        voices.find((v) => /online/i.test(v.name) && /^en/i.test(v.lang)) ||
+        voices.find((v) => /^en-(IN|US|GB)/i.test(v.lang));
+      if (naturalVoice) utter.voice = naturalVoice;
+      utter.rate = 1.0;
       window.speechSynthesis.speak(utter);
     } catch {
       // ignore TTS errors
