@@ -97,7 +97,7 @@
     },
     {
       "path": "/api/cron/jarvis-intelligence",
-      "schedule": "0 */6 * * *"
+      "schedule": "0 3 * * *"
     }
   ],
   "redirects": [
