@@ -12,6 +12,7 @@ const {
   readJsonBody,
   sendError,
   authenticateRequest,
+  checkAndIncrementChat,
   userRoot,
   serverTs,
   isSafeId,
@@ -49,6 +50,7 @@ const watchtowerService = require("./watchtower");
 const radarService = require("./research-radar");
 const proofOfWorkService = require("./proof-of-work");
 const { listDecisions, recordDecisionWithRationale, flagDecisionForReview } = require("./decisions");
+const { getDefaultMultiAgentOrchestrator } = require("./multi-agent/orchestrator");
 
 async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
   if (!applyCors(req, res, ["GET", "POST", "OPTIONS"])) return;
@@ -60,10 +62,13 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
     cleanRoute === "voice/session" ||
     cleanRoute === "voice/transcript";
 
+  const isMultiAgentRun =
+    req.method === "POST" && (cleanRoute === "agents" || cleanRoute === "agents/tasks");
+
   if (
     !rateLimit(req, res, {
       name: `jarvis-${cleanRoute || "api"}`,
-      limit: cleanRoute === "voice/session" ? 12 : isVoiceOrAi ? 40 : 60,
+      limit: isMultiAgentRun ? 8 : cleanRoute === "voice/session" ? 12 : isVoiceOrAi ? 40 : 60,
     })
   ) {
     return;
@@ -231,6 +236,51 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
         activities,
         jarvisPreferences: settings?.jarvisPreferences || null,
         capabilities: getProviderCapabilities(),
+      });
+    }
+
+    // GET /api/jarvis/agents — List permanent agents, temporary templates & real performance
+    if (req.method === "GET" && cleanRoute === "agents") {
+      const orch = getDefaultMultiAgentOrchestrator();
+      const catalog = orch.getAgentCatalog(uid);
+      const persistedPerf = await orch.store.listPerformance(uid).catch(() => []);
+      const perfMap = new Map(persistedPerf.map((p) => [p.agentId || p.id, p]));
+      catalog.permanent = catalog.permanent.map((a) => ({
+        ...a,
+        performance: perfMap.get(a.id) || a.performance || null,
+      }));
+      return res.status(200).json(catalog);
+    }
+
+    // GET /api/jarvis/agents/tasks — List user's multi-agent tasks (live + history)
+    if (req.method === "GET" && cleanRoute === "agents/tasks") {
+      const orch = getDefaultMultiAgentOrchestrator();
+      const limit = Math.max(1, Math.min(50, Number(req.query?.limit) || 30));
+      const tasks = await orch.store.listTasks(uid, { limit });
+      return res.status(200).json({ tasks });
+    }
+
+    // GET /api/jarvis/agents/tasks/:taskId — Full multi-agent task detail
+    if (req.method === "GET" && cleanRoute === "agents/task") {
+      const targetTaskId = String(sessionIdParam || req.query?.taskId || "").trim();
+      if (!isSafeId(targetTaskId)) {
+        return res.status(400).json({ error: "Invalid taskId." });
+      }
+      const orch = getDefaultMultiAgentOrchestrator();
+      const task = await orch.store.getTask(uid, targetTaskId);
+      if (!task) {
+        return res.status(404).json({ error: "Agent task not found." });
+      }
+      return res.status(200).json({ task });
+    }
+
+    // GET /api/jarvis/agents/improvements — Tenant-isolated agent metrics & safe proposals
+    if (req.method === "GET" && cleanRoute === "agents/improvements") {
+      const orch = getDefaultMultiAgentOrchestrator();
+      const persistedPerf = await orch.store.listPerformance(uid).catch(() => []);
+      return res.status(200).json({
+        metrics: persistedPerf.length ? persistedPerf : orch.selfImprovement.getAllStats(uid),
+        proposals: orch.selfImprovement.listProposals(uid),
       });
     }
 
@@ -482,6 +532,58 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
         return res.status(200).json(out);
       }
       return res.status(400).json({ error: "Unknown intelligence action." });
+    }
+
+    // POST /api/jarvis/agents/tasks — Run a new multi-agent task (quota-gated)
+    if (cleanRoute === "agents/tasks" || cleanRoute === "agents") {
+      const goal = String(body?.goal || body?.prompt || "").trim();
+      if (!goal) {
+        return res.status(400).json({ error: "Task goal is required." });
+      }
+      const quota = await checkAndIncrementChat(uid, decoded);
+      if (!quota.allowed) {
+        return res.status(quota.status || 429).json({
+          error: quota.error || "Daily AI limit reached.",
+          plan: quota.plan,
+          used: quota.used,
+          limit: quota.limit,
+        });
+      }
+      const orch = getDefaultMultiAgentOrchestrator();
+      const task = await orch.runTask({
+        uid,
+        goal,
+        idempotencyKey: body?.idempotencyKey ? clipInline(body.idempotencyKey, 120) : null,
+        allowTemporary: body?.allowTemporary !== false,
+      });
+      return res.status(200).json({ task });
+    }
+
+    // POST /api/jarvis/agents/tasks/:taskId — Cancel or submit feedback on a task
+    if (cleanRoute === "agents/task") {
+      const targetTaskId = String(sessionIdParam || body?.taskId || "").trim();
+      if (!isSafeId(targetTaskId)) {
+        return res.status(400).json({ error: "Invalid taskId." });
+      }
+      const action = clipInline(body?.action || "", 40).toLowerCase();
+      const orch = getDefaultMultiAgentOrchestrator();
+      if (action === "cancel") {
+        const task = await orch.cancelTask(uid, targetTaskId);
+        if (!task) return res.status(404).json({ error: "Agent task not found." });
+        return res.status(200).json({ task });
+      }
+      if (action === "feedback") {
+        const rating = body?.rating === "helpful" || body?.rating === "not_helpful" ? body.rating : null;
+        if (!rating) return res.status(400).json({ error: "Rating must be 'helpful' or 'not_helpful'." });
+        const task = await orch.store.getTask(uid, targetTaskId);
+        if (!task) return res.status(404).json({ error: "Agent task not found." });
+        orch.selfImprovement.recordUserFeedback({ uid, agentIds: task.selectedAgents || [], rating });
+        for (const stat of orch.selfImprovement.getAllStats(uid)) {
+          await orch.store.savePerformance(uid, stat);
+        }
+        return res.status(200).json({ ok: true, rating });
+      }
+      return res.status(400).json({ error: "Unknown agent task action." });
     }
 
     // POST /api/jarvis/action/cancel

@@ -763,6 +763,28 @@ service cloud.firestore {
         allow create, update, delete: if false;
       }
 
+      /* ── JARVIS Multi-Agent Collections (Server-authoritative, Owner-isolated) ── */
+
+      match /agentTasks/{taskId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /agentPerformance/{agentId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /agentAuditLogs/{logId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
+      match /agentApprovals/{approvalId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+
       match /integrations/{integrationId} {
         allow read, write: if false;
       }
