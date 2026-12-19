@@ -21,6 +21,7 @@ import { VOICE_CATALOG, VoicePickerView, type GeminiVoiceName } from "@/componen
 import { MarkdownView } from "@/components/workspace/MarkdownView";
 import { JarvisIntelligenceDashboard } from "@/components/jarvis/JarvisIntelligenceDashboard";
 import { JarvisAgentWorkspace } from "@/components/jarvis/JarvisAgentWorkspace";
+import { JarvisInlineTeamPanel } from "@/components/jarvis/JarvisInlineTeamPanel";
 
 const STATE_LABELS: Record<JarvisVoiceState, string> = {
   idle: "Ready",
@@ -309,8 +310,23 @@ export function JarvisWorkspaceView() {
             idempotencyKey: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           },
           {
-            onStatus: (stage) => {
-              if (stage === "resolving_context") setStatusMessage("Checking workspace...");
+            onStatus: (stage, detail) => {
+              if (detail?.adaptiveExecution) {
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === tempAiId
+                      ? {
+                          ...m,
+                          adaptiveExecution: detail.adaptiveExecution,
+                          executionMode: detail.executionMode || m.executionMode,
+                        }
+                      : m
+                  )
+                );
+              }
+              if (stage === "adaptive_team_activated") setStatusMessage("Assembling specialist team...");
+              else if (stage === "adaptive_team_progress") setStatusMessage("Team collaborating...");
+              else if (stage === "resolving_context") setStatusMessage("Checking workspace...");
               else if (stage === "running_tool") setStatusMessage("Running action...");
               else setStatusMessage("Thinking...");
             },
@@ -961,6 +977,11 @@ export function JarvisWorkspaceView() {
                             Thinking...
                           </div>
                         ) : null}
+
+                        {/* Inline Adaptive Multi-Agent Execution Panel (real backend state) */}
+                        {m.adaptiveExecution && (
+                          <JarvisInlineTeamPanel execution={m.adaptiveExecution} />
+                        )}
 
                         {/* Inline Checkmark Execution Steps (Reference Image 3 style) */}
                         {m.actionCards && m.actionCards.length > 0 && (

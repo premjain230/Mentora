@@ -29,6 +29,7 @@ const {
   clipInline,
   toIso,
   newId,
+  checkAndIncrementChat,
 } = require("../workspace/common");
 const { buildUserProfileContext } = require("../workspace/profile");
 const { generateRequestId, selectGeminiModelForQuery } = require("../_ai");
@@ -46,6 +47,8 @@ const { recordWorkflowExecution } = require("./workflows");
 const { extractJarvisConversationMemories } = require("./adapters/memory");
 const { recordProofOfWork } = require("./proof-of-work");
 const { updateContinuitySnapshot } = require("./continuity-engine");
+const { EXECUTION_MODES, routeAdaptiveRequest, buildExecutionSummary } = require("./multi-agent/adaptive-router");
+const { getDefaultMultiAgentOrchestrator } = require("./multi-agent/orchestrator");
 
 const JARVIS_SYSTEM_PROMPT = `You are JARVIS, the central personal AI assistant of Learning Allied.
 
@@ -102,6 +105,8 @@ function serializeJarvisMessage(docSnap) {
     actionCards: Array.isArray(d.actionCards) ? d.actionCards : [],
     sourceRefs: Array.isArray(d.sourceRefs) ? d.sourceRefs : [],
     pendingAction: d.pendingAction || null,
+    adaptiveExecution: d.adaptiveExecution || null,
+    executionMode: d.executionMode || null,
     provider: d.provider || null,
     model: d.model || null,
     createdAt: toIso(d.createdAt),
@@ -281,18 +286,10 @@ async function processJarvisMessage({
   const history = histSnap.docs.reverse().map(serializeJarvisMessage);
   const activePending = pendingSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
 
-  // Step 4 & 5: Intent detection & dynamic context resolution
+  // Step 4 & 5: Intent detection, adaptive execution routing & dynamic context resolution
   const intent = detectIntent(cleanMessage, {
     pageContext,
     hasPendingAction: activePending.length > 0,
-  });
-  emit("status", { stage: "resolving_context", intent: intent.primaryIntent, modules: intent.requiredModules });
-
-  const { contextData, sourceRefs, fencedContextBlock } = await resolveContext(uid, {
-    messageText: cleanMessage,
-    intentResult: intent,
-    pageContext,
-    timeZone,
   });
 
   // Save user message immediately to preserve exact turn order
@@ -308,6 +305,170 @@ async function processJarvisMessage({
     relatedResourceIds: [],
     executionStatus: "completed",
     createdAt: serverTs(),
+  });
+
+  const adaptiveRoute = routeAdaptiveRequest({
+    messageText: cleanMessage,
+    intent,
+    inputMode,
+    hasPendingAction: activePending.length > 0,
+    allowMultiAgent: process.env.DISABLE_ADAPTIVE_MULTI_AGENT !== "true",
+  });
+
+  // Unified Adaptive Multi-Agent Execution (inside the exact same chat session)
+  if (
+    adaptiveRoute.mode === EXECUTION_MODES.MULTI_AGENT ||
+    adaptiveRoute.mode === EXECUTION_MODES.MULTI_STAGE
+  ) {
+    const quota =
+      typeof checkAndIncrementChat === "function"
+        ? await checkAndIncrementChat(uid, decoded).catch(() => ({ allowed: true }))
+        : { allowed: true };
+
+    if (!quota.allowed) {
+      const limitReply = quota.error || "Daily AI limit reached. Please try again tomorrow.";
+      const aiMsgId = newId("jmsg");
+      await Promise.all([
+        sessionRef.collection("messages").doc(aiMsgId).set({
+          id: aiMsgId,
+          uid,
+          role: "assistant",
+          text: limitReply,
+          inputMode: "text",
+          transcriptStatus: "final",
+          executionStatus: "partial",
+          actionCards: [],
+          sourceRefs: [],
+          createdAt: serverTs(),
+        }),
+        sessionRef.update({
+          title: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
+          messageCount: (session.messageCount || 0) + 2,
+          lastMessageAt: serverTs(),
+          updatedAt: serverTs(),
+        }),
+      ]);
+      const [savedUserMsg, savedAiMsg] = await Promise.all([
+        sessionRef.collection("messages").doc(userMsgId).get(),
+        sessionRef.collection("messages").doc(aiMsgId).get(),
+      ]);
+      emit("delta", { chunk: limitReply });
+      const payload = {
+        sessionId: session.id,
+        sessionTitle: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
+        intent: intent.primaryIntent,
+        executionMode: adaptiveRoute.mode,
+        userMessage: serializeJarvisMessage(savedUserMsg),
+        assistantMessage: serializeJarvisMessage(savedAiMsg),
+        actionCards: [],
+        sourceRefs: [],
+        pendingAction: null,
+        refreshModules: [],
+      };
+      emit("meta", payload);
+      return payload;
+    }
+
+    const orch = getDefaultMultiAgentOrchestrator();
+    emit("status", {
+      stage: "adaptive_team_activated",
+      executionMode: adaptiveRoute.mode,
+      adaptiveExecution: {
+        taskId: "pending",
+        mode: adaptiveRoute.mode,
+        status: "RUNNING",
+        complexity: adaptiveRoute.selection?.complexity || "moderate",
+        agentCount: adaptiveRoute.selection?.selectedPermanentIds?.length || 0,
+        completedCount: 0,
+        progressPct: 5,
+        durationMs: 0,
+        agents: [],
+        findings: [],
+        verification: null,
+        uncertainties: [],
+      },
+    });
+
+    const task = await orch.runTask({
+      uid,
+      goal: cleanMessage,
+      idempotencyKey: idempotencyKey || null,
+      allowTemporary: true,
+      onProgress: (prog) => {
+        if (prog.task) {
+          emit("status", {
+            stage: "adaptive_team_progress",
+            executionMode: adaptiveRoute.mode,
+            adaptiveExecution: buildExecutionSummary(prog.task, adaptiveRoute.mode),
+          });
+        }
+      },
+    });
+
+    const adaptiveExecution = buildExecutionSummary(task, adaptiveRoute.mode);
+    const finalReplyText = task.finalResponse || "I couldn't complete this multi-agent request.";
+    const aiMsgId = newId("jmsg");
+    await Promise.all([
+      sessionRef.collection("messages").doc(aiMsgId).set({
+        id: aiMsgId,
+        uid,
+        role: "assistant",
+        text: finalReplyText,
+        inputMode: "text",
+        transcriptStatus: "final",
+        relatedModule: "multi_agent",
+        relatedResourceIds: [task.id],
+        executionStatus: task.status === "COMPLETED" ? "completed" : "partial",
+        executionMode: adaptiveRoute.mode,
+        adaptiveExecution,
+        actionCards: [],
+        sourceRefs: [],
+        pendingAction: null,
+        createdAt: serverTs(),
+      }),
+      sessionRef.update({
+        title: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
+        messageCount: (session.messageCount || 0) + 2,
+        lastMessageAt: serverTs(),
+        updatedAt: serverTs(),
+      }),
+    ]);
+
+    const [savedUserMsg, savedAiMsg] = await Promise.all([
+      sessionRef.collection("messages").doc(userMsgId).get(),
+      sessionRef.collection("messages").doc(aiMsgId).get(),
+    ]);
+
+    emit("delta", { chunk: finalReplyText });
+    const responsePayload = {
+      sessionId: session.id,
+      sessionTitle: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
+      intent: intent.primaryIntent,
+      executionMode: adaptiveRoute.mode,
+      adaptiveExecution,
+      userMessage: serializeJarvisMessage(savedUserMsg),
+      assistantMessage: serializeJarvisMessage(savedAiMsg),
+      actionCards: [],
+      sourceRefs: [],
+      pendingAction: null,
+      refreshModules: [],
+    };
+    emit("meta", responsePayload);
+    return responsePayload;
+  }
+
+  emit("status", {
+    stage: "resolving_context",
+    intent: intent.primaryIntent,
+    executionMode: adaptiveRoute.mode,
+    modules: intent.requiredModules,
+  });
+
+  const { contextData, sourceRefs, fencedContextBlock } = await resolveContext(uid, {
+    messageText: cleanMessage,
+    intentResult: intent,
+    pageContext,
+    timeZone,
   });
 
   // Build prompt & conversation history
@@ -339,10 +500,17 @@ TOOL USAGE POLICY:
         !/^I couldn't generate a response for that request/i.test(m.text.trim())
     )
     .slice(-10)
-    .map((m) => ({
-      role: m.role,
-      content: clip(m.text, 650),
-    }));
+    .map((m) => {
+      let content = clip(m.text, 650);
+      if (m.role === "assistant" && m.adaptiveExecution?.findings?.length) {
+        const findingNote = m.adaptiveExecution.findings
+          .slice(0, 3)
+          .map((f) => `${f.agentId}: ${clip(f.summary, 120)}`)
+          .join(" | ");
+        content = `${content}\n[Prior team findings: ${findingNote}]`;
+      }
+      return { role: m.role, content };
+    });
 
   const llmMessages = [
     ...cleanHistory,

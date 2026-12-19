@@ -46,6 +46,33 @@ export interface JarvisPendingAction {
   baseArgs?: Record<string, unknown>;
 }
 
+export interface JarvisAdaptiveAgentStatus {
+  id: string;
+  name: string;
+  role: string;
+  objective: string;
+  stage: number;
+  status: string;
+  summary?: string | null;
+  error?: string | null;
+  latencyMs?: number | null;
+}
+
+export interface JarvisAdaptiveExecution {
+  taskId: string;
+  mode: string;
+  status: string;
+  complexity: string;
+  agentCount: number;
+  completedCount: number;
+  progressPct: number;
+  durationMs: number;
+  agents: JarvisAdaptiveAgentStatus[];
+  findings: Array<{ agentId: string; title: string; summary: string }>;
+  verification?: { approved: boolean; score: number; summary: string } | null;
+  uncertainties?: string[];
+}
+
 export interface JarvisMessage {
   id: string;
   role: "user" | "assistant";
@@ -54,6 +81,8 @@ export interface JarvisMessage {
   transcriptStatus?: "streaming" | "final";
   relatedModule?: string | null;
   executionStatus?: string;
+  executionMode?: string | null;
+  adaptiveExecution?: JarvisAdaptiveExecution | null;
   actionCards?: JarvisActionCard[];
   sourceRefs?: JarvisSourceRef[];
   pendingAction?: JarvisPendingAction | null;

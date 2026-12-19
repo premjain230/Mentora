@@ -191,7 +191,7 @@ class MultiAgentOrchestrator {
       await this.store.saveTask(uid, taskState);
       if (typeof onProgress === "function") {
         try {
-          onProgress({ event, taskId, status: taskState.status, progressPct: taskState.progressPct });
+          onProgress({ event, taskId, status: taskState.status, progressPct: taskState.progressPct, task: taskState });
         } catch {}
       }
     };
