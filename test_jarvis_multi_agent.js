@@ -355,7 +355,7 @@ async function run() {
     assert.ok(sel.recruitedTemporaryAgents.length >= 1 && sel.recruitedTemporaryAgents.length <= 2);
     for (const temp of sel.recruitedTemporaryAgents) {
       assert.strictEqual(temp.kind, "temporary");
-      assert.strictEqual(temp.maxRuns, 2);
+      assert.strictEqual(temp.maxRuns, 3);
       assert.ok(Array.isArray(temp.allowedTools) && temp.allowedTools.length > 0);
     }
   });

@@ -73,8 +73,8 @@ const DEFAULT_LIMITS = Object.freeze({
   maxRevisionsPerSubtask: 1,
   maxRetriesPerSubtask: 1,
   maxDebateRounds: 1,
-  maxExecutionTimeMs: 45_000, // Stays safely under Vercel maxDuration: 60s
-  subtaskTimeoutMs: 14_000,
+  maxExecutionTimeMs: 48_000, // Stays safely under Vercel maxDuration: 60s
+  subtaskTimeoutMs: 12_000,
   defaultTokenBudget: 9_000,
   defaultCostBudgetUsd: 0.10,
   circuitBreakerThreshold: 3,

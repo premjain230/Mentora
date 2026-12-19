@@ -433,7 +433,7 @@ function instantiateTemporaryAgent(templateId, { taskId, customObjective = "", e
     modelTier: tpl.modelTier,
     maxTokens: tpl.maxTokens,
     temperature: tpl.temperature,
-    maxRuns: 2,
+    maxRuns: 3,
     terminated: false,
   };
 }
