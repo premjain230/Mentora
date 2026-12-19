@@ -89,7 +89,7 @@ export default function PersonalizationPage() {
         maxWidth: 760,
         margin: "0 auto",
         padding: "36px 24px 72px",
-        color: "var(--text-primary, inherit)",
+        color: "var(--text-primary)",
       }}
     >
       <div style={{ marginBottom: 28 }}>
@@ -117,9 +117,9 @@ export default function PersonalizationPage() {
               style={{
                 padding: "10px 14px",
                 borderRadius: 10,
-                border: "1px solid var(--border-color, rgba(148,163,184,0.28))",
-                background: "transparent",
-                color: "inherit",
+                border: "1px solid var(--border-strong)",
+                background: "var(--bg-input)",
+                color: "var(--text-primary)",
                 fontSize: "0.9rem",
               }}
             />
@@ -141,10 +141,10 @@ export default function PersonalizationPage() {
                       padding: "12px 14px",
                       borderRadius: 12,
                       border: active
-                        ? "1.5px solid var(--accent, #10b981)"
-                        : "1px solid var(--border-color, rgba(148,163,184,0.24))",
-                      background: active ? "rgba(16,185,129,0.08)" : "transparent",
-                      color: "inherit",
+                        ? "1.5px solid var(--la-ok, #10b981)"
+                        : "1px solid var(--border-strong)",
+                      background: active ? "rgba(16,185,129,0.12)" : "var(--bg-card)",
+                      color: "var(--text-primary)",
                       cursor: "pointer",
                     }}
                   >
@@ -170,9 +170,9 @@ export default function PersonalizationPage() {
               style={{
                 padding: "12px 14px",
                 borderRadius: 10,
-                border: "1px solid var(--border-color, rgba(148,163,184,0.28))",
-                background: "transparent",
-                color: "inherit",
+                border: "1px solid var(--border-strong)",
+                background: "var(--bg-input)",
+                color: "var(--text-primary)",
                 fontSize: "0.9rem",
                 resize: "vertical",
                 fontFamily: "inherit",
@@ -193,9 +193,9 @@ export default function PersonalizationPage() {
               style={{
                 padding: "12px 14px",
                 borderRadius: 10,
-                border: "1px solid var(--border-color, rgba(148,163,184,0.28))",
-                background: "transparent",
-                color: "inherit",
+                border: "1px solid var(--border-strong)",
+                background: "var(--bg-input)",
+                color: "var(--text-primary)",
                 fontSize: "0.9rem",
                 resize: "vertical",
                 fontFamily: "inherit",
@@ -211,7 +211,8 @@ export default function PersonalizationPage() {
               alignItems: "center",
               padding: "16px 18px",
               borderRadius: 12,
-              border: "1px solid var(--border-color, rgba(148,163,184,0.24))",
+              border: "1px solid var(--border-strong)",
+              background: "var(--bg-card)",
               gap: 16,
             }}
           >
@@ -238,8 +239,8 @@ export default function PersonalizationPage() {
                 padding: "10px 22px",
                 borderRadius: 999,
                 border: "none",
-                background: "var(--text-primary, #111827)",
-                color: "var(--bg-primary, #ffffff)",
+                background: "var(--text-primary)",
+                color: "var(--bg-base)",
                 fontSize: "0.9rem",
                 fontWeight: 500,
                 cursor: saving ? "wait" : "pointer",

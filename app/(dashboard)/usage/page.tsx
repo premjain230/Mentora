@@ -100,7 +100,7 @@ export default function UsageCreditsPage() {
         maxWidth: 900,
         margin: "0 auto",
         padding: "36px 24px 72px",
-        color: "var(--text-primary, inherit)",
+        color: "var(--text-primary)",
       }}
     >
       {/* Header */}
@@ -139,7 +139,7 @@ export default function UsageCreditsPage() {
               gridTemplateColumns: "minmax(220px, 1fr) minmax(260px, 1.35fr)",
               gap: 24,
               padding: "28px 0",
-              borderTop: "1px solid var(--border-color, rgba(148,163,184,0.2))",
+              borderTop: "1px solid var(--border)",
               alignItems: "center",
             }}
           >
@@ -166,7 +166,8 @@ export default function UsageCreditsPage() {
                 style={{
                   height: 16,
                   borderRadius: 6,
-                  background: "var(--bg-muted, rgba(148,163,184,0.16))",
+                  background: "var(--bg-active)",
+                  border: "1px solid var(--border-subtle)",
                   overflow: "hidden",
                 }}
               >
@@ -174,7 +175,7 @@ export default function UsageCreditsPage() {
                   style={{
                     height: "100%",
                     width: `${pctRemaining}%`,
-                    background: "var(--accent, #10b981)",
+                    background: "var(--la-ok, #10b981)",
                     borderRadius: 6,
                     transition: "width 280ms ease",
                   }}
@@ -195,7 +196,7 @@ export default function UsageCreditsPage() {
               gridTemplateColumns: "minmax(220px, 1fr) minmax(260px, 1.35fr)",
               gap: 24,
               padding: "28px 0",
-              borderTop: "1px solid var(--border-color, rgba(148,163,184,0.2))",
+              borderTop: "1px solid var(--border)",
               alignItems: "center",
             }}
           >
@@ -207,8 +208,9 @@ export default function UsageCreditsPage() {
             </div>
             <div
               style={{
-                border: "1px solid var(--border-color, rgba(148,163,184,0.24))",
+                border: "1px solid var(--border-strong)",
                 borderRadius: 12,
+                background: "var(--bg-card)",
                 padding: "18px 20px",
                 display: "flex",
                 justifyContent: "space-between",
@@ -228,8 +230,8 @@ export default function UsageCreditsPage() {
                   alignItems: "center",
                   padding: "9px 18px",
                   borderRadius: 999,
-                  background: "var(--text-primary, #111827)",
-                  color: "var(--bg-primary, #ffffff)",
+                  background: "var(--text-primary)",
+                  color: "var(--bg-base)",
                   fontSize: "0.86rem",
                   fontWeight: 500,
                   textDecoration: "none",
@@ -247,7 +249,7 @@ export default function UsageCreditsPage() {
               gridTemplateColumns: "minmax(220px, 1fr) minmax(260px, 1.35fr)",
               gap: 24,
               padding: "28px 0",
-              borderTop: "1px solid var(--border-color, rgba(148,163,184,0.2))",
+              borderTop: "1px solid var(--border)",
               alignItems: "center",
             }}
           >
@@ -260,8 +262,9 @@ export default function UsageCreditsPage() {
             <form
               onSubmit={handleApplyPromo}
               style={{
-                border: "1px solid var(--border-color, rgba(148,163,184,0.24))",
+                border: "1px solid var(--border-strong)",
                 borderRadius: 12,
+                background: "var(--bg-card)",
                 padding: "16px 20px",
               }}
             >
@@ -278,9 +281,9 @@ export default function UsageCreditsPage() {
                     flex: 1,
                     padding: "9px 12px",
                     borderRadius: 8,
-                    border: "1px solid var(--border-color, rgba(148,163,184,0.28))",
-                    background: "transparent",
-                    color: "inherit",
+                    border: "1px solid var(--border-strong)",
+                    background: "var(--bg-input)",
+                    color: "var(--text-primary)",
                     fontSize: "0.88rem",
                     outline: "none",
                   }}
@@ -292,8 +295,8 @@ export default function UsageCreditsPage() {
                     padding: "9px 18px",
                     borderRadius: 999,
                     border: "none",
-                    background: "var(--text-primary, #111827)",
-                    color: "var(--bg-primary, #ffffff)",
+                    background: "var(--text-primary)",
+                    color: "var(--bg-base)",
                     fontSize: "0.86rem",
                     fontWeight: 500,
                     cursor: applyingPromo ? "wait" : "pointer",

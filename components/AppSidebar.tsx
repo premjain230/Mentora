@@ -911,9 +911,10 @@ export function AppSidebar() {
                         right: 0,
                         width: 232,
                         borderRadius: 14,
-                        border: "1px solid var(--border-color, rgba(148,163,184,0.28))",
-                        background: "var(--bg-secondary, var(--bg-primary, #111827))",
-                        boxShadow: "0 14px 36px rgba(0,0,0,0.28)",
+                        border: "1px solid var(--border-strong)",
+                        background: "var(--bg-elevated)",
+                        color: "var(--text-primary)",
+                        boxShadow: "0 14px 36px rgba(0,0,0,0.24)",
                         padding: 6,
                         zIndex: 999,
                         display: "flex",
@@ -921,14 +922,14 @@ export function AppSidebar() {
                         gap: 2,
                       }}
                     >
-                      <div style={{ padding: "8px 10px 9px", borderBottom: "1px solid var(--border-color, rgba(148,163,184,0.18))", marginBottom: 4 }}>
+                      <div style={{ padding: "8px 10px 9px", borderBottom: "1px solid var(--border)", marginBottom: 4 }}>
                         <div style={{ fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {displayName}
                         </div>
                         <div style={{ fontSize: 11.5, opacity: 0.68, display: "flex", justifyContent: "space-between", marginTop: 2 }}>
                           <span>{isPro ? "Pro" : "Free"}</span>
                           {creditsInfo && (
-                            <span style={{ color: "var(--accent, #10b981)", fontWeight: 600 }}>
+                            <span style={{ color: "var(--la-ok, #10b981)", fontWeight: 600 }}>
                               ${creditsInfo.remainingCreditsUsd.toFixed(2)} left
                             </span>
                           )}
@@ -989,7 +990,7 @@ export function AppSidebar() {
                       >
                         <span>Settings</span>
                       </Link>
-                      <div style={{ height: 1, background: "var(--border-color, rgba(148,163,184,0.18))", margin: "4px 6px" }} />
+                      <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
                       <button
                         type="button"
                         role="menuitem"
@@ -1057,9 +1058,10 @@ export function AppSidebar() {
             maxWidth: 340,
             padding: "12px 16px",
             borderRadius: 12,
-            border: "1px solid rgba(16,185,129,0.35)",
-            background: "var(--bg-secondary, var(--bg-primary, #111827))",
-            boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
+            border: "1px solid var(--la-ok, #10b981)",
+            background: "var(--bg-elevated)",
+            color: "var(--text-primary)",
+            boxShadow: "0 12px 30px rgba(0,0,0,0.22)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
