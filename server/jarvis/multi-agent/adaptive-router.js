@@ -66,11 +66,11 @@ function routeAdaptiveRequest({
     };
   }
 
-  // Evaluate multi-agent necessity using the existing deterministic planner
+  const words = clean.split(/\s+/).filter(Boolean).length;
   const selection = selectAgentsForGoal(clean, { allowTemporary: true });
   const isComplexSignal =
     selection.requiresMultiAgent &&
-    (selection.selectedPermanentIds.length >= 3 ||
+    ((words >= 8 && selection.selectedPermanentIds.length >= 3) ||
       selection.recruitedTemporaryAgents.length > 0 ||
       /\b(deep\s+dive|comprehensive|multi[\s-]?step|international\s+opportunit|market\s+research|strategy\s+and|compare\s+.+\s+and|architecture|debug\s+and\s+fix|analyze\s+and\s+plan)\b/i.test(
         lower

@@ -114,8 +114,8 @@ function selectAgentsForGoal(goalText, { taskId = null, allowTemporary = true } 
     selected.delete("coding");
   }
 
-  // Cap permanent specialists before adding Critic so tasks stay lean and economical
-  const orderedPermanent = [...selected].slice(0, 6);
+  // Keep multi-agent team lean by default (top 3 specialists + Critic = 4 max)
+  const orderedPermanent = [...selected].slice(0, 3);
 
   // Attach Critic & Verification Agent for multi-agent quality assurance
   if (!orderedPermanent.includes("critic") && orderedPermanent.length >= 2) {

@@ -44,6 +44,58 @@ export function AppSidebar() {
   const [unreadMsgs, setUnreadMsgs] = useState(0);
   const [unreadFriendReqs, setUnreadFriendReqs] = useState(0);
   const [pendingInvites, setPendingInvites] = useState(0);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [creditsInfo, setCreditsInfo] = useState<{
+    remainingCreditsUsd: number;
+    dailyCreditsUsd: number;
+  } | null>(null);
+  const [creditToast, setCreditToast] = useState<string>("");
+
+  useEffect(() => {
+    setUserMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!user) {
+      setCreditsInfo(null);
+      setCreditToast("");
+      return;
+    }
+    let cancelled = false;
+    user
+      .getIdToken()
+      .then((token) =>
+        fetch("/api/credits", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        })
+      )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (cancelled || !d) return;
+        setCreditsInfo({
+          remainingCreditsUsd: Number(d.remainingCreditsUsd) || 0,
+          dailyCreditsUsd: Number(d.dailyCreditsUsd) || 0.5,
+        });
+        const toastKey = `la_credit_toast_${d.date}_${user.uid}`;
+        if (d.grantedToday && typeof window !== "undefined" && !window.sessionStorage.getItem(toastKey)) {
+          window.sessionStorage.setItem(toastKey, "1");
+          if (d.signupBonusJustGranted) {
+            setCreditToast(
+              `Welcome! You got $${(Number(d.monthlyCreditsUsd || d.dailyCreditsUsd) || 3).toFixed(2)} monthly credits + $${(Number(d.signupBonusUsd) || 3).toFixed(2)} signup bonus!`
+            );
+          } else {
+            setCreditToast(
+              `You got $${(Number(d.monthlyCreditsUsd || d.dailyCreditsUsd) || 3).toFixed(2)} in free credits this month!`
+            );
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!user) {
@@ -818,30 +870,154 @@ export function AppSidebar() {
               </div>
             </div>
             {user ? (
-              <button
-                className="signout-btn"
-                id="signOutBtn"
-                type="button"
-                aria-label="Sign out"
-                onClick={signOut}
-                title="Sign out"
-              >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+              <div style={{ position: "relative" }}>
+                <button
+                  className="signout-btn"
+                  id="userSettingsMenuBtn"
+                  type="button"
+                  aria-label="Account menu"
+                  aria-expanded={userMenuOpen}
+                  onClick={() => setUserMenuOpen((v) => !v)}
+                  title="Account & Settings"
                 >
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-              </button>
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                  </svg>
+                </button>
+
+                {userMenuOpen && (
+                  <>
+                    <div
+                      style={{ position: "fixed", inset: 0, zIndex: 998 }}
+                      onClick={() => setUserMenuOpen(false)}
+                      aria-hidden="true"
+                    />
+                    <div
+                      role="menu"
+                      style={{
+                        position: "absolute",
+                        bottom: "calc(100% + 10px)",
+                        right: 0,
+                        width: 232,
+                        borderRadius: 14,
+                        border: "1px solid var(--border-color, rgba(148,163,184,0.28))",
+                        background: "var(--bg-secondary, var(--bg-primary, #111827))",
+                        boxShadow: "0 14px 36px rgba(0,0,0,0.28)",
+                        padding: 6,
+                        zIndex: 999,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2,
+                      }}
+                    >
+                      <div style={{ padding: "8px 10px 9px", borderBottom: "1px solid var(--border-color, rgba(148,163,184,0.18))", marginBottom: 4 }}>
+                        <div style={{ fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {displayName}
+                        </div>
+                        <div style={{ fontSize: 11.5, opacity: 0.68, display: "flex", justifyContent: "space-between", marginTop: 2 }}>
+                          <span>{isPro ? "Pro" : "Free"}</span>
+                          {creditsInfo && (
+                            <span style={{ color: "var(--accent, #10b981)", fontWeight: 600 }}>
+                              ${creditsInfo.remainingCreditsUsd.toFixed(2)} left
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {!isPro && (
+                        <Link
+                          href="/subscription"
+                          role="menuitem"
+                          onClick={() => setUserMenuOpen(false)}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
+                            padding: "8px 10px",
+                            borderRadius: 8,
+                            fontSize: 13,
+                            color: "inherit",
+                            textDecoration: "none",
+                          }}
+                        >
+                          <span>Upgrade to Pro</span>
+                        </Link>
+                      )}
+                      <Link
+                        href="/personalization"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 8, fontSize: 13, color: "inherit", textDecoration: "none" }}
+                      >
+                        <span>Personalization</span>
+                      </Link>
+                      <Link
+                        href="/usage"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", borderRadius: 8, fontSize: 13, color: "inherit", textDecoration: "none" }}
+                      >
+                        <span>Usage &amp; Credits</span>
+                        {creditsInfo && (
+                          <span style={{ fontSize: 11.5, opacity: 0.68 }}>${creditsInfo.remainingCreditsUsd.toFixed(2)}</span>
+                        )}
+                      </Link>
+                      <Link
+                        href="/profile"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 8, fontSize: 13, color: "inherit", textDecoration: "none" }}
+                      >
+                        <span>Profile</span>
+                      </Link>
+                      <Link
+                        href="/settings"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 8, fontSize: 13, color: "inherit", textDecoration: "none" }}
+                      >
+                        <span>Settings</span>
+                      </Link>
+                      <div style={{ height: 1, background: "var(--border-color, rgba(148,163,184,0.18))", margin: "4px 6px" }} />
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          void signOut();
+                        }}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 10,
+                          padding: "8px 10px",
+                          borderRadius: 8,
+                          fontSize: 13,
+                          color: "inherit",
+                          background: "transparent",
+                          border: "none",
+                          cursor: "pointer",
+                          textAlign: "left",
+                          width: "100%",
+                        }}
+                      >
+                        <span>Log out</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             ) : (
               <Link
                 href="/login"
@@ -869,6 +1045,39 @@ export function AppSidebar() {
           </div>
         </div>
       </aside>
+
+      {creditToast && (
+        <div
+          role="status"
+          style={{
+            position: "fixed",
+            bottom: 20,
+            right: 20,
+            zIndex: 1200,
+            maxWidth: 340,
+            padding: "12px 16px",
+            borderRadius: 12,
+            border: "1px solid rgba(16,185,129,0.35)",
+            background: "var(--bg-secondary, var(--bg-primary, #111827))",
+            boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            fontSize: 13,
+          }}
+        >
+          <span>{creditToast}</span>
+          <button
+            type="button"
+            onClick={() => setCreditToast("")}
+            aria-label="Dismiss"
+            style={{ background: "transparent", border: "none", color: "inherit", opacity: 0.7, cursor: "pointer", fontSize: 16, lineHeight: 1 }}
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       {!isImmersiveMobileWorkspace(pathname) && (
         <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">

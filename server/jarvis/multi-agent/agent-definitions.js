@@ -37,8 +37,8 @@ Rules:
       "web_search",
       "query_memory",
     ],
-    modelTier: "balanced",
-    maxTokens: 1200,
+    modelTier: "fast",
+    maxTokens: 600,
     temperature: 0.25,
     keywords: [
       "research", "investigate", "study", "background", "evidence", "literature",
@@ -68,8 +68,8 @@ Rules:
 - Flag stale, conflicting, or unverified web claims clearly.
 - Never invent URLs or claim to have browsed a page that was unreachable.`,
     allowedTools: ["web_search", "search_research", "query_memory"],
-    modelTier: "balanced",
-    maxTokens: 1100,
+    modelTier: "fast",
+    maxTokens: 550,
     temperature: 0.2,
     keywords: [
       "web", "internet", "online", "live", "latest", "current", "news", "trend",
@@ -108,7 +108,7 @@ Rules:
       "search_research",
     ],
     modelTier: "strong",
-    maxTokens: 1300,
+    maxTokens: 700,
     temperature: 0.2,
     keywords: [
       "analyse", "analyze", "analysis", "evaluate", "trade-off", "tradeoff",
@@ -145,7 +145,7 @@ Rules:
       "prepare_plan_proposal",
     ],
     modelTier: "strong",
-    maxTokens: 1300,
+    maxTokens: 750,
     temperature: 0.35,
     keywords: [
       "strategy", "strategic", "plan", "roadmap", "grow", "growth", "launch",
@@ -182,7 +182,7 @@ Rules:
       "query_memory",
     ],
     modelTier: "strong",
-    maxTokens: 1800,
+    maxTokens: 1000,
     temperature: 0.15,
     keywords: [
       "code", "coding", "bug", "fix", "error", "stack", "function", "api",
@@ -216,9 +216,9 @@ Rules:
       "search_library",
       "query_memory",
     ],
-    modelTier: "balanced",
-    maxTokens: 1500,
-    temperature: 0.45,
+    modelTier: "fast",
+    maxTokens: 800,
+    temperature: 0.4,
     keywords: [
       "write", "draft", "email", "report", "document", "essay", "memo",
       "letter", "summarize", "summarise", "polish", "rewrite", "copy",
@@ -254,8 +254,8 @@ Rules:
       "build_chart_spec",
       "query_memory",
     ],
-    modelTier: "balanced",
-    maxTokens: 1200,
+    modelTier: "fast",
+    maxTokens: 600,
     temperature: 0.15,
     keywords: [
       "data", "dataset", "csv", "metrics", "chart", "graph", "calculate",
@@ -301,8 +301,8 @@ Return ONLY valid JSON:
       "calculate",
       "query_memory",
     ],
-    modelTier: "strong",
-    maxTokens: 1000,
+    modelTier: "fast",
+    maxTokens: 500,
     temperature: 0.1,
     keywords: ["verify", "review", "check", "audit", "critique", "validate"],
   },

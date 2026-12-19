@@ -64,19 +64,19 @@ const APPROVAL_REQUIRED_ACTIONS = new Set([
  * and uncontrolled agent spawning.
  */
 const DEFAULT_LIMITS = Object.freeze({
-  maxSubtasksPerTask: 10,
+  maxSubtasksPerTask: 6,
   maxParallelAgents: 4,
   maxConcurrentTasksPerUser: 3,
-  maxTemporaryAgentsPerTask: 2,
-  maxMessagesPerTask: 40,
-  maxMessagesBetweenPair: 6,
-  maxRevisionsPerSubtask: 2,
-  maxRetriesPerSubtask: 2,
-  maxDebateRounds: 2,
-  maxExecutionTimeMs: 55_000, // Stays safely under Vercel maxDuration: 60s
-  subtaskTimeoutMs: 22_000,
-  defaultTokenBudget: 18_000,
-  defaultCostBudgetUsd: 0.25,
+  maxTemporaryAgentsPerTask: 1,
+  maxMessagesPerTask: 24,
+  maxMessagesBetweenPair: 4,
+  maxRevisionsPerSubtask: 1,
+  maxRetriesPerSubtask: 1,
+  maxDebateRounds: 1,
+  maxExecutionTimeMs: 45_000, // Stays safely under Vercel maxDuration: 60s
+  subtaskTimeoutMs: 14_000,
+  defaultTokenBudget: 9_000,
+  defaultCostBudgetUsd: 0.10,
   circuitBreakerThreshold: 3,
   circuitBreakerCooldownMs: 30_000,
 });

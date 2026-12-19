@@ -93,16 +93,14 @@ async function run() {
     assert.strictEqual(task.selectedAgents.length, 0);
   });
 
-  // 2. Research task selects relevant team (skips coding)
+  // 2. Research task selects a lean relevant team (max 3 specialists + Critic, skips coding)
   await test("2. Research task selects appropriate multi-agent team without coding", async () => {
     const sel = selectAgentsForGoal("Research international opportunities for Learning Allied");
     assert.strictEqual(sel.requiresMultiAgent, true);
     assert.ok(sel.selectedPermanentIds.includes("research"));
     assert.ok(sel.selectedPermanentIds.includes("web_intelligence"));
-    assert.ok(sel.selectedPermanentIds.includes("analysis"));
-    assert.ok(sel.selectedPermanentIds.includes("strategy"));
-    assert.ok(sel.selectedPermanentIds.includes("data_intelligence"));
     assert.ok(sel.selectedPermanentIds.includes("critic"));
+    assert.ok(sel.selectedPermanentIds.length <= 4, `Expected lean team <= 4 agents, got ${sel.selectedPermanentIds.length}`);
     assert.ok(!sel.selectedPermanentIds.includes("coding"), "Coding agent should not be selected for market research");
   });
 

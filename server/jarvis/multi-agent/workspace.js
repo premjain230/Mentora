@@ -153,20 +153,20 @@ class SharedWorkspace {
         agentId: f.agentId,
         title: f.title,
         summary: f.summary,
-        content: clip(f.content, 1800),
+        content: clip(f.content, 800),
         evidenceRefs: f.evidenceRefs,
       })),
-      evidence: this.evidence.slice(-12).map((e) => ({
+      evidence: this.evidence.slice(-6).map((e) => ({
         id: e.id,
         title: e.title,
         url: e.url,
         date: e.date,
-        snippet: e.snippet,
+        snippet: clip(e.snippet, 180),
       })),
-      messages: relevantMessages.slice(-8).map((m) => ({
+      messages: relevantMessages.slice(-4).map((m) => ({
         from: m.senderAgent,
         type: m.messageType,
-        content: clip(m.content, 600),
+        content: clip(m.content, 280),
       })),
     };
   }

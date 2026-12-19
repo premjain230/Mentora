@@ -567,9 +567,11 @@ class MultiAgentOrchestrator {
       task.taskMemory = this.memoryBridge.getTaskMemory(taskId, uid);
 
       // 7. JARVIS Final Review & Unified Synthesis
-      const completedFindings = task.subtasks
-        .filter((s) => s.agentId !== "critic" && s.status === TASK_STATES.COMPLETED && s.output?.text)
-        .map((s) => `## ${s.agentName} (${s.objective})\n${clip(s.output.text, 1800)}`)
+      const workCompleted = task.subtasks.filter(
+        (s) => s.agentId !== "critic" && s.status === TASK_STATES.COMPLETED && s.output?.text
+      );
+      const completedFindings = workCompleted
+        .map((s) => `## ${s.agentName}\n${clip(s.output.text, 900)}`)
         .join("\n\n");
 
       const anyFailed = task.subtasks.some((s) => s.status === TASK_STATES.FAILED);
@@ -581,6 +583,13 @@ class MultiAgentOrchestrator {
         task.status = TASK_STATES.FAILED;
         task.finalResponse =
           "I couldn't complete this multi-agent task because all assigned specialist agents failed. Please check provider availability or retry with a smaller scope.";
+      } else if (workCompleted.length === 1 && task.unresolvedUncertainty.length === 0) {
+        // Single completed specialist: avoid an extra redundant synthesis LLM call
+        task.finalResponse = String(workCompleted[0].output.text || "").trim();
+        task.status =
+          verification.approved && !anyFailed
+            ? TASK_STATES.COMPLETED
+            : TASK_STATES.NEEDS_REVIEW;
       } else {
         try {
           const synthPrompt = buildMultiAgentSynthesisPrompt({
@@ -594,9 +603,9 @@ class MultiAgentOrchestrator {
               { role: "system", content: synthPrompt.system },
               { role: "user", content: synthPrompt.user },
             ],
-            tier: "strong",
+            tier: "fast",
             taskType: "synthesis",
-            maxTokens: 1600,
+            maxTokens: 1000,
             temperature: 0.25,
             budget,
             apiRoute: "/api/jarvis/multi-agent:synthesis",

@@ -1,0 +1,323 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { initFirebase } from "@/lib/firebase";
+
+interface CreditsData {
+  plan: "free" | "pro";
+  planLabel: string;
+  date: string;
+  grantedToday: boolean;
+  dailyCreditsUsd: number;
+  dailyTokenLimit: number;
+  tokensUsed: number;
+  creditsUsedUsd: number;
+  remainingTokens: number;
+  remainingCreditsUsd: number;
+  prepaidCreditsUsd: number;
+  pctRemaining: number;
+}
+
+export default function UsageCreditsPage() {
+  const [data, setData] = useState<CreditsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [promoStatus, setPromoStatus] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
+  const [applyingPromo, setApplyingPromo] = useState(false);
+
+  const loadCredits = useCallback(async () => {
+    setError("");
+    try {
+      const { auth } = await initFirebase();
+      const user = auth?.currentUser;
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+      const token = await user.getIdToken();
+      const res = await fetch("/api/credits", {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(json?.error || "Could not load credits.");
+      setData(json as CreditsData);
+    } catch (err: any) {
+      setError(err?.message || "Failed to load credits.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCredits();
+  }, [loadCredits]);
+
+  const handleApplyPromo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = promoCode.trim();
+    if (!code || applyingPromo) return;
+    setApplyingPromo(true);
+    setPromoStatus(null);
+    try {
+      const { auth } = await initFirebase();
+      const user = auth?.currentUser;
+      if (!user) throw new Error("Please sign in first.");
+      const token = await user.getIdToken();
+      const res = await fetch("/api/credits", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: "apply_promo", code }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setPromoStatus({ type: "err", msg: json?.error || "Invalid promo code." });
+      } else {
+        setPromoStatus({ type: "ok", msg: "Promo code applied!" });
+        setPromoCode("");
+        void loadCredits();
+      }
+    } catch (err: any) {
+      setPromoStatus({ type: "err", msg: err?.message || "Could not apply code." });
+    } finally {
+      setApplyingPromo(false);
+    }
+  };
+
+  const remainingUsd = data ? data.remainingCreditsUsd.toFixed(2) : "0.00";
+  const dailyUsd = data ? data.dailyCreditsUsd.toFixed(2) : "0.50";
+  const prepaidUsd = data ? data.prepaidCreditsUsd.toFixed(2) : "0.00";
+  const pctRemaining = data ? Math.max(0, Math.min(100, data.pctRemaining)) : 0;
+
+  return (
+    <div
+      style={{
+        maxWidth: 900,
+        margin: "0 auto",
+        padding: "36px 24px 72px",
+        color: "var(--text-primary, inherit)",
+      }}
+    >
+      {/* Header */}
+      <div style={{ marginBottom: 32 }}>
+        <h1 style={{ fontSize: "1.65rem", fontWeight: 600, margin: 0, letterSpacing: "-0.02em" }}>
+          Credits
+        </h1>
+        <p style={{ fontSize: "0.92rem", opacity: 0.65, marginTop: 6, marginBottom: 0 }}>
+          Manage your monthly free credits, $3.00 signup bonus, and prepaid balance.
+        </p>
+      </div>
+
+      {error && (
+        <div
+          style={{
+            padding: "10px 14px",
+            borderRadius: 10,
+            border: "1px solid rgba(239,68,68,0.35)",
+            background: "rgba(239,68,68,0.08)",
+            fontSize: "0.86rem",
+            marginBottom: 20,
+          }}
+        >
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div style={{ fontSize: "0.9rem", opacity: 0.6 }}>Loading your credits…</div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          {/* Row 1: Free daily credits */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(220px, 1fr) minmax(260px, 1.35fr)",
+              gap: 24,
+              padding: "28px 0",
+              borderTop: "1px solid var(--border-color, rgba(148,163,184,0.2))",
+              alignItems: "center",
+            }}
+          >
+            <div>
+              <div style={{ fontSize: "0.98rem", fontWeight: 600 }}>Monthly free credits</div>
+              <p style={{ fontSize: "0.84rem", opacity: 0.62, margin: "6px 0 0", lineHeight: 1.5 }}>
+                Learning Allied grants you {data?.plan === "pro" ? "$30.00" : "$3.00"} in fresh AI credits every month across Jarvis and chat.
+              </p>
+            </div>
+            <div>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "baseline",
+                  marginBottom: 10,
+                  fontSize: "0.94rem",
+                }}
+              >
+                <strong style={{ fontWeight: 600 }}>${remainingUsd} remaining</strong>
+                <span style={{ opacity: 0.55 }}>${dailyUsd} / month</span>
+              </div>
+              <div
+                style={{
+                  height: 16,
+                  borderRadius: 6,
+                  background: "var(--bg-muted, rgba(148,163,184,0.16))",
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    height: "100%",
+                    width: `${pctRemaining}%`,
+                    background: "var(--accent, #10b981)",
+                    borderRadius: 6,
+                    transition: "width 280ms ease",
+                  }}
+                />
+              </div>
+              <div style={{ fontSize: "0.8rem", opacity: 0.58, marginTop: 8 }}>
+                {data
+                  ? `${data.tokensUsed.toLocaleString()} of ${data.dailyTokenLimit.toLocaleString()} tokens used this month · Resets 1st of month (UTC)`
+                  : "Resets 1st of month (UTC)"}
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: Prepaid credits */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(220px, 1fr) minmax(260px, 1.35fr)",
+              gap: 24,
+              padding: "28px 0",
+              borderTop: "1px solid var(--border-color, rgba(148,163,184,0.2))",
+              alignItems: "center",
+            }}
+          >
+            <div>
+              <div style={{ fontSize: "0.98rem", fontWeight: 600 }}>Bonus &amp; prepaid credits</div>
+              <p style={{ fontSize: "0.84rem", opacity: 0.62, margin: "6px 0 0", lineHeight: 1.5 }}>
+                Includes your $3.00 new-signup bonus. Upgrade to Pro for $30.00/month in credits and priority reasoning models.
+              </p>
+            </div>
+            <div
+              style={{
+                border: "1px solid var(--border-color, rgba(148,163,184,0.24))",
+                borderRadius: 12,
+                padding: "18px 20px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 16,
+                flexWrap: "wrap",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: "0.8rem", opacity: 0.6 }}>Remaining balance:</div>
+                <div style={{ fontSize: "1.1rem", fontWeight: 600, marginTop: 2 }}>${prepaidUsd}</div>
+              </div>
+              <Link
+                href="/subscription"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "9px 18px",
+                  borderRadius: 999,
+                  background: "var(--text-primary, #111827)",
+                  color: "var(--bg-primary, #ffffff)",
+                  fontSize: "0.86rem",
+                  fontWeight: 500,
+                  textDecoration: "none",
+                }}
+              >
+                {data?.plan === "pro" ? "Manage Pro" : "Upgrade to Pro"}
+              </Link>
+            </div>
+          </div>
+
+          {/* Row 3: Promo code */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(220px, 1fr) minmax(260px, 1.35fr)",
+              gap: 24,
+              padding: "28px 0",
+              borderTop: "1px solid var(--border-color, rgba(148,163,184,0.2))",
+              alignItems: "center",
+            }}
+          >
+            <div>
+              <div style={{ fontSize: "0.98rem", fontWeight: 600 }}>Promo code</div>
+              <p style={{ fontSize: "0.84rem", opacity: 0.62, margin: "6px 0 0", lineHeight: 1.5 }}>
+                You can enter a promo code to redeem bonus free credits.
+              </p>
+            </div>
+            <form
+              onSubmit={handleApplyPromo}
+              style={{
+                border: "1px solid var(--border-color, rgba(148,163,184,0.24))",
+                borderRadius: 12,
+                padding: "16px 20px",
+              }}
+            >
+              <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, marginBottom: 8 }}>
+                Promo code
+              </label>
+              <div style={{ display: "flex", gap: 10 }}>
+                <input
+                  type="text"
+                  value={promoCode}
+                  onChange={(e) => setPromoCode(e.target.value)}
+                  placeholder="Enter code"
+                  style={{
+                    flex: 1,
+                    padding: "9px 12px",
+                    borderRadius: 8,
+                    border: "1px solid var(--border-color, rgba(148,163,184,0.28))",
+                    background: "transparent",
+                    color: "inherit",
+                    fontSize: "0.88rem",
+                    outline: "none",
+                  }}
+                />
+                <button
+                  type="submit"
+                  disabled={applyingPromo || !promoCode.trim()}
+                  style={{
+                    padding: "9px 18px",
+                    borderRadius: 999,
+                    border: "none",
+                    background: "var(--text-primary, #111827)",
+                    color: "var(--bg-primary, #ffffff)",
+                    fontSize: "0.86rem",
+                    fontWeight: 500,
+                    cursor: applyingPromo ? "wait" : "pointer",
+                    opacity: applyingPromo || !promoCode.trim() ? 0.5 : 1,
+                  }}
+                >
+                  Apply
+                </button>
+              </div>
+              {promoStatus && (
+                <div
+                  style={{
+                    marginTop: 8,
+                    fontSize: "0.8rem",
+                    color: promoStatus.type === "ok" ? "#10b981" : "#ef4444",
+                  }}
+                >
+                  {promoStatus.msg}
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
