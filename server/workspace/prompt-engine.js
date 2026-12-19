@@ -14,6 +14,7 @@
 const { GEMINI_FAST_MODEL } = require("../_ai");
 const { aiComplete, generateRequestId } = require("./ai-service");
 const { clip, clipInline } = require("./common");
+const { PRODUCTS, buildSharedResponseSystemGuide } = require("../response-intelligence");
 
 const VALID_INTENTS = new Set([
   "question",
@@ -455,6 +456,16 @@ function buildAdaptiveAnswerSystemPrompt({
   actionOutcomes = "",
 }) {
   const blueprint = FORMAT_BLUEPRINTS[analysis?.answerFormat] || FORMAT_BLUEPRINTS.explanation;
+  const sharedQualityGuide = buildSharedResponseSystemGuide({
+    product: PRODUCTS.CHAT,
+    plan: {
+      format: analysis?.answerFormat || "explanation",
+      depth: analysis?.answerFormat === "conversational" ? "concise" : "balanced",
+      allowHeadings: analysis?.answerFormat !== "conversational",
+      allowTables: analysis?.answerFormat === "comparison" || analysis?.answerFormat === "business",
+    },
+    hasSources: Boolean(webContext),
+  });
 
   const levelDirective =
     userLevel === "advanced"
@@ -463,7 +474,9 @@ function buildAdaptiveAnswerSystemPrompt({
       ? "ADAPTIVE LEVEL = INTERMEDIATE: Balance clear mental models with practical implementation details and common pitfalls."
       : "ADAPTIVE LEVEL = BEGINNER: Explain concepts accessibly with intuitive analogies, concrete examples, and clear step-by-step guidance.";
 
-  const honestCapabilityRules = `HONEST CAPABILITY, REASONING & FEASIBILITY RULES (IMMUTABLE):
+  const honestCapabilityRules = `${sharedQualityGuide}
+
+HONEST CAPABILITY, REASONING & FEASIBILITY RULES (IMMUTABLE):
 1. NEVER claim you executed code unless execution output is explicitly provided in context.
 2. NEVER claim you saved a file, created a plan, or updated a plan unless ACTION OUTCOMES below confirms it succeeded. If an update failed, state the exact failure honestly.
 3. NEVER claim a source or URL was verified unless it appears in LIVE WEB SEARCH RESULTS or ATTACHED LIBRARY DOCUMENTS. Never invent WHOIS, LinkedIn, or business registry records.

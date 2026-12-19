@@ -19,8 +19,6 @@ import { createUnlockedAudioContext, speakText, stopSpeaking } from "@/lib/voice
 import { VoiceSessionOrb } from "@/components/voice/VoiceSessionOrb";
 import { VOICE_CATALOG, VoicePickerView, type GeminiVoiceName } from "@/components/voice/VoicePickerView";
 import { MarkdownView } from "@/components/workspace/MarkdownView";
-import { JarvisIntelligenceDashboard } from "@/components/jarvis/JarvisIntelligenceDashboard";
-import { JarvisAgentWorkspace } from "@/components/jarvis/JarvisAgentWorkspace";
 import { JarvisInlineTeamPanel } from "@/components/jarvis/JarvisInlineTeamPanel";
 
 const STATE_LABELS: Record<JarvisVoiceState, string> = {
@@ -82,8 +80,6 @@ export function JarvisWorkspaceView() {
   const [mobileTranscriptOpen, setMobileTranscriptOpen] = useState(false);
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const [voicePickerOpen, setVoicePickerOpen] = useState(false);
-  const [dashboardOpen, setDashboardOpen] = useState(false);
-  const [agentWorkspaceOpen, setAgentWorkspaceOpen] = useState(false);
   const [feedbackGiven, setFeedbackGiven] = useState<Record<string, "helpful" | "not_helpful">>({});
 
   const [prefs, setPrefs] = useState<JarvisPreferences>({
@@ -831,43 +827,6 @@ export function JarvisWorkspaceView() {
               </button>
               <button
                 type="button"
-                className={`la-vs-icon-btn ${agentWorkspaceOpen ? "is-active" : ""}`}
-                onClick={() => {
-                  setAgentWorkspaceOpen((v) => !v);
-                  setDashboardOpen(false);
-                  setVoicePickerOpen(false);
-                }}
-                aria-label="Multi-Agent Workspace"
-                title="Multi-Agent Workspace"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="5" r="3" />
-                  <circle cx="5" cy="19" r="3" />
-                  <circle cx="19" cy="19" r="3" />
-                  <path d="M12 8v4m0 0-5 4m5-4 5 4" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className={`la-vs-icon-btn ${dashboardOpen ? "is-active" : ""}`}
-                onClick={() => {
-                  setDashboardOpen((v) => !v);
-                  setAgentWorkspaceOpen(false);
-                  setVoicePickerOpen(false);
-                }}
-                aria-label="Intelligence Dashboard"
-                title="Intelligence Dashboard"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="3" y="3" width="7" height="7" rx="1" />
-                  <rect x="14" y="3" width="7" height="7" rx="1" />
-                  <rect x="3" y="14" width="7" height="7" rx="1" />
-                  <rect x="14" y="14" width="7" height="7" rx="1" />
-                </svg>
-                <span className="la-vs-btn-label">Intelligence</span>
-              </button>
-              <button
-                type="button"
                 className={`la-vs-icon-btn ${activityDrawerOpen ? "is-active" : ""}`}
                 onClick={() => setActivityDrawerOpen((v) => !v)}
                 aria-label={`Activity (${activities.length})`}
@@ -910,15 +869,6 @@ export function JarvisWorkspaceView() {
               primaryLabel="Get Started"
               onConfirm={(v) => void handleVoiceSelected(v)}
               onCancel={() => setVoicePickerOpen(false)}
-            />
-          ) : agentWorkspaceOpen ? (
-            <JarvisAgentWorkspace onClose={() => setAgentWorkspaceOpen(false)} />
-          ) : dashboardOpen ? (
-            <JarvisIntelligenceDashboard
-              onAskJarvis={(prompt) => {
-                setDashboardOpen(false);
-                void sendTextTurn(prompt);
-              }}
             />
           ) : (
             <main className={`la-vs-main ${voiceActive && !mobileTranscriptOpen ? "is-mobile-voice-hero" : ""}`}>

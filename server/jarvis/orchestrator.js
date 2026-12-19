@@ -49,6 +49,12 @@ const { recordProofOfWork } = require("./proof-of-work");
 const { updateContinuitySnapshot } = require("./continuity-engine");
 const { EXECUTION_MODES, routeAdaptiveRequest, buildExecutionSummary } = require("./multi-agent/adaptive-router");
 const { getDefaultMultiAgentOrchestrator } = require("./multi-agent/orchestrator");
+const {
+  PRODUCTS,
+  planResponse,
+  buildSharedResponseSystemGuide,
+  evaluateResponseQuality,
+} = require("../response-intelligence");
 
 const JARVIS_SYSTEM_PROMPT = `You are JARVIS, the central personal AI assistant of Learning Allied.
 
@@ -471,10 +477,23 @@ async function processJarvisMessage({
     timeZone,
   });
 
-  // Build prompt & conversation history
+  // Build prompt & conversation history using Shared Response Intelligence Engine
   const todayIso = new Date().toISOString().slice(0, 10);
   const isVoiceTurn = inputMode === "voice";
+  const responsePlan = planResponse({
+    message: cleanMessage,
+    product: PRODUCTS.JARVIS,
+    intent: intent.primaryIntent,
+    hasSources: sourceRefs.length > 0,
+  });
+  const sharedGuide = buildSharedResponseSystemGuide({
+    product: PRODUCTS.JARVIS,
+    plan: responsePlan,
+    hasSources: sourceRefs.length > 0,
+  });
   const systemPrompt = `${JARVIS_SYSTEM_PROMPT}
+
+${sharedGuide}
 
 CURRENT DATE: ${todayIso}
 INPUT MODE: ${isVoiceTurn ? "voice (keep answer concise and spoken-friendly: 1–3 crisp sentences unless asked for deep detail)" : "hybrid"}
@@ -703,11 +722,17 @@ TOOL USAGE POLICY:
     finalReplyText = "I couldn't generate a response for that request. Please try rephrasing.";
   }
 
-  // VerificationAgent pass: ensure no ungrounded action claims
+  // VerificationAgent + shared deterministic quality evaluation (zero extra LLM cost)
   const verification = runVerificationAgent({
     replyText: finalReplyText,
     executedTools,
     pendingAction: pendingActionForUi,
+  });
+  const qualityReport = evaluateResponseQuality({
+    response: finalReplyText,
+    plan: responsePlan,
+    sources: sourceRefs,
+    executedTools,
   });
   if (verification.status === "flagged" && verification.warnings.length > 0 && !pendingActionForUi) {
     finalReplyText = `${finalReplyText}\n\n_Note: Please verify or confirm any pending action above before it is applied._`;
@@ -809,6 +834,7 @@ TOOL USAGE POLICY:
     assistantMessage: serializeJarvisMessage(savedAiMsg),
     actionCards,
     sourceRefs: mergedSources,
+    qualityReport,
     pendingAction: pendingActionForUi,
     refreshModules: Array.from(
       new Set(executedTools.filter((t) => t.operation === "write" && t.status === "completed").map((t) => t.module))

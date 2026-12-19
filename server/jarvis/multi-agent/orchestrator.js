@@ -30,6 +30,7 @@ const { executeAgentSubtask } = require("./runtime");
 const { parseCriticVerdict, resolveDisagreements } = require("./debate-critic");
 const { SelfImprovementEngine } = require("./self-improvement");
 const { getDefaultAgentStore } = require("./store");
+const { buildMultiAgentSynthesisPrompt } = require("../../response-intelligence");
 const { newId, clip, clipInline } = require("../../workspace/common");
 
 function computeProgress(subtasks = []) {
@@ -582,23 +583,16 @@ class MultiAgentOrchestrator {
           "I couldn't complete this multi-agent task because all assigned specialist agents failed. Please check provider availability or retry with a smaller scope.";
       } else {
         try {
+          const synthPrompt = buildMultiAgentSynthesisPrompt({
+            goal: cleanGoal,
+            specialistOutputs: completedFindings,
+            verification,
+            uncertainties: task.unresolvedUncertainty,
+          });
           const synth = await this.modelRouter.route({
             messages: [
-              {
-                role: "system",
-                content:
-                  "You are JARVIS, presenting one cohesive, high-quality final response synthesized from your specialist agents. Never invent facts beyond the agent findings. Explicitly note any unresolved uncertainty or verification caveats.",
-              },
-              {
-                role: "user",
-                content: `ORIGINAL GOAL: ${cleanGoal}
-
-SPECIALIST OUTPUTS:
-${completedFindings}
-
-CRITIC VERIFICATION: ${verification.approved ? "APPROVED" : "NEEDS REVIEW"} (score ${verification.score}) — ${verification.summary}
-${task.unresolvedUncertainty.length > 0 ? `\nUNRESOLVED UNCERTAINTIES:\n- ${task.unresolvedUncertainty.join("\n- ")}` : ""}`,
-              },
+              { role: "system", content: synthPrompt.system },
+              { role: "user", content: synthPrompt.user },
             ],
             tier: "strong",
             taskType: "synthesis",

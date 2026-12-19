@@ -351,7 +351,9 @@ export function MarkdownView({
         ? JSON.stringify(content, null, 2)
         : String(content);
     try {
-      return markdownToHtml(safeText, Boolean(onOpenInStudio));
+      const fenceCount = (safeText.match(/```/g) || []).length;
+      const stabilized = fenceCount % 2 === 1 ? `${safeText}\n\`\`\`` : safeText;
+      return markdownToHtml(stabilized, Boolean(onOpenInStudio));
     } catch {
       return `<p>${escapeHtml(safeText)}</p>`;
     }
