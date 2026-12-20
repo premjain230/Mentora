@@ -956,14 +956,14 @@ export function JarvisWorkspaceView({
               <span style={{ fontSize: 11, opacity: 0.55 }}>Max 5 MB</span>
             </button>
             <Link
-              href="/settings"
+              href="/plugins"
               role="menuitem"
               onClick={() => setPlusMenuOpen(false)}
               style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 10px", borderRadius: 9, color: "inherit", fontSize: 13, textDecoration: "none" }}
             >
               <span>Connect plugins</span>
               <span style={{ fontSize: 11, fontWeight: 600, color: googleConnected ? "#10b981" : "var(--text-tertiary, #71717a)" }}>
-                {googleConnected === true ? "Google Connected" : "Manage"}
+                {googleConnected === true ? "Google Connected" : "Browse"}
               </span>
             </Link>
             <button
