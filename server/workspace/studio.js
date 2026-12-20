@@ -21,6 +21,12 @@ const {
   recordActivity,
   checkAndIncrementChat,
 } = require("./common");
+const {
+  reserveCredits,
+  settleCredits,
+  releaseCreditReservation,
+  estimateTokensFromText,
+} = require("../_credits");
 const { aiComplete, generateRequestId } = require("./ai-service");
 const { VALID_STUDIO_ARCHETYPES } = require("./prompt-engine");
 const { upsertLibraryLink } = require("./library");
@@ -428,7 +434,8 @@ async function handleStudioPost(req, res, decoded, body) {
     return res.status(200).json({ studio: fresh });
   }
 
-  // AI-powered studio actions enforce usage gate
+  // AI-powered studio actions enforce usage gate & atomic credit reservation
+  let studioCreditReqId = null;
   if (
     action === "evaluate_prompt" ||
     action === "run_prompt_cases" ||
@@ -442,6 +449,30 @@ async function handleStudioPost(req, res, decoded, body) {
     if (!gate.allowed) {
       return res.status(gate.status || 429).json({
         error: { message: gate.error, code: "limit_reached" },
+      });
+    }
+    studioCreditReqId = `studio_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const reservation = await reserveCredits(uid, decoded, {
+      estimatedTokens: 3000,
+      requestId: studioCreditReqId,
+      source: `studio:${action}`,
+    }).catch(() => ({ allowed: true }));
+    if (!reservation.allowed) {
+      return res.status(reservation.status || 429).json({
+        error: { message: reservation.error, code: "insufficient_credits" },
+      });
+    }
+    if (res && typeof res.on === "function") {
+      res.on("finish", () => {
+        if (res.statusCode >= 200 && res.statusCode < 400) {
+          void settleCredits(uid, decoded, {
+            requestId: studioCreditReqId,
+            actualTokens: 2500 + estimateTokensFromText(body?.promptText || body?.code || ""),
+            source: `studio:${action}`,
+          }).catch(() => {});
+        } else {
+          void releaseCreditReservation(uid, studioCreditReqId, `http_${res.statusCode}`).catch(() => {});
+        }
       });
     }
   }

@@ -13,6 +13,12 @@ const {
 } = require("./common");
 const { selectGeminiModelForQuery } = require("../_ai");
 const {
+  reserveCredits,
+  settleCredits,
+  releaseCreditReservation,
+  estimateTokensFromText,
+} = require("../_credits");
+const {
   GENERAL_CHAT_SYSTEM_PROMPT,
   aiComplete,
   aiStream,
@@ -352,6 +358,35 @@ async function handleChatPost(req, res, decoded, body) {
           limit: gate.limit === Infinity ? null : gate.limit,
           plan: gate.plan,
         },
+      });
+    }
+
+    const chatCreditReqId = `wchat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const reservation = await reserveCredits(uid, decoded, {
+      estimatedTokens: Math.max(1500, estimateTokensFromText(question) + 1200),
+      requestId: chatCreditReqId,
+      source: "workspace-chat",
+    }).catch(() => ({ allowed: true }));
+    if (!reservation.allowed) {
+      return res.status(reservation.status || 429).json({
+        error: {
+          message: reservation.error || "Insufficient credits.",
+          code: "insufficient_credits",
+          plan: reservation.plan,
+        },
+      });
+    }
+    if (res && typeof res.on === "function") {
+      res.on("finish", () => {
+        if (res.statusCode >= 200 && res.statusCode < 400) {
+          void settleCredits(uid, decoded, {
+            requestId: chatCreditReqId,
+            actualTokens: Math.max(500, estimateTokensFromText(question) + 900),
+            source: "workspace-chat",
+          }).catch(() => {});
+        } else {
+          void releaseCreditReservation(uid, chatCreditReqId, `http_${res.statusCode}`).catch(() => {});
+        }
       });
     }
 

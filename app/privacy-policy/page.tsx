@@ -282,7 +282,7 @@ export default function PrivacyPolicyPage() {
             </article>
 
             {/* Section 05: Data Storage, Firebase & Third-Party Service Providers */}
-            <article id="sec-storage-providers" className="legal-section">
+            <article id="sec-storage-providers" className="legal-section" style={{ minWidth: 0, maxWidth: "100%" }}>
               <div className="legal-section-tag">05. INFRASTRUCTURE &amp; PARTNERS</div>
               <h2 className="legal-section-title">Data Storage, Firebase &amp; Third-Party Service Providers</h2>
               <div className="legal-prose">
@@ -291,7 +291,7 @@ export default function PrivacyPolicyPage() {
                   These third parties process data strictly on our documented instructions as Data Processors:
                 </p>
 
-                <div className="legal-table-wrap">
+                <div className="legal-table-wrap" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", maxWidth: "100%" }}>
                   <table className="legal-table">
                     <thead>
                       <tr>
@@ -470,8 +470,8 @@ export default function PrivacyPolicyPage() {
               <h2 className="legal-section-title">Children &amp; Student Privacy</h2>
               <div className="legal-prose">
                 <p>
-                  Learning Allied is designed for students preparing for high school (Class 9–12) and competitive entrance exams (typically ages 14 and above).
-                  Because many of our learners are minors under Indian law, we treat student protection with the utmost gravity:
+                  Learning Allied serves learners, students, creators, developers, researchers, and working professionals aged 13 and above.
+                  For any user who is a minor under Indian law (under 18 years old), we treat youth protection with the utmost gravity:
                 </p>
                 <ul>
                   <li><strong>Parental Involvement:</strong> Students under the age of 18 are expected to register and use Learning Allied with the consent, guidance, and supervision of a parent or legal guardian.</li>

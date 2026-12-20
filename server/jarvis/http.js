@@ -395,6 +395,7 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
       const sessionData = await createJarvisVoiceSession(uid, {
         sessionId: body?.sessionId,
         pageContext: body?.pageContext || null,
+        decoded,
       });
       res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
       return res.status(200).json(sessionData);

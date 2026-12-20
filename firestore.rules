@@ -90,6 +90,14 @@ service cloud.firestore {
         && !('proExpiresAt' in request.resource.data)
         && !('proUntil' in request.resource.data)
         && !('referralRewards' in request.resource.data)
+        && !('prepaidCreditsUsd' in request.resource.data)
+        && !('promoBonusTokens' in request.resource.data)
+        && !('signupBonusGranted' in request.resource.data)
+        && !('signupBonusTokens' in request.resource.data)
+        && !('monthlyTokensUsed' in request.resource.data)
+        && !('creditMonth' in request.resource.data)
+        && !('lastCreditGrantMonth' in request.resource.data)
+        && !('bonusChats' in request.resource.data)
         && emailMatchesToken();
 
       allow update: if isOwner(userId)
@@ -110,6 +118,14 @@ service cloud.firestore {
           'isAdmin',
           'admin',
           'referralRewards',
+          'prepaidCreditsUsd',
+          'promoBonusTokens',
+          'signupBonusGranted',
+          'signupBonusTokens',
+          'monthlyTokensUsed',
+          'creditMonth',
+          'lastCreditGrantMonth',
+          'bonusChats',
           'crucibleStats',
           'streak',
           'streakInitialized',
@@ -817,6 +833,11 @@ service cloud.firestore {
       // these rules). Browsers may only READ usage, so a user can never reset
       // their own limits by editing this document from DevTools.
       allow create, update, delete: if false;
+
+      match /ledger/{entryId} {
+        allow read: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
     }
 
     /* ──────────────────────────────────────────────
@@ -1341,6 +1362,10 @@ service cloud.firestore {
     }
 
     match /googleAccountLinks/{linkId} {
+      allow read, write: if false;
+    }
+
+    match /userPresence/{userId} {
       allow read, write: if false;
     }
 

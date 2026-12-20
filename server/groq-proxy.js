@@ -20,6 +20,12 @@
 const { applyCors, rateLimit, readJsonBody, sendError } = require("./_shared");
 const admin = require("./_admin");
 const {
+  reserveCredits,
+  settleCredits,
+  releaseCreditReservation,
+  estimateTokensFromMessages,
+} = require("./_credits");
+const {
   aiComplete,
   aiStream,
   isUsableKey,
@@ -149,6 +155,21 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const creditGate = await reserveCredits(decoded.uid, decoded, {
+    estimatedTokens: Math.max(1500, estimateTokensFromMessages(messages, "") + 1000),
+    requestId,
+    source: "groq-proxy",
+  }).catch(() => ({ allowed: true }));
+  if (!creditGate.allowed) {
+    return res.status(creditGate.status || 429).json({
+      error: {
+        message: creditGate.error,
+        code: "insufficient_credits",
+        plan: creditGate.plan,
+      },
+    });
+  }
+
   // 4) Determine Routing Mode (Auto vs Manual Gemini vs Manual Groq)
   const isManualGroq = (body.provider === "groq" || (body.manual === true && !String(requestedModel).toLowerCase().includes("gemini"))) && body.allowFallback !== true;
   const isManualGemini = (body.provider === "gemini" || (body.manual === true && String(requestedModel).toLowerCase().includes("gemini"))) && body.allowFallback !== true;
@@ -181,6 +202,16 @@ module.exports = async function handler(req, res) {
         apiRoute,
       });
 
+      const totalTokens =
+        Number(usageOut.usage?.total_tokens) > 0
+          ? Number(usageOut.usage.total_tokens)
+          : estimateTokensFromMessages(messages, content);
+      await settleCredits(decoded.uid, decoded, {
+        requestId,
+        actualTokens: totalTokens,
+        source: metaOut.provider ? `groq-proxy:${metaOut.provider}` : "groq-proxy",
+      }).catch((e) => console.error("[groq-proxy] credit settle failed:", e?.message || e));
+
       const openAiFormat = geminiToOpenAiResponse(
         content,
         metaOut.model || requestedModel || GEMINI_DEFAULT_MODEL,
@@ -188,6 +219,7 @@ module.exports = async function handler(req, res) {
       );
       return res.status(200).json(openAiFormat);
     } catch (err) {
+      await releaseCreditReservation(decoded.uid, requestId, err.failureCategory || "upstream_error").catch(() => {});
       logAiEvent("warn", "REQUEST_FAILED", {
         requestId,
         apiRoute,
@@ -210,6 +242,8 @@ module.exports = async function handler(req, res) {
 
   // 6) Streaming mode with automatic failover and mid-stream provider switch recovery
   let streamStarted = false;
+  let streamedChars = 0;
+  let activeStreamProvider = provider;
   try {
     logAiEvent("info", "PRIMARY_ATTEMPT", {
       requestId,
@@ -235,9 +269,12 @@ module.exports = async function handler(req, res) {
           res.setHeader("Cache-Control", "no-cache");
           res.setHeader("Connection", "keep-alive");
         }
+        streamedChars += String(chunkText || "").length;
         res.write(geminiChunkToOpenAiSse(chunkText));
       },
       onProviderSwitch: ({ from, to, tokensStreamed, reason }) => {
+        activeStreamProvider = to || activeStreamProvider;
+        streamedChars = 0; // reset so switched provider doesn't double-charge discarded output
         if (!streamStarted) {
           streamStarted = true;
           res.setHeader("Content-Type", "text/event-stream");
@@ -261,10 +298,18 @@ module.exports = async function handler(req, res) {
     });
 
     if (streamStarted) {
+      const estTokens = estimateTokensFromMessages(messages, "x".repeat(streamedChars));
+      await settleCredits(decoded.uid, decoded, {
+        requestId,
+        actualTokens: estTokens,
+        source: `groq-proxy-stream:${activeStreamProvider}`,
+      }).catch((e) => console.error("[groq-proxy] stream credit settle failed:", e?.message || e));
       res.write(openAiSseDone());
       res.end();
       return;
     }
+
+    await releaseCreditReservation(decoded.uid, requestId, "empty_response").catch(() => {});
 
     logAiEvent("warn", "STREAM_EMPTY", {
       requestId,
@@ -280,6 +325,7 @@ module.exports = async function handler(req, res) {
       },
     });
   } catch (err) {
+    await releaseCreditReservation(decoded.uid, requestId, err.failureCategory || "stream_interrupted").catch(() => {});
     logAiEvent("warn", "STREAM_ERROR", {
       requestId,
       apiRoute,

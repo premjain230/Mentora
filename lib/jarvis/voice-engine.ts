@@ -54,6 +54,8 @@ export class JarvisVoiceEngine {
 
   private sessionId: string;
   private sessionTokenData: any = null;
+  private creditReservationId: string | null = null;
+  private settledReservationIds = new Set<string>();
   private resumptionHandle: string | null = null;
   private setupCompleted = false;
   private muted = false;
@@ -147,10 +149,15 @@ export class JarvisVoiceEngine {
       }
 
       this.sessionTokenData = sessionData;
+      this.creditReservationId =
+        typeof sessionData?.creditReservationId === "string"
+          ? sessionData.creditReservationId
+          : null;
       this.transport = "gemini_live";
       await this.startGeminiLive(tokenId);
     } catch (liveErr: any) {
       if (this.runToken !== tokenId) return;
+      await this.settleVoiceReservation("failed");
       const errMsg = liveErr?.message || "";
       // Attempt browser Web Speech fallback only if supported; otherwise report honest voice error
       const hasWebSpeech =
@@ -699,10 +706,38 @@ export class JarvisVoiceEngine {
     }
   }
 
+  private async settleVoiceReservation(reason: "completed" | "interrupted" | "failed"): Promise<void> {
+    const resId = this.creditReservationId;
+    if (!resId || this.settledReservationIds.has(resId)) return;
+    this.settledReservationIds.add(resId);
+    this.creditReservationId = null;
+
+    try {
+      await jarvisFetch("/api/voice-session/settle", {
+        method: "POST",
+        body: { reservationId: resId, reason },
+      });
+    } catch {
+      // Server-side TTL expiry (releaseExpiredReservations) guarantees safe fallback recovery
+    } finally {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("la:credits-updated"));
+      }
+    }
+  }
+
   async stop({ preserveErrorState = false } = {}): Promise<void> {
     this.runToken++;
+    const settleReason: "completed" | "interrupted" | "failed" = preserveErrorState
+      ? this.setupCompleted
+        ? "interrupted"
+        : "failed"
+      : this.setupCompleted
+      ? "completed"
+      : "failed";
     this.setupCompleted = false;
     this.callbacks.onAudioLevel?.(0);
+    void this.settleVoiceReservation(settleReason);
 
     if (this.recognition) {
       try {

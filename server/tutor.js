@@ -15,6 +15,12 @@
 
 const { applyCors, rateLimit, readJsonBody, sendError } = require("./_shared");
 const { verifyIdToken, checkAndIncrementChat } = require("./_admin");
+const {
+  reserveCredits,
+  settleCredits,
+  releaseCreditReservation,
+  estimateTokensFromText,
+} = require("./_credits");
 const { generateRequestId, logAiEvent } = require("./_ai");
 const { recordAiInteraction } = require("./ai-learning/telemetry");
 const {
@@ -111,6 +117,20 @@ module.exports = async function handler(req, res) {
         },
       });
     }
+    const creditGate = await reserveCredits(uid, decoded, {
+      estimatedTokens: Math.max(1500, estimateTokensFromText(body?.question || body?.message || "") + 1000),
+      requestId,
+      source: "tutor",
+    }).catch(() => ({ allowed: true }));
+    if (!creditGate.allowed) {
+      return res.status(creditGate.status || 429).json({
+        error: {
+          message: creditGate.error,
+          code: "insufficient_credits",
+          plan: creditGate.plan,
+        },
+      });
+    }
     res.setHeader("X-Chat-Used", String(gate.used ?? ""));
     res.setHeader("X-Chat-Limit", gate.limit === Infinity ? "unlimited" : String(gate.limit ?? ""));
   }
@@ -143,6 +163,12 @@ module.exports = async function handler(req, res) {
     }
 
     const payload = await chatTutor({ uid, body, state, requestId, apiRoute });
+    const tutorOut = payload?.answer || payload?.reply || JSON.stringify(payload?.explanation || "").slice(0, 4000);
+    await settleCredits(uid, decoded, {
+      requestId,
+      actualTokens: estimateTokensFromText(body?.question || body?.message || "") + estimateTokensFromText(tutorOut),
+      source: payload?.meta?.provider ? `tutor:${payload.meta.provider}` : "tutor",
+    }).catch((e) => console.error("[tutor] credit settle failed:", e?.message || e));
     logAiEvent("info", "TUTOR_RESPONSE", {
       requestId,
       apiRoute,
@@ -168,6 +194,7 @@ module.exports = async function handler(req, res) {
     }).catch(() => {});
     return res.status(200).json({ ok: true, ...payload });
   } catch (err) {
+    await releaseCreditReservation(uid, requestId, "tutor_error").catch(() => {});
     const statusCode = err && err.statusCode ? err.statusCode : 500;
     logAiEvent("error", "TUTOR_ERROR", {
       requestId,

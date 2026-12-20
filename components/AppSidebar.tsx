@@ -61,38 +61,45 @@ export function AppSidebar() {
       return;
     }
     let cancelled = false;
-    user
-      .getIdToken()
-      .then((token) =>
-        fetch("/api/credits", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        })
-      )
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (cancelled || !d) return;
-        setCreditsInfo({
-          remainingCreditsUsd: Number(d.remainingCreditsUsd) || 0,
-          dailyCreditsUsd: Number(d.dailyCreditsUsd) || 0.5,
-        });
-        const toastKey = `la_credit_toast_${d.date}_${user.uid}`;
-        if (d.grantedToday && typeof window !== "undefined" && !window.sessionStorage.getItem(toastKey)) {
-          window.sessionStorage.setItem(toastKey, "1");
-          if (d.signupBonusJustGranted) {
-            setCreditToast(
-              `Welcome! You got $${(Number(d.monthlyCreditsUsd || d.dailyCreditsUsd) || 3).toFixed(2)} monthly credits + $${(Number(d.signupBonusUsd) || 3).toFixed(2)} signup bonus!`
-            );
-          } else {
-            setCreditToast(
-              `You got $${(Number(d.monthlyCreditsUsd || d.dailyCreditsUsd) || 3).toFixed(2)} in free credits this month!`
-            );
+    const fetchCredits = () => {
+      user
+        .getIdToken()
+        .then((token) =>
+          fetch("/api/credits", {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          })
+        )
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (cancelled || !d) return;
+          setCreditsInfo({
+            remainingCreditsUsd: Number(d.remainingCreditsUsd) || 0,
+            dailyCreditsUsd: Number(d.dailyCreditsUsd) || 0.5,
+          });
+          const toastKey = `la_credit_toast_${d.date}_${user.uid}`;
+          if (d.grantedToday && typeof window !== "undefined" && !window.sessionStorage.getItem(toastKey)) {
+            window.sessionStorage.setItem(toastKey, "1");
+            if (d.signupBonusJustGranted) {
+              setCreditToast(
+                `Welcome! You got $${(Number(d.monthlyCreditsUsd || d.dailyCreditsUsd) || 3).toFixed(2)} monthly credits + $${(Number(d.signupBonusUsd) || 3).toFixed(2)} signup bonus!`
+              );
+            } else {
+              setCreditToast(
+                `You got $${(Number(d.monthlyCreditsUsd || d.dailyCreditsUsd) || 3).toFixed(2)} in free credits this month!`
+              );
+            }
           }
-        }
-      })
-      .catch(() => {});
+        })
+        .catch(() => {});
+    };
+
+    fetchCredits();
+    const onCreditsUpdated = () => fetchCredits();
+    window.addEventListener("la:credits-updated", onCreditsUpdated);
     return () => {
       cancelled = true;
+      window.removeEventListener("la:credits-updated", onCreditsUpdated);
     };
   }, [user]);
 

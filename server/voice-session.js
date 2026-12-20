@@ -14,6 +14,11 @@ const { GoogleGenAI } = require("@google/genai");
 const { applyCors, rateLimit, readJsonBody, sendError } = require("./_shared");
 const { verifyIdToken } = require("./_admin");
 const { buildUserProfileContext } = require("./workspace/profile");
+const {
+  reserveCredits,
+  settleCredits,
+  releaseCreditReservation,
+} = require("./_credits");
 
 const DEFAULT_LIVE_MODEL = "models/gemini-2.5-flash-native-audio-preview-12-2025";
 const ALLOWED_VOICES = new Set([
@@ -201,14 +206,30 @@ async function handler(req, res, { customVerifier, customTokenCreator } = {}) {
     // Non-fatal if body is empty or malformed; voice session uses defaults
   }
 
+  const voiceCreditReqId = `voice_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const reservation = await reserveCredits(decoded.uid, decoded, {
+    estimatedTokens: 10_000,
+    requestId: voiceCreditReqId,
+    source: "voice-session",
+    ttlMs: 30 * 60 * 1000, // 30-min voice reservation window for actual reconciliation
+  }).catch(() => ({ allowed: true }));
+  if (!reservation.allowed) {
+    return res.status(reservation.status || 429).json({
+      error: reservation.error || "Insufficient credits for a voice session.",
+    });
+  }
+
   // 4. Provision Ephemeral Token (personalized with user's profile)
   const userProfileContext = await buildUserProfileContext(decoded.uid).catch(() => "");
   const tokenCreator = customTokenCreator || createEphemeralToken;
   try {
     const sessionData = await tokenCreator({ userProfileContext, voiceName: requestedVoice });
+    // Keep reservation open until reconciled with actual session usage (or released on expiry).
+    // Returns creditReservationId so the client/transcript endpoint can settle exact tokens.
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    return res.status(200).json(sessionData);
+    return res.status(200).json({ ...sessionData, creditReservationId: voiceCreditReqId });
   } catch (err) {
+    await releaseCreditReservation(decoded.uid, voiceCreditReqId, "voice_provision_failed").catch(() => {});
     const activeKey = getGeminiApiKey();
     const statusCode = err.statusCode || 503;
     const rawMsg = err && err.message ? err.message : String(err);

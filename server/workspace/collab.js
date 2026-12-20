@@ -26,6 +26,12 @@ const {
   newId,
   checkAndIncrementChat,
 } = require("./common");
+const {
+  reserveCredits,
+  settleCredits,
+  releaseCreditReservation,
+  estimateTokensFromText,
+} = require("../_credits");
 const { aiComplete, extractJson } = require("./ai-service");
 const {
   areFriends,
@@ -860,6 +866,16 @@ async function handleCollabPost(req, res, decoded, body) {
     const quota = await checkAndIncrementChat(uid);
     if (!quota.allowed) return res.status(429).json({ error: quota.reason || "Daily AI chat limit reached." });
 
+    const collabCreditReqId = `collab_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const collabRes = await reserveCredits(uid, decoded, {
+      estimatedTokens: Math.max(1200, estimateTokensFromText(content) + 1000),
+      requestId: collabCreditReqId,
+      source: "collab:ai_chat",
+    }).catch(() => ({ allowed: true }));
+    if (!collabRes.allowed) {
+      return res.status(collabRes.status || 429).json({ error: collabRes.error || "Insufficient credits." });
+    }
+
     if (!chatId) {
       chatId = newId("sach");
       const autoTitle = clipInline(content, 48);
@@ -921,23 +937,34 @@ async function handleCollabPost(req, res, decoded, body) {
         content: m.role === "assistant" ? m.content : `${m.senderName}: ${m.content}`,
       }));
 
-    const aiRes = await aiComplete({
-      messages: [
-        {
-          role: "system",
-          content: `You are Learning Allied AI inside the collaborative Shared Space "${wsData.name}".
+    let aiRes;
+    try {
+      aiRes = await aiComplete({
+        messages: [
+          {
+            role: "system",
+            content: `You are Learning Allied AI inside the collaborative Shared Space "${wsData.name}".
 Help members collaborate, plan, research, and understand shared projects and resources.
 Only use the authorized Shared Space context below. Never invent or expose private user data.
 
 ${contextBlocks}`,
-        },
-        ...history,
-      ],
-      maxTokens: 1600,
-      temperature: 0.4,
-    });
+          },
+          ...history,
+        ],
+        maxTokens: 1600,
+        temperature: 0.4,
+      });
+    } catch (err) {
+      await releaseCreditReservation(uid, collabCreditReqId, "collab_ai_failed").catch(() => {});
+      throw err;
+    }
 
     const aiText = typeof aiRes === "string" ? aiRes : aiRes?.content || "I couldn't generate a response right now.";
+    await settleCredits(uid, decoded, {
+      requestId: collabCreditReqId,
+      actualTokens: estimateTokensFromText(content) + estimateTokensFromText(aiText),
+      source: "collab:ai_chat",
+    }).catch(() => {});
     const aiMsgId = newId("samsg");
     await Promise.all([
       chatRef.collection("messages").doc(aiMsgId).set({

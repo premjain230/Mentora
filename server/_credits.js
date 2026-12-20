@@ -54,6 +54,9 @@ function getPlanCreditGrant(plan) {
  * prepaid balance, tokens used, and grant toast flags.
  */
 async function getOrGrantDailyCredits(uid, decoded) {
+  // Automatically recover any abandoned expired reservations (never touches active ones).
+  await releaseExpiredReservations(uid).catch(() => {});
+
   const entitlement = await getVerifiedEntitlement(uid, decoded);
   const plan = entitlement.plan === "pro" ? "pro" : "free";
   const grant = getPlanCreditGrant(plan);
@@ -81,6 +84,7 @@ async function getOrGrantDailyCredits(uid, decoded) {
     const alreadyGotSignupBonus = data.signupBonusGranted === true;
 
     const tokensUsed = isNewMonth ? 0 : Math.max(0, Number(data.monthlyTokensUsed) || 0);
+    const reservedTokens = isNewMonth ? 0 : Math.max(0, Number(data.reservedTokens) || 0);
     let prepaidCreditsUsd = Math.max(0, Number(data.prepaidCreditsUsd) || 0);
     const promoBonusTokens = isNewMonth ? 0 : Math.max(0, Number(data.promoBonusTokens) || 0);
 
@@ -92,6 +96,7 @@ async function getOrGrantDailyCredits(uid, decoded) {
 
     state = {
       tokensUsed,
+      reservedTokens,
       prepaidCreditsUsd,
       promoBonusTokens,
       signupBonusGranted: true,
@@ -118,7 +123,8 @@ async function getOrGrantDailyCredits(uid, decoded) {
   const totalMonthlyTokens = grant.monthlyTokenLimit + bonusTokensFromEntitlement + state.promoBonusTokens;
   const totalMonthlyUsd = tokensToDollars(totalMonthlyTokens);
   const usedUsd = tokensToDollars(Math.min(state.tokensUsed, totalMonthlyTokens));
-  const remainingTokens = Math.max(0, totalMonthlyTokens - state.tokensUsed);
+  const reservedTokens = Math.max(0, Number(state.reservedTokens) || 0);
+  const remainingTokens = Math.max(0, totalMonthlyTokens - state.tokensUsed - reservedTokens);
   const monthlyRemainingUsd = tokensToDollars(remainingTokens);
   const totalRemainingUsd = Number((monthlyRemainingUsd + state.prepaidCreditsUsd).toFixed(4));
 
@@ -320,17 +326,345 @@ async function getUsageHistory(uid, limit = 25) {
   return (snap.docs || []).map((d) => ({ id: d.id, ...d.data() }));
 }
 
+function estimateTokensFromText(text) {
+  const s = typeof text === "string" ? text : JSON.stringify(text || "");
+  if (!s) return 0;
+  return Math.max(1, Math.ceil(s.length / 4));
+}
+
+function estimateTokensFromMessages(messages, outputText = "") {
+  const inputChars = Array.isArray(messages)
+    ? messages.reduce((sum, m) => sum + String(m?.content || "").length, 0)
+    : String(messages || "").length;
+  const outputChars = String(outputText || "").length;
+  return Math.max(1, Math.ceil((inputChars + outputChars) / 4));
+}
+
+/**
+ * Fast read-only check before calling upstream AI providers so users with
+ * zero balance fail immediately with 429 without incurring provider cost.
+ */
+async function checkCreditBalance(uid, decoded) {
+  const credits = await getOrGrantDailyCredits(uid, decoded);
+  if (credits.totalRemainingUsd <= 0) {
+    return {
+      allowed: false,
+      status: 429,
+      plan: credits.plan,
+      remainingCreditsUsd: 0,
+      error: `You've used all $${credits.monthlyCreditsUsd.toFixed(2)} of this month's credits. Upgrade to Pro for $${MONTHLY_CREDIT_PLANS.pro.monthlyCreditsUsd.toFixed(2)}/month!`,
+    };
+  }
+  return {
+    allowed: true,
+    plan: credits.plan,
+    remainingCreditsUsd: credits.totalRemainingUsd,
+  };
+}
+
+const DEFAULT_RESERVATION_TTL_MS = 10 * 60 * 1000; // 10 min (safely exceeds serverless max duration)
+
+/**
+ * Atomically reserves credits BEFORE an expensive AI call runs.
+ * Prevents concurrent requests from spending the same remaining balance.
+ * Stores `expiresAtMs` so abandoned reservations from crashed instances can be
+ * recovered safely without ever releasing an active request.
+ */
+async function reserveCredits(
+  uid,
+  decoded,
+  { estimatedTokens = 1000, requestId, source = "ai", ttlMs = DEFAULT_RESERVATION_TTL_MS } = {}
+) {
+  const safeReqId = requestId && /^[a-zA-Z0-9_-]{4,80}$/.test(String(requestId)) ? String(requestId) : null;
+  if (!uid || !safeReqId) {
+    return { allowed: false, status: 400, error: "Valid requestId is required for credit reservation." };
+  }
+  const reserveAmt = Math.max(1, Math.round(Number(estimatedTokens) || 1000));
+  const entitlement = await getVerifiedEntitlement(uid, decoded);
+  const plan = entitlement.plan === "pro" ? "pro" : "free";
+  const grant = getPlanCreditGrant(plan);
+  const bonusTokens = Math.max(0, Number(entitlement.bonusChats) || 0) * 1_000;
+  const month = currentMonthStr();
+
+  const db = firestore();
+  const usageRef = db.doc(`usage/${uid}`);
+  const ledgerRef = db.doc(`usage/${uid}/ledger/${safeReqId}`);
+
+  let result = { allowed: true, duplicate: false, reservedTokens: reserveAmt, plan, remainingCreditsUsd: 0 };
+
+  await db.runTransaction(async (tx) => {
+    const ledgerSnap = await tx.get(ledgerRef);
+    if (ledgerSnap.exists) {
+      const existing = ledgerSnap.data() || {};
+      result = {
+        allowed: existing.status !== "denied",
+        duplicate: true,
+        reservedTokens: Number(existing.reservedTokens) || 0,
+        status: existing.status === "denied" ? 429 : 200,
+        plan,
+        remainingCreditsUsd: Number(existing.remainingCreditsUsd) || 0,
+      };
+      return;
+    }
+
+    const snap = await tx.get(usageRef);
+    const data = snap.exists ? snap.data() || {} : {};
+    const isNewMonth = data.creditMonth !== month;
+
+    const currentTokens = isNewMonth ? 0 : Math.max(0, Number(data.monthlyTokensUsed) || 0);
+    const currentReserved = isNewMonth ? 0 : Math.max(0, Number(data.reservedTokens) || 0);
+    const promoBonusTokens = isNewMonth ? 0 : Math.max(0, Number(data.promoBonusTokens) || 0);
+    let prepaidCreditsUsd = Math.max(0, Number(data.prepaidCreditsUsd) || 0);
+
+    if (data.signupBonusGranted !== true) {
+      prepaidCreditsUsd = Number((prepaidCreditsUsd + NEW_SIGNUP_BONUS_USD).toFixed(4));
+    }
+
+    const monthlyTotal = grant.monthlyTokenLimit + bonusTokens + promoBonusTokens;
+    const prepaidTokens = dollarsToTokens(prepaidCreditsUsd);
+    const totalAvailableTokens = Math.max(0, monthlyTotal - currentTokens - currentReserved) + prepaidTokens;
+
+    if (totalAvailableTokens <= 0) {
+      result = {
+        allowed: false,
+        duplicate: false,
+        status: 429,
+        plan,
+        reservedTokens: 0,
+        remainingCreditsUsd: 0,
+        error: `You've used all $${grant.monthlyCreditsUsd.toFixed(2)} of this month's credits. Upgrade to Pro for $${MONTHLY_CREDIT_PLANS.pro.monthlyCreditsUsd.toFixed(2)}/month!`,
+      };
+      return;
+    }
+
+    const effectiveReserve = Math.min(reserveAmt, totalAvailableTokens);
+    const nextReserved = currentReserved + effectiveReserve;
+    const remainingAfterReserveUsd = tokensToDollars(Math.max(0, totalAvailableTokens - effectiveReserve));
+    const nowMs = Date.now();
+    const safeTtlMs = Math.max(60_000, Math.min(60 * 60 * 1000, Number(ttlMs) || DEFAULT_RESERVATION_TTL_MS));
+
+    tx.set(
+      usageRef,
+      {
+        creditMonth: month,
+        monthlyTokensUsed: currentTokens,
+        reservedTokens: nextReserved,
+        prepaidCreditsUsd,
+        promoBonusTokens,
+        lastCreditGrantMonth: month,
+        signupBonusGranted: true,
+      },
+      { merge: true }
+    );
+
+    tx.set(ledgerRef, {
+      requestId: safeReqId,
+      type: "reservation",
+      status: "reserved",
+      source: String(source || "ai").slice(0, 40),
+      month,
+      reservedTokens: effectiveReserve,
+      tokens: 0,
+      usdDelta: 0,
+      remainingCreditsUsd: remainingAfterReserveUsd,
+      createdAt: new Date(nowMs).toISOString(),
+      createdAtMs: nowMs,
+      expiresAtMs: nowMs + safeTtlMs,
+    });
+
+    result = {
+      allowed: true,
+      duplicate: false,
+      reservedTokens: effectiveReserve,
+      plan,
+      remainingCreditsUsd: remainingAfterReserveUsd,
+    };
+  });
+
+  return result;
+}
+
+/**
+ * Atomically settles a prior reservation with exact (or estimated) token usage.
+ * Idempotent: settling the same requestId twice is a no-op.
+ */
+async function settleCredits(uid, decoded, { requestId, actualTokens = 0, source = "ai" } = {}) {
+  const safeReqId = requestId && /^[a-zA-Z0-9_-]{4,80}$/.test(String(requestId)) ? String(requestId) : null;
+  if (!uid || !safeReqId) return { settled: false, reason: "missing_id" };
+  const cleanTokens = Math.max(0, Math.round(Number(actualTokens) || 0));
+
+  const entitlement = await getVerifiedEntitlement(uid, decoded);
+  const plan = entitlement.plan === "pro" ? "pro" : "free";
+  const grant = getPlanCreditGrant(plan);
+  const bonusTokens = Math.max(0, Number(entitlement.bonusChats) || 0) * 1_000;
+
+  const db = firestore();
+  const usageRef = db.doc(`usage/${uid}`);
+  const ledgerRef = db.doc(`usage/${uid}/ledger/${safeReqId}`);
+
+  let settled = false;
+  let remainingUsd = 0;
+
+  await db.runTransaction(async (tx) => {
+    const ledgerSnap = await tx.get(ledgerRef);
+    if (!ledgerSnap.exists) return;
+    const entry = ledgerSnap.data() || {};
+    if (entry.status !== "reserved") {
+      remainingUsd = Number(entry.remainingCreditsUsd) || 0;
+      return;
+    }
+
+    const usageSnap = await tx.get(usageRef);
+    const data = usageSnap.exists ? usageSnap.data() || {} : {};
+    const sameMonth = data.creditMonth === entry.month;
+    const currentTokens = sameMonth ? Math.max(0, Number(data.monthlyTokensUsed) || 0) : 0;
+    const currentReserved = sameMonth ? Math.max(0, Number(data.reservedTokens) || 0) : 0;
+    const promoBonusTokens = sameMonth ? Math.max(0, Number(data.promoBonusTokens) || 0) : 0;
+    let prepaidCreditsUsd = Math.max(0, Number(data.prepaidCreditsUsd) || 0);
+
+    const reservedAmt = Math.max(0, Number(entry.reservedTokens) || 0);
+    const nextReserved = Math.max(0, currentReserved - reservedAmt);
+    const monthlyTotal = grant.monthlyTokenLimit + bonusTokens + promoBonusTokens;
+
+    let deductedPrepaidUsd = 0;
+    const nextTokens = currentTokens + cleanTokens;
+    if (nextTokens > monthlyTotal && prepaidCreditsUsd > 0) {
+      const overflowTokens = nextTokens - Math.max(currentTokens, monthlyTotal);
+      deductedPrepaidUsd = Math.min(prepaidCreditsUsd, tokensToDollars(overflowTokens));
+      prepaidCreditsUsd = Math.max(0, Number((prepaidCreditsUsd - deductedPrepaidUsd).toFixed(4)));
+    }
+
+    remainingUsd = Number((tokensToDollars(Math.max(0, monthlyTotal - nextTokens)) + prepaidCreditsUsd).toFixed(4));
+
+    tx.set(
+      usageRef,
+      {
+        monthlyTokensUsed: nextTokens,
+        reservedTokens: nextReserved,
+        prepaidCreditsUsd,
+      },
+      { merge: true }
+    );
+
+    tx.update(ledgerRef, {
+      type: "debit",
+      status: "recorded",
+      source: String(source || entry.source || "ai").slice(0, 40),
+      tokens: cleanTokens,
+      usdDelta: -tokensToDollars(cleanTokens),
+      deductedPrepaidUsd,
+      remainingCreditsUsd: remainingUsd,
+      settledAt: new Date().toISOString(),
+    });
+    settled = true;
+  });
+
+  return { settled, remainingCreditsUsd: remainingUsd };
+}
+
+/**
+ * Releases an unsettled credit reservation (or refunds if already settled).
+ * Idempotent: safe to call from catch/finally blocks.
+ */
+async function releaseCreditReservation(uid, requestId, reason = "request_failed") {
+  const safeReqId = requestId && /^[a-zA-Z0-9_-]{4,80}$/.test(String(requestId)) ? String(requestId) : null;
+  if (!uid || !safeReqId) return { released: false, reason: "missing_id" };
+
+  const db = firestore();
+  const usageRef = db.doc(`usage/${uid}`);
+  const ledgerRef = db.doc(`usage/${uid}/ledger/${safeReqId}`);
+
+  let outcome = { released: false };
+  await db.runTransaction(async (tx) => {
+    const ledgerSnap = await tx.get(ledgerRef);
+    if (!ledgerSnap.exists) return;
+    const entry = ledgerSnap.data() || {};
+    if (entry.status === "reserved") {
+      const usageSnap = await tx.get(usageRef);
+      const data = usageSnap.exists ? usageSnap.data() || {} : {};
+      const sameMonth = data.creditMonth === entry.month;
+      const currentReserved = sameMonth ? Math.max(0, Number(data.reservedTokens) || 0) : 0;
+      const reservedAmt = Math.max(0, Number(entry.reservedTokens) || 0);
+      tx.set(usageRef, { reservedTokens: Math.max(0, currentReserved - reservedAmt) }, { merge: true });
+      tx.update(ledgerRef, {
+        status: "released",
+        releaseReason: String(reason || "request_failed").slice(0, 80),
+        releasedAt: new Date().toISOString(),
+      });
+      outcome = { released: true, type: "reservation_released" };
+    } else if (entry.status === "recorded" && entry.type === "debit") {
+      const usageSnap = await tx.get(usageRef);
+      const data = usageSnap.exists ? usageSnap.data() || {} : {};
+      const sameMonth = data.creditMonth === entry.month;
+      const tokensToRestore = Math.max(0, Number(entry.tokens) || 0);
+      const prepaidToRestore = Math.max(0, Number(entry.deductedPrepaidUsd) || 0);
+      const nextTokens = sameMonth ? Math.max(0, (Number(data.monthlyTokensUsed) || 0) - tokensToRestore) : Number(data.monthlyTokensUsed) || 0;
+      const nextPrepaid = Number(((Number(data.prepaidCreditsUsd) || 0) + prepaidToRestore).toFixed(4));
+      tx.set(usageRef, { monthlyTokensUsed: nextTokens, prepaidCreditsUsd: nextPrepaid }, { merge: true });
+      tx.update(ledgerRef, {
+        status: "refunded",
+        refundReason: String(reason || "request_failed").slice(0, 80),
+        refundedAt: new Date().toISOString(),
+      });
+      outcome = { released: true, type: "debit_refunded" };
+    }
+  });
+
+  return outcome;
+}
+
+/**
+ * Safely recovers abandoned reservations whose `expiresAtMs` has passed.
+ * NEVER releases a reservation that has not expired (protects active requests).
+ */
+async function releaseExpiredReservations(uid, nowMs = Date.now(), limit = 25) {
+  if (!uid) return { releasedCount: 0, releasedTokens: 0 };
+  const db = firestore();
+  const snap = await db
+    .collection(`usage/${uid}/ledger`)
+    .orderBy("createdAt", "desc")
+    .limit(Math.max(1, Math.min(100, Number(limit) || 25)))
+    .get()
+    .catch(() => ({ docs: [] }));
+
+  let releasedCount = 0;
+  let releasedTokens = 0;
+  for (const d of snap.docs || []) {
+    const entry = d.data() || {};
+    if (
+      entry.status === "reserved" &&
+      typeof entry.expiresAtMs === "number" &&
+      entry.expiresAtMs < nowMs
+    ) {
+      const out = await releaseCreditReservation(uid, entry.requestId || d.id, "reservation_expired");
+      if (out.released && out.type === "reservation_released") {
+        releasedCount += 1;
+        releasedTokens += Math.max(0, Number(entry.reservedTokens) || 0);
+      }
+    }
+  }
+  return { releasedCount, releasedTokens };
+}
+
 module.exports = {
   TOKENS_PER_DOLLAR,
   NEW_SIGNUP_BONUS_USD,
   NEW_SIGNUP_BONUS_TOKENS,
+  DEFAULT_RESERVATION_TTL_MS,
   MONTHLY_CREDIT_PLANS,
   DAILY_CREDIT_PLANS: MONTHLY_CREDIT_PLANS,
   tokensToDollars,
   dollarsToTokens,
+  estimateTokensFromText,
+  estimateTokensFromMessages,
   getPlanCreditGrant,
   getOrGrantDailyCredits,
+  checkCreditBalance,
   checkAndRecordTokenUsage,
+  reserveCredits,
+  settleCredits,
+  releaseCreditReservation,
+  releaseExpiredReservations,
   refundTokenUsage,
   getUsageHistory,
 };

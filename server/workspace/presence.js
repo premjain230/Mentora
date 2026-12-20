@@ -16,8 +16,10 @@ const PRESENCE_TTL_MS = 2 * 60 * 1000; // 2 minutes
 const MAX_TRACKED_SESSIONS = 8;
 
 function sanitizeSessionId(raw) {
-  const s = clipInline(String(raw || "").trim(), 64);
-  if (!s || !/^[a-zA-Z0-9_-]{6,64}$/.test(s)) return null;
+  if (typeof raw !== "string") return null;
+  const s = raw.trim();
+  if (!s || s.length < 6 || s.length > 64) return null;
+  if (!/^[a-zA-Z0-9_-]{6,64}$/.test(s)) return null;
   return s;
 }
 

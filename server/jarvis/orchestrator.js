@@ -32,6 +32,12 @@ const {
   checkAndIncrementChat,
 } = require("../workspace/common");
 const { buildUserProfileContext } = require("../workspace/profile");
+const {
+  reserveCredits,
+  settleCredits,
+  releaseCreditReservation,
+  estimateTokensFromText,
+} = require("../_credits");
 const { generateRequestId, selectGeminiModelForQuery } = require("../_ai");
 const {
   getProviderCapabilities,
@@ -314,6 +320,55 @@ async function processJarvisMessage({
     createdAt: serverTs(),
   });
 
+  const creditReqId = idempotencyKey || requestId;
+  const reservation = await reserveCredits(uid, decoded, {
+    estimatedTokens: Math.max(1500, estimateTokensFromText(cleanMessage) + 1200),
+    requestId: creditReqId,
+    source: "jarvis",
+  });
+  if (!reservation.allowed) {
+    const limitReply = reservation.error || "Insufficient credits for this request.";
+    const aiMsgId = newId("jmsg");
+    await Promise.all([
+      sessionRef.collection("messages").doc(aiMsgId).set({
+        id: aiMsgId,
+        uid,
+        role: "assistant",
+        text: limitReply,
+        inputMode: "text",
+        transcriptStatus: "final",
+        executionStatus: "partial",
+        actionCards: [],
+        sourceRefs: [],
+        createdAt: serverTs(),
+      }),
+      sessionRef.update({
+        title: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
+        messageCount: (session.messageCount || 0) + 2,
+        lastMessageAt: serverTs(),
+        updatedAt: serverTs(),
+      }),
+    ]);
+    const [savedUserMsg, savedAiMsg] = await Promise.all([
+      sessionRef.collection("messages").doc(userMsgId).get(),
+      sessionRef.collection("messages").doc(aiMsgId).get(),
+    ]);
+    emit("delta", { chunk: limitReply });
+    const payload = {
+      sessionId: session.id,
+      sessionTitle: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
+      intent: intent.primaryIntent,
+      userMessage: serializeJarvisMessage(savedUserMsg),
+      assistantMessage: serializeJarvisMessage(savedAiMsg),
+      actionCards: [],
+      sourceRefs: [],
+      pendingAction: null,
+      refreshModules: [],
+    };
+    emit("meta", payload);
+    return payload;
+  }
+
   const adaptiveRoute = routeAdaptiveRequest({
     messageText: cleanMessage,
     intent,
@@ -415,6 +470,15 @@ async function processJarvisMessage({
 
     const adaptiveExecution = buildExecutionSummary(task, adaptiveRoute.mode);
     const finalReplyText = task.finalResponse || "I couldn't complete this multi-agent request.";
+    if (task.status === "COMPLETED" || task.status === "PARTIAL") {
+      await settleCredits(uid, decoded, {
+        requestId: creditReqId,
+        actualTokens: estimateTokensFromText(cleanMessage) + estimateTokensFromText(finalReplyText),
+        source: `jarvis-team:${adaptiveRoute.mode}`,
+      }).catch((e) => console.error("[jarvis] team credit settle failed:", e?.message || e));
+    } else {
+      await releaseCreditReservation(uid, creditReqId, `team_${String(task.status || "failed").toLowerCase()}`).catch(() => {});
+    }
     const aiMsgId = newId("jmsg");
     await Promise.all([
       sessionRef.collection("messages").doc(aiMsgId).set({
@@ -826,6 +890,11 @@ TOOL USAGE POLICY:
   }
 
   // Emit text deltas if streaming
+  await settleCredits(uid, decoded, {
+    requestId: creditReqId,
+    actualTokens: estimateTokensFromText(cleanMessage) + estimateTokensFromText(finalReplyText),
+    source: usedProvider ? `jarvis:${usedProvider}` : "jarvis",
+  }).catch((e) => console.error("[jarvis] credit settle failed:", e?.message || e));
   emit("delta", { chunk: finalReplyText });
 
   const responsePayload = {
@@ -1070,7 +1139,20 @@ function buildDeterministicSummaryFromData(executedTools = [], contextData = {},
 /**
  * Provisions a Gemini Live voice session synchronized with a jarvisSession.
  */
-async function createJarvisVoiceSession(uid, { sessionId, pageContext = null, customTokenCreator } = {}) {
+async function createJarvisVoiceSession(uid, { sessionId, pageContext = null, customTokenCreator, decoded = null } = {}) {
+  const voiceCreditReqId = `voice_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const reservation = await reserveCredits(uid, decoded || { uid }, {
+    estimatedTokens: 10_000,
+    requestId: voiceCreditReqId,
+    source: "voice-session",
+    ttlMs: 30 * 60 * 1000,
+  }).catch(() => ({ allowed: true }));
+  if (!reservation.allowed) {
+    throw Object.assign(new Error(reservation.error || "Insufficient credits for a voice session."), {
+      statusCode: reservation.status || 429,
+    });
+  }
+
   const { session } = await createOrResolveSession(uid, sessionId, { interactionMode: "hybrid" });
   const [userSettings, profileCtx] = await Promise.all([
     settingsAdapter.getUserSettings(uid).catch(() => null),
@@ -1088,17 +1170,24 @@ VOICE MODE RULES:
 ${pageContext?.planId ? `\nCURRENTLY FOCUSED PLAN ID: ${pageContext.planId}` : ""}
 ${profileCtx ? `\nLEARNER PROFILE:\n${profileCtx}` : ""}`;
 
-  const tokenData = customTokenCreator
-    ? await customTokenCreator({ voiceName: preferredVoice, systemInstruction })
-    : await provisionJarvisVoiceToken({
-        voiceName: preferredVoice,
-        systemInstruction,
-        functionDeclarations: getToolDeclarations(),
-      });
+  let tokenData;
+  try {
+    tokenData = customTokenCreator
+      ? await customTokenCreator({ voiceName: preferredVoice, systemInstruction })
+      : await provisionJarvisVoiceToken({
+          voiceName: preferredVoice,
+          systemInstruction,
+          functionDeclarations: getToolDeclarations(),
+        });
+  } catch (err) {
+    await releaseCreditReservation(uid, voiceCreditReqId, "voice_provision_failed").catch(() => {});
+    throw err;
+  }
 
   return {
     ...tokenData,
     sessionId: session.id,
+    creditReservationId: voiceCreditReqId,
     capabilities: getProviderCapabilities(),
   };
 }

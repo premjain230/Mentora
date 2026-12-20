@@ -14,7 +14,7 @@ export const metadata = constructMetadata({
 
 const TERMS_TOC: TocItem[] = [
   { id: "sec-acceptance", num: "01", title: "Acceptance of Terms" },
-  { id: "sec-eligibility", num: "02", title: "Eligibility & Student Accounts" },
+  { id: "sec-eligibility", num: "02", title: "Eligibility & Accounts" },
   { id: "sec-registration", num: "03", title: "Registration & Account Security" },
   { id: "sec-features", num: "04", title: "Features & Educational Services" },
   { id: "sec-ai-limitations", num: "05", title: "AI Content & Accuracy Disclaimer" },
@@ -117,7 +117,7 @@ export default function TermsOfUsePage() {
               <div className="legal-prose">
                 <p>
                   These Terms of Use (&ldquo;<strong>Terms</strong>&rdquo;) constitute a legally binding agreement between you
-                  (&ldquo;<strong>User</strong>&rdquo;, &ldquo;<strong>Student</strong>&rdquo;, or &ldquo;<strong>you</strong>&rdquo;) and
+                  (&ldquo;<strong>User</strong>&rdquo;, &ldquo;<strong>Learner</strong>&rdquo;, or &ldquo;<strong>you</strong>&rdquo;) and{" "}
                   <strong>Learning Allied</strong> (&ldquo;<strong>Learning Allied</strong>&rdquo;, &ldquo;<strong>we</strong>&rdquo;, &ldquo;<strong>our</strong>&rdquo;, or &ldquo;<strong>us</strong>&rdquo;),
                   founded by Prem Jain, regarding your access to and use of our web platform (<a href={SITE_URL}>Learning Allied</a>),
                   interactive study dashboard, AI tutoring interfaces, adaptive quizzes, study planners, and associated services (collectively, the &ldquo;<strong>Service</strong>&rdquo;).

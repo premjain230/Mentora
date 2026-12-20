@@ -125,53 +125,68 @@ export function UnifiedAiExperience({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: "100vh", position: "relative" }}>
-      {/* Unified AI Mode Header */}
-      <header
-        aria-label="AI Experience Mode"
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 30,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          padding: "10px 18px",
-          borderBottom: "1px solid var(--border, rgba(127,127,127,0.18))",
-          background: "var(--bg-primary, var(--bg))",
-          backdropFilter: "blur(12px)",
-          flexWrap: "wrap",
-        }}
+      <style>{`
+        .la-ai-mode-pill {
+          position: fixed;
+          bottom: 18px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 45;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 4px;
+          border-radius: 999px;
+          border: 1px solid var(--border-strong, rgba(255,255,255,0.12));
+          background: rgba(18, 18, 22, 0.90);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
+          max-width: calc(100vw - 24px);
+        }
+        .la-ai-mode-content {
+          flex: 1;
+          min-height: 0;
+          padding-bottom: 72px;
+        }
+        @media (max-width: 880px) {
+          .la-ai-mode-pill {
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+          }
+          .la-ai-mode-content {
+            padding-bottom: 132px;
+          }
+        }
+      `}</style>
+
+      {/* Unified AI Experience Content */}
+      <div className="la-ai-mode-content">
+        {mode === "jarvis" ? <JarvisWorkspaceView /> : <GeneralChatView />}
+      </div>
+
+      {/* Floating Pill Switcher: Chat | Jarvis | Tasks & Browse */}
+      <nav
+        className="la-ai-mode-pill"
+        aria-label="Switch between Chat, Jarvis, and Tasks & Browse"
       >
-        <div
-          role="tablist"
-          aria-label="Switch AI mode"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            padding: 3,
-            borderRadius: 12,
-            border: "1px solid var(--border, rgba(127,127,127,0.2))",
-            background: "var(--bg-subtle, rgba(127,127,127,0.08))",
-            gap: 2,
-          }}
-        >
+        <div role="tablist" aria-label="AI mode" style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
           <button
             type="button"
             role="tab"
             aria-selected={mode === "chat"}
             onClick={() => switchMode("chat")}
+            title="Normal AI conversations, research, coding & explanations"
             style={{
-              padding: "6px 14px",
-              borderRadius: 9,
+              padding: "7px 18px",
+              borderRadius: 999,
               border: "none",
               fontSize: 13,
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: "pointer",
-              background: mode === "chat" ? "var(--bg-elevated, #ffffff)" : "transparent",
-              color: mode === "chat" ? "var(--text-primary)" : "var(--text-secondary, #71717a)",
-              boxShadow: mode === "chat" ? "0 1px 4px rgba(0,0,0,0.12)" : "none",
-              transition: "all 0.15s ease",
+              background: mode === "chat" ? "rgba(255,255,255,0.16)" : "transparent",
+              color: mode === "chat" ? "#ffffff" : "rgba(255,255,255,0.68)",
+              transition: "all 0.16s ease",
+              letterSpacing: "0.01em",
             }}
           >
             Chat
@@ -181,63 +196,45 @@ export function UnifiedAiExperience({
             role="tab"
             aria-selected={mode === "jarvis"}
             onClick={() => switchMode("jarvis")}
+            title="Jarvis personal AI assistant for plans, tasks, files & actions"
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "6px 14px",
-              borderRadius: 9,
+              padding: "7px 18px",
+              borderRadius: 999,
               border: "none",
               fontSize: 13,
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: "pointer",
-              background: mode === "jarvis" ? "var(--bg-elevated, #ffffff)" : "transparent",
-              color: mode === "jarvis" ? "var(--text-primary)" : "var(--text-secondary, #71717a)",
-              boxShadow: mode === "jarvis" ? "0 1px 4px rgba(0,0,0,0.12)" : "none",
-              transition: "all 0.15s ease",
+              background: mode === "jarvis" ? "rgba(255,255,255,0.16)" : "transparent",
+              color: mode === "jarvis" ? "#ffffff" : "rgba(255,255,255,0.68)",
+              transition: "all 0.16s ease",
+              letterSpacing: "0.01em",
             }}
           >
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: mode === "jarvis" ? "#10b981" : "currentColor",
-                opacity: mode === "jarvis" ? 1 : 0.45,
-              }}
-            />
             Jarvis
           </button>
         </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 12, color: "var(--text-secondary, #71717a)" }}>
-            {mode === "chat"
-              ? "Conversations, research, coding & explanations"
-              : "Personal assistant with your real plans, tasks & tools"}
-          </span>
-          <button
-            type="button"
-            onClick={() => setTasksOpen((v) => !v)}
-            aria-expanded={tasksOpen}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "6px 12px",
-              borderRadius: 10,
-              border: "1px solid var(--border-strong, var(--border))",
-              background: tasksOpen ? "var(--accent, #18181b)" : "transparent",
-              color: tasksOpen ? "#ffffff" : "var(--text-primary)",
-              fontSize: 12.5,
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            <span>Tasks &amp; Browse</span>
-          </button>
-        </div>
-      </header>
+        <div style={{ width: 1, height: 16, background: "rgba(255,255,255,0.14)", margin: "0 2px" }} aria-hidden="true" />
+        <button
+          type="button"
+          onClick={() => setTasksOpen((v) => !v)}
+          aria-expanded={tasksOpen}
+          title="Discover available tasks, tools & integrations"
+          style={{
+            padding: "7px 14px",
+            borderRadius: 999,
+            border: "none",
+            fontSize: 12.5,
+            fontWeight: 500,
+            cursor: "pointer",
+            background: tasksOpen ? "rgba(255,255,255,0.16)" : "transparent",
+            color: tasksOpen ? "#ffffff" : "rgba(255,255,255,0.68)",
+            transition: "all 0.16s ease",
+            whiteSpace: "nowrap",
+          }}
+        >
+          Tasks &amp; Browse
+        </button>
+      </nav>
 
       {/* Tasks / Browse & Ask Drawer */}
       {tasksOpen && (
@@ -273,7 +270,7 @@ export function UnifiedAiExperience({
               <div>
                 <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Tasks / Browse &amp; Ask</h2>
                 <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--text-secondary, #71717a)", lineHeight: 1.5 }}>
-                  Discover what Learning Allied AI can actually do. Pick a task to open it in Chat or Jarvis.
+                  Discover what Learning Allied AI can actually do. Pick a task to open it in Chat or Task (Jarvis).
                 </p>
               </div>
               <button
@@ -373,11 +370,6 @@ export function UnifiedAiExperience({
           </aside>
         </div>
       )}
-
-      {/* Active Unified View */}
-      <div style={{ flex: 1, minHeight: 0 }}>
-        {mode === "jarvis" ? <JarvisWorkspaceView /> : <GeneralChatView />}
-      </div>
     </div>
   );
 }
