@@ -169,7 +169,7 @@ export default function SignupPage() {
         if (!user.emailVerified) {
           router.replace("/verify-email");
         } else {
-          router.replace(isStudyFlow ? "/onboarding" : "/home");
+          router.replace(isStudyFlow ? "/onboarding" : "/welcome");
         }
       }
     } catch (err: any) {

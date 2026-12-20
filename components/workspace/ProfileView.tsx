@@ -33,6 +33,13 @@ interface ProfilePayload {
     skills: string[];
     learningGoals: string[];
     subjects: string[];
+    socialLinks?: {
+      linkedin?: string;
+      github?: string;
+      instagram?: string;
+      youtube?: string;
+    };
+    personalizationCompleted?: boolean;
     timezone: string;
     friendsCount: number;
     crucibleStats: {
@@ -112,6 +119,10 @@ export function ProfileView() {
   const [skills, setSkills] = useState<string[]>([]);
   const [learningGoals, setLearningGoals] = useState<string[]>([]);
   const [subjects, setSubjects] = useState<string[]>([]);
+  const [linkedin, setLinkedin] = useState("");
+  const [github, setGithub] = useState("");
+  const [instagram, setInstagram] = useState("");
+  const [youtube, setYoutube] = useState("");
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -141,6 +152,10 @@ export function ProfileView() {
       setSkills(payload.profile.skills || []);
       setLearningGoals(payload.profile.learningGoals || []);
       setSubjects(payload.profile.subjects || []);
+      setLinkedin(payload.profile.socialLinks?.linkedin || "");
+      setGithub(payload.profile.socialLinks?.github || "");
+      setInstagram(payload.profile.socialLinks?.instagram || "");
+      setYoutube(payload.profile.socialLinks?.youtube || "");
     } catch (err: any) {
       setError(err?.message || "Unable to load profile.");
     } finally {
@@ -252,6 +267,12 @@ export function ProfileView() {
           skills,
           learningGoals,
           subjects,
+          socialLinks: {
+            linkedin: linkedin.trim(),
+            github: github.trim(),
+            instagram: instagram.trim(),
+            youtube: youtube.trim(),
+          },
           timezone: tz,
         },
       });
@@ -289,6 +310,14 @@ export function ProfileView() {
                 <span className="ws-btn-label">View Public Profile</span>
               </Link>
             ) : null}
+            <Link
+              href="/welcome"
+              className="ws-btn ws-btn-sm ws-btn-ghost"
+              aria-label="Personalize AI Onboarding"
+              title="Personalize AI Onboarding"
+            >
+              <span className="ws-btn-label">AI Onboarding</span>
+            </Link>
             <Link
               href="/settings"
               className="ws-btn ws-btn-sm ws-btn-ghost"
@@ -525,6 +554,62 @@ export function ProfileView() {
                     onChange={setSubjects}
                     maxItems={10}
                   />
+                </div>
+
+                <div style={{ marginTop: 4 }}>
+                  <div className="ws-label" style={{ marginBottom: 10 }}>
+                    Social &amp; Creator Profiles <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>(helps Chat &amp; Jarvis personalize your responses)</span>
+                  </div>
+                  <div className="la-split-2">
+                    <div className="ws-field">
+                      <label className="ws-label" htmlFor="profLinkedin">LinkedIn</label>
+                      <input
+                        id="profLinkedin"
+                        type="text"
+                        className="ws-input"
+                        value={linkedin}
+                        onChange={(e) => setLinkedin(e.target.value)}
+                        placeholder="https://linkedin.com/in/username"
+                        maxLength={180}
+                      />
+                    </div>
+                    <div className="ws-field">
+                      <label className="ws-label" htmlFor="profGithub">GitHub</label>
+                      <input
+                        id="profGithub"
+                        type="text"
+                        className="ws-input"
+                        value={github}
+                        onChange={(e) => setGithub(e.target.value)}
+                        placeholder="https://github.com/username or @handle"
+                        maxLength={180}
+                      />
+                    </div>
+                    <div className="ws-field">
+                      <label className="ws-label" htmlFor="profInstagram">Instagram</label>
+                      <input
+                        id="profInstagram"
+                        type="text"
+                        className="ws-input"
+                        value={instagram}
+                        onChange={(e) => setInstagram(e.target.value)}
+                        placeholder="https://instagram.com/username or @handle"
+                        maxLength={180}
+                      />
+                    </div>
+                    <div className="ws-field">
+                      <label className="ws-label" htmlFor="profYoutube">YouTube</label>
+                      <input
+                        id="profYoutube"
+                        type="text"
+                        className="ws-input"
+                        value={youtube}
+                        onChange={(e) => setYoutube(e.target.value)}
+                        placeholder="https://youtube.com/@channel"
+                        maxLength={180}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {notice ? (

@@ -27,6 +27,24 @@ function defaultEmailPreferences(raw) {
   return normalizeEmailPreferences(raw);
 }
 
+function sanitizeSocialValue(val, maxLen = 180) {
+  if (typeof val !== "string") return "";
+  const trimmed = val.trim().slice(0, maxLen);
+  if (!trimmed) return "";
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return "";
+  return clipInline(trimmed, maxLen);
+}
+
+function sanitizeSocialLinks(raw) {
+  const obj = raw && typeof raw === "object" ? raw : {};
+  return {
+    linkedin: sanitizeSocialValue(obj.linkedin),
+    github: sanitizeSocialValue(obj.github),
+    instagram: sanitizeSocialValue(obj.instagram),
+    youtube: sanitizeSocialValue(obj.youtube),
+  };
+}
+
 async function handleProfileGet(req, res, decoded) {
   const uid = decoded.uid;
   const root = userRoot(uid);
@@ -79,6 +97,8 @@ async function handleProfileGet(req, res, decoded) {
       skills: Array.isArray(u.skills) ? u.skills : [],
       learningGoals: Array.isArray(u.learningGoals) ? u.learningGoals : [],
       subjects: Array.isArray(u.subjects) ? u.subjects : [],
+      socialLinks: sanitizeSocialLinks(u.socialLinks),
+      personalizationCompleted: Boolean(u.personalizationCompleted),
       timezone: streakState.timezone,
       friendsCount: friendUids.length,
       crucibleStats,
@@ -131,6 +151,12 @@ async function handleProfilePost(req, res, decoded, body) {
     }
     if (Array.isArray(body.subjects)) {
       updates.subjects = cleanStringArray(body.subjects, { maxItems: 12, maxLen: 48 });
+    }
+    if (body.socialLinks && typeof body.socialLinks === "object") {
+      updates.socialLinks = sanitizeSocialLinks(body.socialLinks);
+    }
+    if (typeof body.personalizationCompleted === "boolean") {
+      updates.personalizationCompleted = body.personalizationCompleted;
     }
     if (typeof body.timezone === "string" && body.timezone.trim()) {
       updates.timezone = sanitizeTimeZone(body.timezone);
@@ -251,6 +277,16 @@ async function buildUserProfileContext(uid) {
   }
   if (Array.isArray(u.subjects) && u.subjects.length) {
     lines.push(`Subjects: ${u.subjects.slice(0, 12).map((x) => clipInline(x, 48)).join(", ")}`);
+  }
+
+  const socials = sanitizeSocialLinks(u.socialLinks);
+  const socialParts = [];
+  if (socials.linkedin) socialParts.push(`LinkedIn: ${socials.linkedin}`);
+  if (socials.github) socialParts.push(`GitHub: ${socials.github}`);
+  if (socials.instagram) socialParts.push(`Instagram: ${socials.instagram}`);
+  if (socials.youtube) socialParts.push(`YouTube: ${socials.youtube}`);
+  if (socialParts.length) {
+    lines.push(`Social & Creator Profiles: ${socialParts.join(" | ")}`);
   }
 
   // Academic / Study Profile if configured

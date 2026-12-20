@@ -979,7 +979,15 @@
   box-shadow: none;
 }
 
+.jarvis-shell .la-vs-main.is-empty-hero .la-vs-dock-row-mobile {
+  display: block;
+  width: 100%;
+}
+
 .jarvis-shell .la-vs-main.is-empty-hero .la-vs-dock-pill {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.13);
   border-top-color: rgba(255, 255, 255, 0.22);

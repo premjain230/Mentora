@@ -1,0 +1,389 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Learning Allied — Dona-Inspired Personalization Onboarding (/welcome)
+   Soft pastel mesh card headers, floating squircle badges, clean typography,
+   vibrant #0084FF primary CTA, and 4-dot step indicator.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.dona-ob-root {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(191, 219, 254, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 84% 80%, rgba(221, 214, 254, 0.45) 0%, transparent 48%),
+    linear-gradient(145deg, #e7edf5 0%, #eff3f8 50%, #e4eaf3 100%);
+  color: #111827;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+}
+
+.dona-ob-card {
+  width: 100%;
+  max-width: 492px;
+  background: #ffffff;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow:
+    0 28px 70px rgba(15, 23, 42, 0.12),
+    0 6px 20px rgba(15, 23, 42, 0.05),
+    0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  display: flex;
+  flex-direction: column;
+  animation: donaCardIn 0.26s ease-out;
+}
+
+@keyframes donaCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dona-ob-hero {
+  position: relative;
+  height: 186px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.dona-ob-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 62px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 100%);
+  pointer-events: none;
+}
+
+.dona-ob-hero.is-step-0 {
+  background:
+    radial-gradient(circle at 20% 22%, #a5f3fc 0%, transparent 55%),
+    radial-gradient(circle at 85% 24%, #a5b4fc 0%, transparent 55%),
+    radial-gradient(circle at 52% 65%, #e9d5ff 0%, transparent 65%),
+    #eef6ff;
+}
+
+.dona-ob-hero.is-step-1 {
+  background:
+    radial-gradient(circle at 22% 25%, #cffafe 0%, transparent 55%),
+    radial-gradient(circle at 82% 22%, #bbf7d0 0%, transparent 55%),
+    radial-gradient(circle at 50% 60%, #e0f2fe 0%, transparent 65%),
+    #f0fdf9;
+}
+
+.dona-ob-hero.is-step-2 {
+  background:
+    radial-gradient(circle at 24% 25%, #fce7f3 0%, transparent 55%),
+    radial-gradient(circle at 80% 24%, #ddd6fe 0%, transparent 55%),
+    radial-gradient(circle at 50% 65%, #e0e7ff 0%, transparent 65%),
+    #faf5ff;
+}
+
+.dona-ob-hero.is-step-3 {
+  background:
+    radial-gradient(circle at 22% 22%, #bae6fd 0%, transparent 55%),
+    radial-gradient(circle at 82% 26%, #c7d2fe 0%, transparent 55%),
+    radial-gradient(circle at 50% 62%, #e0f2fe 0%, transparent 65%),
+    #f0f9ff;
+}
+
+.dona-ob-squircle {
+  position: relative;
+  z-index: 1;
+  width: 78px;
+  height: 78px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 16px 34px rgba(15, 23, 42, 0.1),
+    0 2px 6px rgba(15, 23, 42, 0.05);
+  display: grid;
+  place-items: center;
+  color: #0084ff;
+}
+
+.dona-ob-keycaps {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 12px;
+}
+
+.dona-ob-keycap {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 14px 30px rgba(15, 23, 42, 0.09),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.dona-ob-minicard {
+  position: relative;
+  z-index: 1;
+  width: 228px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow:
+    0 16px 34px rgba(15, 23, 42, 0.1),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dona-ob-minicard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.dona-ob-minicard-row.is-highlight {
+  background: #f3e8ff;
+  color: #5b21b6;
+}
+
+.dona-ob-body {
+  padding: 4px 32px 26px;
+  display: flex;
+  flex-direction: column;
+}
+
+.dona-ob-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #111827;
+}
+
+.dona-ob-desc {
+  margin: 6px 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.dona-ob-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.dona-ob-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dona-ob-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dona-ob-label-hint {
+  font-weight: 500;
+  font-size: 11.5px;
+  color: #9ca3af;
+}
+
+.dona-ob-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #111827;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dona-ob-input:focus {
+  border-color: #0084ff;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0, 132, 255, 0.14);
+}
+
+.dona-ob-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dona-ob-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.dona-ob-chip:hover {
+  border-color: #cbd5e1;
+  background: #f3f4f6;
+}
+
+.dona-ob-chip.is-selected {
+  border-color: #0084ff;
+  background: rgba(0, 132, 255, 0.1);
+  color: #0066cc;
+}
+
+.dona-ob-custom-row {
+  display: flex;
+  gap: 6px;
+}
+
+.dona-ob-add-btn {
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dona-ob-add-btn:hover {
+  background: #f3f4f6;
+}
+
+.dona-ob-status {
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+.dona-ob-status.is-ok {
+  color: #059669;
+}
+
+.dona-ob-status.is-err {
+  color: #dc2626;
+}
+
+.dona-ob-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dona-ob-cta {
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 11px;
+  border: none;
+  background: #0084ff;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 132, 255, 0.25);
+  transition: transform 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+}
+
+.dona-ob-cta:hover:not(:disabled) {
+  background: #0074e4;
+  transform: translateY(-1px);
+}
+
+.dona-ob-cta:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dona-ob-secondary {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dona-ob-secondary:hover {
+  color: #111827;
+  background: #f3f4f6;
+}
+
+.dona-ob-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 22px;
+}
+
+.dona-ob-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #d1d5db;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.dona-ob-dot.is-active {
+  background: #1f2937;
+  transform: scale(1.15);
+}
+
+.dona-ob-social-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 540px) {
+  .dona-ob-body {
+    padding: 4px 22px 22px;
+  }
+
+  .dona-ob-social-grid {
+    grid-template-columns: 1fr;
+  }
+}

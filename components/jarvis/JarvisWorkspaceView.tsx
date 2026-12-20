@@ -308,6 +308,23 @@ export function JarvisWorkspaceView({
     setMobileTranscriptOpen(false);
   }, []);
 
+  const replaceSessionUrl = useCallback((sid?: string) => {
+    if (typeof window === "undefined") return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.pathname === "/chat") {
+        url.searchParams.set("mode", "jarvis");
+      }
+      url.searchParams.delete("new");
+      if (sid) {
+        url.searchParams.set("sessionId", sid);
+      } else {
+        url.searchParams.delete("sessionId");
+      }
+      window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+    } catch {}
+  }, []);
+
   const createNewSession = useCallback(async () => {
     if (!user) return "";
     stopSpeaking();
@@ -325,10 +342,10 @@ export function JarvisWorkspaceView({
     setVoicePickerOpen(false);
     setMobileLeftOpen(false);
     voiceEngineRef.current?.setSessionId(newId);
-    router.replace(`/jarvis?sessionId=${encodeURIComponent(newId)}`);
-    await loadSessions();
+    replaceSessionUrl(newId);
+    void loadSessions().catch(() => {});
     return newId;
-  }, [user, loadSessions, router]);
+  }, [user, loadSessions, replaceSessionUrl]);
 
   useEffect(() => {
     if (authLoading || !user) return;
@@ -352,7 +369,7 @@ export function JarvisWorkspaceView({
           resetToFreshChat();
           await loadActivityAndPrefs();
           if (forceNew) {
-            router.replace("/jarvis");
+            replaceSessionUrl();
           }
         }
       } catch (err: any) {
@@ -372,20 +389,20 @@ export function JarvisWorkspaceView({
       resetToFreshChat();
       void loadSessions().catch(() => {});
       void loadActivityAndPrefs().catch(() => {});
-      router.replace("/jarvis");
+      replaceSessionUrl();
     };
     window.addEventListener("la:jarvis-new-chat", onNavbarNewChat);
     return () => window.removeEventListener("la:jarvis-new-chat", onNavbarNewChat);
-  }, [resetToFreshChat, loadSessions, loadActivityAndPrefs, router]);
+  }, [resetToFreshChat, loadSessions, loadActivityAndPrefs, replaceSessionUrl]);
 
   useEffect(() => {
     if (searchParams?.get("new") === "1" && user && !authLoading) {
       resetToFreshChat();
       void loadSessions().catch(() => {});
       void loadActivityAndPrefs().catch(() => {});
-      router.replace("/jarvis");
+      replaceSessionUrl();
     }
-  }, [searchParams, user, authLoading, resetToFreshChat, loadSessions, loadActivityAndPrefs, router]);
+  }, [searchParams, user, authLoading, resetToFreshChat, loadSessions, loadActivityAndPrefs, replaceSessionUrl]);
 
   useEffect(() => {
     if (!user) return;
@@ -432,7 +449,6 @@ export function JarvisWorkspaceView({
       setAttachedFiles([]);
       setPlusMenuOpen(false);
 
-      const sid = await ensureSessionId();
       const tempUserId = `tmp_u_${Date.now()}`;
       const tempAiId = `tmp_a_${Date.now()}`;
 
@@ -449,6 +465,19 @@ export function JarvisWorkspaceView({
       }
 
       try {
+        let sid = activeSessionRef.current;
+        if (!sid) {
+          const created = await jarvisFetch<{ session: JarvisSession }>("/api/jarvis/session", {
+            method: "POST",
+            body: { action: "create", interactionMode: "hybrid" },
+          });
+          sid = created.session.id;
+          activeSessionRef.current = sid;
+          setActiveSessionId(sid);
+          voiceEngineRef.current?.setSessionId(sid);
+          replaceSessionUrl(sid);
+        }
+
         const meta = await streamJarvisTurn(
           {
             sessionId: sid,
@@ -533,6 +562,12 @@ export function JarvisWorkspaceView({
               });
             }
           }
+        } else {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === tempAiId ? { ...m, transcriptStatus: "final" } : m
+            )
+          );
         }
 
         await Promise.all([loadSessions(), loadActivityAndPrefs(sid)]);
@@ -557,7 +592,7 @@ export function JarvisWorkspaceView({
         }
       }
     },
-    [sending, voiceState, ensureSessionId, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs]
+    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, attachedFiles]
   );
 
   const startVoiceSession = async () => {
@@ -864,7 +899,7 @@ export function JarvisWorkspaceView({
                   className={`jarvis-session-item ${s.id === activeSessionId ? "is-active" : ""}`}
                   onClick={() => {
                     void openSession(s.id);
-                    router.replace(`/jarvis?sessionId=${encodeURIComponent(s.id)}`);
+                    replaceSessionUrl(s.id);
                     setMobileLeftOpen(false);
                   }}
                   onKeyDown={(e) => {
