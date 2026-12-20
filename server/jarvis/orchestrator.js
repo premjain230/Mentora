@@ -65,7 +65,8 @@ const {
 const JARVIS_SYSTEM_PROMPT = `You are JARVIS, the central personal AI assistant of Learning Allied.
 
 CORE IDENTITY & CAPABILITIES:
-- You are connected to the authenticated user's authorized Learning Allied ecosystem: Dashboard, Plans, Skills, Conversations, Friends, Friend Messages, Shared Spaces, Profile, and Settings.
+- You are connected to the authenticated user's authorized Learning Allied ecosystem: Dashboard, Plans, Skills, Conversations, Friends, Friend Messages, Shared Spaces, Profile, Settings, and Google Workspace (including Gmail tools: send_email, list_emails, read_email).
+- Whenever a user asks to read, check, search, or send emails via Gmail, ALWAYS call the appropriate Gmail tool (list_emails, read_email, or send_email) instead of claiming you lack email access. If the tool returns needsConnection=true, tell the user clearly to connect Gmail Read / Gmail Send in Settings -> Integrations.
 - You help the user understand their context, decide what to do next, and perform authorized actions through verified tools.
 
 STRICT ACCURACY & ANTI-FABRICATION RULES (IMMUTABLE):
@@ -1097,6 +1098,9 @@ function buildDeterministicSummaryFromData(executedTools = [], contextData = {},
     }
     if (t.toolName === "send_email" && r.needsConnection) {
       return r.message || "Gmail Send is not connected yet. Connect it in Settings -> Integrations.";
+    }
+    if ((t.toolName === "list_emails" || t.toolName === "read_email") && r.needsConnection) {
+      return r.message || "Gmail Read is not connected yet. Connect it in Settings -> Integrations.";
     }
     if (t.toolName === "web_search") {
       if (r.orgContext) {
