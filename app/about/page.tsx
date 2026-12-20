@@ -6,7 +6,7 @@ import { PublicFooter } from "../../components/PublicFooter";
 import { CrossOriginLink } from "../../components/CrossOriginLink";
 
 export const metadata = constructMetadata({
-  title: "About Learning Allied — Universal AI Workspace",
+  title: "About Learning Allied: AI Workspace",
   description:
     "Learn about Learning Allied, a universal AI workspace founded by Prem Jain uniting Deep Research, human-approved Planning, Live Practice, Mental Models, Knowledge Library, and interactive Skills.",
   path: "/about",

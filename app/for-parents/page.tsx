@@ -6,7 +6,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { CrossOriginLink } from "@/components/CrossOriginLink";
 
 export const metadata = constructStudyMetadata({
-  title: "For Parents: Safe Socratic Learning AI",
+  title: "For Parents: Safe Socratic AI",
   description:
     "How Learning Allied supports parents with academic integrity, child-safe AI, transparent mastery tracking, and zero cheating shortcuts.",
   path: "/for-parents",

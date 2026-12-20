@@ -136,6 +136,7 @@ export function PublicFooter({
               <li><CrossOriginLink product="main" path="/skills/programming/web-development">HTML, CSS &amp; JavaScript</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/research">Project Research</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/planning">Structured Planning</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/jarvis-ai">JARVIS AI Assistant</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/how-it-works">AI Chat &amp; Workspace</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/library">Knowledge Library</CrossOriginLink></li>
             </ul>

@@ -38,8 +38,8 @@ const JSON_LD = {
       "educationalLevel": "Class 9 to Class 12",
       "courseCode": "CBSE",
       "url": `${STUDY_SITE_URL}/cbse-board`,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-      "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
+      "offers": { "@type": "Offer", "category": "Free", "price": "0", "priceCurrency": "INR" },
+      "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT2H" },
     },
   ],
 };

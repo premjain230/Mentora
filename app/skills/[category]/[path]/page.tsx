@@ -72,15 +72,17 @@ export default function SkillPathPage({ params }: PathPageProps) {
         isAccessibleForFree: true,
         educationalLevel: path.level,
         inLanguage: "en",
-        provider: SHARED_JSONLD_GRAPH.organization,
+        provider: { "@id": `${SITE_URL}/#organization` },
         offers: {
           "@type": "Offer",
+          category: "Free",
           price: "0",
           priceCurrency: "USD",
         },
         hasCourseInstance: {
           "@type": "CourseInstance",
           courseMode: "online",
+          courseWorkload: "PT2H",
         },
         hasPart: path.lessons.map((l) => ({
           "@type": "LearningResource",

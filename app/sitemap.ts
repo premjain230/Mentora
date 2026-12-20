@@ -123,6 +123,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "weekly", priority: 1.0 },
+    { url: `${baseUrl}/jarvis-ai`, lastModified: now, changeFrequency: "weekly", priority: 0.92 },
     { url: `${baseUrl}/skills`, lastModified: new Date("2026-12-03"), changeFrequency: "weekly", priority: 0.95 },
     ...skillCategories,
     ...skillPathEntries,

@@ -3,7 +3,7 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "Maharashtra Board Study Tools (SSC/HSC)",
+  title: "Maharashtra Board Tools (SSC/HSC)",
   description:
     "Best study tools for Maharashtra State Board Class 10 SSC & Class 12 HSC. Balbharati-aligned practice, AI Socratic tutoring, and PYQ drills.",
   path: "/study-tools-maharashtra-board",

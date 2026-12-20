@@ -99,6 +99,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: [
           "/",
+          "/jarvis-ai",
           "/skills",
           "/skills/",
           "/about",
@@ -124,6 +125,7 @@ export default function robots(): MetadataRoute.Robots {
           "/skills/portfolio/",
           "/home",
           "/dashboard",
+          "/jarvis",
           "/research",
           "/planning",
           "/library",
@@ -164,6 +166,7 @@ export default function robots(): MetadataRoute.Robots {
         ],
         allow: [
           "/",
+          "/jarvis-ai",
           "/skills",
           "/skills/",
           "/llms.txt",
@@ -188,6 +191,7 @@ export default function robots(): MetadataRoute.Robots {
           "/skills/portfolio/",
           "/home",
           "/dashboard",
+          "/jarvis",
           "/research",
           "/planning",
           "/library",

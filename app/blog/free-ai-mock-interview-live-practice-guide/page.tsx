@@ -6,7 +6,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
 export const metadata = constructMetadata({
-  title: "Free AI Mock Interview & Live Practice Guide for Students",
+  title: "Free AI Mock Interview & Practice Guide",
   description:
     "How students and freshers can practice job interviews, oral vivas, and technical explanations with instant 0-100 AI feedback for free.",
   path: "/blog/free-ai-mock-interview-live-practice-guide",
@@ -109,6 +109,15 @@ export default function FreeAiMockInterviewGuidePage() {
           <div className="wrap">
             <h2 className="ui-h2" style={{ marginBottom: 16 }}>Frequently Asked Questions</h2>
             <FaqAccordion items={FAQ_ITEMS} />
+
+            <h2 className="ui-h2" style={{ marginTop: 40, marginBottom: 12 }}>Related Guides &amp; Practice Tracks</h2>
+            <ul>
+              <li><Link href="/jarvis-ai">JARVIS AI: Voice &amp; Study Execution Assistant</Link></li>
+              <li><Link href="/skills">Interactive Skills Hub (Python, Web Dev, Career &amp; More)</Link></li>
+              <li><Link href="/blog/how-to-study-smarter-using-ai">How to Study Smarter Using AI: 7 Cognitive Rules for Students</Link></li>
+              <li><Link href="/blog/active-recall-spaced-repetition-guide">Active Recall &amp; Spaced Repetition: The Science of Exam Retention</Link></li>
+              <li><Link href="/blog">Browse All Study Guides</Link></li>
+            </ul>
           </div>
         </section>
       </main>

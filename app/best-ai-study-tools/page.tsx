@@ -3,7 +3,7 @@ import { constructStudyMetadata } from "@/lib/seo";
 import { SeoLandingPage } from "@/components/landing/SeoLandingPage";
 
 export const metadata = constructStudyMetadata({
-  title: "Best AI Study Tools for Students (2026)",
+  title: "Best AI Study Tools (2026)",
   description:
     "Compare the best AI study tools in 2026: Socratic tutors, active recall quizzes, and spaced repetition platforms built for real exam retention.",
   path: "/best-ai-study-tools",

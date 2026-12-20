@@ -15,6 +15,7 @@ export interface PageSeoProps {
   modifiedTime?: string;
   siteUrl?: string;
   siteName?: string;
+  absoluteTitle?: boolean;
 }
 
 export function constructMetadata({
@@ -29,6 +30,7 @@ export function constructMetadata({
   modifiedTime,
   siteUrl = SITE_URL,
   siteName = "Learning Allied",
+  absoluteTitle = false,
 }: PageSeoProps): Metadata {
   const baseUrl = siteUrl.replace(/\/+$/, "");
   const canonicalPath = path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`;
@@ -60,15 +62,17 @@ export function constructMetadata({
   const isStudy = baseUrl === STUDY_SITE_URL;
   const resolvedKeywords = keywords || (isStudy ? defaultStudyKeywords : defaultMainKeywords);
   const titleTemplate = isStudy ? "%s | Learning Allied Study" : "%s | Learning Allied";
+  const suffixLength = isStudy ? " | Learning Allied Study".length : " | Learning Allied".length;
+  const useAbsoluteTitle =
+    canonicalPath === "/" || absoluteTitle || title.length + suffixLength > 60;
 
   return {
-    title:
-      canonicalPath === "/"
-        ? { absolute: title }
-        : {
-            default: title,
-            template: titleTemplate,
-          },
+    title: useAbsoluteTitle
+      ? { absolute: title }
+      : {
+          default: title,
+          template: titleTemplate,
+        },
     description,
     keywords: resolvedKeywords,
     authors: [{ name: "Prem Jain", url: `${SITE_URL}/founder` }],
@@ -362,6 +366,12 @@ export function createCourseJsonLd({
     timeRequired: "P3M",
     inLanguage: "en",
     isAccessibleForFree: true,
+    offers: {
+      "@type": "Offer",
+      category: "Free",
+      price: "0",
+      priceCurrency: "USD",
+    },
     hasCourseInstance: {
       "@type": "CourseInstance",
       courseMode: "online",
@@ -398,7 +408,7 @@ export function createProgramJsonLd({
     name,
     description,
     url,
-    provider: SHARED_JSONLD_GRAPH.organization,
+    provider: { "@id": `${SITE_URL}/#organization` },
     timeToComplete,
     educationalCredentialAwarded,
   };
@@ -440,8 +450,8 @@ export function createLearningResourceJsonLd({
       datePublished: "2026-11-01",
       dateModified: "2026-12-01",
       image: `${baseUrl}/skills/opengraph-image`,
-      author: SHARED_JSONLD_GRAPH.organization,
-      publisher: SHARED_JSONLD_GRAPH.organization,
+      author: { "@id": `${SITE_URL}/#organization` },
+      publisher: { "@id": `${SITE_URL}/#organization` },
       mainEntityOfPage: {
         "@type": "WebPage",
         "@id": url,
@@ -468,7 +478,7 @@ export function createLearningResourceJsonLd({
             })),
           }
         : {}),
-      provider: SHARED_JSONLD_GRAPH.organization,
+      provider: { "@id": `${SITE_URL}/#organization` },
     },
   ];
 }
@@ -509,12 +519,14 @@ export function createSkillItemListJsonLd({
         },
         offers: {
           "@type": "Offer",
+          category: "Free",
           price: "0",
           priceCurrency: "USD",
         },
         hasCourseInstance: {
           "@type": "CourseInstance",
           courseMode: "online",
+          courseWorkload: "PT2H",
         },
       },
     })),

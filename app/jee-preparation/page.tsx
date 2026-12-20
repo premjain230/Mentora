@@ -38,8 +38,8 @@ const JSON_LD = {
       "educationalLevel": "Class 11 & Class 12",
       "courseCode": "JEE-Main-Advanced",
       "url": `${STUDY_SITE_URL}/jee-preparation`,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-      "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
+      "offers": { "@type": "Offer", "category": "Free", "price": "0", "priceCurrency": "INR" },
+      "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT2H" },
     },
   ],
 };
