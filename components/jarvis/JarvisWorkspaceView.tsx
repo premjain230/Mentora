@@ -890,9 +890,51 @@ export function JarvisWorkspaceView({
               onCancel={() => setVoicePickerOpen(false)}
             />
           ) : (
-            <main className={`la-vs-main ${voiceActive && !mobileTranscriptOpen ? "is-mobile-voice-hero" : ""}`}>
+            <main
+              className={`la-vs-main ${voiceActive && !mobileTranscriptOpen ? "is-mobile-voice-hero" : ""} ${
+                messages.length === 0 && !sending && !voiceActive ? "is-empty-hero" : ""
+              }`}
+              style={{ position: "relative" }}
+            >
+              <div
+                className={`la-chat-horizon ${messages.length === 0 && !sending && !voiceActive ? "" : "is-dimmed"}`}
+                aria-hidden="true"
+              />
+              <style>{`
+                .la-vs-main.is-empty-hero {
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: center;
+                  align-items: center;
+                }
+                .la-vs-main.is-empty-hero .la-vs-feed {
+                  flex: 0 0 auto;
+                  width: 100%;
+                  padding-bottom: 18px;
+                  overflow: visible;
+                }
+                .la-vs-main.is-empty-hero .la-vs-dock {
+                  position: static;
+                  width: 100%;
+                  max-width: 740px;
+                  margin: 0 auto;
+                  padding: 0 18px;
+                  background: transparent;
+                  border: none;
+                  box-shadow: none;
+                }
+                .la-vs-main.is-empty-hero .la-vs-dock-pill {
+                  border-radius: 20px;
+                  border: 1px solid var(--border-strong, rgba(255,255,255,0.16));
+                  background: rgba(14, 14, 18, 0.78);
+                  backdrop-filter: blur(18px);
+                  -webkit-backdrop-filter: blur(18px);
+                  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+                  padding: 12px 14px 10px;
+                }
+              `}</style>
               {/* Upper Scrollable Live Conversation & Verified Action Steps */}
-              <div className="la-vs-feed">
+              <div className="la-vs-feed" style={{ position: "relative", zIndex: 2 }}>
                 {errorBanner && (
                   <div
                     role="alert"
@@ -909,16 +951,15 @@ export function JarvisWorkspaceView({
                 )}
 
                 {messages.length === 0 ? (
-                  <div className="la-chat-empty-stage" style={{ paddingTop: "12vh" }}>
+                  <div className="la-chat-empty-stage" style={{ minHeight: "auto", padding: "0 18px" }}>
                     <div className="la-chat-hero">
                       <h1 className="la-chat-hero-title">
-                        {firstName ? `Hello, ${firstName}` : "Learning Allied Jarvis"}
+                        Learning Allied Jarvis
                       </h1>
                       <p className="la-chat-hero-subtitle">
-                        Your personal assistant for plans, tasks, files, and connected tools.
+                        Your personal assistant for plans, tasks, emails, and connected tools.
                       </p>
                     </div>
-                    {!sending && !voiceActive ? modeSwitcher : null}
                   </div>
                 ) : (
                   messages.map((m) =>
@@ -1114,6 +1155,7 @@ export function JarvisWorkspaceView({
               {/* Bottom Floating Composer Dock ("Add to the conversation") */}
               <form
                 className="la-vs-dock"
+                style={{ position: "relative", zIndex: 2 }}
                 onSubmit={(e) => {
                   e.preventDefault();
                   void sendTextTurn(composerText);
@@ -1496,6 +1538,11 @@ export function JarvisWorkspaceView({
                   )}
                 </div>
               </form>
+              {messages.length === 0 && !sending && !voiceActive ? (
+                <div style={{ position: "relative", zIndex: 2, width: "100%" }}>
+                  {modeSwitcher}
+                </div>
+              ) : null}
             </main>
           )}
         </section>
