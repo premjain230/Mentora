@@ -32,12 +32,144 @@ const STATE_LABELS: Record<JarvisVoiceState, string> = {
   error: "Voice unavailable",
 };
 
-const QUICK_PROMPTS = [
-  "What should I work on today?",
-  "What did I miss?",
-  "What's happening with my projects?",
-  "Help me plan a new goal",
+type JarvisStarterItem = {
+  id: string;
+  label: string;
+  prompt?: string;
+  action?: "upload" | "team" | "voice";
+  icon: "sparkles" | "compass" | "layers" | "calendar" | "users" | "upload" | "globe" | "mic";
+};
+
+const JARVIS_STARTERS: JarvisStarterItem[] = [
+  {
+    id: "focus",
+    label: "Today's Focus",
+    prompt: "What should I work on today based on my current plans and tasks?",
+    icon: "sparkles",
+  },
+  {
+    id: "missed",
+    label: "What Did I Miss?",
+    prompt: "What did I miss recently across my plans, tasks, and updates?",
+    icon: "compass",
+  },
+  {
+    id: "projects",
+    label: "Active Projects",
+    prompt: "What's happening with my active projects and upcoming milestones?",
+    icon: "layers",
+  },
+  {
+    id: "roadmap",
+    label: "7-Day Plan",
+    prompt: "Help me organize my unfinished tasks into a realistic 7-day plan.",
+    icon: "calendar",
+  },
+  {
+    id: "team",
+    label: "AI Agent Team",
+    action: "team",
+    icon: "users",
+  },
+  {
+    id: "upload",
+    label: "Upload Docs",
+    action: "upload",
+    icon: "upload",
+  },
+  {
+    id: "google",
+    label: "Google Workspace",
+    prompt: "Check my Google Workspace calendar, Drive files, and recent emails.",
+    icon: "globe",
+  },
+  {
+    id: "voice",
+    label: "Voice Mode",
+    action: "voice",
+    icon: "mic",
+  },
 ];
+
+function JarvisStarterIcon({ icon }: { icon: JarvisStarterItem["icon"] }) {
+  const common = {
+    width: 14,
+    height: 14,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.85,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  switch (icon) {
+    case "sparkles":
+      return (
+        <svg {...common}>
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" />
+        </svg>
+      );
+    case "compass":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="10" />
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+        </svg>
+      );
+    case "layers":
+      return (
+        <svg {...common}>
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </svg>
+      );
+    case "calendar":
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      );
+    case "users":
+      return (
+        <svg {...common}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+    case "upload":
+      return (
+        <svg {...common}>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <polyline points="9 15 12 12 15 15" />
+        </svg>
+      );
+    case "globe":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="10" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+      );
+    case "mic":
+      return (
+        <svg {...common}>
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" y1="19" x2="12" y2="22" />
+        </svg>
+      );
+  }
+}
 
 function JarvisLogoMark() {
   return (
@@ -90,6 +222,7 @@ export function JarvisWorkspaceView({
   const [attachedFiles, setAttachedFiles] = useState<Array<{ id: string; name: string; size: number; type: string; content: string; status: "ready" | "error"; error?: string }>>([]);
   const [googleConnected, setGoogleConnected] = useState<boolean | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [prefs, setPrefs] = useState<JarvisPreferences>({
     preferredVoice: "Sulafat",
@@ -900,71 +1033,6 @@ export function JarvisWorkspaceView({
                 className={`la-chat-horizon ${messages.length === 0 && !sending && !voiceActive ? "" : "is-dimmed"}`}
                 aria-hidden="true"
               />
-              <style>{`
-                .la-vs-main.is-empty-hero {
-                  display: flex;
-                  flex-direction: column;
-                  justify-content: center;
-                  align-items: center;
-                }
-                .la-vs-main.is-empty-hero .la-vs-feed {
-                  flex: 0 0 auto;
-                  width: 100%;
-                  padding-bottom: 18px;
-                  overflow: visible;
-                }
-                .la-vs-main.is-empty-hero .la-vs-dock {
-                  position: static;
-                  width: 100%;
-                  max-width: 740px;
-                  margin: 0 auto;
-                  padding: 0 18px;
-                  background: transparent;
-                  border: none;
-                  box-shadow: none;
-                }
-                .la-vs-main.is-empty-hero .la-vs-dock-pill {
-                  border-radius: 18px;
-                  border: 1px solid rgba(255,255,255,0.16);
-                  background: rgba(14, 14, 18, 0.86);
-                  backdrop-filter: blur(18px);
-                  -webkit-backdrop-filter: blur(18px);
-                  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
-                  padding: 14px 16px 12px;
-                }
-                .la-vs-main.is-empty-hero .la-vs-dock-input {
-                  min-height: 44px;
-                  font-size: 14.5px;
-                  line-height: 1.5;
-                }
-                .la-vs-main.is-empty-hero .la-vs-dock-bar {
-                  display: flex;
-                  align-items: center;
-                  justify-content: space-between;
-                  margin-top: 8px;
-                }
-                .la-vs-main.is-empty-hero .la-vs-dock-right {
-                  display: flex;
-                  align-items: center;
-                  gap: 8px;
-                }
-                .la-vs-main.is-empty-hero .ws-chat-send-btn {
-                  width: 34px;
-                  height: 34px;
-                  border-radius: 10px;
-                  background: #ffffff;
-                  color: #09090b;
-                  display: inline-flex;
-                  align-items: center;
-                  justify-content: center;
-                  border: none;
-                  cursor: pointer;
-                }
-                .la-vs-main.is-empty-hero .ws-chat-send-btn:disabled {
-                  opacity: 0.45;
-                  cursor: not-allowed;
-                }
-              `}</style>
               {/* Upper Scrollable Live Conversation & Verified Action Steps */}
               <div className="la-vs-feed" style={{ position: "relative", zIndex: 2 }}>
                 {errorBanner && (
@@ -986,10 +1054,10 @@ export function JarvisWorkspaceView({
                   <div className="la-chat-empty-stage" style={{ minHeight: "auto", padding: "0 18px" }}>
                     <div className="la-chat-hero">
                       <h1 className="la-chat-hero-title">
-                        Learning Allied Jarvis
+                        Jarvis AI
                       </h1>
                       <p className="la-chat-hero-subtitle">
-                        Your personal assistant for plans, tasks, emails, and connected tools.
+                        Plan, execute, and connect your tools — just start typing below.
                       </p>
                     </div>
                   </div>
@@ -1158,31 +1226,33 @@ export function JarvisWorkspaceView({
                 <div ref={feedEndRef} />
               </div>
 
-              {/* Centered Luminous Voice Orb & Live Subtitles */}
-              <div className="la-vs-orb-stage">
-                <VoiceSessionOrb
-                  state={voiceState}
-                  audioLevel={audioLevel}
-                  size={voiceActive ? 142 : 104}
-                  accentHue={currentVoiceMeta.hue}
-                />
-                <div className="la-vs-state-label">{statusMessage || STATE_LABELS[voiceState]}</div>
-                {prefs.subtitlesEnabled && subtitle && (
-                  <div className="la-vs-live-caption" aria-live="polite">
-                    {subtitle.role === "user" ? "You: " : ""}
-                    {subtitle.text}
-                  </div>
-                )}
-                {voiceActive && messages.length > 0 && !mobileTranscriptOpen && (
-                  <button
-                    type="button"
-                    className="la-vs-chip la-vs-mobile-transcript-pill"
-                    onClick={() => setMobileTranscriptOpen(true)}
-                  >
-                    {messages.length} {messages.length === 1 ? "message" : "messages"} · View transcript
-                  </button>
-                )}
-              </div>
+              {/* Centered Luminous Voice Orb & Live Subtitles (shown when voice is active or speaking) */}
+              {(voiceActive || voiceState !== "idle") && (
+                <div className="la-vs-orb-stage">
+                  <VoiceSessionOrb
+                    state={voiceState}
+                    audioLevel={audioLevel}
+                    size={voiceActive ? 142 : 104}
+                    accentHue={currentVoiceMeta.hue}
+                  />
+                  <div className="la-vs-state-label">{statusMessage || STATE_LABELS[voiceState]}</div>
+                  {prefs.subtitlesEnabled && subtitle && (
+                    <div className="la-vs-live-caption" aria-live="polite">
+                      {subtitle.role === "user" ? "You: " : ""}
+                      {subtitle.text}
+                    </div>
+                  )}
+                  {voiceActive && messages.length > 0 && !mobileTranscriptOpen && (
+                    <button
+                      type="button"
+                      className="la-vs-chip la-vs-mobile-transcript-pill"
+                      onClick={() => setMobileTranscriptOpen(true)}
+                    >
+                      {messages.length} {messages.length === 1 ? "message" : "messages"} · View transcript
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Bottom Floating Composer Dock ("Add to the conversation") */}
               <form
@@ -1417,9 +1487,10 @@ export function JarvisWorkspaceView({
                     )}
 
                     <textarea
+                      ref={composerInputRef}
                       className="la-vs-dock-input"
                       rows={1}
-                      placeholder={explicitTeamMode ? "Describe the task for your AI Agent Team..." : "Ask JARVIS or add to the conversation"}
+                      placeholder={explicitTeamMode ? "Describe the task for your AI Agent Team..." : "Type your request..."}
                       value={composerText}
                       onChange={(e) => setComposerText(e.target.value)}
                       onKeyDown={(e) => {
@@ -1431,6 +1502,17 @@ export function JarvisWorkspaceView({
                     />
                     <div className="la-vs-dock-bar">
                       <div className="la-vs-dock-left">
+                        <button
+                          type="button"
+                          className="la-vs-round-btn"
+                          title="Attach files"
+                          aria-label="Attach files"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                          </svg>
+                        </button>
                         <button
                           type="button"
                           className={`la-vs-round-btn ${plusMenuOpen ? "is-active" : ""}`}
@@ -1569,7 +1651,40 @@ export function JarvisWorkspaceView({
                 </div>
               </form>
               {messages.length === 0 && !sending && !voiceActive ? (
-                <div style={{ position: "relative", zIndex: 2, width: "100%" }}>
+                <div className="jarvis-hero-starters-wrap">
+                  <div className="la-chat-starters" role="group" aria-label="Quick actions">
+                    {JARVIS_STARTERS.map((item) => {
+                      const isTeamActive = item.action === "team" && explicitTeamMode;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className={`la-chat-starter-pill ${isTeamActive ? "is-active" : ""}`}
+                          onClick={() => {
+                            if (item.action === "upload") {
+                              fileInputRef.current?.click();
+                              return;
+                            }
+                            if (item.action === "team") {
+                              setExplicitTeamMode((prev) => !prev);
+                              composerInputRef.current?.focus();
+                              return;
+                            }
+                            if (item.action === "voice") {
+                              void handleMicButton();
+                              return;
+                            }
+                            if (item.prompt) {
+                              void sendTextTurn(item.prompt);
+                            }
+                          }}
+                        >
+                          <JarvisStarterIcon icon={item.icon} />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                   {modeSwitcher}
                 </div>
               ) : null}
