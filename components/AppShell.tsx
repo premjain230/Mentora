@@ -7,6 +7,57 @@ import { AppSidebar } from "./AppSidebar";
 import { UpgradeModal } from "./UpgradeModal";
 import { FeedbackModal } from "./feedback/FeedbackModal";
 import { CommandPalette } from "./CommandPalette";
+import { workspaceRequest } from "@/lib/workspace/client";
+
+function PresenceHeartbeat() {
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (!user || typeof window === "undefined") return;
+    let sid = "";
+    try {
+      sid = sessionStorage.getItem("la_presence_sid") || "";
+      if (!sid) {
+        sid = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        sessionStorage.setItem("la_presence_sid", sid);
+      }
+    } catch {
+      sid = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    const ping = () => {
+      if (document.visibilityState !== "visible") return;
+      workspaceRequest("social", {
+        method: "POST",
+        body: { action: "presence_heartbeat", sessionId: sid },
+      }).catch(() => {});
+    };
+
+    const goOffline = () => {
+      workspaceRequest("social", {
+        method: "POST",
+        body: { action: "presence_offline", sessionId: sid },
+      }).catch(() => {});
+    };
+
+    ping();
+    const timer = window.setInterval(ping, 45_000);
+    const onVis = () => {
+      if (document.visibilityState === "visible") ping();
+    };
+    window.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", goOffline);
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", goOffline);
+      goOffline();
+    };
+  }, [user]);
+
+  return null;
+}
 
 class WorkspaceErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -102,6 +153,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       </main>
       {mounted && (
         <>
+          <PresenceHeartbeat />
           <UpgradeModal />
           <FeedbackModal />
           <CommandPalette />

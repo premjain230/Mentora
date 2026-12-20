@@ -115,6 +115,12 @@ async function createNotification(toUid, { type, title, body, href, actorUid, ac
   return id;
 }
 
+const {
+  recordPresenceHeartbeat,
+  clearPresenceSession,
+  getPresenceMap,
+} = require("./presence");
+
 function defaultPrivacy(raw) {
   const p = raw && typeof raw === "object" ? raw : {};
   return {
@@ -125,6 +131,8 @@ function defaultPrivacy(raw) {
     showHighestScore: p.showHighestScore !== false,
     showAchievements: p.showAchievements !== false,
     showActivity: p.showActivity !== false,
+    showOnlineStatus: p.showOnlineStatus !== false,
+    showLastActive: p.showLastActive !== false,
     allowFriendRequests: p.allowFriendRequests !== false,
   };
 }
@@ -542,11 +550,28 @@ async function handleSocialGet(req, res, decoded) {
     ]);
 
     const userMap = new Map();
+    const privacyByUid = {};
     for (const s of userSnaps) {
-      if (s.exists) userMap.set(s.id, projectUserSummary(s.id, s.data()));
+      if (s.exists) {
+        const d = s.data();
+        userMap.set(s.id, projectUserSummary(s.id, d));
+        privacyByUid[s.id] = defaultPrivacy(d?.privacy);
+      }
     }
 
-    const friends = friendUids.map((fid) => userMap.get(fid)).filter(Boolean);
+    const presenceMap = await getPresenceMap(friendUids, privacyByUid);
+    const friends = friendUids
+      .map((fid) => {
+        const base = userMap.get(fid);
+        if (!base) return null;
+        const pres = presenceMap[fid] || {
+          isOnline: false,
+          presenceStatus: "unavailable",
+          lastActiveAt: null,
+        };
+        return { ...base, ...pres };
+      })
+      .filter(Boolean);
     const incomingRequests = inReqsSnap.docs.map((d) => {
       const r = d.data();
       return {
@@ -958,6 +983,17 @@ async function handleSocialPost(req, res, decoded, body) {
       createdAt: serverTs(),
     });
     return res.status(201).json({ reported: true, id: reportId });
+  }
+
+  if (action === "presence_heartbeat") {
+    const result = await recordPresenceHeartbeat(uid, body?.sessionId);
+    if (!result.ok) return res.status(400).json({ error: result.error || "Invalid sessionId." });
+    return res.status(200).json(result);
+  }
+
+  if (action === "presence_offline") {
+    await clearPresenceSession(uid, body?.sessionId);
+    return res.status(200).json({ ok: true });
   }
 
   if (action === "mark_notifications_read") {

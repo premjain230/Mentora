@@ -1172,7 +1172,9 @@ export function MessagesView() {
                       ) : (
                         <div className="ig-conv-avatar-fallback">{initial}</div>
                       )}
-                      <span className="ig-online-dot" aria-hidden="true" />
+                      {(p as { isOnline?: boolean } | null | undefined)?.isOnline === true ? (
+                        <span className="ig-online-dot" aria-label="Online" title="Online" />
+                      ) : null}
                     </div>
                     <div className="ig-conv-meta">
                       <div className="ig-conv-name">{p?.displayName || "Friend"}</div>
@@ -1244,12 +1246,18 @@ export function MessagesView() {
                           {(activeConv.partner?.displayName || "F").charAt(0).toUpperCase()}
                         </div>
                       )}
-                      <span className="ig-online-dot" aria-hidden="true" />
+                      {(activeConv.partner as { isOnline?: boolean } | null | undefined)?.isOnline === true ? (
+                        <span className="ig-online-dot" aria-label="Online" title="Online" />
+                      ) : null}
                     </div>
                     <div>
                       <div className="ig-thread-name">{activeConv.partner?.displayName}</div>
                       <div className="ig-thread-handle">
-                        {activeConv.partner?.username ? `@${activeConv.partner.username}` : "Active now"}
+                        {activeConv.partner?.username
+                          ? `@${activeConv.partner.username}`
+                          : (activeConv.partner as { isOnline?: boolean } | null | undefined)?.isOnline === true
+                          ? "Online"
+                          : "Offline"}
                       </div>
                     </div>
                   </Link>

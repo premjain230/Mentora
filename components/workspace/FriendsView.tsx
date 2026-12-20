@@ -35,6 +35,9 @@ interface UserSummary {
   reason?: string;
   matchReason?: string;
   relationship?: string;
+  isOnline?: boolean;
+  presenceStatus?: "online" | "offline" | "hidden" | "unavailable";
+  lastActiveAt?: string | null;
 }
 
 interface IncomingReq {
@@ -504,6 +507,29 @@ export function FriendsView() {
                               <div className="ig-person-name-row">
                                 <span className="ig-person-name">{f.displayName}</span>
                                 {f.username ? <span className="ig-person-handle">@{f.username}</span> : null}
+                                {f.isOnline === true ? (
+                                  <span
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      gap: 4,
+                                      fontSize: 11,
+                                      fontWeight: 600,
+                                      color: "#10b981",
+                                    }}
+                                  >
+                                    <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10b981" }} />
+                                    Online
+                                  </span>
+                                ) : f.presenceStatus === "offline" && f.lastActiveAt ? (
+                                  <span style={{ fontSize: 11, color: "var(--text-tertiary, #71717a)" }}>
+                                    Active {formatRelativeDate(f.lastActiveAt)}
+                                  </span>
+                                ) : f.presenceStatus === "offline" ? (
+                                  <span style={{ fontSize: 11, color: "var(--text-tertiary, #71717a)" }}>
+                                    Offline
+                                  </span>
+                                ) : null}
                               </div>
                               <div className="ig-person-sub">
                                 {f.headline || f.occupationRole || "Learning Allied Member"}

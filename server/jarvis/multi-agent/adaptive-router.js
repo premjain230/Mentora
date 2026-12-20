@@ -44,21 +44,28 @@ function routeAdaptiveRequest({
   intent = null,
   inputMode = "text",
   hasPendingAction = false,
-  allowMultiAgent = true,
+  allowMultiAgent = false,
+  explicitTeamRequest = false,
 } = {}) {
   const clean = clip(messageText || "", 4000).trim();
-  const lower = clean.toLowerCase();
   const primaryIntent = intent?.primaryIntent || "general_question";
   const intents = Array.isArray(intent?.intents) ? intent.intents : [primaryIntent];
   const requiredModules = Array.isArray(intent?.requiredModules) ? intent.requiredModules : [];
 
-  // Voice turns, pending confirmations, and workspace mutations stay on the fast verified path
-  if (
-    !allowMultiAgent ||
-    inputMode === "voice" ||
-    hasPendingAction ||
-    WORKSPACE_MUTATION_INTENTS.has(primaryIntent)
-  ) {
+const DIRECT_ACTION_INTENTS = new Set([
+  "clarification_request",
+  "message_sending",
+  "message_creation",
+  "friend_search",
+  "profile_management",
+  "settings_management",
+  "follow_up_management",
+  "google_workspace_operations",
+  "memory_management",
+]);
+
+  // Voice turns, pending confirmations, and direct side-effect actions stay on the fast verified path
+  if (inputMode === "voice" || hasPendingAction || DIRECT_ACTION_INTENTS.has(primaryIntent)) {
     return {
       mode: requiredModules.length > 0 ? EXECUTION_MODES.TOOL_ASSISTED : EXECUTION_MODES.CONVERSATIONAL,
       reason: "Handled directly via fast verified JARVIS path.",
@@ -66,25 +73,27 @@ function routeAdaptiveRequest({
     };
   }
 
-  const words = clean.split(/\s+/).filter(Boolean).length;
-  const selection = selectAgentsForGoal(clean, { allowTemporary: true });
-  const isComplexSignal =
-    selection.requiresMultiAgent &&
-    ((words >= 8 && selection.selectedPermanentIds.length >= 3) ||
-      selection.recruitedTemporaryAgents.length > 0 ||
-      /\b(deep\s+dive|comprehensive|multi[\s-]?step|international\s+opportunit|market\s+research|strategy\s+and|compare\s+.+\s+and|architecture|debug\s+and\s+fix|analyze\s+and\s+plan)\b/i.test(
-        lower
-      ));
-
-  if (isComplexSignal) {
+  // STRICT RULE: AI Agent Teams ONLY activate when explicitly requested by the user.
+  // When explicitly requested, honor it even if the goal mentions planning/researching.
+  // Normal Chat and normal JARVIS questions never spawn multi-agent teams automatically.
+  if (explicitTeamRequest === true && allowMultiAgent !== false) {
+    const selection = selectAgentsForGoal(clean, { allowTemporary: true });
     const isMultiStage =
       selection.complexity === "complex" ||
       selection.selectedPermanentIds.length >= 4 ||
       selection.recruitedTemporaryAgents.length > 0;
     return {
       mode: isMultiStage ? EXECUTION_MODES.MULTI_STAGE : EXECUTION_MODES.MULTI_AGENT,
-      reason: selection.rationale,
+      reason: `Explicitly requested AI Agent Team: ${selection.rationale}`,
       selection,
+    };
+  }
+
+  if (WORKSPACE_MUTATION_INTENTS.has(primaryIntent)) {
+    return {
+      mode: requiredModules.length > 0 ? EXECUTION_MODES.TOOL_ASSISTED : EXECUTION_MODES.CONVERSATIONAL,
+      reason: "Handled directly via fast verified JARVIS path.",
+      selection: null,
     };
   }
 

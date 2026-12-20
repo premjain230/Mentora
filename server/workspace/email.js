@@ -299,23 +299,41 @@ async function getRecipientInfo(uid) {
   };
 }
 
-async function sendWelcomeEmail({ uid, email, displayName }) {
+async function sendWelcomeEmail({ uid, email, displayName, proActive = false }) {
   const safeName = clipInline(displayName || "there", 80);
+  const subject = proActive
+    ? "Welcome to Learning Allied — your Pro access is ready"
+    : "Welcome to Learning Allied — meet your new workspace";
+  const proNoteHtml = proActive
+    ? `<div style="margin:0 0 14px;padding:12px 14px;border-radius:10px;border:1px solid #d4d4d8;background-color:#fafafa;">
+         <div style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#18181b;margin-bottom:4px;">Pro access active</div>
+         <div style="font-size:13px;color:#3f3f46;line-height:1.5;">Your Learning Allied Pro entitlement has been activated on your account. You can inspect your current plan and monthly credit balance anytime in Settings &amp; Usage.</div>
+       </div>`
+    : "";
+  const proNoteText = proActive
+    ? "\n\nYour Learning Allied Pro access is active on your account. Check your current plan and credit balance anytime in Usage & Settings."
+    : "";
+
   return dispatchBrevoEmail({
     toEmail: email,
     toName: safeName,
-    subject: "Welcome to Learning Allied",
+    subject,
     idempotencyKey: `welcome_${uid}`,
     eventType: "account_created",
     recipientUid: uid,
-    textContent: `Hi ${safeName}, welcome to Learning Allied! Your AI-powered learning and collaboration workspace is ready. Visit ${APP_ORIGIN}/home to get started.`,
+    textContent: `Hi ${safeName},\n\nAI shouldn't just give you answers. It should help you learn, think, organize, and get things done.\n\nInside Learning Allied, you have one unified space:\n- AI Chat for research, coding, explanations, and brainstorming\n- Jarvis mode for personal plans, unfinished tasks, and ongoing work\n- Skills Labs, Live Practice, Friends, and Shared Spaces when you want to build with others${proNoteText}\n\nOpen your workspace and try asking Jarvis: "What should I work on first?"\n${APP_ORIGIN}/chat?mode=jarvis`,
     htmlContent: buildEmailLayout({
-      title: `Welcome to Learning Allied, ${safeName}`,
-      preheader: "Your AI-powered learning & collaboration workspace is ready.",
-      bodyHtml: `<p style="margin:0 0 12px;">Your account is ready. You can now use Live Practice simulations, AI Research &amp; Planning, Skill Labs, and connect with friends in shared learning spaces.</p>
-        <p style="margin:0;">Set up your public learning profile and username so friends can find and collaborate with you.</p>`,
-      ctaLabel: "Open Your Workspace",
-      ctaHref: `${APP_ORIGIN}/home`,
+      eyebrow: proActive ? "Welcome · Pro" : "Welcome",
+      title: `Glad you're here, ${safeName}`,
+      preheader: "AI shouldn't just give you answers. It should help you learn, think, organize, and get things done.",
+      bodyHtml: `${proNoteHtml}
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.6;">AI shouldn&rsquo;t just give you answers. It should help you learn, think, organize, and get things done.</p>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.6;">Your workspace is set up with one unified <strong>AI Chat</strong> experience: switch to <strong>Chat</strong> for research, writing, and coding &mdash; or switch to <strong>Jarvis</strong> when you want a personal assistant connected to your actual plans, tasks, and files.</p>
+        <p style="margin:0;font-size:14px;line-height:1.6;">Tip: when a task genuinely needs multiple specialists, open the <strong>+</strong> menu in Jarvis and choose <strong>Create AI Agent Team</strong>.</p>`,
+      ctaLabel: "Open AI Chat & Jarvis",
+      ctaHref: `${APP_ORIGIN}/chat?mode=jarvis`,
+      secondaryLabel: "Privacy Policy",
+      secondaryHref: `${APP_ORIGIN}/privacy-policy`,
     }),
   });
 }

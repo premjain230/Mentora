@@ -172,6 +172,7 @@ export async function streamJarvisTurn(
     inputMode?: "text" | "voice";
     pageContext?: JarvisPageContext | null;
     idempotencyKey?: string;
+    explicitTeamRequest?: boolean;
     signal?: AbortSignal;
   },
   callbacks: {
@@ -202,6 +203,7 @@ export async function streamJarvisTurn(
       pageContext: params.pageContext || null,
       timeZone: tz,
       idempotencyKey: params.idempotencyKey,
+      explicitTeamRequest: params.explicitTeamRequest === true,
     }),
     signal: params.signal,
     credentials: "same-origin",

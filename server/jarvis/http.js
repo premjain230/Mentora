@@ -351,6 +351,7 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
         pageContext: body?.pageContext || null,
         timeZone: body?.timeZone,
         idempotencyKey: body?.idempotencyKey,
+        explicitTeamRequest: body?.explicitTeamRequest === true,
       });
       return res.status(200).json(payload);
     }
@@ -375,6 +376,7 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
           pageContext: body?.pageContext || null,
           timeZone: body?.timeZone,
           idempotencyKey: body?.idempotencyKey,
+          explicitTeamRequest: body?.explicitTeamRequest === true,
           onEvent: (evt) => writeEvent(evt),
         });
       } catch (streamErr) {

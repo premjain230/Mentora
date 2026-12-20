@@ -8,7 +8,7 @@ import { LegalLayout, TocItem } from "../../components/legal/LegalLayout";
 export const metadata = constructMetadata({
   title: "Privacy Policy",
   description:
-    "Read the Learning Allied Privacy Policy. Understand how we collect, safeguard, and process student learning data in compliance with India's DPDP Act 2023.",
+    "Read the Learning Allied Privacy Policy. Understand how we collect, safeguard, and process data across AI Chat, Jarvis, Skills, Plans, Shared Spaces, and Study tools under India's DPDP Act 2023.",
   path: "/privacy-policy",
 });
 
@@ -36,12 +36,12 @@ const PRIVACY_JSON_LD = {
       url: `${SITE_URL}/privacy-policy`,
       name: "Privacy Policy | Learning Allied",
       description:
-        "Comprehensive Privacy Policy of Learning Allied detailing data collection, AI processing ethics, Firebase storage, and rights under India's Digital Personal Data Protection Act, 2023.",
+        "Comprehensive Privacy Policy of Learning Allied detailing data collection, AI Chat & Jarvis processing, file uploads, presence privacy, Firebase storage, and rights under India's Digital Personal Data Protection Act, 2023.",
       isPartOf: { "@id": `${SITE_URL}/#website` },
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-IN",
       datePublished: "2026-08-01",
-      dateModified: "2026-12-18",
+      dateModified: "2026-12-20",
     },
   ],
 };
@@ -81,15 +81,16 @@ export default function PrivacyPolicyPage() {
             </h1>
 
             <p className="legal-hero-lede">
-              At Learning Allied, we believe student privacy is a fundamental prerequisite for deep, fearless learning.
-              This policy explains what information we collect, how it is used to personalise your study experience, how our AI interactions work,
-              and how your data is protected under Indian data protection laws.
+              Learning Allied serves learners, students, builders, researchers, and professionals worldwide.
+              This policy explains what information we collect across AI Chat, Jarvis, Plans, Skills Labs, Friends,
+              Direct Messages, Shared Spaces, and Learning Allied Study — how we process AI interactions, file uploads,
+              and presence data, and how your privacy is protected under India&apos;s DPDP Act 2023.
             </p>
 
             <div className="legal-meta-bar">
               <div className="legal-meta-item">
                 <span>Last updated:</span>
-                <strong>December 18, 2026</strong>
+                <strong>December 20, 2026</strong>
               </div>
               <div className="legal-meta-item">
                 <span>Effective date:</span>
@@ -118,17 +119,24 @@ export default function PrivacyPolicyPage() {
               <div className="legal-prose">
                 <p>
                   Learning Allied (&ldquo;<strong>Learning Allied</strong>&rdquo;, &ldquo;<strong>we</strong>&rdquo;, &ldquo;<strong>our</strong>&rdquo;, or &ldquo;<strong>us</strong>&rdquo;),
-                  founded by Prem Jain, provides an AI-powered learning companion for students preparing for competitive and board examinations in India,
-                  including JEE Main &amp; Advanced, NEET UG, CBSE, and the Maharashtra State Board.
+                  founded by Prem Jain, provides an AI-powered workspace and learning platform for anyone looking to learn, think, organize, and get things done —
+                  including students, self-learners, creators, developers, researchers, and working professionals.
                 </p>
                 <p>
                   This Privacy Policy applies to personal data collected through our website (accessible at{" "}
-                  <a href={SITE_URL}>Learning Allied</a>), our web application, AI tutor chat modules, adaptive quiz engine, revision planner,
-                  and related interactive educational features (collectively, the &ldquo;<strong>Platform</strong>&rdquo;).
+                  <a href={SITE_URL}>Learning Allied</a>), our web application, unified <strong>AI Chat &amp; Jarvis</strong> assistant,
+                  explicit <strong>AI Agent Teams</strong>, file attachments, Plans, Skills Labs, Friends &amp; Direct Messages, Shared Spaces,
+                  usage-credit accounting, optional third-party integrations (such as Google Workspace), and Learning Allied Study
+                  (collectively, the &ldquo;<strong>Platform</strong>&rdquo;).
                 </p>
                 <p>
                   For the purposes of the <strong>Digital Personal Data Protection Act, 2023 (&ldquo;DPDP Act&rdquo;)</strong> and applicable Indian information technology laws,
-                  Learning Allied acts as the <strong>Data Fiduciary</strong> regarding the personal data of registered students, parents, and visitors (&ldquo;<strong>Data Principals</strong>&rdquo;).
+                  Learning Allied acts as the <strong>Data Fiduciary</strong> regarding the personal data of registered users, guardians, and visitors (&ldquo;<strong>Data Principals</strong>&rdquo;).
+                </p>
+                <p>
+                  <strong>Online Presence &amp; Shared Spaces:</strong> Friend online indicators are computed strictly from active session heartbeats and expire automatically when inactive.
+                  You can control visibility of your online status, last-active timestamp, and profile details in Account &amp; Settings.
+                  Private chats, plans, and personal Jarvis context are never exposed to other users inside Shared Spaces.
                 </p>
 
                 <div className="legal-callout highlight-blue">
@@ -141,8 +149,8 @@ export default function PrivacyPolicyPage() {
                     <span>Core Privacy Commitment</span>
                   </div>
                   <p>
-                    We never sell, lease, or monetize student personal records, query logs, or study behavior to third-party data brokers or advertisers.
-                    Our platform is entirely free from commercial banner advertisements and behavioral profiling networks.
+                    We never sell, lease, or monetize user personal records, AI conversations, uploaded files, or workspace activity to third-party data brokers or advertisers.
+                    Our platform is free from commercial banner advertisements and behavioral profiling networks.
                   </p>
                 </div>
               </div>

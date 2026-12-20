@@ -40,7 +40,6 @@ export function AppSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [host, setHost] = useState<string>("");
-  const [isLightMode, setIsLightMode] = useState<boolean>(true);
   const [unreadMsgs, setUnreadMsgs] = useState(0);
   const [unreadFriendReqs, setUnreadFriendReqs] = useState(0);
   const [pendingInvites, setPendingInvites] = useState(0);
@@ -148,30 +147,7 @@ export function AppSidebar() {
 
   useEffect(() => {
     setHost(window.location.host);
-    const readTheme = () =>
-      setIsLightMode(document.documentElement.classList.contains("light-mode"));
-    readTheme();
-    const obs = new MutationObserver(readTheme);
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    return () => obs.disconnect();
   }, []);
-
-  const toggleTheme = () => {
-    const nextLight = !document.documentElement.classList.contains("light-mode");
-    const nextValue = nextLight ? "light" : "dark";
-    document.documentElement.classList.toggle("light-mode", nextLight);
-    try {
-      localStorage.setItem("learning-allied-theme", nextValue);
-      localStorage.setItem("aquila-theme", nextValue);
-      localStorage.setItem("mentora-theme", nextValue);
-    } catch {
-      // ignore storage errors
-    }
-    setIsLightMode(nextLight);
-  };
 
   useEffect(() => {
     try {
@@ -441,28 +417,18 @@ export function AppSidebar() {
               </Link>
 
               <Link
-                href="/jarvis"
-                data-nav="jarvis"
-                className={`nav-item ${isActivePath(pathname, "/jarvis") ? "active" : ""}`}
-                onClick={() => {
-                  setMobileOpen(false);
-                  if (typeof window !== "undefined") {
-                    try {
-                      sessionStorage.setItem("la-jarvis-force-new", "1");
-                    } catch {}
-                    window.dispatchEvent(new CustomEvent("la:jarvis-new-chat"));
-                  }
-                }}
+                href="/chat"
+                data-nav="chat"
+                className={`nav-item ${isActivePath(pathname, "/chat") || isActivePath(pathname, "/jarvis") ? "active" : ""}`}
               >
                 <span className="nav-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" />
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+                    <path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.3A8.5 8.5 0 1 1 20.5 12z" />
+                    <path d="M8.5 12h.01M12 12h.01M15.5 12h.01" strokeWidth="2.4" />
                   </svg>
                 </span>
-                <span className="nav-text">JARVIS</span>
-                <span className="nav-badge">Live</span>
+                <span className="nav-text">AI Chat</span>
+                <span className="nav-badge">Jarvis</span>
               </Link>
 
               <Link
@@ -493,20 +459,6 @@ export function AppSidebar() {
                 </span>
                 <span className="nav-text">Skills</span>
                 <span className="nav-badge">Lab</span>
-              </Link>
-
-              <Link
-                href="/chat"
-                data-nav="chat"
-                className={`nav-item ${isActivePath(pathname, "/chat") ? "active" : ""}`}
-              >
-                <span className="nav-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.3A8.5 8.5 0 1 1 20.5 12z" />
-                    <path d="M8.5 12h.01M12 12h.01M15.5 12h.01" strokeWidth="2.4" />
-                  </svg>
-                </span>
-                <span className="nav-text">Chat</span>
               </Link>
 
               <Link
@@ -822,27 +774,6 @@ export function AppSidebar() {
         </nav>
 
         <div className="sidebar-bottom">
-          <button
-            type="button"
-            className="sidebar-theme-btn"
-            onClick={toggleTheme}
-            aria-label={isLightMode ? "Switch to pure black dark mode" : "Switch to light mode"}
-          >
-            <span className="nav-icon" aria-hidden="true">
-              {isLightMode ? (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                </svg>
-              )}
-            </span>
-            <span className="nav-text">{isLightMode ? "Dark mode" : "Light mode"}</span>
-          </button>
-
           <div className="user-card">
             <div
               className={`avatar ${isPro ? "pro-avatar" : ""}`}
@@ -988,8 +919,17 @@ export function AppSidebar() {
                         onClick={() => setUserMenuOpen(false)}
                         style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 8, fontSize: 13, color: "inherit", textDecoration: "none" }}
                       >
-                        <span>Settings</span>
+                        <span>Settings &amp; Appearance</span>
                       </Link>
+                      <div style={{ display: "flex", gap: 8, padding: "4px 10px", fontSize: 11.5, opacity: 0.72 }}>
+                        <Link href="/privacy-policy" onClick={() => setUserMenuOpen(false)} style={{ color: "inherit", textDecoration: "none" }}>
+                          Privacy
+                        </Link>
+                        <span aria-hidden="true">·</span>
+                        <Link href="/terms-of-use" onClick={() => setUserMenuOpen(false)} style={{ color: "inherit", textDecoration: "none" }}>
+                          Terms
+                        </Link>
+                      </div>
                       <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
                       <button
                         type="button"
@@ -1097,34 +1037,13 @@ export function AppSidebar() {
               </Link>
               <Link
                 href="/chat"
-                aria-label="Chat"
-                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/chat") ? "active" : ""}`}
+                aria-label="AI Chat"
+                className={`mbn-item ${!mobileOpen && (isActivePath(pathname, "/chat") || isActivePath(pathname, "/jarvis")) ? "active" : ""}`}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
-                <span className="mbn-label">Chat</span>
-              </Link>
-              <Link
-                href="/jarvis"
-                aria-label="JARVIS"
-                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/jarvis") ? "active" : ""}`}
-                onClick={() => {
-                  setMobileOpen(false);
-                  if (typeof window !== "undefined") {
-                    try {
-                      sessionStorage.setItem("la-jarvis-force-new", "1");
-                    } catch {}
-                    window.dispatchEvent(new CustomEvent("la:jarvis-new-chat"));
-                  }
-                }}
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
-                </svg>
-                <span className="mbn-label">JARVIS</span>
+                <span className="mbn-label">AI Chat</span>
               </Link>
               <Link
                 href="/crucible"

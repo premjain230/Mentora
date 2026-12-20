@@ -8,7 +8,7 @@ import { LegalLayout, TocItem } from "../../components/legal/LegalLayout";
 export const metadata = constructMetadata({
   title: "Terms of Use",
   description:
-    "Read the Learning Allied Terms of Use. Review platform rules, account eligibility, AI tutoring guidelines, and dispute resolution under Indian law.",
+    "Read the Learning Allied Terms of Use. Review platform rules for AI Chat, Jarvis, Agent Teams, Plans, Skills Labs, Friends, Shared Spaces, usage credits, and Study tools under Indian law.",
   path: "/terms-of-use",
 });
 
@@ -38,12 +38,12 @@ const TERMS_JSON_LD = {
       url: `${SITE_URL}/terms-of-use`,
       name: "Terms of Use | Learning Allied",
       description:
-        "Comprehensive Terms of Use for Learning Allied governing access, student eligibility, AI Socratic tutoring, acceptable conduct, and Indian jurisdiction.",
+        "Comprehensive Terms of Use for Learning Allied governing access, eligibility for all learners and professionals, AI Chat & Jarvis, explicit Agent Teams, acceptable conduct, and Indian jurisdiction.",
       isPartOf: { "@id": `${SITE_URL}/#website` },
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-IN",
       datePublished: "2026-08-01",
-      dateModified: "2026-11-11",
+      dateModified: "2026-12-20",
     },
   ],
 };
@@ -84,20 +84,21 @@ export default function TermsOfUsePage() {
 
             <p className="legal-hero-lede">
               Please review these Terms of Use carefully. They outline the rights, responsibilities, and standards governing
-              your access to and use of Learning Allied&rsquo;s educational platform, Socratic tutoring models, and study tools.
+              your access to Learning Allied&rsquo;s AI workspace — including AI Chat, Jarvis, explicit AI Agent Teams,
+              Plans, Skills Labs, Friends &amp; Direct Messages, Shared Spaces, and Learning Allied Study.
             </p>
 
             <div className="legal-meta-bar">
               <div className="legal-meta-item">
                 <span>Last updated:</span>
-                <strong>November 11, 2026</strong>
+                <strong>December 20, 2026</strong>
               </div>
               <div className="legal-meta-item">
                 <span>Effective date:</span>
                 <strong>August 1, 2026</strong>
               </div>
               <div className="legal-badge-pill">
-                <span>Version 1.0</span>
+                <span>Version 2.0</span>
               </div>
               <div className="legal-badge-pill">
                 <span>Governing Law: Republic of India</span>
@@ -129,18 +130,21 @@ export default function TermsOfUsePage() {
               </div>
             </article>
 
-            {/* Section 02: Eligibility & Student Accounts */}
+            {/* Section 02: Eligibility & Accounts */}
             <article id="sec-eligibility" className="legal-section">
               <div className="legal-section-tag">02. ELIGIBILITY</div>
-              <h2 className="legal-section-title">Eligibility &amp; Student Accounts</h2>
+              <h2 className="legal-section-title">Eligibility &amp; Accounts</h2>
               <div className="legal-prose">
                 <p>
-                  Learning Allied is built primarily for secondary school students (Class 9–12), college students, and aspirants preparing for competitive examinations such as JEE Main, JEE Advanced, and NEET UG in India.
+                  Learning Allied is designed for a broad community of users — including school and college students,
+                  independent learners, creators, software builders, researchers, and working professionals who want
+                  an intelligent workspace to learn, think, organize, and get work done.
                 </p>
                 <ul>
-                  <li><strong>Age Requirement:</strong> You must be at least 13 years of age to access Learning Allied.</li>
-                  <li><strong>Minor Students (Under 18 Years):</strong> Under the Indian Contract Act, 1872, individuals under the age of 18 are minors. If you are under 18 years old, you represent and warrant that your parent or legal guardian has reviewed and agreed to these Terms on your behalf and supervises your participation.</li>
-                  <li><strong>Parental Responsibility:</strong> Parents or guardians who permit their children to use the platform accept full responsibility for supervising their child&apos;s use of the Service.</li>
+                  <li><strong>Age Requirement:</strong> You must be at least 13 years of age to create an account or access Learning Allied.</li>
+                  <li><strong>Minor Users (Under 18 Years):</strong> Under the Indian Contract Act, 1872, individuals under the age of 18 are minors. If you are under 18 years old, you represent and warrant that your parent or legal guardian has reviewed and agreed to these Terms on your behalf and supervises your participation.</li>
+                  <li><strong>Parental Responsibility:</strong> Parents or guardians who permit a minor to use the platform accept responsibility for supervising their use of the Service, including social features such as Friends, Direct Messages, and Shared Spaces.</li>
+                  <li><strong>AI &amp; Credits Integrity:</strong> AI Agent Teams are only activated when explicitly requested by you. Usage credits are accounted authoritatively on the server; attempting to bypass credit limits, presence controls, or access permissions is prohibited.</li>
                 </ul>
               </div>
             </article>

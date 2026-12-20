@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { JarvisWorkspaceView } from "@/components/jarvis/JarvisWorkspaceView";
+import { UnifiedAiExperience } from "@/components/ai/UnifiedAiExperience";
 
 export const metadata: Metadata = {
-  title: "JARVIS",
+  title: "AI Chat · Jarvis Mode",
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "https://www.learningallied.world/jarvis",
+    canonical: "https://www.learningallied.world/chat?mode=jarvis",
   },
 };
 
 export default function JarvisPage() {
   return (
     <Suspense fallback={null}>
-      <JarvisWorkspaceView />
+      <UnifiedAiExperience initialMode="jarvis" />
     </Suspense>
   );
 }

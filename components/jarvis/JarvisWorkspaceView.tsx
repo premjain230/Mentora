@@ -81,6 +81,11 @@ export function JarvisWorkspaceView() {
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const [voicePickerOpen, setVoicePickerOpen] = useState(false);
   const [feedbackGiven, setFeedbackGiven] = useState<Record<string, "helpful" | "not_helpful">>({});
+  const [plusMenuOpen, setPlusMenuOpen] = useState(false);
+  const [explicitTeamMode, setExplicitTeamMode] = useState(false);
+  const [attachedFiles, setAttachedFiles] = useState<Array<{ id: string; name: string; size: number; type: string; content: string; status: "ready" | "error"; error?: string }>>([]);
+  const [googleConnected, setGoogleConnected] = useState<boolean | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [prefs, setPrefs] = useState<JarvisPreferences>({
     preferredVoice: "Sulafat",
@@ -279,7 +284,16 @@ export function JarvisWorkspaceView() {
 
       setErrorBanner("");
       setSending(true);
+      const useTeam = explicitTeamMode;
+      const readyFiles = attachedFiles.filter((f) => f.status === "ready");
+      const fileContextBlock = readyFiles.length
+        ? `\n\n[Attached files:\n${readyFiles.map((f) => `--- ${f.name} (${f.size} bytes) ---\n${f.content.slice(0, 6000)}`).join("\n\n")}\n]`
+        : "";
+      const finalPrompt = `${text}${fileContextBlock}`;
       setComposerText("");
+      setExplicitTeamMode(false);
+      setAttachedFiles([]);
+      setPlusMenuOpen(false);
 
       const sid = await ensureSessionId();
       const tempUserId = `tmp_u_${Date.now()}`;
@@ -301,8 +315,9 @@ export function JarvisWorkspaceView() {
         const meta = await streamJarvisTurn(
           {
             sessionId: sid,
-            message: text,
+            message: finalPrompt,
             inputMode: "text",
+            explicitTeamRequest: useTeam,
             idempotencyKey: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           },
           {
@@ -1145,11 +1160,197 @@ export function JarvisWorkspaceView() {
                     )}
                   </button>
 
-                  <div className="la-vs-dock-pill">
+                  <div className="la-vs-dock-pill" style={{ position: "relative" }}>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      accept=".txt,.md,.csv,.json,.js,.ts,.tsx,.jsx,.py,.html,.css,.sql,.pdf"
+                      style={{ display: "none" }}
+                      onChange={async (e) => {
+                        const list = Array.from(e.target.files || []);
+                        e.target.value = "";
+                        const allowedExt = /\.(txt|md|csv|json|js|ts|tsx|jsx|py|html|css|sql|pdf)$/i;
+                        const maxBytes = 5 * 1024 * 1024;
+                        for (const file of list) {
+                          const id = `file_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                          if (!allowedExt.test(file.name)) {
+                            setAttachedFiles((prev) => [
+                              ...prev,
+                              { id, name: file.name, size: file.size, type: file.type, content: "", status: "error", error: "Unsupported format." },
+                            ]);
+                            continue;
+                          }
+                          if (file.size > maxBytes) {
+                            setAttachedFiles((prev) => [
+                              ...prev,
+                              { id, name: file.name, size: file.size, type: file.type, content: "", status: "error", error: "File exceeds 5 MB limit." },
+                            ]);
+                            continue;
+                          }
+                          try {
+                            const content = file.name.toLowerCase().endsWith(".pdf")
+                              ? `[PDF attached: ${file.name} (${Math.round(file.size / 1024)} KB). Paste text or convert to .txt/.md for inline reading.]`
+                              : await file.text();
+                            setAttachedFiles((prev) => [
+                              ...prev,
+                              { id, name: file.name, size: file.size, type: file.type || "text/plain", content, status: "ready" },
+                            ]);
+                          } catch {
+                            setAttachedFiles((prev) => [
+                              ...prev,
+                              { id, name: file.name, size: file.size, type: file.type, content: "", status: "error", error: "Could not read file." },
+                            ]);
+                          }
+                        }
+                      }}
+                    />
+
+                    {(explicitTeamMode || attachedFiles.length > 0) && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: "8px 12px 0" }}>
+                        {explicitTeamMode && (
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 6,
+                              fontSize: 11.5,
+                              fontWeight: 600,
+                              padding: "3px 9px",
+                              borderRadius: 999,
+                              background: "rgba(99,102,241,0.14)",
+                              color: "var(--accent, #6366f1)",
+                              border: "1px solid rgba(99,102,241,0.28)",
+                            }}
+                          >
+                            AI Agent Team
+                            <button
+                              type="button"
+                              aria-label="Cancel AI Agent Team mode"
+                              onClick={() => setExplicitTeamMode(false)}
+                              style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, lineHeight: 1 }}
+                            >
+                              ×
+                            </button>
+                          </span>
+                        )}
+                        {attachedFiles.map((f) => (
+                          <span
+                            key={f.id}
+                            title={f.error || f.name}
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 6,
+                              fontSize: 11.5,
+                              padding: "3px 9px",
+                              borderRadius: 999,
+                              background: f.status === "error" ? "rgba(239,68,68,0.12)" : "var(--bg-subtle, rgba(127,127,127,0.12))",
+                              color: f.status === "error" ? "#ef4444" : "var(--text-primary)",
+                              border: "1px solid var(--border)",
+                            }}
+                          >
+                            {f.name}
+                            {f.error ? ` (${f.error})` : ""}
+                            <button
+                              type="button"
+                              aria-label={`Remove ${f.name}`}
+                              onClick={() => setAttachedFiles((prev) => prev.filter((item) => item.id !== f.id))}
+                              style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, lineHeight: 1 }}
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {plusMenuOpen && (
+                      <>
+                        <div
+                          style={{ position: "fixed", inset: 0, zIndex: 40 }}
+                          onClick={() => setPlusMenuOpen(false)}
+                          aria-hidden="true"
+                        />
+                        <div
+                          role="menu"
+                          aria-label="Capabilities and attachments"
+                          style={{
+                            position: "absolute",
+                            bottom: "calc(100% + 10px)",
+                            left: 8,
+                            width: 280,
+                            borderRadius: 14,
+                            border: "1px solid var(--border-strong, var(--border))",
+                            background: "var(--bg-elevated, #18181b)",
+                            color: "var(--text-primary)",
+                            boxShadow: "0 16px 40px rgba(0,0,0,0.28)",
+                            padding: 6,
+                            zIndex: 50,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 2,
+                          }}
+                        >
+                          <div style={{ padding: "6px 10px 4px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.55 }}>
+                            Add to conversation
+                          </div>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setPlusMenuOpen(false);
+                              fileInputRef.current?.click();
+                            }}
+                            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+                          >
+                            <span>Upload files</span>
+                            <span style={{ fontSize: 11, opacity: 0.55 }}>Code, CSV, MD, TXT</span>
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setPlusMenuOpen(false);
+                              fileInputRef.current?.click();
+                            }}
+                            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+                          >
+                            <span>Attach documents</span>
+                            <span style={{ fontSize: 11, opacity: 0.55 }}>Max 5 MB</span>
+                          </button>
+                          <Link
+                            href="/settings"
+                            role="menuitem"
+                            onClick={() => setPlusMenuOpen(false)}
+                            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 10px", borderRadius: 9, color: "inherit", fontSize: 13, textDecoration: "none" }}
+                          >
+                            <span>Connect plugins</span>
+                            <span style={{ fontSize: 11, fontWeight: 600, color: googleConnected ? "#10b981" : "var(--text-tertiary, #71717a)" }}>
+                              {googleConnected === true ? "Google Connected" : googleConnected === false ? "Not connected" : "Manage"}
+                            </span>
+                          </Link>
+                          <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setExplicitTeamMode(true);
+                              setPlusMenuOpen(false);
+                            }}
+                            style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "9px 10px", borderRadius: 9, background: explicitTeamMode ? "rgba(99,102,241,0.12)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+                          >
+                            <span style={{ fontWeight: 600 }}>Create AI Agent Team</span>
+                            <span style={{ fontSize: 11, opacity: 0.65 }}>Coordinate specialists for one complex task</span>
+                          </button>
+                        </div>
+                      </>
+                    )}
+
                     <textarea
                       className="la-vs-dock-input"
                       rows={1}
-                      placeholder="Add to the conversation"
+                      placeholder={explicitTeamMode ? "Describe the task for your AI Agent Team..." : "Ask JARVIS or add to the conversation"}
                       value={composerText}
                       onChange={(e) => setComposerText(e.target.value)}
                       onKeyDown={(e) => {
@@ -1163,10 +1364,20 @@ export function JarvisWorkspaceView() {
                       <div className="la-vs-dock-left">
                         <button
                           type="button"
-                          className="la-vs-round-btn"
-                          title="New conversation"
-                          aria-label="New conversation"
-                          onClick={() => void createNewSession()}
+                          className={`la-vs-round-btn ${plusMenuOpen ? "is-active" : ""}`}
+                          title="Add files, plugins, or AI Agent Team"
+                          aria-label="Open capabilities and attachments menu"
+                          aria-expanded={plusMenuOpen}
+                          onClick={() => {
+                            const next = !plusMenuOpen;
+                            setPlusMenuOpen(next);
+                            if (next && googleConnected === null) {
+                              fetch("/api/integrations/google/status", { credentials: "same-origin" })
+                                .then((r) => (r.ok ? r.json() : null))
+                                .then((d) => setGoogleConnected(Boolean(d?.connected)))
+                                .catch(() => setGoogleConnected(false));
+                            }
+                          }}
                         >
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                             <path d="M12 5v14M5 12h14" />

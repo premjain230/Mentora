@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { runNodeHandler } from "../../../lib/nodeHandlerAdapter";
 
 const { applyCors, rateLimit, authenticateRequest, readJsonBody, sendError } = require("../../../server/workspace/common");
-const { getOrGrantDailyCredits } = require("../../../server/_credits");
+const { getOrGrantDailyCredits, getUsageHistory } = require("../../../server/_credits");
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +16,12 @@ async function handler(req: any, res: any) {
 
   try {
     if (req.method === "GET") {
-      const credits = await getOrGrantDailyCredits(uid, decoded);
-      return res.status(200).json(credits);
+      const includeHistory = req.query?.history === "1" || req.query?.history === "true";
+      const [credits, history] = await Promise.all([
+        getOrGrantDailyCredits(uid, decoded),
+        includeHistory ? getUsageHistory(uid, Number(req.query?.limit) || 25) : Promise.resolve(undefined),
+      ]);
+      return res.status(200).json(includeHistory ? { ...credits, history } : credits);
     }
 
     if (req.method === "POST") {

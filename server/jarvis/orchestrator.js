@@ -261,6 +261,7 @@ async function processJarvisMessage({
   pageContext = null,
   timeZone,
   idempotencyKey,
+  explicitTeamRequest = false,
   onEvent,
 }) {
   const cleanMessage = clip(message || "", 8000);
@@ -319,6 +320,7 @@ async function processJarvisMessage({
     inputMode,
     hasPendingAction: activePending.length > 0,
     allowMultiAgent: process.env.DISABLE_ADAPTIVE_MULTI_AGENT !== "true",
+    explicitTeamRequest: explicitTeamRequest === true,
   });
 
   // Unified Adaptive Multi-Agent Execution (inside the exact same chat session)

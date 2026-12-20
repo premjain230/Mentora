@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { GeneralChatView } from "@/components/workspace/GeneralChatView";
+import { UnifiedAiExperience } from "@/components/ai/UnifiedAiExperience";
 
 export const metadata: Metadata = {
-  title: "Chat",
+  title: "AI Chat",
   robots: { index: false, follow: true },
   alternates: {
     canonical: "https://www.learningallied.world/chat",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function ChatPage() {
   return (
     <Suspense fallback={null}>
-      <GeneralChatView />
+      <UnifiedAiExperience initialMode="chat" />
     </Suspense>
   );
 }

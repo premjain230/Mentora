@@ -119,7 +119,8 @@ async function getOrGrantDailyCredits(uid, decoded) {
   const totalMonthlyUsd = tokensToDollars(totalMonthlyTokens);
   const usedUsd = tokensToDollars(Math.min(state.tokensUsed, totalMonthlyTokens));
   const remainingTokens = Math.max(0, totalMonthlyTokens - state.tokensUsed);
-  const remainingUsd = tokensToDollars(remainingTokens);
+  const monthlyRemainingUsd = tokensToDollars(remainingTokens);
+  const totalRemainingUsd = Number((monthlyRemainingUsd + state.prepaidCreditsUsd).toFixed(4));
 
   return {
     plan,
@@ -137,17 +138,21 @@ async function getOrGrantDailyCredits(uid, decoded) {
     tokensUsed: state.tokensUsed,
     creditsUsedUsd: usedUsd,
     remainingTokens,
-    remainingCreditsUsd: remainingUsd,
+    monthlyRemainingUsd,
     prepaidCreditsUsd: state.prepaidCreditsUsd,
+    remainingCreditsUsd: totalRemainingUsd,
+    totalRemainingUsd,
     pctRemaining: totalMonthlyTokens > 0 ? Math.round((remainingTokens / totalMonthlyTokens) * 100) : 0,
   };
 }
 
 /**
  * Checks whether a user has enough monthly/bonus token credits and atomically records usage.
+ * Supports idempotency via `requestId` so duplicate retries never double-deduct credits.
  */
-async function checkAndRecordTokenUsage(uid, decoded, { tokens = 0 } = {}) {
+async function checkAndRecordTokenUsage(uid, decoded, { tokens = 0, requestId = null, source = "ai" } = {}) {
   const cleanTokens = Math.max(0, Math.round(Number(tokens) || 0));
+  const safeReqId = requestId && /^[a-zA-Z0-9_-]{4,80}$/.test(String(requestId)) ? String(requestId) : null;
   const entitlement = await getVerifiedEntitlement(uid, decoded);
   const plan = entitlement.plan === "pro" ? "pro" : "free";
   const grant = getPlanCreditGrant(plan);
@@ -156,11 +161,25 @@ async function checkAndRecordTokenUsage(uid, decoded, { tokens = 0 } = {}) {
 
   const db = firestore();
   const usageRef = db.doc(`usage/${uid}`);
+  const ledgerRef = safeReqId ? db.doc(`usage/${uid}/ledger/${safeReqId}`) : null;
 
   let allowed = true;
+  let duplicate = false;
   let remainingUsd = 0;
+  let deductedPrepaidUsd = 0;
 
   await db.runTransaction(async (tx) => {
+    if (ledgerRef) {
+      const ledgerSnap = await tx.get(ledgerRef);
+      if (ledgerSnap.exists) {
+        const existing = ledgerSnap.data() || {};
+        duplicate = true;
+        allowed = existing.status !== "denied";
+        remainingUsd = Number(existing.remainingCreditsUsd) || 0;
+        return;
+      }
+    }
+
     const snap = await tx.get(usageRef);
     const data = snap.exists ? snap.data() || {} : {};
     const isNewMonth = data.creditMonth !== month;
@@ -185,11 +204,11 @@ async function checkAndRecordTokenUsage(uid, decoded, { tokens = 0 } = {}) {
     const nextTokens = currentTokens + cleanTokens;
     if (nextTokens > monthlyTotal && prepaidTokens > 0) {
       const overflowTokens = nextTokens - Math.max(currentTokens, monthlyTotal);
-      const deductUsd = tokensToDollars(overflowTokens);
-      prepaidCreditsUsd = Math.max(0, Number((prepaidCreditsUsd - deductUsd).toFixed(4)));
+      deductedPrepaidUsd = Math.min(prepaidCreditsUsd, tokensToDollars(overflowTokens));
+      prepaidCreditsUsd = Math.max(0, Number((prepaidCreditsUsd - deductedPrepaidUsd).toFixed(4)));
     }
 
-    remainingUsd = tokensToDollars(Math.max(0, monthlyTotal - nextTokens)) + prepaidCreditsUsd;
+    remainingUsd = Number((tokensToDollars(Math.max(0, monthlyTotal - nextTokens)) + prepaidCreditsUsd).toFixed(4));
 
     tx.set(
       usageRef,
@@ -203,11 +222,27 @@ async function checkAndRecordTokenUsage(uid, decoded, { tokens = 0 } = {}) {
       },
       { merge: true }
     );
+
+    if (ledgerRef) {
+      tx.set(ledgerRef, {
+        requestId: safeReqId,
+        type: "debit",
+        status: "recorded",
+        source: String(source || "ai").slice(0, 40),
+        month,
+        tokens: cleanTokens,
+        usdDelta: -tokensToDollars(cleanTokens),
+        deductedPrepaidUsd,
+        remainingCreditsUsd: remainingUsd,
+        createdAt: new Date().toISOString(),
+      });
+    }
   });
 
   if (!allowed) {
     return {
       allowed: false,
+      duplicate,
       status: 429,
       plan,
       remainingCreditsUsd: 0,
@@ -217,9 +252,72 @@ async function checkAndRecordTokenUsage(uid, decoded, { tokens = 0 } = {}) {
 
   return {
     allowed: true,
+    duplicate,
     plan,
-    remainingCreditsUsd: Number(remainingUsd.toFixed(4)),
+    remainingCreditsUsd: remainingUsd,
   };
+}
+
+/**
+ * Refunds a previously recorded token deduction when an AI request fails.
+ * Safe and idempotent: refunding the same requestId twice is a no-op.
+ */
+async function refundTokenUsage(uid, requestId, reason = "request_failed") {
+  const safeReqId = requestId && /^[a-zA-Z0-9_-]{4,80}$/.test(String(requestId)) ? String(requestId) : null;
+  if (!uid || !safeReqId) return { refunded: false, reason: "missing_id" };
+
+  const db = firestore();
+  const usageRef = db.doc(`usage/${uid}`);
+  const ledgerRef = db.doc(`usage/${uid}/ledger/${safeReqId}`);
+
+  let refunded = false;
+  await db.runTransaction(async (tx) => {
+    const ledgerSnap = await tx.get(ledgerRef);
+    if (!ledgerSnap.exists) return;
+    const entry = ledgerSnap.data() || {};
+    if (entry.status !== "recorded" || entry.type !== "debit") return;
+
+    const usageSnap = await tx.get(usageRef);
+    const data = usageSnap.exists ? usageSnap.data() || {} : {};
+    const tokensToRestore = Math.max(0, Number(entry.tokens) || 0);
+    const prepaidToRestore = Math.max(0, Number(entry.deductedPrepaidUsd) || 0);
+
+    const sameMonth = data.creditMonth === entry.month;
+    const nextTokens = sameMonth ? Math.max(0, (Number(data.monthlyTokensUsed) || 0) - tokensToRestore) : Number(data.monthlyTokensUsed) || 0;
+    const nextPrepaid = Number(((Number(data.prepaidCreditsUsd) || 0) + prepaidToRestore).toFixed(4));
+
+    tx.set(
+      usageRef,
+      {
+        monthlyTokensUsed: nextTokens,
+        prepaidCreditsUsd: nextPrepaid,
+      },
+      { merge: true }
+    );
+    tx.update(ledgerRef, {
+      status: "refunded",
+      refundReason: String(reason || "request_failed").slice(0, 80),
+      refundedAt: new Date().toISOString(),
+    });
+    refunded = true;
+  });
+
+  return { refunded };
+}
+
+/**
+ * Returns real server-recorded usage ledger entries for the Usage page.
+ */
+async function getUsageHistory(uid, limit = 25) {
+  if (!uid) return [];
+  const db = firestore();
+  const snap = await db
+    .collection(`usage/${uid}/ledger`)
+    .orderBy("createdAt", "desc")
+    .limit(Math.max(1, Math.min(50, Number(limit) || 25)))
+    .get()
+    .catch(() => ({ docs: [] }));
+  return (snap.docs || []).map((d) => ({ id: d.id, ...d.data() }));
 }
 
 module.exports = {
@@ -233,4 +331,6 @@ module.exports = {
   getPlanCreditGrant,
   getOrGrantDailyCredits,
   checkAndRecordTokenUsage,
+  refundTokenUsage,
+  getUsageHistory,
 };
