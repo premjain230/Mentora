@@ -31,6 +31,7 @@ interface GoogleIntegrationState {
     profile: boolean;
     drive_file: boolean;
     gmail_send: boolean;
+    gmail_read?: boolean;
   };
   lastError: string | null;
 }
@@ -145,7 +146,7 @@ export function SettingsView() {
     connected: false,
     email: null,
     displayName: null,
-    services: { profile: false, drive_file: false, gmail_send: false },
+    services: { profile: false, drive_file: false, gmail_send: false, gmail_read: false },
     lastError: null,
   });
   const [googleBusy, setGoogleBusy] = useState(false);
@@ -230,7 +231,7 @@ export function SettingsView() {
           connected: Boolean(data.connected),
           email: data.email || null,
           displayName: data.displayName || null,
-          services: data.services || { profile: false, drive_file: false, gmail_send: false },
+          services: data.services || { profile: false, drive_file: false, gmail_send: false, gmail_read: false },
           lastError: data.lastError || null,
         });
       }
@@ -266,7 +267,7 @@ export function SettingsView() {
     }
   }, [loadGoogleStatus]);
 
-  const handleConnectGoogle = async (services: Array<"profile" | "drive_file" | "gmail_send">) => {
+  const handleConnectGoogle = async (services: Array<"profile" | "drive_file" | "gmail_send" | "gmail_read">) => {
     if (!user || googleBusy) return;
     setGoogleBusy(true);
     setGoogleInt((prev) => ({ ...prev, status: "connecting" }));
@@ -311,7 +312,7 @@ export function SettingsView() {
         connected: false,
         email: null,
         displayName: null,
-        services: { profile: false, drive_file: false, gmail_send: false },
+        services: { profile: false, drive_file: false, gmail_send: false, gmail_read: false },
         lastError: null,
       });
       showToast("ok", "Google Workspace disconnected.");
@@ -966,7 +967,8 @@ export function SettingsView() {
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                       {googleInt.services.profile && <span className="ws-pill">Profile</span>}
                       {googleInt.services.drive_file && <span className="ws-pill">Drive (App Files)</span>}
-                      {googleInt.services.gmail_send && <span className="ws-pill">Gmail (Send Only)</span>}
+                      {googleInt.services.gmail_send && <span className="ws-pill">Gmail (Send)</span>}
+                      {googleInt.services.gmail_read && <span className="ws-pill">Gmail (Read)</span>}
                     </div>
                   </div>
                 )}
@@ -1006,6 +1008,17 @@ export function SettingsView() {
                       onClick={() => void handleConnectGoogle(["gmail_send"])}
                     >
                       {googleInt.connected ? "Enable Gmail Send" : "Connect with Gmail Send"}
+                    </button>
+                  )}
+
+                  {!googleInt.services.gmail_read && (
+                    <button
+                      type="button"
+                      className="ws-btn ws-btn-sm"
+                      disabled={googleBusy}
+                      onClick={() => void handleConnectGoogle(["gmail_read"])}
+                    >
+                      {googleInt.connected ? "Enable Gmail Read" : "Connect with Gmail Read"}
                     </button>
                   )}
 

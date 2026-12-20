@@ -241,8 +241,8 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
     matchedIntents.push("research_radar");
   }
 
-  // Google Workspace (Calendar, Drive, Docs, and Gmail Send — no Gmail inbox read)
-  if (/\b(google\s+calendar|calendar\s+events?|schedule\s+an?\s+event|my\s+calendar|google\s+drive|drive\s+files?|google\s+docs?|gmail|send\s+(?:an?\s+)?e-?mail|e-?mail\s+to|write\s+(?:an?\s+)?e-?mail\s+to|mail\s+to)\b/i.test(lower)) {
+  // Google Workspace (Calendar, Drive, Docs, Gmail Read & Send)
+  if (/\b(google\s+calendar|calendar\s+events?|schedule\s+an?\s+event|my\s+calendar|google\s+drive|drive\s+files?|google\s+docs?|gmail|inbox|my\s+e-?mails?|check\s+(?:my\s+)?e-?mails?|read\s+(?:my\s+)?e-?mails?|see\s+(?:my\s+)?e-?mails?|send\s+(?:an?\s+)?e-?mail|e-?mail\s+to|write\s+(?:an?\s+)?e-?mail\s+to|mail\s+to)\b/i.test(lower)) {
     modules.add("google_workspace");
     matchedIntents.push("google_workspace_operations");
   }

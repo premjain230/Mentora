@@ -268,12 +268,156 @@ async function readGoogleDoc(uid, documentId, { fetchFn = fetch } = {}) {
   };
 }
 
+function fromBase64Url(str) {
+  if (!str) return "";
+  const b64 = String(str).replace(/-/g, "+").replace(/_/g, "/");
+  return Buffer.from(b64, "base64").toString("utf8");
+}
+
+function extractPlainBodyFromPayload(payload) {
+  if (!payload) return "";
+  if (payload.mimeType === "text/plain" && payload.body?.data) {
+    return fromBase64Url(payload.body.data);
+  }
+  if (Array.isArray(payload.parts)) {
+    for (const part of payload.parts) {
+      if (part.mimeType === "text/plain" && part.body?.data) {
+        return fromBase64Url(part.body.data);
+      }
+      const nested = extractPlainBodyFromPayload(part);
+      if (nested) return nested;
+    }
+  }
+  if (payload.body?.data) {
+    return fromBase64Url(payload.body.data).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  }
+  return "";
+}
+
+function headerValue(headers = [], name = "") {
+  const target = String(name).toLowerCase();
+  const match = (headers || []).find((h) => String(h?.name || "").toLowerCase() === target);
+  return match?.value || "";
+}
+
+async function listGmailMessages(uid, { query = "", maxResults = 10, fetchFn = fetch } = {}) {
+  const status = await getGoogleIntegrationStatus(uid);
+  if (!status.connected) {
+    throw Object.assign(
+      new Error("Google Workspace is not connected. Connect Gmail Read in Settings -> Integrations."),
+      { statusCode: 403, code: "GOOGLE_NOT_CONNECTED" }
+    );
+  }
+  const granted = new Set(status.scopes || []);
+  const required = SERVICE_SCOPE_MAP.gmail_read;
+  if (!required.every((s) => granted.has(s))) {
+    throw Object.assign(
+      new Error("Gmail Read permission is not enabled. Reconnect Google with Gmail Read in Settings -> Integrations."),
+      { statusCode: 403, code: "GMAIL_READ_SCOPE_MISSING" }
+    );
+  }
+
+  const limit = Math.max(1, Math.min(20, Number(maxResults) || 10));
+  const params = new URLSearchParams({ maxResults: String(limit) });
+  if (query && String(query).trim()) params.set("q", clipInline(query, 200));
+
+  const listResp = await authorizedGoogleFetch(
+    uid,
+    `https://gmail.googleapis.com/gmail/v1/users/me/messages?${params.toString()}`,
+    { requiredScopes: required, fetchFn }
+  );
+  const listData = await listResp.json().catch(() => null);
+  if (!listResp.ok) {
+    throw Object.assign(
+      new Error(listData?.error?.message || `Gmail list failed (${listResp.status}).`),
+      { statusCode: listResp.status || 502, code: "GMAIL_LIST_FAILED" }
+    );
+  }
+
+  const ids = (listData?.messages || []).slice(0, limit).map((m) => m.id).filter(Boolean);
+  const summaries = [];
+  for (const id of ids) {
+    const msgResp = await authorizedGoogleFetch(
+      uid,
+      `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`,
+      { requiredScopes: required, fetchFn }
+    );
+    if (!msgResp.ok) continue;
+    const msg = await msgResp.json().catch(() => null);
+    if (!msg) continue;
+    const hdrs = msg.payload?.headers || [];
+    summaries.push({
+      id: msg.id,
+      threadId: msg.threadId || null,
+      from: clipInline(headerValue(hdrs, "From"), 160),
+      subject: clipInline(headerValue(hdrs, "Subject") || "(No subject)", 200),
+      date: clipInline(headerValue(hdrs, "Date"), 100),
+      snippet: clip(msg.snippet || "", 240),
+    });
+  }
+
+  return {
+    verified: true,
+    email: status.email || null,
+    count: summaries.length,
+    messages: summaries,
+  };
+}
+
+async function readGmailMessage(uid, messageId, { fetchFn = fetch } = {}) {
+  const cleanId = clipInline(String(messageId || "").trim(), 120);
+  if (!cleanId || !/^[a-zA-Z0-9_-]+$/.test(cleanId)) {
+    throw Object.assign(new Error("A valid Gmail messageId is required."), { statusCode: 400 });
+  }
+  const status = await getGoogleIntegrationStatus(uid);
+  if (!status.connected) {
+    throw Object.assign(
+      new Error("Google Workspace is not connected. Connect Gmail Read in Settings -> Integrations."),
+      { statusCode: 403, code: "GOOGLE_NOT_CONNECTED" }
+    );
+  }
+  const granted = new Set(status.scopes || []);
+  const required = SERVICE_SCOPE_MAP.gmail_read;
+  if (!required.every((s) => granted.has(s))) {
+    throw Object.assign(
+      new Error("Gmail Read permission is not enabled. Reconnect Google with Gmail Read in Settings -> Integrations."),
+      { statusCode: 403, code: "GMAIL_READ_SCOPE_MISSING" }
+    );
+  }
+
+  const resp = await authorizedGoogleFetch(
+    uid,
+    `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(cleanId)}?format=full`,
+    { requiredScopes: required, fetchFn }
+  );
+  const msg = await resp.json().catch(() => null);
+  if (!resp.ok || !msg?.id) {
+    throw Object.assign(
+      new Error(msg?.error?.message || `Gmail read failed (${resp.status}).`),
+      { statusCode: resp.status || 502, code: "GMAIL_READ_FAILED" }
+    );
+  }
+  const hdrs = msg.payload?.headers || [];
+  return {
+    verified: true,
+    id: msg.id,
+    threadId: msg.threadId || null,
+    from: clipInline(headerValue(hdrs, "From"), 160),
+    to: clipInline(headerValue(hdrs, "To"), 200),
+    subject: clipInline(headerValue(hdrs, "Subject") || "(No subject)", 200),
+    date: clipInline(headerValue(hdrs, "Date"), 100),
+    body: clip(extractPlainBodyFromPayload(msg.payload) || msg.snippet || "", 6000),
+  };
+}
+
 module.exports = {
   getIntegrationStatus,
   hasRequiredScopes,
   authorizedGoogleFetch,
   isValidEmailAddress,
   sendGmailMessage,
+  listGmailMessages,
+  readGmailMessage,
   listCalendarEvents,
   createCalendarEvent,
   searchDriveFiles,

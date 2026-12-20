@@ -45,11 +45,11 @@ const SERVICE_SCOPE_MAP = {
   calendar_readonly: ["https://www.googleapis.com/auth/calendar.readonly"],
   calendar_events: ["https://www.googleapis.com/auth/calendar.events"],
   gmail_send: ["https://www.googleapis.com/auth/gmail.send"],
+  gmail_read: ["https://www.googleapis.com/auth/gmail.readonly"],
 };
 
 const BLOCKED_SCOPES = new Set([
   "https://mail.google.com/",
-  "https://www.googleapis.com/auth/gmail.readonly",
   "https://www.googleapis.com/auth/gmail.modify",
   "https://www.googleapis.com/auth/drive",
 ]);
@@ -111,12 +111,7 @@ function normalizeRequestedServices(servicesInput = []) {
     const clean = clipInline(s, 32).toLowerCase();
     if (clean === "drive" || clean === "drive_file") enabled.add("drive_file");
     else if (clean === "gmail_send") enabled.add("gmail_send");
-    else if (clean === "gmail_read" || clean === "gmail_readonly") {
-      throw Object.assign(
-        new Error("Mailbox reading scopes are disabled pending scope classification and Google verification."),
-        { statusCode: 403, code: "SCOPE_NOT_ACTIVATED" }
-      );
-    }
+    else if (clean === "gmail_read" || clean === "gmail_readonly") enabled.add("gmail_read");
   }
   const scopes = [];
   const scopeSet = new Set();
@@ -137,6 +132,7 @@ function classifyGrantedServices(scopes = []) {
     profile: set.has("openid") || set.has("email") || set.has("profile"),
     drive_file: set.has("https://www.googleapis.com/auth/drive.file"),
     gmail_send: set.has("https://www.googleapis.com/auth/gmail.send"),
+    gmail_read: set.has("https://www.googleapis.com/auth/gmail.readonly"),
   };
 }
 
@@ -440,7 +436,7 @@ async function getGoogleIntegrationStatus(uid) {
       connected: false,
       email: null,
       displayName: null,
-      services: { profile: false, drive_file: false, gmail_send: false },
+      services: { profile: false, drive_file: false, gmail_send: false, gmail_read: false },
       scopes: [],
       accessTokenExpiresAt: null,
       lastError: null,

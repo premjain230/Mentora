@@ -981,6 +981,80 @@ const TOOL_DEFINITIONS = [
       });
     },
   },
+  {
+    name: "list_emails",
+    module: "settings",
+    operation: "read",
+    riskLevel: "medium",
+    requiresAuth: true,
+    idempotent: true,
+    description:
+      "List recent emails or search the user's connected Gmail inbox (read-only). Requires Gmail Read permission.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Optional Gmail search query (e.g., from:someone is:unread)." },
+        maxResults: { type: "NUMBER", description: "Number of emails to return (1-20, default 10)." },
+      },
+    },
+    validate: (args) => ({
+      query: clipInline(args?.query || "", 200),
+      maxResults: Math.max(1, Math.min(20, Number(args?.maxResults) || 10)),
+    }),
+    execute: async ({ uid, args }) => {
+      const canRead = await googleService.hasRequiredScopes(uid, "gmail_read").catch(() => false);
+      if (!canRead) {
+        return {
+          connected: false,
+          needsConnection: true,
+          message:
+            "Gmail Read is not connected yet. Please connect Google with Gmail Read in Settings -> Integrations first.",
+          href: "/settings",
+        };
+      }
+      return googleService.listGmailMessages(uid, {
+        query: args.query,
+        maxResults: args.maxResults,
+      });
+    },
+  },
+  {
+    name: "read_email",
+    module: "settings",
+    operation: "read",
+    riskLevel: "medium",
+    requiresAuth: true,
+    idempotent: true,
+    description:
+      "Read the full content of a single email by messageId from the user's connected Gmail account (read-only).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        messageId: { type: "STRING", description: "The Gmail message ID returned by list_emails." },
+      },
+      required: ["messageId"],
+    },
+    validate: (args) => {
+      const messageId = clipInline(args?.messageId || "", 120);
+      if (!messageId || !/^[a-zA-Z0-9_-]+$/.test(messageId)) {
+        throw Object.assign(new Error("A valid Gmail messageId is required."), { statusCode: 400 });
+      }
+      return { messageId };
+    },
+    execute: async ({ uid, args }) => {
+      const canRead = await googleService.hasRequiredScopes(uid, "gmail_read").catch(() => false);
+      if (!canRead) {
+        return {
+          connected: false,
+          needsConnection: true,
+          message:
+            "Gmail Read is not connected yet. Please connect Google with Gmail Read in Settings -> Integrations first.",
+          href: "/settings",
+        };
+      }
+      return googleService.readGmailMessage(uid, args.messageId);
+    },
+  },
   // ── Research Workspace ──
   {
     name: "get_research_projects",
