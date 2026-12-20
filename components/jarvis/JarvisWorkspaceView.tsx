@@ -924,13 +924,45 @@ export function JarvisWorkspaceView({
                   box-shadow: none;
                 }
                 .la-vs-main.is-empty-hero .la-vs-dock-pill {
-                  border-radius: 20px;
-                  border: 1px solid var(--border-strong, rgba(255,255,255,0.16));
-                  background: rgba(14, 14, 18, 0.78);
+                  border-radius: 18px;
+                  border: 1px solid rgba(255,255,255,0.16);
+                  background: rgba(14, 14, 18, 0.86);
                   backdrop-filter: blur(18px);
                   -webkit-backdrop-filter: blur(18px);
                   box-shadow: 0 12px 40px rgba(0,0,0,0.45);
-                  padding: 12px 14px 10px;
+                  padding: 14px 16px 12px;
+                }
+                .la-vs-main.is-empty-hero .la-vs-dock-input {
+                  min-height: 44px;
+                  font-size: 14.5px;
+                  line-height: 1.5;
+                }
+                .la-vs-main.is-empty-hero .la-vs-dock-bar {
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  margin-top: 8px;
+                }
+                .la-vs-main.is-empty-hero .la-vs-dock-right {
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                }
+                .la-vs-main.is-empty-hero .ws-chat-send-btn {
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 10px;
+                  background: #ffffff;
+                  color: #09090b;
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  border: none;
+                  cursor: pointer;
+                }
+                .la-vs-main.is-empty-hero .ws-chat-send-btn:disabled {
+                  opacity: 0.45;
+                  cursor: not-allowed;
                 }
               `}</style>
               {/* Upper Scrollable Live Conversation & Verified Action Steps */}
@@ -1422,20 +1454,18 @@ export function JarvisWorkspaceView({
                         </button>
                       </div>
                       <div className="la-vs-dock-right">
-                        {composerText.trim() && (
-                          <button
-                            type="submit"
-                            className="la-vs-round-btn is-primary-pill"
-                            disabled={sending}
-                            aria-label="Send message"
-                          >
-                            {sending ? "..." : (
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M12 19V5M5 12l7-7 7 7" />
-                              </svg>
-                            )}
-                          </button>
-                        )}
+                        <button
+                          type="submit"
+                          className="ws-chat-send-btn"
+                          disabled={sending || !composerText.trim()}
+                          aria-label="Send message"
+                        >
+                          {sending ? "..." : (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M12 19V5M5 12l7-7 7 7" />
+                            </svg>
+                          )}
+                        </button>
                         <button
                           type="button"
                           className={`la-vs-round-btn la-vs-dock-mic-desktop ${
