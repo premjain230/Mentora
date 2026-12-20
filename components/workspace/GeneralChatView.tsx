@@ -955,7 +955,7 @@ export function GeneralChatView({
               aria-label="Toggle conversations"
               title="Conversations"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="8" y1="6" x2="21" y2="6" />
                 <line x1="8" y1="12" x2="21" y2="12" />
                 <line x1="8" y1="18" x2="21" y2="18" />
@@ -963,7 +963,6 @@ export function GeneralChatView({
                 <line x1="3" y1="12" x2="3.01" y2="12" />
                 <line x1="3" y1="18" x2="3.01" y2="18" />
               </svg>
-              <span className="ws-btn-label">Conversations</span>
             </button>
             {activeChat ? (
               <>
@@ -997,8 +996,7 @@ export function GeneralChatView({
               title="New Chat"
               onClick={startNewChat}
             >
-              <IconPlus size={14} />
-              <span className="ws-btn-label">New Chat</span>
+              <IconPlus size={15} />
             </button>
           </>
         }
