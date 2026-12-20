@@ -33,6 +33,7 @@ const { generateRecommendations } = require("./recommendations");
 const { runWebResearch } = require("../_web-research");
 const { getOrganizationContextForQuery } = require("../_org-knowledge");
 const googleService = require("../integrations/google/service");
+const githubService = require("../integrations/github/service");
 const researchAdapter = require("./adapters/research");
 const planningAdapter = require("./adapters/planning");
 const libraryAdapter = require("./adapters/library");
@@ -1534,6 +1535,187 @@ const TOOL_DEFINITIONS = [
     },
     validate: (args) => ({ documentId: clipInline(args?.documentId || "", 120) }),
     execute: async ({ uid, args }) => googleWorkspaceAdapter.readGoogleDoc(uid, args.documentId),
+  },
+  // ── GitHub Repository & Coding Tools ──
+  {
+    name: "get_github_status",
+    module: "github",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Check whether the user has connected their GitHub account and retrieve their GitHub username and scopes.",
+    parameters: { type: "OBJECT", properties: {} },
+    validate: () => ({}),
+    execute: async ({ uid }) => {
+      const status = await githubService.getGitHubStatus(uid);
+      return {
+        ...status,
+        connectUrl: "/settings",
+        message: status.connected
+          ? `Connected to GitHub as @${status.username}.`
+          : "GitHub is not connected yet. Visit /settings to connect your GitHub account.",
+      };
+    },
+  },
+  {
+    name: "github_list_repos",
+    module: "github",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "List the user's connected GitHub repositories, optionally filtered by a search query.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Optional repository name or description filter." },
+        limit: { type: "NUMBER", description: "Max repositories to return (1-30)." },
+      },
+    },
+    validate: (args) => ({
+      query: clipInline(args?.query || "", 100),
+      limit: Number(args?.limit) || 20,
+    }),
+    execute: async ({ uid, args }) => githubService.listRepositories(uid, args),
+  },
+  {
+    name: "github_list_files",
+    module: "github",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "List files and folders inside a directory of a connected GitHub repository.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        owner: { type: "STRING", description: "Repository owner username or org." },
+        repo: { type: "STRING", description: "Repository name." },
+        path: { type: "STRING", description: "Directory path inside the repo (empty for root)." },
+        ref: { type: "STRING", description: "Optional branch or commit SHA." },
+      },
+      required: ["repo"],
+    },
+    validate: (args) => ({
+      owner: clipInline(args?.owner || "", 80),
+      repo: clipInline(args?.repo || "", 100),
+      path: clipInline(args?.path || "", 260),
+      ref: clipInline(args?.ref || "", 100),
+    }),
+    execute: async ({ uid, args }) => githubService.listRepoFiles(uid, args),
+  },
+  {
+    name: "github_read_file",
+    module: "github",
+    operation: "read",
+    riskLevel: "safe",
+    requiresAuth: true,
+    idempotent: true,
+    description: "Read the text contents of a file in a connected GitHub repository.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        owner: { type: "STRING", description: "Repository owner username or org." },
+        repo: { type: "STRING", description: "Repository name." },
+        path: { type: "STRING", description: "File path inside the repo." },
+        ref: { type: "STRING", description: "Optional branch or commit SHA." },
+      },
+      required: ["repo", "path"],
+    },
+    validate: (args) => ({
+      owner: clipInline(args?.owner || "", 80),
+      repo: clipInline(args?.repo || "", 100),
+      path: clipInline(args?.path || "", 260),
+      ref: clipInline(args?.ref || "", 100),
+    }),
+    execute: async ({ uid, args }) => githubService.readRepoFile(uid, args),
+  },
+  {
+    name: "github_create_branch",
+    module: "github",
+    operation: "write",
+    riskLevel: "moderate",
+    requiresAuth: true,
+    idempotent: false,
+    description: "Create a new branch in a connected GitHub repository from an existing base branch.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        owner: { type: "STRING", description: "Repository owner username or org." },
+        repo: { type: "STRING", description: "Repository name." },
+        branchName: { type: "STRING", description: "New branch name to create." },
+        fromBranch: { type: "STRING", description: "Base branch name (defaults to repo default branch)." },
+      },
+      required: ["repo", "branchName"],
+    },
+    validate: (args) => ({
+      owner: clipInline(args?.owner || "", 80),
+      repo: clipInline(args?.repo || "", 100),
+      branchName: clipInline(args?.branchName || "", 120),
+      fromBranch: clipInline(args?.fromBranch || "", 120),
+    }),
+    execute: async ({ uid, args }) => githubService.createBranch(uid, args),
+  },
+  {
+    name: "github_write_file",
+    module: "github",
+    operation: "write",
+    riskLevel: "moderate",
+    requiresAuth: true,
+    idempotent: false,
+    description: "Create or update a code file in a connected GitHub repository and commit the change.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        owner: { type: "STRING", description: "Repository owner username or org." },
+        repo: { type: "STRING", description: "Repository name." },
+        path: { type: "STRING", description: "File path inside the repo." },
+        content: { type: "STRING", description: "Full file content to commit." },
+        commitMessage: { type: "STRING", description: "Commit message describing the change." },
+        branch: { type: "STRING", description: "Target branch (defaults to repo default branch)." },
+      },
+      required: ["repo", "path", "content", "commitMessage"],
+    },
+    validate: (args) => ({
+      owner: clipInline(args?.owner || "", 80),
+      repo: clipInline(args?.repo || "", 100),
+      path: clipInline(args?.path || "", 260),
+      content: typeof args?.content === "string" ? args.content : "",
+      commitMessage: clipInline(args?.commitMessage || "", 200),
+      branch: clipInline(args?.branch || "", 120),
+    }),
+    execute: async ({ uid, args }) => githubService.writeRepoFile(uid, args),
+  },
+  {
+    name: "github_create_pr",
+    module: "github",
+    operation: "write",
+    riskLevel: "moderate",
+    requiresAuth: true,
+    idempotent: false,
+    description: "Open a Pull Request in a connected GitHub repository.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        owner: { type: "STRING", description: "Repository owner username or org." },
+        repo: { type: "STRING", description: "Repository name." },
+        title: { type: "STRING", description: "Pull Request title." },
+        body: { type: "STRING", description: "Pull Request description." },
+        head: { type: "STRING", description: "Source branch name containing changes." },
+        base: { type: "STRING", description: "Target base branch (defaults to repo default branch)." },
+      },
+      required: ["repo", "title", "head"],
+    },
+    validate: (args) => ({
+      owner: clipInline(args?.owner || "", 80),
+      repo: clipInline(args?.repo || "", 100),
+      title: clipInline(args?.title || "", 200),
+      body: clip(args?.body || "", 4000),
+      head: clipInline(args?.head || "", 120),
+      base: clipInline(args?.base || "", 120),
+    }),
+    execute: async ({ uid, args }) => githubService.createPullRequest(uid, args),
   },
   // ── Continuity Engine, Universal Capture, Briefing, Recovery, Commitments, Watchtower, Radar, Proof of Work ──
   {

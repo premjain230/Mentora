@@ -48,6 +48,7 @@ const INTENT_CATEGORIES = [
   "knowledge_graph_query",
   "universal_search",
   "google_workspace_operations",
+  "github_operations",
   "multi_step_task",
   "clarification_request",
 ];
@@ -245,6 +246,12 @@ function detectIntent(messageText = "", { pageContext = null, hasPendingAction =
   if (/\b(google\s+calendar|calendar\s+events?|schedule\s+an?\s+event|my\s+calendar|google\s+drive|drive\s+files?|google\s+docs?|gmail|inbox|my\s+e-?mails?|check\s+(?:my\s+)?e-?mails?|read\s+(?:my\s+)?e-?mails?|see\s+(?:my\s+)?e-?mails?|send\s+(?:an?\s+)?e-?mail|e-?mail\s+to|write\s+(?:an?\s+)?e-?mail\s+to|mail\s+to)\b/i.test(lower)) {
     modules.add("google_workspace");
     matchedIntents.push("google_workspace_operations");
+  }
+
+  // GitHub Repositories & Coding
+  if (/\b(github|git\s*hub|repo|repos|repository|repositories|pull\s*request|\bpr\b|commit|push\s+code|create\s+branch|branch\s+in|code\s+in\s+(?:my\s+)?repo|edit\s+file|read\s+file)\b/i.test(lower)) {
+    modules.add("github");
+    matchedIntents.push("github_operations");
   }
 
   // Web search / Google lookup

@@ -36,6 +36,16 @@ interface GoogleIntegrationState {
   lastError: string | null;
 }
 
+interface GitHubIntegrationState {
+  status: "not_connected" | "connecting" | "connected";
+  connected: boolean;
+  oauthConfigured: boolean;
+  username: string;
+  name: string;
+  avatarUrl?: string;
+  scopes: string[];
+}
+
 interface MemoryItem {
   id: string;
   text: string;
@@ -151,6 +161,18 @@ export function SettingsView() {
   });
   const [googleBusy, setGoogleBusy] = useState(false);
 
+  // GitHub Integration
+  const [githubInt, setGithubInt] = useState<GitHubIntegrationState>({
+    status: "not_connected",
+    connected: false,
+    oauthConfigured: false,
+    username: "",
+    name: "",
+    scopes: [],
+  });
+  const [githubBusy, setGithubBusy] = useState(false);
+  const [githubTokenInput, setGithubTokenInput] = useState("");
+
   useEffect(() => {
     setHost(window.location.host);
   }, []);
@@ -240,16 +262,38 @@ export function SettingsView() {
     }
   }, [user]);
 
+  const loadGithubStatus = useCallback(async () => {
+    if (!user) return;
+    try {
+      const idToken = await user.getIdToken();
+      const resp = await fetch("/api/integrations/github/status", {
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      setGithubInt({
+        status: data.connected ? "connected" : "not_connected",
+        connected: Boolean(data.connected),
+        oauthConfigured: Boolean(data.oauthConfigured),
+        username: data.username || "",
+        name: data.name || "",
+        avatarUrl: data.avatarUrl || "",
+        scopes: Array.isArray(data.scopes) ? data.scopes : [],
+      });
+    } catch {}
+  }, [user]);
+
   useEffect(() => {
     if (!authLoading && user) {
       loadSettings();
       if (showGoogleIntegrations) {
         void loadGoogleStatus();
       }
+      void loadGithubStatus();
     } else if (!authLoading && !user) {
       setLoading(false);
     }
-  }, [authLoading, user, loadSettings, loadGoogleStatus, showGoogleIntegrations]);
+  }, [authLoading, user, loadSettings, loadGoogleStatus, loadGithubStatus, showGoogleIntegrations]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -264,8 +308,105 @@ export function SettingsView() {
         setToast({ type: "err", text: "Google connection failed. Please try again." });
       }
       void loadGoogleStatus();
+    } else if (params.get("integration") === "github") {
+      const st = params.get("status");
+      if (st === "connected") {
+        setToast({ type: "ok", text: "GitHub connected successfully." });
+      } else if (st === "cancelled") {
+        setToast({ type: "err", text: "GitHub connection was cancelled." });
+      } else if (st === "error") {
+        setToast({ type: "err", text: "GitHub connection failed. Please try again." });
+      }
+      void loadGithubStatus();
     }
-  }, [loadGoogleStatus]);
+  }, [loadGoogleStatus, loadGithubStatus]);
+
+  const handleConnectGithubOAuth = async () => {
+    if (!user || githubBusy) return;
+    setGithubBusy(true);
+    try {
+      const idToken = await user.getIdToken();
+      const resp = await fetch("/api/integrations/github/connect", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ mode: "oauth" }),
+      });
+      const payload = await resp.json().catch(() => ({}));
+      if (!resp.ok || !payload?.authUrl) {
+        throw new Error(payload?.error || "Could not start GitHub authorization.");
+      }
+      window.location.assign(payload.authUrl);
+    } catch (err: any) {
+      setGithubBusy(false);
+      showToast("err", err?.message || "Could not connect GitHub.");
+    }
+  };
+
+  const handleConnectGithubToken = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || githubBusy || !githubTokenInput.trim()) return;
+    setGithubBusy(true);
+    try {
+      const idToken = await user.getIdToken();
+      const resp = await fetch("/api/integrations/github/connect", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ token: githubTokenInput.trim() }),
+      });
+      const payload = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(payload?.error || "Could not verify GitHub token.");
+      }
+      setGithubTokenInput("");
+      setGithubInt({
+        status: "connected",
+        connected: Boolean(payload.connected),
+        oauthConfigured: Boolean(payload.oauthConfigured),
+        username: payload.username || "",
+        name: payload.name || "",
+        avatarUrl: payload.avatarUrl || "",
+        scopes: Array.isArray(payload.scopes) ? payload.scopes : [],
+      });
+      showToast("ok", `Connected GitHub as @${payload.username}.`);
+    } catch (err: any) {
+      showToast("err", err?.message || "Could not connect GitHub.");
+    } finally {
+      setGithubBusy(false);
+    }
+  };
+
+  const handleDisconnectGithub = async () => {
+    if (!user || githubBusy) return;
+    setGithubBusy(true);
+    try {
+      const idToken = await user.getIdToken();
+      const resp = await fetch("/api/integrations/github/disconnect", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+      if (!resp.ok) throw new Error("Could not disconnect GitHub.");
+      setGithubInt((prev) => ({
+        ...prev,
+        status: "not_connected",
+        connected: false,
+        username: "",
+        name: "",
+        avatarUrl: "",
+        scopes: [],
+      }));
+      showToast("ok", "GitHub disconnected.");
+    } catch (err: any) {
+      showToast("err", err?.message || "Could not disconnect GitHub.");
+    } finally {
+      setGithubBusy(false);
+    }
+  };
 
   const handleConnectGoogle = async (services: Array<"profile" | "drive_file" | "gmail_send" | "gmail_read">) => {
     if (!user || googleBusy) return;
@@ -1035,6 +1176,88 @@ export function SettingsView() {
                 </div>
               </section>
               )}
+
+              {/* 3b. GitHub Integration (Jarvis Coding & Repo Access) */}
+              <section className="ws-panel" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div className="ws-section-head" style={{ marginBottom: 0 }}>
+                  <div>
+                    <h2 className="ws-section-title">GitHub Repositories</h2>
+                    <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--text-muted)" }}>
+                      Connect your GitHub account so Jarvis can inspect repos, read code, create branches, commit files, and open Pull Requests.
+                    </p>
+                  </div>
+                  <span className={`ws-pill ${githubInt.connected ? "ws-pill-accent" : ""}`}>
+                    {githubInt.connected ? "Connected" : "Not Connected"}
+                  </span>
+                </div>
+
+                {githubInt.connected ? (
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      {githubInt.avatarUrl ? (
+                        <img
+                          src={githubInt.avatarUrl}
+                          alt=""
+                          style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover" }}
+                        />
+                      ) : null}
+                      <div>
+                        <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-primary)" }}>
+                          {githubInt.name || githubInt.username}
+                        </div>
+                        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                          @{githubInt.username}
+                          {githubInt.scopes.length > 0 ? ` · Scopes: ${githubInt.scopes.join(", ")}` : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="ws-btn ws-btn-danger ws-btn-sm"
+                      disabled={githubBusy}
+                      onClick={() => void handleDisconnectGithub()}
+                    >
+                      Disconnect
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {githubInt.oauthConfigured && (
+                      <div>
+                        <button
+                          type="button"
+                          className="ws-btn ws-btn-primary ws-btn-sm"
+                          disabled={githubBusy}
+                          onClick={() => void handleConnectGithubOAuth()}
+                        >
+                          {githubBusy ? "Connecting…" : "Connect with GitHub OAuth"}
+                        </button>
+                      </div>
+                    )}
+                    <form
+                      onSubmit={(e) => void handleConnectGithubToken(e)}
+                      style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}
+                    >
+                      <input
+                        type="password"
+                        className="ws-input"
+                        value={githubTokenInput}
+                        onChange={(e) => setGithubTokenInput(e.target.value)}
+                        placeholder="Paste GitHub Personal Access Token (repo scope)…"
+                        style={{ flex: "1 1 260px" }}
+                        autoComplete="off"
+                      />
+                      <button
+                        type="submit"
+                        className="ws-btn ws-btn-primary ws-btn-sm"
+                        disabled={githubBusy || !githubTokenInput.trim()}
+                      >
+                        {githubBusy ? "Connecting…" : "Connect Token"}
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </section>
 
               {/* 4. Account, Plan & Security */}
               <section className="ws-panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
