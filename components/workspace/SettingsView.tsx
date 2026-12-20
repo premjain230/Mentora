@@ -137,7 +137,7 @@ export function SettingsView() {
   const [host, setHost] = useState("");
 
   const showGoogleIntegrations =
-    process.env.NEXT_PUBLIC_ENABLE_GOOGLE_INTEGRATIONS === "true";
+    process.env.NEXT_PUBLIC_ENABLE_GOOGLE_INTEGRATIONS !== "false";
 
   // Google Workspace Integration
   const [googleInt, setGoogleInt] = useState<GoogleIntegrationState>({
@@ -248,7 +248,7 @@ export function SettingsView() {
     } else if (!authLoading && !user) {
       setLoading(false);
     }
-  }, [authLoading, user, loadSettings, loadGoogleStatus]);
+  }, [authLoading, user, loadSettings, loadGoogleStatus, showGoogleIntegrations]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
