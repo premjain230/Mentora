@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { GeneralChatView } from "@/components/workspace/GeneralChatView";
 import { JarvisWorkspaceView } from "@/components/jarvis/JarvisWorkspaceView";
+import { AiModePill } from "@/components/ai/AiModePill";
 
 export type AiExperienceMode = "chat" | "jarvis";
 
@@ -123,118 +124,24 @@ export function UnifiedAiExperience({
     }
   };
 
+  const modeSwitcher = (
+    <AiModePill
+      mode={mode}
+      onSwitch={switchMode}
+      onOpenTasks={() => setTasksOpen((v) => !v)}
+    />
+  );
+
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: "100vh", position: "relative" }}>
-      <style>{`
-        .la-ai-mode-pill {
-          position: fixed;
-          bottom: 18px;
-          left: 50%;
-          transform: translateX(-50%);
-          z-index: 45;
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-          padding: 4px;
-          border-radius: 999px;
-          border: 1px solid var(--border-strong, rgba(255,255,255,0.12));
-          background: rgba(18, 18, 22, 0.90);
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
-          box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
-          max-width: calc(100vw - 24px);
-        }
-        .la-ai-mode-content {
-          flex: 1;
-          min-height: 0;
-          padding-bottom: 72px;
-        }
-        @media (max-width: 880px) {
-          .la-ai-mode-pill {
-            bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
-          }
-          .la-ai-mode-content {
-            padding-bottom: 132px;
-          }
-        }
-      `}</style>
-
-      {/* Unified AI Experience Content */}
-      <div className="la-ai-mode-content">
-        {mode === "jarvis" ? <JarvisWorkspaceView /> : <GeneralChatView />}
+      {/* Unified AI Experience Content (mode switcher appears cleanly below composer ONLY on empty state) */}
+      <div style={{ flex: 1, minHeight: 0 }}>
+        {mode === "jarvis" ? (
+          <JarvisWorkspaceView modeSwitcher={modeSwitcher} />
+        ) : (
+          <GeneralChatView modeSwitcher={modeSwitcher} />
+        )}
       </div>
-
-      {/* Floating Pill Switcher: Chat | Jarvis | Tasks & Browse */}
-      <nav
-        className="la-ai-mode-pill"
-        aria-label="Switch between Chat, Jarvis, and Tasks & Browse"
-      >
-        <div role="tablist" aria-label="AI mode" style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "chat"}
-            onClick={() => switchMode("chat")}
-            title="Normal AI conversations, research, coding & explanations"
-            style={{
-              padding: "7px 18px",
-              borderRadius: 999,
-              border: "none",
-              fontSize: 13,
-              fontWeight: 500,
-              cursor: "pointer",
-              background: mode === "chat" ? "rgba(255,255,255,0.16)" : "transparent",
-              color: mode === "chat" ? "#ffffff" : "rgba(255,255,255,0.68)",
-              transition: "all 0.16s ease",
-              letterSpacing: "0.01em",
-            }}
-          >
-            Chat
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "jarvis"}
-            onClick={() => switchMode("jarvis")}
-            title="Jarvis personal AI assistant for plans, tasks, files & actions"
-            style={{
-              padding: "7px 18px",
-              borderRadius: 999,
-              border: "none",
-              fontSize: 13,
-              fontWeight: 500,
-              cursor: "pointer",
-              background: mode === "jarvis" ? "rgba(255,255,255,0.16)" : "transparent",
-              color: mode === "jarvis" ? "#ffffff" : "rgba(255,255,255,0.68)",
-              transition: "all 0.16s ease",
-              letterSpacing: "0.01em",
-            }}
-          >
-            Jarvis
-          </button>
-        </div>
-        <div style={{ width: 1, height: 16, background: "rgba(255,255,255,0.14)", margin: "0 2px" }} aria-hidden="true" />
-        <button
-          type="button"
-          onClick={() => setTasksOpen((v) => !v)}
-          aria-expanded={tasksOpen}
-          title="Discover available tasks, tools & integrations"
-          style={{
-            padding: "7px 14px",
-            borderRadius: 999,
-            border: "none",
-            fontSize: 12.5,
-            fontWeight: 500,
-            cursor: "pointer",
-            background: tasksOpen ? "rgba(255,255,255,0.16)" : "transparent",
-            color: tasksOpen ? "#ffffff" : "rgba(255,255,255,0.68)",
-            transition: "all 0.16s ease",
-            whiteSpace: "nowrap",
-          }}
-        >
-          Tasks &amp; Browse
-        </button>
-      </nav>
 
       {/* Tasks / Browse & Ask Drawer */}
       {tasksOpen && (

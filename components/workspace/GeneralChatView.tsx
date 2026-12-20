@@ -153,7 +153,11 @@ function StarterIcon({ icon }: { icon: StarterItem["icon"] }) {
   }
 }
 
-export function GeneralChatView() {
+export function GeneralChatView({
+  modeSwitcher,
+}: {
+  modeSwitcher?: React.ReactNode;
+} = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -1188,28 +1192,7 @@ export function GeneralChatView() {
                     {renderComposer(true)}
                   </div>
 
-                  <div className="la-chat-starters">
-                    {STARTERS.map((st) => (
-                      <button
-                        key={st.label}
-                        type="button"
-                        className="la-chat-starter-pill"
-                        onClick={() => {
-                          if (st.action === "upload") {
-                            void handleOpenPicker();
-                            return;
-                          }
-                          if (st.prompt) {
-                            setInput(st.prompt);
-                            textareaRef.current?.focus();
-                          }
-                        }}
-                      >
-                        <StarterIcon icon={st.icon} />
-                        <span>{st.label}</span>
-                      </button>
-                    ))}
-                  </div>
+                  {modeSwitcher}
                 </div>
               ) : (
                 <>

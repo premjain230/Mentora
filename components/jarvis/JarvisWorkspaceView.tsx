@@ -51,7 +51,11 @@ function JarvisLogoMark() {
   );
 }
 
-export function JarvisWorkspaceView() {
+export function JarvisWorkspaceView({
+  modeSwitcher,
+}: {
+  modeSwitcher?: React.ReactNode;
+} = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, userData, loading: authLoading } = useAuth();
@@ -905,25 +909,16 @@ export function JarvisWorkspaceView() {
                 )}
 
                 {messages.length === 0 ? (
-                  <div className="la-vs-empty-intro">
-                    <h2 className="la-vs-empty-title">
-                      {firstName ? `Hello, ${firstName}` : "Learning Allied JARVIS"}
-                    </h2>
-                    <p className="la-vs-empty-sub">
-                      Talk naturally or type below in the same session across your plans, skills, dashboard, friends, messages, and shared spaces.
-                    </p>
-                    <div className="la-vs-suggestions">
-                      {QUICK_PROMPTS.map((q) => (
-                        <button
-                          key={q}
-                          type="button"
-                          className="la-vs-chip"
-                          onClick={() => void sendTextTurn(q)}
-                        >
-                          {q}
-                        </button>
-                      ))}
+                  <div className="la-chat-empty-stage" style={{ paddingTop: "12vh" }}>
+                    <div className="la-chat-hero">
+                      <h1 className="la-chat-hero-title">
+                        {firstName ? `Hello, ${firstName}` : "Learning Allied Jarvis"}
+                      </h1>
+                      <p className="la-chat-hero-subtitle">
+                        Your personal assistant for plans, tasks, files, and connected tools.
+                      </p>
                     </div>
+                    {!sending && !voiceActive ? modeSwitcher : null}
                   </div>
                 ) : (
                   messages.map((m) =>
