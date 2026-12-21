@@ -492,6 +492,15 @@ async function runWebResearch({
           if (page.title && page.title !== page.url) {
             target.title = page.title;
           }
+          if (page.image && !target.image) {
+            target.image = page.image;
+          }
+          if (page.favicon && !target.favicon) {
+            target.favicon = page.favicon;
+          }
+          if (page.description && !target.snippet) {
+            target.snippet = page.description;
+          }
           // Re-score entity match with full page text
           const updatedMatch = scoreEntityMatch(target, entityTarget);
           target.entityMatch = updatedMatch.entityMatch;
@@ -503,16 +512,21 @@ async function runWebResearch({
   }
 
   const finalLimit = strategy === "deep_research" ? 8 : Math.max(count, 5);
-  const sources = candidateResults.slice(0, finalLimit).map((s, idx) => ({
-    tag: `W${idx + 1}`,
-    title: s.title,
-    url: s.url,
-    source: s.source || hostnameOf(s.url),
-    snippet: s.snippet || "",
-    credibility: s.credibility || "web",
-    fetched: Boolean(s.fetched),
-    entityMatch: s.entityMatch || "not_applicable",
-  }));
+  const sources = candidateResults.slice(0, finalLimit).map((s, idx) => {
+    const host = s.source || hostnameOf(s.url);
+    return {
+      tag: `W${idx + 1}`,
+      title: s.title,
+      url: s.url,
+      source: host,
+      snippet: s.snippet || "",
+      credibility: s.credibility || "web",
+      fetched: Boolean(s.fetched),
+      entityMatch: s.entityMatch || "not_applicable",
+      image: s.image || null,
+      favicon: s.favicon || (host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64` : null),
+    };
+  });
 
   if (sources.length > 0) {
     emit(
@@ -551,8 +565,9 @@ async function runWebResearch({
       const textToFence = fullCandidate?.content || s.snippet || "";
       const verificationStatus = s.fetched ? "FULL_PAGE_VERIFIED" : "SNIPPET_ONLY_UNFETCHED";
       const entityLabel = s.entityMatch && s.entityMatch !== "not_applicable" ? ` | entity_match=${s.entityMatch}` : "";
+      const imageLabel = s.image ? ` | image_url=${s.image}` : "";
       blocks.push(
-        `[Source ${s.tag} | status=${verificationStatus}${entityLabel}]\n` +
+        `[Source ${s.tag} | status=${verificationStatus}${entityLabel}${imageLabel}]\n` +
           fenceUntrustedWebContent({ title: s.title, url: s.url, text: textToFence }, s.tag)
       );
     });

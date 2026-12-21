@@ -164,6 +164,22 @@ function sanitizeUntrustedWebText(text) {
   return out.trim();
 }
 
+function resolveSafeImageUrl(rawValue, baseUrl) {
+  const candidate = decodeHtmlEntities(String(rawValue || "").trim());
+  if (!candidate) return null;
+  try {
+    const resolved = new URL(candidate, baseUrl);
+    if (resolved.protocol !== "https:" && resolved.protocol !== "http:") return null;
+    if (resolved.username || resolved.password) return null;
+    const host = resolved.hostname.toLowerCase();
+    if (!host || BLOCKED_HOSTNAMES.has(host) || host.endsWith(".local") || host.endsWith(".internal")) return null;
+    if (net.isIP(host) && isPrivateOrReservedIp(host)) return null;
+    return resolved.toString().slice(0, 600);
+  } catch {
+    return null;
+  }
+}
+
 function extractReadableHtml(html, url) {
   const raw = String(html || "");
 
@@ -176,6 +192,16 @@ function extractReadableHtml(html, url) {
     raw.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i) ||
     raw.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i);
   const description = sanitizeUntrustedWebText(decodeHtmlEntities((descMatch && descMatch[1]) || "").replace(/\s+/g, " ").trim()).slice(0, 400);
+
+  const ogImageMatch =
+    raw.match(/<meta[^>]+(?:property|name)=["'](?:og:image|og:image:secure_url|twitter:image(?::src)?)["'][^>]+content=["']([^"']+)["']/i) ||
+    raw.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|og:image:secure_url|twitter:image(?::src)?)["']/i);
+  const image = ogImageMatch ? resolveSafeImageUrl(ogImageMatch[1], url) : null;
+
+  const iconMatch =
+    raw.match(/<link[^>]+rel=["'](?:apple-touch-icon|icon|shortcut icon)["'][^>]+href=["']([^"']+)["']/i) ||
+    raw.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["'](?:apple-touch-icon|icon|shortcut icon)["']/i);
+  const favicon = iconMatch ? resolveSafeImageUrl(iconMatch[1], url) : null;
 
   // Prefer <article> or <main> if present and substantial
   const articleMatch = raw.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i);
@@ -221,6 +247,8 @@ function extractReadableHtml(html, url) {
   return {
     title: title || url,
     description,
+    image,
+    favicon,
     text,
     isBotWall,
     isPaywall,
@@ -388,6 +416,8 @@ async function readWebPage(rawUrl, { timeoutMs = DEFAULT_READ_TIMEOUT_MS, skipDn
       hostname: check.hostname,
       title: extracted.title,
       description: extracted.description,
+      image: extracted.image || null,
+      favicon: extracted.favicon || null,
       text: extracted.text,
       charCount: extracted.text.length,
     };

@@ -42,6 +42,9 @@ export function AdaptiveAnswerView({
     snippet?: string;
     credibility?: string;
     fetched?: boolean;
+    entityMatch?: string;
+    image?: string | null;
+    favicon?: string | null;
   }[];
   provider?: string | null;
   model?: string | null;
@@ -63,6 +66,28 @@ export function AdaptiveAnswerView({
   const formatLabel =
     (optimizedApproach?.answerFormat && FORMAT_LABELS[optimizedApproach.answerFormat]) ||
     "Structured Answer";
+
+  const sources = Array.isArray(webSources) ? webSources : [];
+  const leadSource =
+    sources.find(
+      (s) =>
+        s.entityMatch === "exact_domain" ||
+        s.entityMatch === "exact_entity"
+    ) ||
+    (optimizedApproach?.answerFormat === "research" || optimizedApproach?.answerFormat === "business"
+      ? sources.find((s) => s.fetched && s.image) || sources[0]
+      : null);
+  const leadDomain = (() => {
+    if (!leadSource?.url) return "";
+    try {
+      return new URL(leadSource.url).hostname.replace(/^www\./i, "");
+    } catch {
+      return leadSource.source || "";
+    }
+  })();
+  const extraVisuals = sources
+    .filter((s) => s.image && /^https?:\/\//i.test(s.image) && !content.includes(s.image))
+    .slice(0, 3);
 
   return (
     <div className="ws-adaptive-answer">
@@ -106,7 +131,143 @@ export function AdaptiveAnswerView({
         </div>
       ) : null}
 
-      <MarkdownView content={content} onOpenInStudio={onOpenInStudio} />
+      {leadSource && leadSource.url && !isStreaming ? (
+        <a
+          href={leadSource.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            margin: "6px 0 16px",
+            padding: "12px 14px",
+            borderRadius: 14,
+            border: "1px solid rgba(255,255,255,0.1)",
+            background: "rgba(255,255,255,0.03)",
+            textDecoration: "none",
+            color: "inherit",
+          }}
+        >
+          {leadSource.image || leadSource.favicon ? (
+            <img
+              src={leadSource.image || leadSource.favicon || ""}
+              alt={leadSource.title}
+              width={56}
+              height={56}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = "none";
+              }}
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: 12,
+                objectFit: "cover",
+                flexShrink: 0,
+                background: "rgba(255,255,255,0.06)",
+              }}
+            />
+          ) : null}
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div
+              style={{
+                fontSize: 15,
+                fontWeight: 600,
+                lineHeight: 1.3,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {leadSource.title}
+            </div>
+            {leadSource.snippet ? (
+              <div
+                style={{
+                  fontSize: 12.5,
+                  opacity: 0.72,
+                  marginTop: 2,
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                  lineHeight: 1.4,
+                }}
+              >
+                {leadSource.snippet}
+              </div>
+            ) : null}
+            <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 4 }}>
+              Official source · <span style={{ textDecoration: "underline" }}>{leadDomain}</span>
+            </div>
+          </div>
+        </a>
+      ) : null}
+
+      <MarkdownView content={content} webSources={webSources} onOpenInStudio={onOpenInStudio} />
+
+      {!isStreaming && extraVisuals.length > 0 ? (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns:
+              extraVisuals.length === 1
+                ? "minmax(0, 1fr)"
+                : `repeat(${Math.min(extraVisuals.length, 3)}, minmax(0, 1fr))`,
+            gap: 10,
+            margin: "14px 0 8px",
+          }}
+        >
+          {extraVisuals.map((v, idx) => (
+            <a
+              key={`${v.url}-img-${idx}`}
+              href={v.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "block",
+                borderRadius: 12,
+                overflow: "hidden",
+                border: "1px solid rgba(255,255,255,0.1)",
+                background: "rgba(255,255,255,0.03)",
+                textDecoration: "none",
+                color: "inherit",
+              }}
+            >
+              <img
+                src={v.image || ""}
+                alt={v.title}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const parent = e.currentTarget.closest("a");
+                  if (parent) parent.style.display = "none";
+                }}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  height: extraVisuals.length === 1 ? 240 : 128,
+                  objectFit: "cover",
+                }}
+              />
+              <div
+                style={{
+                  padding: "6px 10px",
+                  fontSize: 11.5,
+                  opacity: 0.72,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {v.source || v.title}
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : null}
 
       {!isStreaming && optimizedApproach?.suggestedAction && onLaunchSuggestedAction ? (
         <div className="ws-suggested-action-bar">

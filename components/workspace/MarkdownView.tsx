@@ -11,12 +11,51 @@ function escapeHtml(raw: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function formatInline(raw: string): string {
+export interface MarkdownWebSource {
+  title: string;
+  url: string;
+  source?: string;
+  snippet?: string;
+  credibility?: string;
+  fetched?: boolean;
+  entityMatch?: string;
+  image?: string | null;
+  favicon?: string | null;
+}
+
+function getSafeDomainLabel(urlStr?: string, fallbackSource?: string): string {
+  if (fallbackSource && !/^https?:\/\//i.test(fallbackSource)) {
+    return fallbackSource.replace(/^www\./i, "").slice(0, 28);
+  }
+  if (!urlStr) return "";
+  try {
+    return new URL(urlStr).hostname.replace(/^www\./i, "").slice(0, 28);
+  } catch {
+    return "";
+  }
+}
+
+function formatInline(raw: string, webSources?: MarkdownWebSource[]): string {
   const codeSegments: string[] = [];
   let text = raw.replace(/`([^`]+)`/g, (_, code) => {
     const idx = codeSegments.length;
     codeSegments.push(`<code>${escapeHtml(code)}</code>`);
     return `\u0000CODE${idx}\u0000`;
+  });
+
+  const imageSegments: string[] = [];
+  text = text.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (_, alt, url) => {
+    const idx = imageSegments.length;
+    const safeAlt = escapeHtml((alt || "").trim());
+    const safeUrl = escapeHtml(url.trim());
+    imageSegments.push(
+      `<figure class="ws-md-figure" style="margin:14px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03)"><img src="${safeUrl}" alt="${safeAlt}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').style.display='none'" style="display:block;width:100%;max-height:420px;object-fit:cover" />${
+        safeAlt
+          ? `<figcaption style="padding:8px 12px;font-size:12px;opacity:0.7;line-height:1.4">${safeAlt}</figcaption>`
+          : ""
+      }</figure>`
+    );
+    return `\u0000IMG${idx}\u0000`;
   });
 
   const linkSegments: string[] = [];
@@ -66,12 +105,26 @@ function formatInline(raw: string): string {
   text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
-  text = text.replace(
-    /(?:\[|【)([SW]\d+)(?:\]|】)/g,
-    '<span class="ws-pill ws-pill-accent" style="padding:0 5px;font-size:10.5px;vertical-align:baseline">[$1]</span>'
-  );
+  text = text.replace(/(?:\[|【)([SW]\d+)(?:\]|】)/g, (_, tag) => {
+    if (tag.startsWith("W") && Array.isArray(webSources) && webSources.length > 0) {
+      const idx = Number(tag.slice(1)) - 1;
+      const src = webSources[idx];
+      if (src?.url && /^https?:\/\//i.test(src.url)) {
+        const domain = getSafeDomainLabel(src.url, src.source) || tag;
+        const safeUrl = escapeHtml(src.url);
+        const safeTitle = escapeHtml(src.title || domain);
+        const faviconUrl =
+          src.favicon && /^https?:\/\//i.test(src.favicon)
+            ? escapeHtml(src.favicon)
+            : `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
+        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="${safeTitle}" class="ws-citation-pill" style="display:inline-flex;align-items:center;gap:4px;margin:0 2px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:500;text-decoration:none;vertical-align:middle;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:inherit;line-height:1.45"><img src="${faviconUrl}" alt="" width="12" height="12" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" style="border-radius:3px;flex-shrink:0" /><span>${escapeHtml(domain)}</span></a>`;
+      }
+    }
+    return `<span class="ws-pill ws-pill-accent" style="padding:0 5px;font-size:10.5px;vertical-align:baseline">[${tag}]</span>`;
+  });
 
   text = text.replace(/\u0000MATH(\d+)\u0000/g, (_, idx) => mathSegments[Number(idx)] || "");
+  text = text.replace(/\u0000IMG(\d+)\u0000/g, (_, idx) => imageSegments[Number(idx)] || "");
   text = text.replace(/\u0000LINK(\d+)\u0000/g, (_, idx) => linkSegments[Number(idx)] || "");
   text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeSegments[Number(idx)] || "");
   return text;
@@ -219,7 +272,12 @@ function renderMermaidBlock(source: string): string {
   </div>`;
 }
 
-function markdownToHtml(md: string, allowOpenInStudio = false): string {
+function markdownToHtml(
+  md: string,
+  allowOpenInStudio = false,
+  webSources?: MarkdownWebSource[]
+): string {
+  const inline = (s: string) => formatInline(s, webSources);
   const lines = String(md || "").replace(/\r/g, "").split("\n");
   const blocks: string[] = [];
   let i = 0;
@@ -239,9 +297,10 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
       }
       i += 1;
       blocks.push(
-        `<details class="ws-details"><summary>${formatInline(summaryText)}</summary><div class="ws-details-body">${markdownToHtml(
+        `<details class="ws-details"><summary>${inline(summaryText)}</summary><div class="ws-details-body">${markdownToHtml(
           innerLines.join("\n"),
-          allowOpenInStudio
+          allowOpenInStudio,
+          webSources
         )}</div></details>`
       );
       continue;
@@ -378,11 +437,11 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
         const bodyLines = [...restFirst, ...quoteLines.slice(1)].filter(Boolean);
         blocks.push(
           `<div class="ws-callout ws-callout-${kind.toLowerCase()}"><div class="ws-callout-title">${kind}</div><div class="ws-callout-body">${bodyLines
-            .map(formatInline)
+            .map(inline)
             .join("<br/>")}</div></div>`
         );
       } else {
-        blocks.push(`<blockquote>${quoteLines.map(formatInline).join("<br/>")}</blockquote>`);
+        blocks.push(`<blockquote>${quoteLines.map(inline).join("<br/>")}</blockquote>`);
       }
       continue;
     }
@@ -400,9 +459,9 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
         bodyRows.push(splitMarkdownTableRow(lines[i]));
         i += 1;
       }
-      const thead = `<thead><tr>${headerCells.map((h) => `<th>${formatInline(h)}</th>`).join("")}</tr></thead>`;
+      const thead = `<thead><tr>${headerCells.map((h) => `<th>${inline(h)}</th>`).join("")}</tr></thead>`;
       const tbody = `<tbody>${bodyRows
-        .map((r) => `<tr>${r.map((c) => `<td>${formatInline(c)}</td>`).join("")}</tr>`)
+        .map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`)
         .join("")}</tbody>`;
       blocks.push(`<div class="markdown-table-wrap"><table>${thead}${tbody}</table></div>`);
       continue;
@@ -412,7 +471,7 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
     if (/^\s*[-*+]\s+/.test(line)) {
       const items: string[] = [];
       while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
-        items.push(`<li>${formatInline(lines[i].replace(/^\s*[-*+]\s+/, ""))}</li>`);
+        items.push(`<li>${inline(lines[i].replace(/^\s*[-*+]\s+/, ""))}</li>`);
         i += 1;
       }
       blocks.push(`<ul>${items.join("")}</ul>`);
@@ -425,7 +484,7 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
       const startNum = Number(olStartMatch[1]) || 1;
       const items: string[] = [];
       while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-        items.push(`<li>${formatInline(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+        items.push(`<li>${inline(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
         i += 1;
       }
       const startAttr = startNum > 1 ? ` start="${startNum}"` : "";
@@ -451,7 +510,7 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
       paraLines.push(lines[i]);
       i += 1;
     }
-    blocks.push(`<p>${paraLines.map(formatInline).join("<br/>")}</p>`);
+    blocks.push(`<p>${paraLines.map(inline).join("<br/>")}</p>`);
   }
 
   return blocks.join("");
@@ -460,10 +519,12 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
 export function MarkdownView({
   content,
   className = "",
+  webSources,
   onOpenInStudio,
 }: {
   content: string;
   className?: string;
+  webSources?: MarkdownWebSource[];
   onOpenInStudio?: (lang: string, code: string) => void;
 }) {
   const html = useMemo(() => {
@@ -478,11 +539,11 @@ export function MarkdownView({
     try {
       const fenceCount = (safeText.match(/```/g) || []).length;
       const stabilized = fenceCount % 2 === 1 ? `${safeText}\n\`\`\`` : safeText;
-      return markdownToHtml(stabilized, Boolean(onOpenInStudio));
+      return markdownToHtml(stabilized, Boolean(onOpenInStudio), webSources);
     } catch {
       return `<p>${escapeHtml(safeText)}</p>`;
     }
-  }, [content, onOpenInStudio]);
+  }, [content, onOpenInStudio, webSources]);
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;
