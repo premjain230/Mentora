@@ -46,6 +46,7 @@ const SERVICE_SCOPE_MAP = {
   calendar_events: ["https://www.googleapis.com/auth/calendar.events"],
   gmail_send: ["https://www.googleapis.com/auth/gmail.send"],
   gmail_read: ["https://www.googleapis.com/auth/gmail.readonly"],
+  gmail_compose: ["https://www.googleapis.com/auth/gmail.compose"],
 };
 
 const BLOCKED_SCOPES = new Set([
@@ -110,8 +111,13 @@ function normalizeRequestedServices(servicesInput = []) {
   for (const s of requested) {
     const clean = clipInline(s, 32).toLowerCase();
     if (clean === "drive" || clean === "drive_file") enabled.add("drive_file");
+    else if (clean === "drive_readonly" || clean === "drive_read") enabled.add("drive_readonly");
+    else if (clean === "docs" || clean === "docs_readonly" || clean === "docs_read") enabled.add("docs_readonly");
+    else if (clean === "calendar" || clean === "calendar_readonly" || clean === "calendar_read") enabled.add("calendar_readonly");
+    else if (clean === "calendar_events" || clean === "calendar_write") enabled.add("calendar_events");
     else if (clean === "gmail_send") enabled.add("gmail_send");
     else if (clean === "gmail_read" || clean === "gmail_readonly") enabled.add("gmail_read");
+    else if (clean === "gmail_compose" || clean === "gmail_draft") enabled.add("gmail_compose");
   }
   const scopes = [];
   const scopeSet = new Set();
@@ -131,8 +137,13 @@ function classifyGrantedServices(scopes = []) {
   return {
     profile: set.has("openid") || set.has("email") || set.has("profile"),
     drive_file: set.has("https://www.googleapis.com/auth/drive.file"),
+    drive_readonly: set.has("https://www.googleapis.com/auth/drive.readonly"),
+    docs_readonly: set.has("https://www.googleapis.com/auth/documents.readonly"),
+    calendar_readonly: set.has("https://www.googleapis.com/auth/calendar.readonly"),
+    calendar_events: set.has("https://www.googleapis.com/auth/calendar.events"),
     gmail_send: set.has("https://www.googleapis.com/auth/gmail.send"),
     gmail_read: set.has("https://www.googleapis.com/auth/gmail.readonly"),
+    gmail_compose: set.has("https://www.googleapis.com/auth/gmail.compose"),
   };
 }
 
@@ -623,6 +634,7 @@ module.exports = {
   SERVICE_SCOPE_MAP,
   BLOCKED_SCOPES,
   normalizeRequestedServices,
+  classifyGrantedServices,
   resolveAllowedRedirectUri,
   createGoogleAuthorizationUrl,
   handleGoogleOAuthCallback,

@@ -51,6 +51,7 @@ const {
   retrieveRelevantMemories,
   extractAndStoreMemories,
 } = require("../ai-learning/memory-engine");
+const { assemblePersonalContext } = require("../jarvis/context-assembler");
 const { recordAiInteraction } = require("../ai-learning/telemetry");
 const { getActiveRuntimeConfig } = require("../ai-learning/learning-engine");
 const { callFineTunedModelOverride } = require("../ai-learning/training-pipeline");
@@ -608,15 +609,22 @@ async function handleChatPost(req, res, decoded, body) {
       projectMemory: projMem,
       activeTask: question,
     });
-    const retrievedMem = await retrieveRelevantMemories({
-      uid,
-      query: question,
-      workspace: "chat",
-      history,
-      maxTotal: runtimeConfig.memoryRetrieval?.maxTotal || 8,
-      minScore: runtimeConfig.memoryRetrieval?.minScore || 2.2,
-      maxCharBudget: runtimeConfig.memoryRetrieval?.maxCharBudget || 2400,
-    }).catch(() => ({ items: [], formatted: "", stats: { retrieved: 0 } }));
+    const [retrievedMem, personalCtx] = await Promise.all([
+      retrieveRelevantMemories({
+        uid,
+        query: question,
+        workspace: "chat",
+        history,
+        maxTotal: runtimeConfig.memoryRetrieval?.maxTotal || 8,
+        minScore: runtimeConfig.memoryRetrieval?.minScore || 2.2,
+        maxCharBudget: runtimeConfig.memoryRetrieval?.maxCharBudget || 2400,
+      }).catch(() => ({ items: [], formatted: "", stats: { retrieved: 0 } })),
+      assemblePersonalContext(uid, {
+        query: question,
+        workspace: "chat",
+        maxPerCategory: 3,
+      }).catch(() => ({ promptBlock: "" })),
+    ]);
 
     const legacyMemories = Array.isArray(memorySnap?.data()?.items) && !retrievedMem.formatted
       ? memorySnap
@@ -625,7 +633,11 @@ async function handleChatPost(req, res, decoded, body) {
           .map((m) => `- ${clipInline(m.text, 240)}`)
           .join("\n")
       : "";
-    const memories = [shortTermMem.formatted, retrievedMem.formatted || legacyMemories]
+    const memories = [
+      shortTermMem.formatted,
+      retrievedMem.formatted || legacyMemories,
+      personalCtx?.promptBlock || "",
+    ]
       .filter(Boolean)
       .join("\n");
 

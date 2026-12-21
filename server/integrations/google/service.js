@@ -410,12 +410,76 @@ async function readGmailMessage(uid, messageId, { fetchFn = fetch } = {}) {
   };
 }
 
+async function createGmailDraft(uid, { to, subject, body, threadId = null, fetchFn = fetch } = {}) {
+  const cleanTo = clipInline(to, 254);
+  const cleanSubject = clipInline(subject || "", 200).replace(/[\r\n]+/g, " ").trim();
+  const cleanBody = clip(body || "", 16000);
+
+  if (!isValidEmailAddress(cleanTo)) {
+    throw Object.assign(new Error("A valid recipient email address is required."), { statusCode: 400 });
+  }
+  if (!cleanSubject) {
+    throw Object.assign(new Error("Email subject is required."), { statusCode: 400 });
+  }
+  if (!cleanBody) {
+    throw Object.assign(new Error("Email body cannot be empty."), { statusCode: 400 });
+  }
+
+  await assertGoogleServiceScope(uid, ["gmail_compose", "gmail_send"]);
+  const rawMime = [
+    `To: ${cleanTo}`,
+    `Subject: ${cleanSubject}`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8",
+    "",
+    cleanBody,
+  ].join("\r\n");
+
+  const draftPayload = {
+    message: {
+      raw: toBase64Url(rawMime),
+      ...(threadId ? { threadId: clipInline(threadId, 120) } : {}),
+    },
+  };
+
+  const resp = await authorizedGoogleFetch(
+    uid,
+    "https://gmail.googleapis.com/gmail/v1/users/me/drafts",
+    {
+      requiredScopes: SERVICE_SCOPE_MAP.gmail_compose,
+      fetchFn,
+      fetchOptions: {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(draftPayload),
+      },
+    }
+  );
+  const payload = await resp.json().catch(() => null);
+  if (!resp.ok || !payload?.id) {
+    throw Object.assign(
+      new Error(payload?.error?.message || `Gmail draft creation failed (${resp.status}).`),
+      { statusCode: resp.status || 502, code: "GMAIL_DRAFT_FAILED" }
+    );
+  }
+  return {
+    verified: true,
+    draftId: payload.id,
+    messageId: payload.message?.id || null,
+    threadId: payload.message?.threadId || threadId || null,
+    to: cleanTo,
+    subject: cleanSubject,
+    status: "draft_created",
+  };
+}
+
 module.exports = {
   getIntegrationStatus,
   hasRequiredScopes,
   authorizedGoogleFetch,
   isValidEmailAddress,
   sendGmailMessage,
+  createGmailDraft,
   listGmailMessages,
   readGmailMessage,
   listCalendarEvents,

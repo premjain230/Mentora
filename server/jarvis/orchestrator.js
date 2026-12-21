@@ -32,6 +32,7 @@ const {
   checkAndIncrementChat,
 } = require("../workspace/common");
 const { buildUserProfileContext } = require("../workspace/profile");
+const { assemblePersonalContext } = require("./context-assembler");
 const {
   reserveCredits,
   settleCredits,
@@ -298,11 +299,12 @@ async function processJarvisMessage({
     interactionMode: inputMode === "voice" ? "hybrid" : "hybrid",
   });
 
-  // Load compact history + active pending actions
-  const [histSnap, pendingSnap, profileCtx] = await Promise.all([
+  // Load compact history + active pending actions + unified 8-category personal context
+  const [histSnap, pendingSnap, profileCtx, personalCtx] = await Promise.all([
     sessionRef.collection("messages").orderBy("createdAt", "desc").limit(14).get(),
     sessionRef.collection("pendingActions").where("status", "==", "pending").limit(3).get().catch(() => ({ docs: [] })),
     buildUserProfileContext(uid).catch(() => ""),
+    assemblePersonalContext(uid, { query: cleanMessage, workspace: "jarvis", maxPerCategory: 4 }).catch(() => ({ promptBlock: "" })),
   ]);
 
   const history = histSnap.docs.reverse().map(serializeJarvisMessage);
@@ -574,6 +576,7 @@ CURRENT DATE: ${todayIso}
 INPUT MODE: ${isVoiceTurn ? "voice (keep answer concise and spoken-friendly: 1–3 crisp sentences unless asked for deep detail)" : "hybrid"}
 DETECTED INTENT: ${intent.primaryIntent} (modules: ${intent.requiredModules.join(", ") || "general"})
 ${profileCtx ? `\nUSER PROFILE SUMMARY:\n${profileCtx}` : ""}
+${personalCtx?.promptBlock ? `\n${personalCtx.promptBlock}` : ""}
 ${activePending.length > 0 ? `\nACTIVE PENDING ACTIONS AWAITING CLARIFICATION:\n${JSON.stringify(activePending)}` : ""}
 ${fencedContextBlock}
 

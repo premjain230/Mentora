@@ -174,13 +174,9 @@ async function test(name, fn) {
     assert(driveOnly.scopes.includes("https://www.googleapis.com/auth/drive.file"));
     assert(!driveOnly.scopes.some((s) => s.includes("gmail")));
 
-    let blocked = false;
-    try {
-      normalizeRequestedServices(["gmail_readonly"]);
-    } catch (err) {
-      blocked = err.statusCode === 403;
-    }
-    assert.strictEqual(blocked, true);
+    const mailRead = normalizeRequestedServices(["gmail_read"]);
+    assert(mailRead.scopes.includes("https://www.googleapis.com/auth/gmail.readonly"));
+    assert(!mailRead.scopes.some((s) => s === "https://mail.google.com/" || s.includes("gmail.modify")));
   });
 
   let savedCookie = "";

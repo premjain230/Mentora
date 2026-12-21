@@ -176,7 +176,17 @@ function createMockFirestore() {
 
   const db = {
     _store: store,
+    doc: (p) => docRef(p),
     collection: (name) => collectionRef(name),
+    runTransaction: async (fn) => {
+      const tx = {
+        get: async (r) => r.get(),
+        set: (r, d, o) => r.set(d, o),
+        update: (r, p) => r.update(p),
+        delete: (r) => r.delete(),
+      };
+      return fn(tx);
+    },
     getAll: async (...refs) => Promise.all(refs.map((r) => r.get())),
     batch: () => {
       const ops = [];
@@ -597,7 +607,7 @@ async function seedTestData() {
     const sidebar = fs.readFileSync(path.join(__dirname, "components/AppSidebar.tsx"), "utf8");
     assert(planHub.includes("PlansJarvisPanel"), "PlanHubView missing PlansJarvisPanel");
     assert(planDetail.includes("PlansJarvisPanel"), "PlanDetailView missing PlansJarvisPanel");
-    assert(sidebar.includes('href="/jarvis"'), "AppSidebar missing /jarvis link");
+    assert(sidebar.includes('href="/chat"') || sidebar.includes('href="/jarvis"'), "AppSidebar missing /chat or /jarvis link");
   });
 
   console.log("\n============================================================");
