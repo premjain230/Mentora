@@ -19,7 +19,11 @@ const QUALIFYING_TYPES = new Set([
   "mental_model",
   "action_digest",
   "plan_milestone",
+  "ai_chat",
+  "jarvis_session",
 ]);
+
+const STREAK_BACKFILL_VERSION = 2;
 
 function sanitizeTimeZone(tz) {
   const raw = typeof tz === "string" ? tz.trim() : "";
@@ -130,10 +134,11 @@ async function backfillHistoricalDays(uid, timeZone) {
     dayActivities.get(key).add(label);
   };
 
-  const [crucibleSnap, activitySnap, skillSnap] = await Promise.all([
+  const [crucibleSnap, activitySnap, skillSnap, chatSnap] = await Promise.all([
     root.collection("crucibleSessions").where("status", "==", "completed").limit(100).get().catch(() => ({ docs: [] })),
     root.collection("workspaceActivity").orderBy("createdAt", "desc").limit(120).get().catch(() => ({ docs: [] })),
     root.collection("skillProgress").get().catch(() => ({ docs: [] })),
+    root.collection("workspaceChats").orderBy("updatedAt", "desc").limit(120).get().catch(() => ({ docs: [] })),
   ]);
 
   for (const doc of crucibleSnap.docs) {
@@ -169,6 +174,13 @@ async function backfillHistoricalDays(uid, timeZone) {
     }
   }
 
+  for (const doc of chatSnap.docs) {
+    const d = doc.data();
+    if (Number(d.messageCount || 0) <= 0) continue;
+    const iso = toIso(d.updatedAt || d.createdAt);
+    if (iso) addDay(iso, "ai_chat");
+  }
+
   if (dayActivities.size > 0) {
     const batch = firestore().batch();
     let count = 0;
@@ -190,7 +202,10 @@ async function backfillHistoricalDays(uid, timeZone) {
     await batch.commit();
   }
 
-  await root.set({ streakInitialized: true, timezone: tz }, { merge: true });
+  await root.set(
+    { streakInitialized: true, streakBackfillVersion: STREAK_BACKFILL_VERSION, timezone: tz },
+    { merge: true }
+  );
 }
 
 async function recordQualifyingActivity(uid, { type, label, timeZone } = {}) {
@@ -202,7 +217,7 @@ async function recordQualifyingActivity(uid, { type, label, timeZone } = {}) {
   const userData = userSnap?.exists ? userSnap.data() : {};
   const tz = sanitizeTimeZone(timeZone || userData.timezone || "UTC");
 
-  if (!userData.streakInitialized) {
+  if (!userData.streakInitialized || Number(userData.streakBackfillVersion || 0) < STREAK_BACKFILL_VERSION) {
     await backfillHistoricalDays(uid, tz);
   }
 
@@ -242,14 +257,17 @@ async function getUserStreakState(uid, requestedTimeZone, { skipLostEmail = fals
   const userData = userSnap?.exists ? userSnap.data() : {};
   const tz = sanitizeTimeZone(requestedTimeZone || userData.timezone || "UTC");
 
-  if (!userData.streakInitialized) {
+  if (!userData.streakInitialized || Number(userData.streakBackfillVersion || 0) < STREAK_BACKFILL_VERSION) {
     await backfillHistoricalDays(uid, tz);
   } else if (requestedTimeZone && requestedTimeZone !== userData.timezone && tz !== "UTC") {
     await root.set({ timezone: tz }, { merge: true }).catch(() => {});
   }
 
-  const daysSnap = await root.collection("qualifyingDays").select("dateKey").orderBy("dateKey", "desc").limit(365).get();
-  const dayKeys = daysSnap.docs.map((d) => d.id);
+  const daysSnap = await root.collection("qualifyingDays").limit(500).get();
+  const dayKeys = daysSnap.docs
+    .map((d) => d.id)
+    .filter((id) => /^\d{4}-\d{2}-\d{2}$/.test(String(id)))
+    .sort((a, b) => (a > b ? -1 : a < b ? 1 : 0));
   const todayKey = getLocalDateKey(new Date(), tz);
   const stats = computeStreaksFromDayKeys(dayKeys, todayKey);
   const resolvedLongest = Math.max(stats.longestStreak, Number(userData.streak?.longest) || 0);

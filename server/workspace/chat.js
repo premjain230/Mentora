@@ -45,6 +45,7 @@ const {
 const { createSkillStudioForUser } = require("./studio");
 const { buildUserProfileContext } = require("./profile");
 const { tokenize, scoreOverlap } = require("./retrieval");
+const { recordQualifyingActivity } = require("./streaks");
 const {
   buildShortTermMemory,
   retrieveRelevantMemories,
@@ -1046,6 +1047,11 @@ async function handleChatPost(req, res, decoded, body) {
           actualTokens: actualTokensUsed,
           source: usedProvider ? `workspace-chat:${usedProvider}` : "workspace-chat",
         });
+        await recordQualifyingActivity(uid, {
+          type: "ai_chat",
+          label: "AI Chat session",
+          timeZone: body.timezone || body.timeZone || undefined,
+        }).catch(() => {});
       }
 
       if (streamStarted) {

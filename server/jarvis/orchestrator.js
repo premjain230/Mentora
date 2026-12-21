@@ -38,6 +38,7 @@ const {
   releaseCreditReservation,
   estimateTokensFromText,
 } = require("../_credits");
+const { recordQualifyingActivity } = require("../workspace/streaks");
 const { generateRequestId, selectGeminiModelForQuery } = require("../_ai");
 const {
   getProviderCapabilities,
@@ -903,6 +904,10 @@ TOOL USAGE POLICY:
     actualTokens: estimateTokensFromText(cleanMessage) + estimateTokensFromText(finalReplyText),
     source: usedProvider ? `jarvis:${usedProvider}` : "jarvis",
   }).catch((e) => console.error("[jarvis] credit settle failed:", e?.message || e));
+  await recordQualifyingActivity(uid, {
+    type: "jarvis_session",
+    label: "Jarvis AI session",
+  }).catch(() => {});
   emit("delta", { chunk: finalReplyText });
 
   const responsePayload = {
