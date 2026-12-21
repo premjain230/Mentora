@@ -17,15 +17,21 @@ const SUPPORT_EMAIL = "hello@learningallied.com";
 
 async function resolvePostLoginRoute(user: any): Promise<string> {
   if (!user?.emailVerified) return "/verify-email";
+  const studyHost =
+    typeof window !== "undefined" && isStudyHost(window.location.host);
+  const onboardingRoute = studyHost ? "/onboarding" : "/welcome";
   try {
     const { db } = await initFirebase();
-    if (!db || !user?.uid) return "/onboarding";
+    if (!db || !user?.uid) return onboardingRoute;
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await getDoc(doc(db, "users", user.uid));
-    if (snap.exists() && snap.data()?.onboardingComplete === true) {
-      return "/home";
+    if (snap.exists()) {
+      const data = snap.data() || {};
+      if (studyHost ? data.onboardingComplete === true : data.personalizationCompleted === true) {
+        return "/home";
+      }
     }
-    return "/onboarding";
+    return onboardingRoute;
   } catch {
     return "/home";
   }
