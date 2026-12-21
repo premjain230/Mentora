@@ -25,6 +25,28 @@ const PERSONA_OPTIONS = [
   { id: "coach", emoji: "🎯", name: "Coach", desc: "Structured, exam-oriented precision and rigorous feedback" },
 ];
 
+const LEARNING_STYLE_OPTIONS = [
+  { id: "visual_simple", label: "Simple & Visual", desc: "Plain English, analogies, and diagrams first" },
+  { id: "step_by_step", label: "Step-by-Step Examples", desc: "Worked examples before theory" },
+  { id: "exam_practice", label: "Practice & Drills", desc: "Active recall, quizzes, and exam patterns" },
+  { id: "first_principles", label: "Deep First-Principles", desc: "Why things work from the ground up" },
+];
+
+const CHALLENGE_OPTIONS = [
+  { id: "consistency", label: "Staying consistent" },
+  { id: "tough_concepts", label: "Understanding tough concepts" },
+  { id: "memory", label: "Remembering what I study" },
+  { id: "time_management", label: "Managing time effectively" },
+  { id: "exam_speed", label: "Exam confidence & speed" },
+];
+
+const STUDY_TIME_OPTIONS = [
+  { id: "morning", label: "Morning" },
+  { id: "afternoon", label: "Afternoon" },
+  { id: "evening", label: "Evening" },
+  { id: "night", label: "Late Night" },
+];
+
 export default function OnboardingPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -40,6 +62,9 @@ export default function OnboardingPage() {
   const [prioritySubjects, setPrioritySubjects] = useState<string[]>(["Physics", "Chemistry", "Mathematics"]);
   const [academicGoal, setAcademicGoal] = useState("concept_mastery");
   const [dailyHours, setDailyHours] = useState(4);
+  const [studyTimePreference, setStudyTimePreference] = useState("evening");
+  const [learningStyle, setLearningStyle] = useState("step_by_step");
+  const [biggestChallenge, setBiggestChallenge] = useState("tough_concepts");
   const [preferredLanguage, setPreferredLanguage] = useState("en");
   const [personality, setPersonality] = useState("mentor");
 
@@ -97,6 +122,9 @@ export default function OnboardingPage() {
               if (Array.isArray(data.subjects) && data.subjects.length > 0) setPrioritySubjects(data.subjects);
               if (data.academicGoal) setAcademicGoal(data.academicGoal);
               if (data.dailyHours) setDailyHours(Number(data.dailyHours));
+              if (data.studyTimePreference) setStudyTimePreference(data.studyTimePreference);
+              if (data.learningStyle) setLearningStyle(data.learningStyle);
+              if (data.biggestChallenge) setBiggestChallenge(data.biggestChallenge);
               if (data.preferredLanguage) setPreferredLanguage(data.preferredLanguage);
               if (data.personality) setPersonality(data.personality);
             }
@@ -181,6 +209,9 @@ export default function OnboardingPage() {
           subjects: prioritySubjects,
           academicGoal,
           dailyHours,
+          studyTimePreference,
+          learningStyle,
+          biggestChallenge,
           preferredLanguage,
           personality,
           onboardingComplete: true,
@@ -204,6 +235,9 @@ export default function OnboardingPage() {
           subjects: prioritySubjects,
           academicGoal,
           dailyHours,
+          studyTimePreference,
+          learningStyle,
+          biggestChallenge,
           preferredLanguage,
           personality,
           onboardingComplete: true,
@@ -225,6 +259,10 @@ export default function OnboardingPage() {
             academicGoal,
             preferredLanguage,
             dailyHours,
+            studyTimePreference,
+            learningStyle,
+            biggestChallenge,
+            personality,
             updatedAt: new Date().toISOString(),
           })
         );
@@ -525,6 +563,26 @@ export default function OnboardingPage() {
                 </div>
               </div>
 
+              <div className="field-group" style={{ marginTop: "18px" }}>
+                <label className="field-label">When do you focus best?</label>
+                <div className="subject-chip-cloud">
+                  {STUDY_TIME_OPTIONS.map((opt) => {
+                    const isSelected = studyTimePreference === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setStudyTimePreference(opt.id)}
+                        className={`subject-chip ${isSelected ? "selected" : ""}`}
+                      >
+                        <span className="chip-icon">{isSelected ? "✓" : "+"}</span>
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="action-row dual">
                 <button
                   type="button"
@@ -574,6 +632,51 @@ export default function OnboardingPage() {
               </div>
 
               <div className="field-group">
+                <label className="field-label">How do you learn best?</label>
+                <div className="option-list">
+                  {LEARNING_STYLE_OPTIONS.map((style) => {
+                    const isSelected = learningStyle === style.id;
+                    return (
+                      <button
+                        key={style.id}
+                        type="button"
+                        onClick={() => setLearningStyle(style.id)}
+                        className={`option-card ${isSelected ? "selected" : ""}`}
+                      >
+                        <div className="option-check">{isSelected ? "✓" : ""}</div>
+                        <div className="option-text">
+                          <div className="option-title-row">
+                            <span className="option-title">{style.label}</span>
+                          </div>
+                          <span className="option-sub">{style.desc}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="field-group">
+                <label className="field-label">What is your biggest study challenge right now?</label>
+                <div className="subject-chip-cloud">
+                  {CHALLENGE_OPTIONS.map((ch) => {
+                    const isSelected = biggestChallenge === ch.id;
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => setBiggestChallenge(ch.id)}
+                        className={`subject-chip ${isSelected ? "selected" : ""}`}
+                      >
+                        <span className="chip-icon">{isSelected ? "✓" : "+"}</span>
+                        <span>{ch.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="field-group">
                 <label className="field-label">AI Tutor Persona</label>
                 <div className="persona-grid">
                   {PERSONA_OPTIONS.map((p) => {
@@ -608,7 +711,7 @@ export default function OnboardingPage() {
                   disabled={submitting}
                   className="btn-onboard primary"
                 >
-                  {submitting ? "Launching Workspace…" : "Complete Setup & Launch →"}
+                  {submitting ? "Opening Study…" : "Complete Setup & Open Study →"}
                 </button>
               </div>
             </div>

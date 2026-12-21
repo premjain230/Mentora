@@ -28,7 +28,36 @@ const GROQ_FAST_MODEL = "openai/gpt-oss-20b";
 const GROQ_MODEL = process.env.GROQ_MODEL || GROQ_DEFAULT_MODEL;
 const GEMINI_FAST_MODEL = "gemini-3.8-flash";
 const GEMINI_DEFAULT_MODEL = "gemini-4-hydrogen";
-const GEMINI_FALLBACK_MODELS = ["gemini-4-hydrogen"];
+const GEMINI_CODING_MODEL = "gemini-4-helium";
+const GEMINI_FALLBACK_MODELS = [GEMINI_DEFAULT_MODEL, GEMINI_FAST_MODEL];
+
+function shouldRetryGeminiWithFallbackModel(status) {
+  return status === 404 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+}
+
+function getNextGeminiFallbackModel(currentModel, triedSet) {
+  const candidates =
+    currentModel === GEMINI_CODING_MODEL
+      ? [GEMINI_DEFAULT_MODEL, GEMINI_FAST_MODEL]
+      : GEMINI_FALLBACK_MODELS;
+  for (const candidate of candidates) {
+    if (candidate && candidate !== currentModel && !triedSet.has(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function isCodingTaskQuery(question = "") {
+  const clean = String(question || "").trim();
+  if (!clean) return false;
+  return (
+    /```[\s\S]*```/.test(clean) ||
+    /\b(code|coding|program|programming|script|function|class|method|algorithm|debug|debugging|refactor|stack\s*trace|bug|syntax\s*error|compile|compiler|unit\s*test|integration\s*test|regex|regular\s*expression|api\s*endpoint|rest\s*api|graphql|webhook|sql\s*query|database\s*schema|dockerfile|kubernetes|typescript|javascript|python|golang|rust|c\+\+|java|react|next\.?js|vue|angular|node\.?js|html|css|tailwind|pandas|numpy|pytorch|tensorflow|write\s+(?:a|an|me)?\s*(?:[\w-]+\s+){0,3}(?:script|function|program|app|component|query|snippet|class|bot|cli|api)|implement\s+(?:a|an|the))\b/i.test(
+      clean
+    )
+  );
+}
 
 const KNOWN_GROQ_MODELS = new Set([
   "llama-3.3-70b-versatile",
@@ -341,6 +370,7 @@ function selectGeminiModelForQuery({
   voiceMode = false,
 } = {}) {
   if (voiceMode) return GEMINI_FAST_MODEL;
+  if (isCodingTaskQuery(question)) return GEMINI_CODING_MODEL;
   const comp = String(complexity || "").toLowerCase();
   if (comp === "fast") return GEMINI_FAST_MODEL;
   if (comp === "normal" || comp === "deep" || comp === "complex" || comp === "high") return GEMINI_DEFAULT_MODEL;
@@ -486,20 +516,20 @@ async function geminiComplete({
   }
 
   if (!resp.ok) {
-    if (resp.status === 404) {
-      const currentIndex = GEMINI_FALLBACK_MODELS.indexOf(targetModel);
-      const nextModel = currentIndex >= 0 && currentIndex < GEMINI_FALLBACK_MODELS.length - 1
-        ? GEMINI_FALLBACK_MODELS[currentIndex + 1]
-        : (currentIndex === -1 && targetModel !== GEMINI_DEFAULT_MODEL ? GEMINI_DEFAULT_MODEL : null);
+    const triedSet = _triedModels instanceof Set ? new Set(_triedModels) : new Set();
+    triedSet.add(targetModel);
+    if (shouldRetryGeminiWithFallbackModel(resp.status) && triedSet.size < 3) {
+      const nextModel = getNextGeminiFallbackModel(targetModel, triedSet);
 
-      if (nextModel && nextModel !== targetModel) {
+      if (nextModel) {
+        triedSet.add(nextModel);
         logAiEvent("warn", "MODEL_RETRY", {
           ...diag,
           selectedProvider: "auto",
           providerAttempted: "gemini",
           fromModel: targetModel,
           toModel: nextModel,
-          status: 404,
+          status: resp.status,
         });
         return geminiComplete({
           messages,
@@ -514,6 +544,7 @@ async function geminiComplete({
           requestId,
           apiRoute,
           _isRetry: true,
+          _triedModels: triedSet,
         });
       }
     }
@@ -684,6 +715,8 @@ async function geminiStream({
   metaOut,
   requestId,
   apiRoute,
+  _isRetry = false,
+  _triedModels = null,
 }) {
   const diag = { requestId: requestId || undefined, apiRoute: apiRoute || undefined };
   const apiKey = cleanEnvValue(process.env.GEMINI_API_KEY);
@@ -773,20 +806,20 @@ async function geminiStream({
     const status = resp.status;
     const failureCategory = classifyFailure(status, { message: safeError });
 
-    if (status === 404) {
-      const currentIndex = GEMINI_FALLBACK_MODELS.indexOf(targetModel);
-      const nextModel = currentIndex >= 0 && currentIndex < GEMINI_FALLBACK_MODELS.length - 1
-        ? GEMINI_FALLBACK_MODELS[currentIndex + 1]
-        : (currentIndex === -1 && targetModel !== GEMINI_DEFAULT_MODEL ? GEMINI_DEFAULT_MODEL : null);
+    const triedSet = _triedModels instanceof Set ? new Set(_triedModels) : new Set();
+    triedSet.add(targetModel);
+    if (shouldRetryGeminiWithFallbackModel(status) && triedSet.size < 3) {
+      const nextModel = getNextGeminiFallbackModel(targetModel, triedSet);
 
-      if (nextModel && nextModel !== targetModel) {
+      if (nextModel) {
+        triedSet.add(nextModel);
         logAiEvent("warn", "STREAM_MODEL_RETRY", {
           ...diag,
           selectedProvider: "auto",
           providerAttempted: "gemini",
           fromModel: targetModel,
           toModel: nextModel,
-          status: 404,
+          status,
           stream: true,
         });
         return geminiStream({
@@ -801,6 +834,7 @@ async function geminiStream({
           requestId,
           apiRoute,
           _isRetry: true,
+          _triedModels: triedSet,
         });
       }
     }
@@ -2502,6 +2536,8 @@ module.exports = {
   selectGeminiModelForQuery,
   GEMINI_FAST_MODEL,
   GEMINI_DEFAULT_MODEL,
+  GEMINI_CODING_MODEL,
   GEMINI_FALLBACK_MODELS,
+  isCodingTaskQuery,
   convertMessagesToGemini,
 };

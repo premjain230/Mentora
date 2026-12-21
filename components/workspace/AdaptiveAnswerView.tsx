@@ -162,7 +162,7 @@ export function AdaptiveAnswerView({
       {!isStreaming && content ? (
         <div className="ws-chat-msg-foot">
           <span className="ws-chat-model-tag">
-            {provider ? `${provider}${model ? ` · ${model}` : ""}` : "Learning Allied AI"}
+            Learning Allied AI
           </span>
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
             {onSaveToLibrary ? (

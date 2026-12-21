@@ -366,7 +366,10 @@ async function handleChatPost(req, res, decoded, body) {
       estimatedTokens: Math.max(1500, estimateTokensFromText(question) + 1200),
       requestId: chatCreditReqId,
       source: "workspace-chat",
-    }).catch(() => ({ allowed: true }));
+    }).catch((err) => {
+      console.error("[workspace-chat] credit reserve failed:", err?.message || err);
+      return { allowed: true, reserveFailed: true };
+    });
     if (!reservation.allowed) {
       return res.status(reservation.status || 429).json({
         error: {
@@ -376,16 +379,33 @@ async function handleChatPost(req, res, decoded, body) {
         },
       });
     }
+    let creditFinalized = false;
+    const settleChatCreditsOnce = async ({ actualTokens, source = "workspace-chat" }) => {
+      if (creditFinalized || reservation.reserveFailed) return;
+      creditFinalized = true;
+      await settleCredits(uid, decoded, {
+        requestId: chatCreditReqId,
+        actualTokens: Math.max(1, Math.round(Number(actualTokens) || 0)),
+        source,
+      }).catch((err) => {
+        console.error("[workspace-chat] credit settle failed:", err?.message || err);
+      });
+    };
+    const releaseChatCreditsOnce = async (reason = "request_failed") => {
+      if (creditFinalized || reservation.reserveFailed) return;
+      creditFinalized = true;
+      await releaseCreditReservation(uid, chatCreditReqId, reason).catch(() => {});
+    };
     if (res && typeof res.on === "function") {
       res.on("finish", () => {
+        if (creditFinalized || reservation.reserveFailed) return;
         if (res.statusCode >= 200 && res.statusCode < 400) {
-          void settleCredits(uid, decoded, {
-            requestId: chatCreditReqId,
+          void settleChatCreditsOnce({
             actualTokens: Math.max(500, estimateTokensFromText(question) + 900),
             source: "workspace-chat",
-          }).catch(() => {});
+          });
         } else {
-          void releaseCreditReservation(uid, chatCreditReqId, `http_${res.statusCode}`).catch(() => {});
+          void releaseChatCreditsOnce(`http_${res.statusCode}`);
         }
       });
     }
@@ -1008,6 +1028,26 @@ async function handleChatPost(req, res, decoded, body) {
         extractAndStoreMemories({ uid, question, answer: finalContent, workspace: "chat", mode }).catch(() => {});
       }
 
+      const usageObj = metaOut?.usage || null;
+      const reportedTokens =
+        Number(usageObj?.total_tokens || usageObj?.totalTokens || 0) ||
+        (Number(usageObj?.prompt_tokens || usageObj?.promptTokenCount || 0) +
+          Number(usageObj?.completion_tokens || usageObj?.candidatesTokenCount || 0));
+      const actualTokensUsed =
+        reportedTokens > 0
+          ? reportedTokens
+          : estimateTokensFromText(question) +
+            estimateTokensFromText(finalContent) +
+            estimateTokensFromText(typeof systemPrompt === "string" ? systemPrompt : "");
+      const usedProvider = metaOut?.diagnostics?.finalProvider || metaOut?.provider || null;
+
+      if (finalContent.trim()) {
+        await settleChatCreditsOnce({
+          actualTokens: actualTokensUsed,
+          source: usedProvider ? `workspace-chat:${usedProvider}` : "workspace-chat",
+        });
+      }
+
       if (streamStarted) {
         res.write(
           `data: ${JSON.stringify({
@@ -1017,7 +1057,7 @@ async function handleChatPost(req, res, decoded, body) {
             webSources,
             optimizedApproach,
             artifacts,
-            provider: metaOut?.diagnostics?.finalProvider || metaOut?.provider || null,
+            provider: usedProvider,
             model: metaOut?.model || null,
           })}\n\n`
         );
@@ -1026,8 +1066,10 @@ async function handleChatPost(req, res, decoded, body) {
         return;
       }
 
+      await releaseChatCreditsOnce("empty_stream_output");
       return res.status(502).json({ error: "AI stream completed with no output." });
     } catch (err) {
+      await releaseChatCreditsOnce(err?.failureCategory || "stream_error");
       logAiEvent("warn", "WORKSPACE_CHAT_STREAM_ERR", {
         requestId,
         error: String(err?.message || err).slice(0, 150),

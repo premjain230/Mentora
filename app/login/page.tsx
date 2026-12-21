@@ -15,6 +15,22 @@ import { getStudyUrl, getWorkspaceUrl, isStudyHost } from "../../lib/workspace/h
 
 const SUPPORT_EMAIL = "hello@learningallied.com";
 
+async function resolvePostLoginRoute(user: any): Promise<string> {
+  if (!user?.emailVerified) return "/verify-email";
+  try {
+    const { db } = await initFirebase();
+    if (!db || !user?.uid) return "/onboarding";
+    const { doc, getDoc } = await import("firebase/firestore");
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (snap.exists() && snap.data()?.onboardingComplete === true) {
+      return "/home";
+    }
+    return "/onboarding";
+  } catch {
+    return "/home";
+  }
+}
+
 async function syncGoogleUser(user: any) {
   try {
     const { db } = await initFirebase();
@@ -239,7 +255,7 @@ export default function LoginPage() {
       if (!auth) throw new Error("Firebase configuration is unavailable.");
 
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-      router.push(cred.user.emailVerified ? "/home" : "/verify-email");
+      router.push(await resolvePostLoginRoute(cred.user));
     } catch (err) {
       logAuthFailure("Login failed", err);
       setErrorMsg(
@@ -260,7 +276,7 @@ export default function LoginPage() {
         const result = await getRedirectResult(auth);
         if (!cancelled && result?.user) {
           await syncGoogleUser(result.user);
-          router.push(result.user.emailVerified ? "/home" : "/verify-email");
+          router.push(await resolvePostLoginRoute(result.user));
         }
       } catch (err: any) {
         if (!cancelled) {
@@ -287,7 +303,7 @@ export default function LoginPage() {
         const result = await signInWithPopup(auth, googleProvider);
         if (result.user) {
           await syncGoogleUser(result.user);
-          router.push(result.user.emailVerified ? "/home" : "/verify-email");
+          router.push(await resolvePostLoginRoute(result.user));
         }
         return;
       } catch (popupErr: any) {
