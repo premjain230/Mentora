@@ -50,10 +50,10 @@ function formatInline(raw: string): string {
     const idx = mathSegments.length;
     try {
       mathSegments.push(
-        katex.renderToString(expr, {
+        `<span class="ws-math-inline" style="margin:0 0.12em">${katex.renderToString(expr, {
           displayMode: false,
           throwOnError: false,
-        })
+        })}</span>`
       );
     } catch {
       mathSegments.push(escapeHtml(`$${expr}$`));
@@ -75,6 +75,66 @@ function formatInline(raw: string): string {
   text = text.replace(/\u0000LINK(\d+)\u0000/g, (_, idx) => linkSegments[Number(idx)] || "");
   text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeSegments[Number(idx)] || "");
   return text;
+}
+
+function splitMarkdownTableRow(rowLine: string): string[] {
+  const cells: string[] = [];
+  let current = "";
+  let inBacktick = false;
+  let inDollarMath = false;
+  let inParenMath = false;
+
+  for (let idx = 0; idx < rowLine.length; idx += 1) {
+    const ch = rowLine[idx];
+    const next = rowLine[idx + 1];
+    const prev = rowLine[idx - 1];
+
+    if (ch === "`" && prev !== "\\") {
+      inBacktick = !inBacktick;
+      current += ch;
+      continue;
+    }
+    if (!inBacktick && ch === "\\" && next === "(") {
+      inParenMath = true;
+      current += "\\(";
+      idx += 1;
+      continue;
+    }
+    if (!inBacktick && inParenMath && ch === "\\" && next === ")") {
+      inParenMath = false;
+      current += "\\)";
+      idx += 1;
+      continue;
+    }
+    if (!inBacktick && ch === "$" && prev !== "\\" && next !== "$") {
+      inDollarMath = !inDollarMath;
+      current += ch;
+      continue;
+    }
+    if (ch === "|" && !inBacktick && !inDollarMath && !inParenMath) {
+      cells.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  cells.push(current.trim());
+
+  if (cells.length > 0 && cells[0] === "") cells.shift();
+  if (cells.length > 0 && cells[cells.length - 1] === "") cells.pop();
+  return cells;
+}
+
+function renderDisplayMathBlock(expr: string): string {
+  const clean = expr.trim();
+  try {
+    return `<div class="ws-math-block">${katex.renderToString(clean, {
+      displayMode: true,
+      throwOnError: false,
+    })}</div>`;
+  } catch {
+    return `<pre class="ws-math-block">${escapeHtml(clean)}</pre>`;
+  }
 }
 
 /**
@@ -237,6 +297,72 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
       continue;
     }
 
+    // Multi-line or standalone display math blocks (\[ ... \] or $$ ... $$)
+    const trimmedLine = line.trim();
+    if (trimmedLine === "\\[" || trimmedLine.startsWith("\\[")) {
+      if (trimmedLine.includes("\\]") && trimmedLine.indexOf("\\]") > trimmedLine.indexOf("\\[") + 1) {
+        const inner = trimmedLine.slice(trimmedLine.indexOf("\\[") + 2, trimmedLine.lastIndexOf("\\]"));
+        blocks.push(renderDisplayMathBlock(inner));
+        i += 1;
+        continue;
+      }
+      const mathLines: string[] = [];
+      const afterOpen = trimmedLine.slice(trimmedLine.indexOf("\\[") + 2);
+      if (afterOpen.trim()) mathLines.push(afterOpen);
+      i += 1;
+      while (i < lines.length && !lines[i].includes("\\]")) {
+        mathLines.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length) {
+        const closeLine = lines[i];
+        const beforeClose = closeLine.slice(0, closeLine.indexOf("\\]"));
+        if (beforeClose.trim()) mathLines.push(beforeClose);
+        i += 1;
+      }
+      blocks.push(renderDisplayMathBlock(mathLines.join("\n")));
+      continue;
+    }
+
+    if (trimmedLine === "$$" || trimmedLine.startsWith("$$")) {
+      const rest = trimmedLine.slice(2);
+      if (rest.includes("$$")) {
+        const inner = rest.slice(0, rest.indexOf("$$"));
+        blocks.push(renderDisplayMathBlock(inner));
+        i += 1;
+        continue;
+      }
+      const mathLines: string[] = [];
+      if (rest.trim()) mathLines.push(rest);
+      i += 1;
+      while (i < lines.length && !lines[i].includes("$$")) {
+        mathLines.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length) {
+        const closeLine = lines[i];
+        const beforeClose = closeLine.slice(0, closeLine.indexOf("$$"));
+        if (beforeClose.trim()) mathLines.push(beforeClose);
+        i += 1;
+      }
+      blocks.push(renderDisplayMathBlock(mathLines.join("\n")));
+      continue;
+    }
+
+    // Bare GitHub-style callout without leading ">" (e.g. "[!TIP] ...")
+    const bareCalloutMatch = trimmedLine.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|KEY)\]\s*(.*)$/i);
+    if (bareCalloutMatch) {
+      const kind = bareCalloutMatch[1].toUpperCase();
+      const bodyText = bareCalloutMatch[2] || "";
+      blocks.push(
+        `<div class="ws-callout ws-callout-${kind.toLowerCase()}"><div class="ws-callout-title">${kind}</div><div class="ws-callout-body">${formatInline(
+          bodyText
+        )}</div></div>`
+      );
+      i += 1;
+      continue;
+    }
+
     // Blockquote or GitHub-style Callout (> [!TIP], > [!NOTE], > [!IMPORTANT], > [!WARNING])
     if (line.trim().startsWith(">")) {
       const quoteLines: string[] = [];
@@ -267,18 +393,11 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
       i + 1 < lines.length &&
       /^\s*\|?\s*[-:]+/.test(lines[i + 1])
     ) {
-      const headerCells = line
-        .split("|")
-        .map((c) => c.trim())
-        .filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === ""));
+      const headerCells = splitMarkdownTableRow(line);
       i += 2;
       const bodyRows: string[][] = [];
       while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
-        const row = lines[i]
-          .split("|")
-          .map((c) => c.trim())
-          .filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === ""));
-        bodyRows.push(row);
+        bodyRows.push(splitMarkdownTableRow(lines[i]));
         i += 1;
       }
       const thead = `<thead><tr>${headerCells.map((h) => `<th>${formatInline(h)}</th>`).join("")}</tr></thead>`;
@@ -301,13 +420,16 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
     }
 
     // Ordered list
-    if (/^\s*\d+\.\s+/.test(line)) {
+    const olStartMatch = line.match(/^\s*(\d+)\.\s+/);
+    if (olStartMatch) {
+      const startNum = Number(olStartMatch[1]) || 1;
       const items: string[] = [];
       while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
         items.push(`<li>${formatInline(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
         i += 1;
       }
-      blocks.push(`<ol>${items.join("")}</ol>`);
+      const startAttr = startNum > 1 ? ` start="${startNum}"` : "";
+      blocks.push(`<ol${startAttr}>${items.join("")}</ol>`);
       continue;
     }
 
@@ -318,6 +440,9 @@ function markdownToHtml(md: string, allowOpenInStudio = false): string {
       lines[i].trim() &&
       !lines[i].trim().startsWith("```") &&
       !lines[i].trim().startsWith(":::details") &&
+      !lines[i].trim().startsWith("\\[") &&
+      !lines[i].trim().startsWith("$$") &&
+      !/^\[!(NOTE|TIP|IMPORTANT|WARNING|KEY)\]/i.test(lines[i].trim()) &&
       !/^(#{1,4})\s+/.test(lines[i]) &&
       !/^\s*[-*+]\s+/.test(lines[i]) &&
       !/^\s*\d+\.\s+/.test(lines[i]) &&

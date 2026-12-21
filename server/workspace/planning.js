@@ -1347,6 +1347,8 @@ module.exports = {
   handlePlanningGet,
   handlePlanningPost,
   serializePlan,
+  serializeMilestone,
+  serializeTask,
   PLAN_TYPE_CONFIG,
   summarizePlanStateForAI,
   createAndGeneratePlanForChat,

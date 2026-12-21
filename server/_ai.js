@@ -94,7 +94,11 @@ function shouldRetryGroqWithFallbackModel(status, safeError = "") {
   if (status === 404 || status === 429 || status === 413 || status === 500 || status === 502 || status === 503) {
     return true;
   }
-  if (status === 400 && /tool|choice|called a tool|tool_use_failed/i.test(String(safeError))) {
+  const msg = String(safeError);
+  if (status === 400 && /tool|choice|called a tool|tool_use_failed/i.test(msg)) {
+    return true;
+  }
+  if (status === 403 && /blocked at the organization level|model.*blocked|do not have access|decommissioned/i.test(msg)) {
     return true;
   }
   return false;
@@ -1000,7 +1004,11 @@ async function discoverGroqFallbackModel(apiKey, excludeModels = new Set(), sign
         if (Array.isArray(data?.data)) {
           availableIds = data.data
             .map((m) => m && m.id)
-            .filter((id) => typeof id === "string" && !/whisper|guard|tts|safeguard|distil-whisper|orpheus/i.test(id));
+            .filter(
+              (id) =>
+                typeof id === "string" &&
+                !/whisper|guard|tts|safeguard|distil-whisper|orpheus|allam|playai|compound|prompt-guard/i.test(id)
+            );
           _groqModelsCache = availableIds;
           _groqModelsCacheAt = now;
         }
@@ -1016,8 +1024,10 @@ async function discoverGroqFallbackModel(apiKey, excludeModels = new Set(), sign
         return pref;
       }
     }
-    const firstAvailable = availableIds.find((id) => !excludeModels.has(id));
-    if (firstAvailable) return firstAvailable;
+    const firstVetted = availableIds.find(
+      (id) => !excludeModels.has(id) && KNOWN_GROQ_MODELS.has(id)
+    );
+    if (firstVetted) return firstVetted;
   }
 
   for (const pref of preferredOrder) {
