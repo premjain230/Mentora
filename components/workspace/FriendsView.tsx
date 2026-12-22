@@ -89,6 +89,23 @@ export function FriendsView() {
 
   // Quick filter for My Friends
   const [friendFilter, setFriendFilter] = useState("");
+  const [swapTeach, setSwapTeach] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      return window.localStorage.getItem("la_swap_teach") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [swapLearn, setSwapLearn] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      return window.localStorage.getItem("la_swap_learn") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [swapCopied, setSwapCopied] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -279,6 +296,76 @@ export function FriendsView() {
 
       <div className="ws-scroll">
         <div className="ig-people-container">
+          {/* Peer Skill Swap Matcher */}
+          <div
+            className="ws-panel"
+            style={{
+              padding: "12px 14px",
+              marginBottom: 14,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", flex: 1, minWidth: 240 }}>
+              <span className="ws-pill ws-pill-accent">Skill Swap</span>
+              <input
+                type="text"
+                className="ws-input"
+                style={{ width: 150, padding: "5px 9px", fontSize: 12.5 }}
+                placeholder="I can teach..."
+                value={swapTeach}
+                onChange={(e) => {
+                  setSwapTeach(e.target.value);
+                  try {
+                    window.localStorage.setItem("la_swap_teach", e.target.value);
+                  } catch {}
+                }}
+              />
+              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>⇄</span>
+              <input
+                type="text"
+                className="ws-input"
+                style={{ width: 150, padding: "5px 9px", fontSize: 12.5 }}
+                placeholder="Want to learn..."
+                value={swapLearn}
+                onChange={(e) => {
+                  setSwapLearn(e.target.value);
+                  try {
+                    window.localStorage.setItem("la_swap_learn", e.target.value);
+                  } catch {}
+                }}
+              />
+              {swapLearn.trim() && data?.friends?.length ? (
+                <span style={{ fontSize: 12, color: "#34d399", fontWeight: 600 }}>
+                  {(() => {
+                    const q = swapLearn.trim().toLowerCase();
+                    const match = data.friends.find((f) =>
+                      (f.skills || []).some((s) => s.toLowerCase().includes(q))
+                    );
+                    return match ? `Match: ${match.displayName}` : "Invite a friend to swap!";
+                  })()}
+                </span>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              className="ws-btn ws-btn-sm"
+              onClick={async () => {
+                const msg = `Want to do a 30-min Skill Swap on Learning Allied? I can teach ${swapTeach.trim() || "my best skill"} and I'm learning ${swapLearn.trim() || "something new"}.`;
+                try {
+                  await navigator.clipboard.writeText(msg);
+                  setSwapCopied(true);
+                  setTimeout(() => setSwapCopied(false), 2000);
+                } catch {}
+              }}
+            >
+              {swapCopied ? "✓ Invite Copied" : "Copy Swap Invite"}
+            </button>
+          </div>
+
           {/* Instagram-style Header + Pill Search */}
           <div className="ig-people-header">
             <div>

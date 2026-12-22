@@ -575,6 +575,27 @@ export function DashboardView() {
                         </Link>
                       </div>
                     )}
+
+                    {/* Time Leak Weekly Autopsy */}
+                    <div
+                      style={{
+                        marginTop: 10,
+                        padding: "8px 12px",
+                        borderRadius: 10,
+                        fontSize: 12,
+                        color: "var(--text-secondary)",
+                        background: "rgba(255,255,255,0.03)",
+                        border: "1px solid var(--border, rgba(255,255,255,0.08))",
+                      }}
+                    >
+                      <strong style={{ color: "var(--text-primary)" }}>Time Leak Check:</strong>{" "}
+                      {data.recentPlans.length >= 2 && avgPlanProgress < 30
+                        ? `You have ${data.recentPlans.length} active plans at ${avgPlanProgress}% avg completion — ship 1 tiny task before planning more.`
+                        : data.recentChats.length > (data.recentStudios?.length ?? 0) * 3 + 4 &&
+                            (data.crucibleStats?.completedCount ?? 0) === 0
+                          ? `Heavy reading/chat (${data.recentChats.length} threads) vs 0 live practice runs — run one 10m Crucible round to lock it in.`
+                          : `Balanced mix across ${data.recentPlans.length} plan(s), ${data.recentChats.length} chat(s), and ${data.recentStudios?.length ?? 0} studio(s).`}
+                    </div>
                   </section>
                 </div>
               )}

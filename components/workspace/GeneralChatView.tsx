@@ -191,6 +191,7 @@ export function GeneralChatView({
   });
   const [redTeamMode, setRedTeamMode] = useState<boolean>(false);
   const [uglyDraftMode, setUglyDraftMode] = useState<boolean>(false);
+  const [toolkitOpen, setToolkitOpen] = useState<boolean>(false);
   const [memoryOpen, setMemoryOpen] = useState(false);
   const [memoryGoal, setMemoryGoal] = useState("");
   const [memoryDecisions, setMemoryDecisions] = useState("");
@@ -938,6 +939,82 @@ export function GeneralChatView({
             >
               <span>{uglyDraftMode ? "Draft ON" : "Ugly Draft"}</span>
             </button>
+            <div style={{ position: "relative" }}>
+              <button
+                type="button"
+                className={`ws-chat-tool-btn ${toolkitOpen ? "active" : ""}`}
+                aria-expanded={toolkitOpen}
+                title="Clarity Toolkit: Risky message check, 2-min pitch, 10-10-10 pause, STAR story"
+                onClick={() => setToolkitOpen((v) => !v)}
+              >
+                <span>Toolkit ▾</span>
+              </button>
+              {toolkitOpen ? (
+                <div
+                  className="ws-panel"
+                  style={{
+                    position: "absolute",
+                    bottom: "calc(100% + 8px)",
+                    left: 0,
+                    zIndex: 40,
+                    minWidth: 250,
+                    padding: 8,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 4,
+                    boxShadow: "0 16px 38px rgba(0,0,0,0.45)",
+                  }}
+                >
+                  {[
+                    {
+                      label: "Before You Send It",
+                      desc: "Tone & risk check for emails/DMs",
+                      prompt:
+                        "Before I send this message, score how defensive, desperate, or unclear it sounds (1–10) and give me a calmer 2-sentence rewrite that keeps respect and leverage:\n\n",
+                    },
+                    {
+                      label: "2-Min Executive Mode",
+                      desc: "30s elevator pitch for busy people",
+                      prompt:
+                        "Turn this into a crisp 30-second verbal elevator pitch for a busy manager or investor (problem, core decision, why it matters, 1 ask):\n\n",
+                    },
+                    {
+                      label: "10-10-10 Pause Check",
+                      desc: "Cool-down for big decisions",
+                      prompt:
+                        "Help me run a 10-10-10 decision check (how I'll feel in 10 minutes, 10 days, 10 months) and whether this decision is reversible or irreversible:\n\n",
+                    },
+                    {
+                      label: "Failure → STAR Story",
+                      desc: "Turn a setback into interview gold",
+                      prompt:
+                        "Turn this rejection, bug postmortem, or failure into a confident, honest STAR interview story (Situation, Task, Action, Result + 1 lesson learned):\n\n",
+                    },
+                  ].map((tool) => (
+                    <button
+                      key={tool.label}
+                      type="button"
+                      onClick={() => {
+                        setInput((prev) => (prev.trim() ? `${tool.prompt}${prev}` : tool.prompt));
+                        setToolkitOpen(false);
+                      }}
+                      style={{
+                        textAlign: "left",
+                        padding: "8px 10px",
+                        borderRadius: 8,
+                        border: "none",
+                        background: "transparent",
+                        color: "inherit",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <div style={{ fontSize: 12.5, fontWeight: 600 }}>{tool.label}</div>
+                      <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{tool.desc}</div>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
             <select
               className="ws-chat-tool-btn"
               aria-label="Explanation depth level"

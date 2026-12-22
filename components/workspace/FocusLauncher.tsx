@@ -53,7 +53,32 @@ export function FocusLauncher({
   const [teachExplanation, setTeachExplanation] = useState("");
   const [scenarioOpen, setScenarioOpen] = useState(false);
   const [scenarioIdx, setScenarioIdx] = useState(0);
+  const [confidence, setConfidence] = useState<20 | 50 | 80 | 100>(50);
   const [winBanner, setWinBanner] = useState<string | null>(null);
+  const [bigDayOpen, setBigDayOpen] = useState(false);
+  const [bigDayName, setBigDayName] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      return window.localStorage.getItem("la_big_day_name") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [bigDayDate, setBigDayDate] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      return window.localStorage.getItem("la_big_day_date") || "";
+    } catch {
+      return "";
+    }
+  });
+
+  const daysUntilBigDay = useMemo(() => {
+    if (!bigDayDate) return null;
+    const target = new Date(`${bigDayDate}T23:59:59`).getTime();
+    if (Number.isNaN(target)) return null;
+    return Math.ceil((target - Date.now()) / 86400000);
+  }, [bigDayDate]);
 
   const stalledPlan = useMemo(
     () => recentPlans.find((p) => p.progressPct < 25) || null,
@@ -456,6 +481,15 @@ export function FocusLauncher({
           <button
             type="button"
             className="ws-btn ws-btn-sm ws-btn-ghost"
+            onClick={() => setBigDayOpen((v) => !v)}
+          >
+            {bigDayName && daysUntilBigDay !== null && daysUntilBigDay >= 0
+              ? `📅 ${bigDayName}: ${daysUntilBigDay}d`
+              : "Set Big Day"}
+          </button>
+          <button
+            type="button"
+            className="ws-btn ws-btn-sm ws-btn-ghost"
             onClick={() => setScenarioOpen((v) => !v)}
           >
             {scenarioOpen ? "Hide Scenario Card" : "Scenario Flashcard"}
@@ -496,16 +530,116 @@ export function FocusLauncher({
           <div style={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.5 }}>
             {SCENARIO_CARDS[scenarioIdx % SCENARIO_CARDS.length].prompt}
           </div>
-          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap", fontSize: 11.5 }}>
+              <span style={{ color: "var(--text-muted)", marginRight: 2 }}>Confidence:</span>
+              {([20, 50, 80, 100] as const).map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  className={`la-seg-btn ${confidence === pct ? "is-active" : ""}`}
+                  style={{ padding: "2px 7px", fontSize: 11 }}
+                  onClick={() => setConfidence(pct)}
+                >
+                  {pct}%
+                </button>
+              ))}
+            </div>
             <Link
               href={`/chat?prompt=${encodeURIComponent(
-                `Let's practice this real-world scenario flashcard. Don't give the answer yet — wait for my response and then grade my reasoning and edge cases.\n\nScenario: ${SCENARIO_CARDS[scenarioIdx % SCENARIO_CARDS.length].prompt}`
+                `Let's practice this real-world scenario flashcard. Before answering, note my pre-answer confidence is ${confidence}%. Wait for my response, then grade my reasoning, edge cases, and tell me if I was overconfident, underconfident, or well-calibrated.\n\nScenario: ${SCENARIO_CARDS[scenarioIdx % SCENARIO_CARDS.length].prompt}`
               )}`}
               className="ws-btn ws-btn-primary ws-btn-sm"
             >
               Test My Answer in Chat →
             </Link>
           </div>
+        </div>
+      ) : null}
+
+      {bigDayOpen || (daysUntilBigDay !== null && daysUntilBigDay >= 0 && daysUntilBigDay <= 3) ? (
+        <div
+          style={{
+            marginTop: 10,
+            padding: 12,
+            borderRadius: 12,
+            background: "rgba(59,130,246,0.08)",
+            border: "1px solid rgba(59,130,246,0.28)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <strong style={{ fontSize: 13 }}>
+              {daysUntilBigDay !== null && daysUntilBigDay >= 0 && daysUntilBigDay <= 3
+                ? `Readiness Taper: ${bigDayName || "Your Big Day"} is in ${daysUntilBigDay} day${daysUntilBigDay === 1 ? "" : "s"}`
+                : "Silent Readiness Check — Set Your Big Day"}
+            </strong>
+            {bigDayDate ? (
+              <button
+                type="button"
+                className="ws-btn ws-btn-sm ws-btn-ghost"
+                onClick={() => {
+                  setBigDayName("");
+                  setBigDayDate("");
+                  try {
+                    window.localStorage.removeItem("la_big_day_name");
+                    window.localStorage.removeItem("la_big_day_date");
+                  } catch {}
+                }}
+              >
+                Clear
+              </button>
+            ) : null}
+          </div>
+          {bigDayOpen ? (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="text"
+                className="ws-input"
+                style={{ flex: "1 1 180px" }}
+                placeholder="Event (e.g. Backend Interview, Final Exam, Investor Pitch)"
+                value={bigDayName}
+                onChange={(e) => {
+                  setBigDayName(e.target.value);
+                  try {
+                    window.localStorage.setItem("la_big_day_name", e.target.value);
+                  } catch {}
+                }}
+              />
+              <input
+                type="date"
+                className="ws-input"
+                style={{ flex: "0 0 160px" }}
+                value={bigDayDate}
+                onChange={(e) => {
+                  setBigDayDate(e.target.value);
+                  try {
+                    window.localStorage.setItem("la_big_day_date", e.target.value);
+                  } catch {}
+                }}
+              />
+            </div>
+          ) : null}
+          {daysUntilBigDay !== null && daysUntilBigDay >= 0 && daysUntilBigDay <= 3 ? (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <Link href="/crucible" className="ws-btn ws-btn-sm ws-btn-primary">
+                1. Mock Round
+              </Link>
+              <Link
+                href={`/chat?prompt=${encodeURIComponent(
+                  `My big day "${bigDayName || "upcoming event"}" is in ${daysUntilBigDay} days. Give me ONE calm, high-yield weak-spot review drill and 3 reassuring reminders so I don't over-cram.`
+                )}`}
+                className="ws-btn ws-btn-sm"
+              >
+                2. Weak-Spot Review
+              </Link>
+              <Link href="/profile" className="ws-btn ws-btn-sm">
+                3. Confidence Recap
+              </Link>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
