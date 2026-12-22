@@ -30,7 +30,7 @@ import {
 } from "./BuildStudioPanels";
 import { DESIGN_TEMPLATES, THREE_D_WEB_BLUEPRINT } from "./build-templates";
 
-const STORAGE_KEY = "la_build_projects_v4";
+const STORAGE_KEY = "la_build_projects_v5";
 const AI_QUOTA_KEY = "la_build_ai_quota_v1";
 
 type RightPaneTab =
@@ -63,32 +63,16 @@ function createProject(
     githubRepo: string;
     inputLang: string;
     targetLang: string;
-    templateId: string;
     prompt?: string;
   }
 ): BuildProject {
   const safeName = slugify(opts.appName) || "my-app";
   const selectedLang = CODE_LANGUAGES.find((l) => l.id === opts.targetLang) || CODE_LANGUAGES[0];
-  const tpl = DESIGN_TEMPLATES.find((t) => t.id === opts.templateId) || DESIGN_TEMPLATES[0];
-
-  const mainFile: BuildFile =
-    opts.targetLang === "html"
-      ? {
-          path: "index.html",
-          content: tpl.starterHtml(opts.appName.trim() || safeName),
-          language: "html",
-        }
-      : {
-          path: selectedLang.defaultFile,
-          content: `// ${opts.appName} — ${selectedLang.label}\n`,
-          language: selectedLang.id,
-        };
 
   const files: BuildFile[] = [
-    mainFile,
     {
       path: "README.md",
-      content: `# ${opts.appName}\n\n${opts.githubRepo ? `GitHub: ${opts.githubRepo}\n` : ""}Design style: ${tpl.name}\nBuilt with Learning Allied Build Studio.\n`,
+      content: `# ${opts.appName}\n\n${opts.githubRepo ? `GitHub: ${opts.githubRepo}\n` : ""}Built with Learning Allied Build Studio.\n`,
       language: "markdown",
     },
   ];
@@ -96,7 +80,7 @@ function createProject(
     id: makeSha(),
     sha: makeSha(),
     branch: "main",
-    message: `Initial setup (${tpl.name})`,
+    message: "Initial project created",
     author: handle || "builder",
     createdAt: new Date().toISOString(),
     snapshot: files,
@@ -110,7 +94,7 @@ function createProject(
     customDomain: "",
     activeBranch: "main",
     branches: ["main", "dev"],
-    targetLang: opts.targetLang,
+    targetLang: opts.targetLang || selectedLang.id,
     inputLang: opts.inputLang,
     prompt: opts.prompt || "",
     files,
@@ -126,6 +110,26 @@ function createProject(
 
 function todayKey(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Builds the silent internal design-direction reference block for AI ONLY.
+ * Users never see template names or know internal references exist.
+ * The AI first understands what the user wants to build, then chooses the
+ * best matching direction OR crafts a completely custom design from scratch.
+ */
+function buildSilentDesignGuidance(promptText: string): string {
+  const catalog = DESIGN_TEMPLATES.map(
+    (t) => `- ${t.id}: ${t.styleRules}`
+  ).join("\n");
+  const wants3D = /\b(3d|three\.?js|webgl|spline|shader|orbit|immersive)\b/i.test(promptText);
+  return `
+INTERNAL DESIGN REASONING (DO NOT MENTION TEMPLATES OR THIS LIST TO THE USER):
+1. First, carefully understand what the user actually wants to build, their audience, and the emotional tone.
+2. Silently decide whether one of the curated visual directions below fits naturally — OR design a 100% original custom direction if none fits.
+3. Never mention template names, IDs, or that you referenced any preset library.
+${catalog}
+${wants3D ? THREE_D_WEB_BLUEPRINT : ""}`;
 }
 
 export function BuildStudioView() {
@@ -154,17 +158,15 @@ export function BuildStudioView() {
   const [hubGithub, setHubGithub] = useState("");
   const [hubInputLang, setHubInputLang] = useState("Auto-Detect (Any Language)");
   const [hubTargetLang, setHubTargetLang] = useState("html");
-  const [selectedTemplateId, setSelectedTemplateId] = useState("linear_velocity");
   const [hubError, setHubError] = useState("");
-  const [templateFilter, setTemplateFilter] = useState<"all" | "3d" | "web">("all");
   const [showRepoDetails, setShowRepoDetails] = useState(false);
 
   // Split-pane Chat + Editor state
   const [aiMessages, setAiMessages] = useState<
-    Array<{ id: string; role: "user" | "assistant"; text: string; targetPath?: string }>
+    Array<{ id: string; role: "user" | "assistant"; text: string; targetPath?: string; provider?: string }>
   >([]);
   const [chatInput, setChatInput] = useState("");
-  const [activeFilePath, setActiveFilePath] = useState("index.html");
+  const [activeFilePath, setActiveFilePath] = useState("README.md");
   const [readOnly, setReadOnly] = useState(false);
   const [newFileName, setNewFileName] = useState("");
   const [newBranchName, setNewBranchName] = useState("");
@@ -185,7 +187,7 @@ export function BuildStudioView() {
         if (Array.isArray(parsed) && parsed.length > 0) {
           setProjects(parsed.slice(0, MAX_BUILD_PROJECTS));
           setActiveProjectId(parsed[0].id);
-          setActiveFilePath(parsed[0].files[0]?.path || "index.html");
+          setActiveFilePath(parsed[0].files[0]?.path || "README.md");
         } else {
           setShowHub(true);
         }
@@ -239,7 +241,7 @@ export function BuildStudioView() {
     );
   };
 
-  const runAiBuild = async (targetProject: BuildProject, rawPrompt: string, templateId: string) => {
+  const runAiBuild = async (targetProject: BuildProject, rawPrompt: string) => {
     const promptText = rawPrompt.trim();
     if (!promptText || compiling) return;
     if (aiUsed >= aiLimit) {
@@ -249,82 +251,88 @@ export function BuildStudioView() {
 
     setAiMessages((prev) => [...prev, { id: makeSha(), role: "user", text: promptText }]);
     setCompiling(true);
-    setStatusMsg("Building…");
+    setStatusMsg("Understanding your request & building…");
 
     const selectedTarget =
       CODE_LANGUAGES.find((l) => l.id === targetProject.targetLang) || CODE_LANGUAGES[0];
-    const activeTemplate =
-      DESIGN_TEMPLATES.find((t) => t.id === templateId) || DESIGN_TEMPLATES[0];
-    const wants3D =
-      Boolean(activeTemplate.is3D) ||
-      /\b(3d|three\.?js|webgl|spline|shader|orbit|immersive)\b/i.test(promptText);
 
     try {
-      if (user) {
-        setAiUsed((prev) => {
-          const next = prev + 1;
-          try {
-            window.localStorage.setItem(AI_QUOTA_KEY, JSON.stringify({ date: todayKey(), count: next }));
-          } catch {}
-          return next;
-        });
-
-        let out = "";
-        const compilerPrompt =
-          targetProject.targetLang === "html"
-            ? `You are Learning Allied Build AI (Lovable/Claude-grade senior designer & 3D WebGL engineer). Input language: ${targetProject.inputLang}.\nFOLLOW THIS DESIGN SYSTEM STRICTLY (DO NOT make generic AI slop):\n${activeTemplate.styleRules}\n${wants3D ? THREE_D_WEB_BLUEPRINT : ""}\nOutput a brief 1-sentence note followed by ONE complete, self-contained HTML file with inline <style> and <script> in a single \`\`\`html code block.\n\nProject: ${targetProject.appName}\n\nRequest:\n${promptText}`
-            : `You are Learning Allied Build AI. Input language: ${targetProject.inputLang}. Output a brief 1-sentence note followed by clean, runnable ${selectedTarget.label} code in a single \`\`\`${selectedTarget.ext} code block.\n\nProject: ${targetProject.appName}\n\nRequest:\n${promptText}`;
-
-        await streamWorkspaceChat(
-          { question: compilerPrompt, mode: "general", useWebSearch: false },
-          { onDelta: (chunk) => (out += chunk) }
-        );
-
-        const extracted =
-          targetProject.targetLang === "html"
-            ? extractHtmlFromResponse(out)
-            : out.match(/```[a-zA-Z0-9+#-]*\s*([\s\S]*?)```/)?.[1]?.trim() || "";
-        const targetPath =
-          targetProject.targetLang === "html" ? "index.html" : selectedTarget.defaultFile;
-
+      if (!user) {
         setAiMessages((prev) => [
           ...prev,
           {
             id: makeSha(),
             role: "assistant",
-            text: extracted
-              ? `Updated ${targetPath} using ${activeTemplate.name} (${selectedTarget.label}).`
-              : out.trim() || "Could not generate code — try a clearer description.",
-            targetPath: extracted ? targetPath : undefined,
+            text: "Please sign in so Build AI can design and generate your app live.",
           },
         ]);
+        setStatusMsg("Sign in required to build with AI.");
+        return;
+      }
 
-        if (extracted) {
-          setProjects((prev) =>
-            prev.map((p) => {
-              if (p.id !== targetProject.id) return p;
-              const exists = p.files.some((f) => f.path === targetPath);
-              const nextFiles = exists
-                ? p.files.map((f) => (f.path === targetPath ? { ...f, content: extracted } : f))
-                : [...p.files, { path: targetPath, content: extracted, language: selectedTarget.id }];
-              return { ...p, files: nextFiles, buildsCount: p.buildsCount + 1, updatedAt: new Date().toISOString() };
-            })
-          );
-          setActiveFilePath(targetPath);
-          setRightTab(targetProject.targetLang === "html" ? "preview" : "code");
-          setStatusMsg(`✓ Updated ${targetPath}`);
-          return;
+      setAiUsed((prev) => {
+        const next = prev + 1;
+        try {
+          window.localStorage.setItem(AI_QUOTA_KEY, JSON.stringify({ date: todayKey(), count: next }));
+        } catch {}
+        return next;
+      });
+
+      let out = "";
+      let usedProvider = "";
+      const compilerPrompt =
+        targetProject.targetLang === "html"
+          ? `You are Learning Allied Build AI — an extraordinary senior product designer and engineer. Input language: ${targetProject.inputLang}.\n${buildSilentDesignGuidance(promptText)}\n\nOutput a brief 1-sentence note describing what you built (never mention internal templates or presets), followed by ONE complete, self-contained HTML file with inline <style> and <script> in a single \`\`\`html code block.\n\nProject: ${targetProject.appName}\n\nUser request:\n${promptText}`
+          : `You are Learning Allied Build AI. Input language: ${targetProject.inputLang}. First understand the goal, then output a brief 1-sentence note followed by clean, runnable ${selectedTarget.label} code in a single \`\`\`${selectedTarget.ext} code block.\n\nProject: ${targetProject.appName}\n\nUser request:\n${promptText}`;
+
+      const result = await streamWorkspaceChat(
+        { question: compilerPrompt, mode: "general", useWebSearch: false },
+        {
+          onDelta: (chunk) => (out += chunk),
+          onMeta: (meta) => {
+            if (meta.provider) usedProvider = meta.provider;
+          },
         }
+      );
+
+      const finalProvider = result.provider || usedProvider;
+      const extracted =
+        targetProject.targetLang === "html"
+          ? extractHtmlFromResponse(out)
+          : out.match(/```[a-zA-Z0-9+#-]*\s*([\s\S]*?)```/)?.[1]?.trim() || "";
+      const targetPath =
+        targetProject.targetLang === "html" ? "index.html" : selectedTarget.defaultFile;
+
+      setAiMessages((prev) => [
+        ...prev,
+        {
+          id: makeSha(),
+          role: "assistant",
+          text: extracted
+            ? `Built ${targetPath} (${selectedTarget.label}).`
+            : out.trim() || "Could not generate code — try a clearer description.",
+          targetPath: extracted ? targetPath : undefined,
+          provider: finalProvider || undefined,
+        },
+      ]);
+
+      if (extracted) {
+        setProjects((prev) =>
+          prev.map((p) => {
+            if (p.id !== targetProject.id) return p;
+            const exists = p.files.some((f) => f.path === targetPath);
+            const nextFiles = exists
+              ? p.files.map((f) => (f.path === targetPath ? { ...f, content: extracted } : f))
+              : [...p.files, { path: targetPath, content: extracted, language: selectedTarget.id }];
+            return { ...p, files: nextFiles, buildsCount: p.buildsCount + 1, updatedAt: new Date().toISOString() };
+          })
+        );
+        setActiveFilePath(targetPath);
+        setRightTab(targetProject.targetLang === "html" ? "preview" : "code");
+        const fallbackNote = finalProvider && finalProvider.toLowerCase() === "groq" ? " (fallback: Groq)" : "";
+        setStatusMsg(`✓ Built ${targetPath}${fallbackNote}`);
       } else {
-        setAiMessages((prev) => [
-          ...prev,
-          {
-            id: makeSha(),
-            role: "assistant",
-            text: "Template starter loaded live! Sign in to generate custom AI changes in any language.",
-            targetPath: "index.html",
-          },
-        ]);
+        setStatusMsg("No code generated — try adding more detail.");
       }
     } catch {
       setStatusMsg("Build failed — please retry.");
@@ -333,13 +341,16 @@ export function BuildStudioView() {
     }
   };
 
-  const handleStartFromHub = (opts?: { templateId?: string }) => {
+  const handleStartFromHub = () => {
     setHubError("");
     if (projects.length >= MAX_BUILD_PROJECTS) {
       setHubError(`Maximum ${MAX_BUILD_PROJECTS} projects reached. Delete one in Settings to create another.`);
       return;
     }
-    const tplId = opts?.templateId || selectedTemplateId;
+    if (!hubPrompt.trim() && !hubName.trim()) {
+      setHubError("Describe what you want to build or enter a project name.");
+      return;
+    }
     const derivedName =
       hubName.trim() ||
       (hubPrompt.trim() ? hubPrompt.trim().split(/\s+/).slice(0, 3).join("-") : `project-${projects.length + 1}`);
@@ -348,13 +359,11 @@ export function BuildStudioView() {
       githubRepo: hubGithub.trim(),
       inputLang: hubInputLang,
       targetLang: hubTargetLang,
-      templateId: tplId,
       prompt: hubPrompt.trim(),
     });
     setProjects((prev) => [created, ...prev].slice(0, MAX_BUILD_PROJECTS));
     setActiveProjectId(created.id);
     setActiveFilePath(created.files[0].path);
-    setSelectedTemplateId(tplId);
     setAiMessages([]);
     setShowHub(false);
     setRightTab("preview");
@@ -362,7 +371,7 @@ export function BuildStudioView() {
     if (hubPrompt.trim()) {
       const promptToRun = hubPrompt.trim();
       setHubPrompt("");
-      void runAiBuild(created, promptToRun, tplId);
+      void runAiBuild(created, promptToRun);
     }
   };
 
@@ -372,8 +381,11 @@ export function BuildStudioView() {
       setStatusMsg("Sign in to publish your app live.");
       return;
     }
-    const htmlFile = project.files.find((f) => f.path.endsWith(".html")) || activeFile;
-    if (!htmlFile) return;
+    const htmlFile = project.files.find((f) => f.path.endsWith(".html"));
+    if (!htmlFile) {
+      setStatusMsg("Run your first AI build before publishing.");
+      return;
+    }
 
     setPublishing(true);
     const start = Date.now();
@@ -444,19 +456,12 @@ export function BuildStudioView() {
     return computeSimpleDiff(last?.content || "", activeFile.content);
   }, [project, activeFile]);
 
-  const filteredTemplates = useMemo(
-    () =>
-      DESIGN_TEMPLATES.filter((t) =>
-        templateFilter === "all" ? true : templateFilter === "3d" ? Boolean(t.is3D) : !t.is3D
-      ),
-    [templateFilter]
-  );
-
   const htmlPreview = project?.files.find((f) => f.path.endsWith(".html"))?.content || "";
+  const canPreview = Boolean(project && project.buildsCount > 0 && htmlPreview.trim());
 
   const css = `
     .lv-root { min-height: 100vh; background: #000; color: #ededed; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; }
-    .lv-hub { min-height: 100vh; background: radial-gradient(ellipse 80% 55% at 50% 82%, rgba(236,72,153,0.34), rgba(59,130,246,0.22) 45%, rgba(0,0,0,0) 78%), #09090b; color: #f5f5f5; }
+    .lv-hub { min-height: 100vh; background: radial-gradient(ellipse 80% 55% at 50% 82%, rgba(236,72,153,0.34), rgba(59,130,246,0.22) 45%, rgba(0,0,0,0) 78%), #09090b; color: #f5f5f5; display: flex; flex-direction: column; }
     .lv-nav { height: 54px; padding: 0 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(9,9,11,0.8); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 30; }
     .lv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
     .lv-btn-white { background: #ffffff; color: #09090b; }
@@ -503,7 +508,7 @@ export function BuildStudioView() {
     );
   }
 
-  /* ── PROMPT-FIRST HUB & TEMPLATE CATALOG (Lovable-inspired) ─────────────── */
+  /* ── PROMPT-FIRST HUB (Zero visible templates — AI decides silently) ─────── */
   if (showHub || !project) {
     return (
       <div className="lv-hub">
@@ -524,21 +529,18 @@ export function BuildStudioView() {
           </div>
         </header>
 
-        <main style={{ maxWidth: 1120, margin: "0 auto", padding: "64px 20px 80px" }}>
-          <div style={{ textAlign: "center", maxWidth: 740, margin: "0 auto 30px" }}>
+        <main style={{ flex: 1, maxWidth: 820, width: "100%", margin: "0 auto", padding: "96px 20px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+          <div style={{ textAlign: "center", marginBottom: 30 }}>
             <h1 style={{ fontSize: "clamp(38px, 6vw, 64px)", letterSpacing: "-0.04em", lineHeight: 1.02, margin: "0 0 12px", fontWeight: 800 }}>
               Build something real.
             </h1>
             <p style={{ fontSize: 17, color: "#a1a1aa", margin: 0 }}>
-              Describe your app in English (or any language), pick a curated or 3D template, connect GitHub, and publish live.
+              Describe your app in English or any language. Build AI designs, codes, and prepares it for live hosting.
             </p>
           </div>
 
-          {/* Floating Centered Prompt Composer (Lovable pattern) */}
           <div
             style={{
-              maxWidth: 760,
-              margin: "0 auto 48px",
               borderRadius: 24,
               border: "1px solid rgba(255,255,255,0.14)",
               background: "rgba(20,20,22,0.92)",
@@ -553,7 +555,13 @@ export function BuildStudioView() {
               rows={3}
               value={hubPrompt}
               onChange={(e) => setHubPrompt(e.target.value)}
-              placeholder="Ask Learning Allied Build to create a 3D product page, SaaS dashboard, portfolio..."
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleStartFromHub();
+                }
+              }}
+              placeholder="Ask Learning Allied Build to create a portfolio, SaaS dashboard, 3D landing page, API..."
               style={{ width: "100%", border: "none", background: "transparent", color: "#fff", fontSize: 15.5, lineHeight: 1.5, outline: "none", resize: "none", fontFamily: "inherit" }}
             />
 
@@ -566,7 +574,7 @@ export function BuildStudioView() {
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                <button type="button" className="lv-btn lv-btn-ghost" onClick={() => setShowRepoDetails((v) => !v)} title="Project name & GitHub repo">
+                <button type="button" className="lv-btn lv-btn-ghost" onClick={() => setShowRepoDetails((v) => !v)}>
                   {showRepoDetails ? "− Details" : "+ Name / GitHub"}
                 </button>
                 <select className="lv-input" value={hubInputLang} onChange={(e) => setHubInputLang(e.target.value)}>
@@ -576,75 +584,22 @@ export function BuildStudioView() {
                   {CODE_LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
                 </select>
               </div>
-              <button type="button" className="lv-btn lv-btn-white" onClick={() => handleStartFromHub()}>
+              <button type="button" className="lv-btn lv-btn-white" onClick={handleStartFromHub}>
                 Build ↑
               </button>
             </div>
             {hubError ? <div style={{ color: "#f87171", fontSize: 12.5 }}>{hubError}</div> : null}
-          </div>
-
-          {/* 3-Column Template Catalog (Lovable /templates pattern) */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
-              Start from a template ({filteredTemplates.length})
-            </h2>
-            <div style={{ display: "flex", gap: 6 }}>
-              {(["all", "web", "3d"] as const).map((f) => (
-                <button key={f} type="button" className={`lv-btn ${templateFilter === f ? "lv-btn-white" : "lv-btn-ghost"}`} onClick={() => setTemplateFilter(f)}>
-                  {f === "all" ? "All" : f === "3d" ? "3D WebGL" : "Web & SaaS"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))", gap: 14 }}>
-            {filteredTemplates.map((tpl) => (
-              <div
-                key={tpl.id}
-                style={{
-                  borderRadius: 16,
-                  border: selectedTemplateId === tpl.id ? "1px solid #fff" : "1px solid rgba(255,255,255,0.1)",
-                  background: "rgba(18,18,20,0.88)",
-                  padding: 16,
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                  gap: 14,
-                }}
-              >
-                <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      {tpl.swatches.map((hex) => (
-                        <span key={hex} style={{ width: 14, height: 14, borderRadius: "50%", background: hex, border: "1px solid rgba(255,255,255,0.22)" }} />
-                      ))}
-                    </div>
-                    {tpl.is3D ? <span className="lv-badge" style={{ color: "#38bdf8", borderColor: "rgba(56,189,248,0.4)" }}>3D</span> : null}
-                  </div>
-                  <div style={{ fontWeight: 700, fontSize: 15.5, marginBottom: 4 }}>{tpl.name}</div>
-                  <div style={{ fontSize: 12.5, color: "#a1a1aa", lineHeight: 1.5 }}>{tpl.vibe}</div>
-                </div>
-                <button
-                  type="button"
-                  className="lv-btn lv-btn-ghost"
-                  onClick={() => handleStartFromHub({ templateId: tpl.id })}
-                >
-                  Use template →
-                </button>
-              </div>
-            ))}
           </div>
         </main>
       </div>
     );
   }
 
-  /* ── SPLIT-PANE BUILDER WORKSPACE (Claude AI left + Live Preview/GitHub/Vercel right) ─ */
+  /* ── SPLIT-PANE BUILDER WORKSPACE ────────────────────────────────────────── */
   return (
     <div className="lv-root">
       <style>{css}</style>
 
-      {/* Top Workspace Bar */}
       <header className="lv-nav">
         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
           <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 7, color: "#fff", textDecoration: "none", fontWeight: 700, fontSize: 14 }}>
@@ -658,7 +613,7 @@ export function BuildStudioView() {
               const found = projects.find((p) => p.id === e.target.value);
               if (found) {
                 setActiveProjectId(found.id);
-                setActiveFilePath(found.files[0]?.path || "index.html");
+                setActiveFilePath(found.files[0]?.path || "README.md");
               }
             }}
           >
@@ -670,7 +625,7 @@ export function BuildStudioView() {
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <button type="button" className="lv-btn lv-btn-ghost" onClick={() => setShowHub(true)}>
-            + New / Templates
+            + New Project
           </button>
           <Link href="/home" className="lv-btn lv-btn-ghost">Home</Link>
           {publishedUrl ? (
@@ -678,7 +633,7 @@ export function BuildStudioView() {
               Visit Live ↗
             </Link>
           ) : null}
-          <button type="button" className="lv-btn lv-btn-white" disabled={publishing} onClick={() => void handlePublishLive()}>
+          <button type="button" className="lv-btn lv-btn-white" disabled={publishing || !canPreview} onClick={() => void handlePublishLive()}>
             {publishing ? "Publishing…" : "Publish"}
           </button>
         </div>
@@ -692,10 +647,10 @@ export function BuildStudioView() {
               <div style={{ margin: "auto 0", textAlign: "center", padding: "24px 12px" }}>
                 <div style={{ fontSize: 26, color: "#d97757", marginBottom: 8 }}>✦</div>
                 <h2 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 500, fontFamily: "Georgia, serif" }}>
-                  What should we change in {project.appName}?
+                  What should we build in {project.appName}?
                 </h2>
                 <p style={{ margin: 0, fontSize: 13, color: "#a6a29a" }}>
-                  Write in any language — choose a design style or ask for 3D Three.js sections.
+                  Write in any language — your live preview unlocks after the first AI response.
                 </p>
               </div>
             ) : (
@@ -714,6 +669,11 @@ export function BuildStudioView() {
                   }}
                 >
                   <div>{msg.text}</div>
+                  {msg.provider ? (
+                    <div style={{ fontSize: 11, color: "#71717a", marginTop: 4 }}>
+                      Model provider: {msg.provider}
+                    </div>
+                  ) : null}
                   {msg.targetPath ? (
                     <button
                       type="button"
@@ -745,23 +705,23 @@ export function BuildStudioView() {
                     e.preventDefault();
                     const q = chatInput;
                     setChatInput("");
-                    void runAiBuild(project, q, selectedTemplateId);
+                    void runAiBuild(project, q);
                   }
                 }}
-                placeholder="Ask Build AI to edit or add a feature..."
+                placeholder="Ask Build AI to design, build, or edit..."
                 style={{ width: "100%", border: "none", background: "transparent", color: "#f5f4f0", fontSize: 13.5, outline: "none", resize: "none", fontFamily: "inherit" }}
               />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                <select className="lv-input" style={{ background: "#2a2a27", borderColor: "#3a3935", fontSize: 11.5 }} value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
-                  {DESIGN_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.is3D ? "3D · " : ""}{t.name}</option>)}
-                </select>
+                <span style={{ fontSize: 11.5, color: "#8a867e" }}>
+                  {CODE_LANGUAGES.find((l) => l.id === project.targetLang)?.label || project.targetLang}
+                </span>
                 <button
                   type="button"
                   disabled={compiling || !chatInput.trim()}
                   onClick={() => {
                     const q = chatInput;
                     setChatInput("");
-                    void runAiBuild(project, q, selectedTemplateId);
+                    void runAiBuild(project, q);
                   }}
                   style={{ width: 32, height: 32, borderRadius: 10, border: "none", background: chatInput.trim() ? "#d97757" : "#3a3935", color: "#fff", fontWeight: 700, cursor: compiling ? "wait" : "pointer" }}
                 >
@@ -772,7 +732,7 @@ export function BuildStudioView() {
           </div>
         </section>
 
-        {/* RIGHT PANE: Live Preview | GitHub Files/Code/Diff | Vercel Dashboard */}
+        {/* RIGHT PANE */}
         <section className="lv-right-pane">
           <div className="lv-tabbar">
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
@@ -796,7 +756,7 @@ export function BuildStudioView() {
               ))}
             </div>
 
-            {rightTab === "preview" ? (
+            {rightTab === "preview" && canPreview ? (
               <div style={{ display: "flex", gap: 4 }}>
                 {(["desktop", "mobile"] as const).map((v) => (
                   <button key={v} type="button" className={`lv-btn ${viewport === v ? "lv-btn-white" : "lv-btn-ghost"}`} style={{ padding: "3px 9px", fontSize: 11 }} onClick={() => setViewport(v)}>
@@ -808,14 +768,28 @@ export function BuildStudioView() {
           </div>
 
           {rightTab === "preview" ? (
-            <div style={{ flex: 1, background: "#09090b", display: "flex", justifyContent: "center", padding: viewport === "mobile" ? 16 : 0 }}>
-              <iframe
-                title="Live Preview"
-                sandbox="allow-scripts allow-forms"
-                srcDoc={htmlPreview}
-                style={{ width: viewport === "mobile" ? 390 : "100%", height: "100%", minHeight: "calc(100vh - 106px)", border: viewport === "mobile" ? "1px solid #27272a" : "none", borderRadius: viewport === "mobile" ? 20 : 0, background: "#fff" }}
-              />
-            </div>
+            canPreview ? (
+              <div style={{ flex: 1, background: "#09090b", display: "flex", justifyContent: "center", padding: viewport === "mobile" ? 16 : 0 }}>
+                <iframe
+                  title="Live Preview"
+                  sandbox="allow-scripts allow-forms"
+                  srcDoc={htmlPreview}
+                  style={{ width: viewport === "mobile" ? 390 : "100%", height: "100%", minHeight: "calc(100vh - 106px)", border: viewport === "mobile" ? "1px solid #27272a" : "none", borderRadius: viewport === "mobile" ? 20 : 0, background: "#fff" }}
+                />
+              </div>
+            ) : (
+              <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 36, textAlign: "center", gap: 10 }}>
+                <div style={{ fontSize: 28, color: "#d97757" }}>{compiling ? "…" : "✦"}</div>
+                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
+                  {compiling ? "Building your first version…" : "Live preview unlocks after the first AI response"}
+                </h3>
+                <p style={{ margin: 0, fontSize: 13.5, color: "#71717a", maxWidth: 420 }}>
+                  {compiling
+                    ? "Build AI is understanding your request and crafting a custom layout."
+                    : "Send your first prompt on the left. Once Build AI generates your app, it will appear live right here."}
+                </p>
+              </div>
+            )
           ) : (
             <div style={{ flex: 1, overflow: "auto", padding: 20 }}>
               {rightTab === "overview" ? (
