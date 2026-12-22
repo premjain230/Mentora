@@ -127,11 +127,13 @@ export function DashboardView() {
     setHost(window.location.host);
   }, []);
 
+  const homeMarkedRef = React.useRef<string | null>(null);
   useEffect(() => {
     if (!user?.uid) return;
-    if (!userData?.homeCompleted) {
-      patchUserData({ homeCompleted: true });
-    }
+    if (userData?.homeCompleted) return;
+    if (homeMarkedRef.current === user.uid) return;
+    homeMarkedRef.current = user.uid;
+    patchUserData({ homeCompleted: true });
     void markHomeCompleted(user.uid);
   }, [user?.uid, userData?.homeCompleted, patchUserData]);
 

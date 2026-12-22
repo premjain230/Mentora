@@ -108,7 +108,9 @@ export async function markHomeCompleted(
   uid: string | null | undefined
 ): Promise<void> {
   if (!uid) return;
+  const alreadySaved = readFlag(`${HOME_DONE_KEY_PREFIX}${uid}`);
   setLocalHomeCompleted(uid);
+  if (alreadySaved) return;
   try {
     const { db } = await initFirebase();
     if (!db) return;

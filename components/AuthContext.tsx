@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { User, onAuthStateChanged, signOut as firebaseSignOut } from "firebase/auth";
 import { doc, onSnapshot, Firestore } from "firebase/firestore";
 import { initFirebase } from "../lib/firebase";
@@ -163,9 +163,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const patchUserData = (partial: Partial<UserPlanData>) => {
+  const patchUserData = useCallback((partial: Partial<UserPlanData>) => {
     setUserData((prev) => ({ ...(prev || {}), ...partial }));
-  };
+  }, []);
 
   const isPro = resolveIsPro({ claims, entitlement, userData });
   const isAdmin =
