@@ -29,6 +29,7 @@ import {
   IssuesPanel,
   OverviewPanel,
 } from "./BuildStudioPanels";
+import { DESIGN_TEMPLATES } from "./build-templates";
 
 const STORAGE_KEY = "la_build_projects_v3";
 const AI_QUOTA_KEY = "la_build_ai_quota_v1";
@@ -156,6 +157,8 @@ export function BuildStudioView() {
   const [obGithubUrl, setObGithubUrl] = useState("");
   const [obInputLang, setObInputLang] = useState("Auto-Detect (Any Language)");
   const [obTargetLang, setObTargetLang] = useState("html");
+  const [obTemplateId, setObTemplateId] = useState("obsidian_fintech");
+  const [selectedTemplateId, setSelectedTemplateId] = useState("obsidian_fintech");
   const [obError, setObError] = useState("");
 
   // Code editor state
@@ -257,6 +260,14 @@ export function BuildStudioView() {
       inputLang: obInputLang,
       targetLang: obTargetLang,
     });
+    if (obTargetLang === "html") {
+      const tpl = DESIGN_TEMPLATES.find((t) => t.id === obTemplateId) || DESIGN_TEMPLATES[0];
+      created.files = created.files.map((f) =>
+        f.path === "index.html" ? { ...f, content: tpl.starterHtml(obName.trim()) } : f
+      );
+      created.commits[0].snapshot = created.files.map((f) => ({ ...f }));
+    }
+    setSelectedTemplateId(obTemplateId);
     setProjects((prev) => [created, ...prev].slice(0, MAX_BUILD_PROJECTS));
     setActiveProjectId(created.id);
     setActiveFilePath(created.files[0].path);
@@ -292,9 +303,11 @@ export function BuildStudioView() {
           return next;
         });
         let out = "";
+        const activeTemplate =
+          DESIGN_TEMPLATES.find((t) => t.id === selectedTemplateId) || DESIGN_TEMPLATES[0];
         const compilerPrompt =
           project.targetLang === "html"
-            ? `You are Learning Allied Build AI (Claude-like coding partner). Input language: ${project.inputLang}. Output a brief 1-sentence note followed by ONE complete, self-contained HTML file with inline <style> and <script> in a single \`\`\`html code block.\n\nProject: ${project.appName}\n\nRequest:\n${promptText}`
+            ? `You are Learning Allied Build AI (Claude-like senior designer & engineer). Input language: ${project.inputLang}.\nFOLLOW THIS DESIGN SYSTEM STRICTLY (DO NOT make generic AI slop):\n${activeTemplate.styleRules}\n\nOutput a brief 1-sentence note followed by ONE complete, self-contained HTML file with inline <style> and <script> in a single \`\`\`html code block.\n\nProject: ${project.appName}\n\nRequest:\n${promptText}`
             : `You are Learning Allied Build AI (Claude-like coding partner). Input language: ${project.inputLang}. Output a brief 1-sentence note followed by clean, runnable ${selectedTarget.label} code in a single \`\`\`${selectedTarget.ext} code block.\n\nProject: ${project.appName}\n\nRequest:\n${promptText}`;
 
         await streamWorkspaceChat(
@@ -557,6 +570,36 @@ export function BuildStudioView() {
                 ))}
               </select>
             </label>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: "#a1a1aa" }}>
+            <span>Pick a design direction (anti-AI-slop template)</span>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              {DESIGN_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => setObTemplateId(tpl.id)}
+                  style={{
+                    textAlign: "left",
+                    padding: "9px 10px",
+                    borderRadius: 8,
+                    border: obTemplateId === tpl.id ? "1px solid #ededed" : "1px solid #262626",
+                    background: obTemplateId === tpl.id ? "#171717" : "#050505",
+                    color: "#ededed",
+                    cursor: "pointer",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
+                    {tpl.swatches.map((hex) => (
+                      <span key={hex} style={{ width: 10, height: 10, borderRadius: "50%", background: hex, border: "1px solid rgba(255,255,255,0.2)" }} />
+                    ))}
+                  </div>
+                  <div style={{ fontWeight: 600, fontSize: 12.5 }}>{tpl.name}</div>
+                  <div style={{ fontSize: 10.5, color: "#71717a", marginTop: 2 }}>{tpl.vibe}</div>
+                </button>
+              ))}
+            </div>
           </div>
 
           {obError ? (
@@ -989,6 +1032,9 @@ export function BuildStudioView() {
                       />
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          <select className="vc-input" style={{ background: "#2a2a27", borderColor: "#3a3935", color: "#e5e3dc" }} value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)} aria-label="Design template">
+                            {DESIGN_TEMPLATES.map((tpl) => <option key={tpl.id} value={tpl.id}>Style: {tpl.name}</option>)}
+                          </select>
                           <select className="vc-input" style={{ background: "#2a2a27", borderColor: "#3a3935", color: "#e5e3dc" }} value={project.inputLang} onChange={(e) => updateProject((p) => ({ ...p, inputLang: e.target.value }))}>
                             {NATURAL_LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
                           </select>
