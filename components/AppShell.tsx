@@ -25,15 +25,23 @@ function PresenceHeartbeat() {
       sid = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
     }
 
+    let backoffUntil = 0;
     const ping = () => {
       if (document.visibilityState !== "visible") return;
+      if (Date.now() < backoffUntil) return;
       workspaceRequest("social", {
         method: "POST",
         body: { action: "presence_heartbeat", sessionId: sid },
-      }).catch(() => {});
+      }).catch((err: any) => {
+        if (err?.status >= 500) {
+          // Back off for 10 minutes if backend/Firestore quota is exhausted.
+          backoffUntil = Date.now() + 10 * 60_000;
+        }
+      });
     };
 
     const goOffline = () => {
+      if (Date.now() < backoffUntil) return;
       workspaceRequest("social", {
         method: "POST",
         body: { action: "presence_offline", sessionId: sid },
@@ -41,7 +49,7 @@ function PresenceHeartbeat() {
     };
 
     ping();
-    const timer = window.setInterval(ping, 45_000);
+    const timer = window.setInterval(ping, 180_000);
     const onVis = () => {
       if (document.visibilityState === "visible") ping();
     };
