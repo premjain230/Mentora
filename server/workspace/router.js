@@ -160,19 +160,43 @@ module.exports = async function workspaceHandler(req, res) {
 
     if (req.method === "POST") {
       const body = await readJsonBody(req);
-      if (domain === "research") return await handleResearchPost(req, res, decoded, body);
-      if (domain === "planning") return await handlePlanningPost(req, res, decoded, body);
-      if (domain === "chat") return await handleChatPost(req, res, decoded, body);
-      if (domain === "library") return await handleLibraryPost(req, res, decoded, body);
-      if (domain === "profile") return await handleProfilePost(req, res, decoded, body);
-      if (domain === "studio") return await handleStudioPost(req, res, decoded, body);
-      if (domain === "mental-model") return await handleMentalModelPost(req, res, decoded, body);
-      if (domain === "crucible") return await handleCruciblePost(req, res, decoded, body);
-      if (domain === "action-digest") return await handleActionDigestPost(req, res, decoded, body);
-      if (domain === "social") return await handleSocialPost(req, res, decoded, body);
-      if (domain === "messages") return await handleMessagesPost(req, res, decoded, body);
-      if (domain === "collab") return await handleCollabPost(req, res, decoded, body);
-      if (domain === "continuity") return await handleContinuityPost(req, res, decoded, body);
+      const action = String(body?.action || "");
+      const isPresencePing =
+        domain === "social" &&
+        (action === "presence_heartbeat" || action === "presence_offline");
+
+      if (isPresencePing) {
+        try {
+          return await withTimeout(handleSocialPost(req, res, decoded, body), 8000);
+        } catch (err) {
+          if (isQuotaError(err)) {
+            if (!res.headersSent) {
+              return res.status(200).json({ ok: true, degraded: true, reason: "firestore_quota" });
+            }
+            return;
+          }
+          throw err;
+        }
+      }
+
+      const timeoutMs =
+        domain === "chat" || domain === "research" || domain === "planning" || domain === "crucible" || domain === "mental-model" || domain === "action-digest" || domain === "studio"
+          ? 45000
+          : 12000;
+
+      if (domain === "research") return await withTimeout(handleResearchPost(req, res, decoded, body), timeoutMs);
+      if (domain === "planning") return await withTimeout(handlePlanningPost(req, res, decoded, body), timeoutMs);
+      if (domain === "chat") return await withTimeout(handleChatPost(req, res, decoded, body), timeoutMs);
+      if (domain === "library") return await withTimeout(handleLibraryPost(req, res, decoded, body), timeoutMs);
+      if (domain === "profile") return await withTimeout(handleProfilePost(req, res, decoded, body), timeoutMs);
+      if (domain === "studio") return await withTimeout(handleStudioPost(req, res, decoded, body), timeoutMs);
+      if (domain === "mental-model") return await withTimeout(handleMentalModelPost(req, res, decoded, body), timeoutMs);
+      if (domain === "crucible") return await withTimeout(handleCruciblePost(req, res, decoded, body), timeoutMs);
+      if (domain === "action-digest") return await withTimeout(handleActionDigestPost(req, res, decoded, body), timeoutMs);
+      if (domain === "social") return await withTimeout(handleSocialPost(req, res, decoded, body), timeoutMs);
+      if (domain === "messages") return await withTimeout(handleMessagesPost(req, res, decoded, body), timeoutMs);
+      if (domain === "collab") return await withTimeout(handleCollabPost(req, res, decoded, body), timeoutMs);
+      if (domain === "continuity") return await withTimeout(handleContinuityPost(req, res, decoded, body), timeoutMs);
       return res.status(405).json({ error: "Method not allowed for this domain." });
     }
 
