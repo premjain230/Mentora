@@ -10,17 +10,24 @@ import type {
   BuildTab,
 } from "./build-types";
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 function fmtTime(iso?: string): string {
   if (!iso) return "just now";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
 
 function fmtRel(iso?: string): string {
   if (!iso) return "just now";
-  const ms = Date.now() - new Date(iso).getTime();
-  if (Number.isNaN(ms) || ms < 60_000) return "just now";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "just now";
+  if (typeof window === "undefined") {
+    return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+  }
+  const ms = Date.now() - d.getTime();
+  if (ms < 60_000) return "just now";
   const min = Math.floor(ms / 60_000);
   if (min < 60) return `${min}m ago`;
   const hr = Math.floor(min / 60);

@@ -557,7 +557,7 @@ export function SkillsDiscoveryClient({
 
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 8, borderTop: "1px solid var(--border)", fontSize: 12.5, fontWeight: 500, color: "var(--accent)" }}>
                       <span>
-                        {catPaths.length} Path{catPaths.length > 1 ? "s" : ""} · {catTotalLessons} Labs
+                        {`${catPaths.length} ${catPaths.length === 1 ? "Path" : "Paths"}`} · {catTotalLessons} Labs
                       </span>
                       <span aria-hidden="true">→</span>
                     </div>

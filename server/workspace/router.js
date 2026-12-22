@@ -5,6 +5,81 @@ const {
   sendError,
   authenticateRequest,
 } = require("./common");
+const { isQuotaError, withTimeout } = require("../_shared");
+
+function buildDegradedGetPayload(domain, decoded) {
+  const base = { degraded: true, reason: "firestore_quota" };
+  if (domain === "dashboard") {
+    return {
+      ...base,
+      recentResearch: [],
+      recentPlans: [],
+      recentChats: [],
+      recentLibrary: [],
+      recentActivity: [],
+      recentSkillProjects: [],
+      recentStudios: [],
+      skillsSummary: { completedLessonsCount: 0, activeProjectsCount: 0 },
+      streak: { currentStreak: 0, longestStreak: 0, activeToday: false },
+      crucibleStats: { totalSessions: 0, defendedCount: 0 },
+      preferences: null,
+      profile: {
+        displayName: decoded?.name || null,
+        occupationRole: null,
+        primaryGoal: null,
+        headline: null,
+      },
+      studySummary: { masteredConceptsCount: 0, hasStudyProfile: false, trackName: null },
+    };
+  }
+  if (domain === "profile") {
+    return {
+      ...base,
+      profile: {
+        uid: decoded?.uid || "",
+        username: "",
+        displayName: decoded?.name || "",
+        email: decoded?.email || "",
+        photoURL: "",
+        headline: "",
+        occupationRole: "",
+        primaryGoal: "",
+        bio: "",
+        learningInterests: [],
+        skills: [],
+        learningGoals: [],
+        subjects: [],
+        socialLinks: { linkedin: "", github: "", instagram: "", youtube: "" },
+      },
+      preferences: null,
+      stats: { research: 0, plans: 0, chats: 0, library: 0, friends: 0 },
+    };
+  }
+  if (domain === "social") {
+    return {
+      ...base,
+      friends: [],
+      incomingRequests: [],
+      outgoingRequests: [],
+      suggestions: [],
+      notifications: [],
+      unreadNotifications: 0,
+      blocked: [],
+    };
+  }
+  if (domain === "chat") return { ...base, chats: [], messages: [] };
+  if (domain === "continuity") return { ...base, plans: [], reminders: [], summary: null };
+  if (domain === "research") return { ...base, projects: [] };
+  if (domain === "planning") return { ...base, plans: [] };
+  if (domain === "library") return { ...base, resources: [] };
+  if (domain === "studio") return { ...base, studios: [] };
+  if (domain === "mental-model") return { ...base, models: [] };
+  if (domain === "crucible") return { ...base, sessions: [] };
+  if (domain === "action-digest") return { ...base, digests: [] };
+  if (domain === "messages") return { ...base, threads: [], messages: [], unreadCount: 0 };
+  if (domain === "collab") return { ...base, rooms: [], invites: [] };
+  return base;
+}
 const { handleDashboardGet } = require("./dashboard");
 const { handleResearchGet, handleResearchPost } = require("./research");
 const { handlePlanningGet, handlePlanningPost } = require("./planning");
@@ -56,20 +131,31 @@ module.exports = async function workspaceHandler(req, res) {
 
   try {
     if (req.method === "GET") {
-      if (domain === "dashboard") return await handleDashboardGet(req, res, decoded);
-      if (domain === "research") return await handleResearchGet(req, res, decoded);
-      if (domain === "planning") return await handlePlanningGet(req, res, decoded);
-      if (domain === "chat") return await handleChatGet(req, res, decoded);
-      if (domain === "library") return await handleLibraryGet(req, res, decoded);
-      if (domain === "profile") return await handleProfileGet(req, res, decoded);
-      if (domain === "studio") return await handleStudioGet(req, res, decoded);
-      if (domain === "mental-model") return await handleMentalModelGet(req, res, decoded);
-      if (domain === "crucible") return await handleCrucibleGet(req, res, decoded);
-      if (domain === "action-digest") return await handleActionDigestGet(req, res, decoded);
-      if (domain === "social") return await handleSocialGet(req, res, decoded);
-      if (domain === "messages") return await handleMessagesGet(req, res, decoded);
-      if (domain === "collab") return await handleCollabGet(req, res, decoded);
-      if (domain === "continuity") return await handleContinuityGet(req, res, decoded);
+      try {
+        if (domain === "dashboard") return await withTimeout(handleDashboardGet(req, res, decoded), 12000);
+        if (domain === "research") return await withTimeout(handleResearchGet(req, res, decoded), 12000);
+        if (domain === "planning") return await withTimeout(handlePlanningGet(req, res, decoded), 12000);
+        if (domain === "chat") return await withTimeout(handleChatGet(req, res, decoded), 12000);
+        if (domain === "library") return await withTimeout(handleLibraryGet(req, res, decoded), 12000);
+        if (domain === "profile") return await withTimeout(handleProfileGet(req, res, decoded), 12000);
+        if (domain === "studio") return await withTimeout(handleStudioGet(req, res, decoded), 12000);
+        if (domain === "mental-model") return await withTimeout(handleMentalModelGet(req, res, decoded), 12000);
+        if (domain === "crucible") return await withTimeout(handleCrucibleGet(req, res, decoded), 12000);
+        if (domain === "action-digest") return await withTimeout(handleActionDigestGet(req, res, decoded), 12000);
+        if (domain === "social") return await withTimeout(handleSocialGet(req, res, decoded), 12000);
+        if (domain === "messages") return await withTimeout(handleMessagesGet(req, res, decoded), 12000);
+        if (domain === "collab") return await withTimeout(handleCollabGet(req, res, decoded), 12000);
+        if (domain === "continuity") return await withTimeout(handleContinuityGet(req, res, decoded), 12000);
+      } catch (err) {
+        if (isQuotaError(err)) {
+          console.warn(`[workspace:${domain}] degraded due to quota/timeout:`, err?.code || err?.message);
+          if (!res.headersSent) {
+            return res.status(200).json(buildDegradedGetPayload(domain, decoded));
+          }
+          return;
+        }
+        throw err;
+      }
     }
 
     if (req.method === "POST") {

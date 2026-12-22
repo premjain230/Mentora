@@ -143,7 +143,55 @@ function readJsonBody(req, { maxBytes = 1024 * 1024 } = {}) {
   });
 }
 
+function isQuotaError(err) {
+  if (!err) return false;
+  const code = err.code;
+  const msg = String(err.message || err.details || err || "").toLowerCase();
+  if (
+    code === 8 ||
+    code === "resource-exhausted" ||
+    code === "RESOURCE_EXHAUSTED" ||
+    code === 14 ||
+    code === "unavailable" ||
+    code === "UNAVAILABLE" ||
+    code === "FIRESTORE_TIMEOUT"
+  ) {
+    return true;
+  }
+  return (
+    msg.includes("quota exceeded") ||
+    msg.includes("resource-exhausted") ||
+    msg.includes("resource_exhausted") ||
+    msg.includes("deadline exceeded") ||
+    msg.includes("firestore_timeout") ||
+    msg.includes("max backoff")
+  );
+}
+
+function withTimeout(promise, ms = 12000) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(
+        Object.assign(new Error("Request timed out while waiting for database."), {
+          code: "FIRESTORE_TIMEOUT",
+          statusCode: 503,
+        })
+      );
+    }, ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 function sendError(req, res, err, userMessage) {
+  if (isQuotaError(err)) {
+    console.warn("[sendError:quota]", err?.code || err?.message || err);
+    return res.status(503).json({
+      error: "Database quota temporarily reached. Please retry in a few moments.",
+      code: "quota_exceeded",
+    });
+  }
+
   const statusCode = err.statusCode || 500;
   const message = userMessage || "An unexpected error occurred.";
   const isDev = process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview";
@@ -158,4 +206,4 @@ function sendError(req, res, err, userMessage) {
   });
 }
 
-module.exports = { applyCors, rateLimit, readJsonBody, sendError };
+module.exports = { applyCors, rateLimit, readJsonBody, sendError, isQuotaError, withTimeout };

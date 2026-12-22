@@ -6,6 +6,7 @@
  * and structured error responses. Never exposes service-account or model keys.
  */
 
+const { isQuotaError, withTimeout } = require("../_shared");
 const {
   applyCors,
   rateLimit,
@@ -84,8 +85,15 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
       const query = clipInline(req.query?.q || "", 120);
       const savedOnly = req.query?.saved === "true";
       const limit = Math.min(50, Math.max(1, Number(req.query?.limit) || 30));
-      const data = await listSessions(uid, { query, savedOnly, limit });
-      return res.status(200).json(data);
+      try {
+        const data = await withTimeout(listSessions(uid, { query, savedOnly, limit }), 10000);
+        return res.status(200).json(data);
+      } catch (err) {
+        if (isQuotaError(err)) {
+          return res.status(200).json({ sessions: [], degraded: true, reason: "firestore_quota" });
+        }
+        throw err;
+      }
     }
 
     // GET /api/jarvis/session/[sessionId]

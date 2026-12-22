@@ -573,7 +573,7 @@ export function BuildStudioView() {
           </div>
         </header>
 
-        <main style={{ flex: 1, maxWidth: 820, width: "100%", margin: "0 auto", padding: "96px 20px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <div style={{ flex: 1, maxWidth: 820, width: "100%", margin: "0 auto", padding: "96px 20px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
           <div style={{ textAlign: "center", marginBottom: 30 }}>
             <h1 style={{ fontSize: "clamp(38px, 6vw, 64px)", letterSpacing: "-0.04em", lineHeight: 1.02, margin: "0 0 12px", fontWeight: 800 }}>
               Build something real.
@@ -693,7 +693,7 @@ export function BuildStudioView() {
               </div>
             </section>
           ) : null}
-        </main>
+        </div>
       </div>
     );
   }
