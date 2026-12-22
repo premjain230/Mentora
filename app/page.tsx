@@ -7,9 +7,9 @@ import { PublicFooter } from "../components/PublicFooter";
 import "@/css/landing-sky.css";
 
 export const metadata = constructMetadata({
-  title: "Learning Allied — Write English Instead of Code",
+  title: "Learning Allied — Universal AI Workspace to Think, Build & Prove",
   description:
-    "Build real apps and websites in plain English (or any language) or real code, deploy to learningallied.world or GitHub, and master high-stakes skills with AI.",
+    "One universal AI workspace uniting Deep Research, Planning, AI Chat & Jarvis, Live Practice, Proof-of-Work resumes, Shared War Rooms, and Build Studio (/build).",
   path: "/",
 });
 
@@ -143,33 +143,33 @@ export default function HomePage() {
 
           <div className="sky-wrap">
             <div className="sky-pill">
-              <span>✨ New:</span>
-              <span>Build apps in plain English + GitHub &amp; Custom Domains</span>
+              <span>✨ New feature:</span>
+              <span>Build Studio (/build) — code apps in plain English or any language</span>
             </div>
 
             <h1 id="hero-heading" className="sky-title">
-              Write English
+              Think bigger.
               <br />
-              instead of code.
+              Ship faster.
             </h1>
 
             <p className="sky-sub">
-              Learning Allied turns plain English — or any language — into real, live apps on{" "}
-              <strong>learningallied.world/you-appname</strong>, connects your GitHub repo, and helps
-              you research, plan, and prove your skills globally.
+              One universal AI workspace to research with real sources, plan smarter, rehearse
+              high-stakes moments, prove your skills globally — and build apps in plain English
+              with <strong>Build Studio</strong>.
             </p>
 
             <div className="sky-ctas">
-              <Link href="/build" className="sky-btn-primary">
-                <span>Start Building Free →</span>
+              <Link href="/signup" className="sky-btn-primary">
+                <span>Start Free Workspace →</span>
               </Link>
-              <Link href="/chat" className="sky-btn-secondary">
-                <span>Open AI Workspace</span>
+              <Link href="/build" className="sky-btn-secondary">
+                <span>Try Build Studio</span>
               </Link>
             </div>
 
             <div className="sky-caption">
-              Free to start · Real HTML/CSS/JS + GitHub export · Built for global builders &amp; learners
+              Free to start · Research, Planning, AI Chat, Jarvis, Live Practice &amp; Build Studio in one place
             </div>
 
             {/* Floating Browser Preview Mockup */}
@@ -179,47 +179,48 @@ export default function HomePage() {
                   <span className="sky-dot" style={{ background: "#ef4444" }} />
                   <span className="sky-dot" style={{ background: "#f59e0b" }} />
                   <span className="sky-dot" style={{ background: "#10b981" }} />
-                  <span className="sky-url">learningallied.world/build</span>
+                  <span className="sky-url">learningallied.world/home</span>
                 </div>
                 <div className="sky-browser-body">
                   <div className="sky-browser-side">
-                    <div className="sky-side-item is-active">✨ Build Studio</div>
-                    <div className="sky-side-item">💬 AI Chat + Toolkit</div>
-                    <div className="sky-side-item">⚡ Jarvis Mode</div>
+                    <div className="sky-side-item is-active">🏠 Home &amp; Focus</div>
+                    <div className="sky-side-item">💬 AI Chat &amp; Jarvis</div>
+                    <div className="sky-side-item">✨ Build Studio</div>
                     <div className="sky-side-item">🎯 Live Practice</div>
                     <div className="sky-side-item">✓ Proof of Work</div>
                   </div>
                   <div className="sky-browser-main">
                     <div style={{ display: "inline-block", fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "#dbeafe", color: "#1d4ed8", marginBottom: 10 }}>
-                      English → Live App · github.com/you/app
+                      Universal AI Workspace · Everything Connected
                     </div>
                     <h2 style={{ margin: "0 0 8px", fontSize: 26, fontWeight: 800, letterSpacing: "-0.02em", color: "#0f172a" }}>
-                      Launch notes &amp; portfolio
+                      Today&apos;s high-leverage focus
                     </h2>
                     <div style={{ display: "flex", gap: 8, fontSize: 12, color: "#475569", marginBottom: 16 }}>
-                      <span>Status: <strong style={{ color: "#2563eb" }}>Live Preview</strong></span>
+                      <span>Momentum: <strong style={{ color: "#2563eb" }}>86% (14d)</strong></span>
                       <span>·</span>
-                      <span>Domain: <strong>learningallied.world/maya-portfolio</strong></span>
+                      <span>Live Proof: <strong>Verified + QR</strong></span>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13.5, color: "#1e293b" }}>
-                      <div>☑ Compiled plain English into responsive HTML/CSS/JS</div>
-                      <div>☑ Connected GitHub repo &amp; custom domain preview</div>
-                      <div>☑ Verified live Proof-of-Work badge ready to share</div>
+                      <div>☑ Deep Research cited with live source receipts</div>
+                      <div>☑ Build Studio app shipped in plain English + GitHub</div>
+                      <div>☑ Live interview rehearsed with real-time scoring</div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Floating "You said → Compiled" Bubble */}
+              {/* Floating "You asked → Done" Bubble */}
               <div className="sky-float-bubble">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: "#0f172a" }}>You wrote</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "#0f172a" }}>One workspace</span>
                   <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 999, background: "#dbeafe", color: "#1d4ed8" }}>
-                    Compiled
+                    Connected
                   </span>
                 </div>
                 <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: "#475569" }}>
-                  &ldquo;Make a clean portfolio with dark mode toggle, 3 project cards, and a working contact form.&rdquo;
+                  Research a topic, build a roadmap, rehearse your pitch, or launch an app in{" "}
+                  <strong>/build</strong> — without switching tabs.
                 </p>
               </div>
 
@@ -254,11 +255,11 @@ export default function HomePage() {
           <div className="sky-shift-wrap">
             <div className="sky-shift-eyebrow">The shift</div>
             <p className="sky-shift-headline">
-              You think faster than you code. Learning Allied closes the gap.{" "}
+              Most tools trap you in isolated tabs. Learning Allied brings everything together.{" "}
               <span className="sky-shift-muted">
-                Write in plain English — or any language — and ship real websites &amp; apps to your
-                own domain or GitHub. Stuck on a decision? Ask Jarvis. Need proof of your skills?
-                Share your live Proof-of-Work link.
+                Research with real sources, build realistic plans, rehearse tough conversations,
+                ship apps in plain English with Build Studio, and share verified Proof of Work — all
+                under one roof.
               </span>
             </p>
           </div>
@@ -370,18 +371,18 @@ export default function HomePage() {
         <section className="sky-section" style={{ textAlign: "center" }}>
           <div className="sky-wrap" style={{ maxWidth: 680 }}>
             <h2 style={{ fontSize: "clamp(30px, 4.5vw, 48px)", fontWeight: 800, letterSpacing: "-0.03em", margin: "0 0 12px" }}>
-              Start building in plain English today.
+              Bring your research, plans &amp; builds into one workspace.
             </h2>
             <p style={{ fontSize: 16, color: "#475569", margin: "0 0 26px" }}>
-              Launch your first app in Build Studio, connect GitHub when you&apos;re ready, and share
-              your verified Proof-of-Work resume with the world.
+              Start free with AI Chat, Jarvis, Deep Research, Live Practice, Proof-of-Work resumes,
+              and Build Studio.
             </p>
             <div className="sky-ctas">
-              <Link href="/build" className="sky-btn-primary">
-                <span>Open Build Studio →</span>
+              <Link href="/signup" className="sky-btn-primary">
+                <span>Create Free Account →</span>
               </Link>
-              <Link href="/signup" className="sky-btn-secondary">
-                <span>Create Free Account</span>
+              <Link href="/build" className="sky-btn-secondary">
+                <span>Open Build Studio</span>
               </Link>
             </div>
           </div>
