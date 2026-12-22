@@ -2,7 +2,7 @@
 
 import "@/lib/dom-guard";
 import React, { useEffect, useState } from "react";
-import { AuthProvider, useAuth } from "./AuthContext";
+import { useAuth } from "./AuthContext";
 import { AppSidebar } from "./AppSidebar";
 import { UpgradeModal } from "./UpgradeModal";
 import { FeedbackModal } from "./feedback/FeedbackModal";
@@ -164,9 +164,5 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  return (
-    <AuthProvider>
-      <ShellInner>{children}</ShellInner>
-    </AuthProvider>
-  );
+  return <ShellInner>{children}</ShellInner>;
 }

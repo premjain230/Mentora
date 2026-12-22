@@ -12,6 +12,7 @@ import {
   STUDY_SITE_URL,
 } from "@/lib/seo";
 import { getRequestHostFromHeaders, isStudyHost } from "@/lib/workspace/host";
+import { AuthProvider } from "@/components/AuthContext";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -225,7 +226,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
         <Analytics />
         <SpeedInsights />
       </body>
