@@ -1,10 +1,38 @@
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { getSupabaseAdmin } from "../../../lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
 const common = require("../../../server/workspace/common");
+
+async function loadAppFromSupabase(clean: string, countView = false) {
+  const sb = getSupabaseAdmin();
+  if (!sb) return null;
+  try {
+    const { data, error } = await sb
+      .from("published_apps")
+      .select("slug, app_name, owner_handle, code, searchable, is_public, seo_description")
+      .eq("slug", clean)
+      .maybeSingle();
+    if (error || !data) return null;
+    if (countView && data.is_public !== false) {
+      Promise.resolve(sb.rpc("increment_published_app_views", { app_slug: clean })).catch(() => {});
+    }
+    return {
+      slug: String(data.slug),
+      appName: String(data.app_name || data.slug),
+      ownerHandle: String(data.owner_handle || "builder"),
+      code: String(data.code || ""),
+      searchable: data.searchable !== false,
+      isPublic: data.is_public !== false,
+      seoDescription: String(data.seo_description || ""),
+    };
+  } catch {
+    return null;
+  }
+}
 
 async function loadApp(slug: string, countView = false) {
   const clean = String(slug || "")
@@ -15,7 +43,9 @@ async function loadApp(slug: string, countView = false) {
   try {
     const ref = common.firestore().collection("publishedApps").doc(clean);
     const snap = await ref.get();
-    if (!snap.exists) return null;
+    if (!snap.exists) {
+      return await loadAppFromSupabase(clean, countView);
+    }
     const d = snap.data() || {};
     if (countView && d.isPublic !== false) {
       void ref
@@ -35,7 +65,7 @@ async function loadApp(slug: string, countView = false) {
       seoDescription: String(d.seoDescription || ""),
     };
   } catch {
-    return null;
+    return await loadAppFromSupabase(clean, countView);
   }
 }
 
