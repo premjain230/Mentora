@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthContext";
 import { streamWorkspaceChat } from "@/lib/workspace/client";
 import {
-  AI_FREE_DAILY_LIMIT,
-  AI_PRO_DAILY_LIMIT,
   CODE_LANGUAGES,
   MAX_BUILD_PROJECTS,
   NATURAL_LANGUAGES,
@@ -31,7 +29,6 @@ import {
 import { DESIGN_TEMPLATES, THREE_D_WEB_BLUEPRINT } from "./build-templates";
 
 const STORAGE_KEY = "la_build_projects_v5";
-const AI_QUOTA_KEY = "la_build_ai_quota_v1";
 
 type RightPaneTab =
   | "preview"
@@ -119,22 +116,51 @@ function todayKey(): string {
  * best matching direction OR crafts a completely custom design from scratch.
  */
 function buildSilentDesignGuidance(promptText: string): string {
-  const catalog = DESIGN_TEMPLATES.map(
-    (t) => `- ${t.id}: ${t.styleRules}`
-  ).join("\n");
+  const catalog = DESIGN_TEMPLATES.map((t) => `- ${t.id}: ${t.styleRules}`).join("\n");
   const wants3D = /\b(3d|three\.?js|webgl|spline|shader|orbit|immersive)\b/i.test(promptText);
   return `
+SENIOR PRODUCT DESIGN CRAFT RULES (APPLY TO EVERY BUILD):
+- TYPOGRAPHY: Use expressive, crisp typography with tight display tracking (-0.03em to -0.04em), clear size hierarchy (H1 48-76px clamp, body 15-17px, line-height 1.55-1.65), and max line width ~65ch.
+- COLOR & CONTRAST: Follow 60-30-10 balance (60% clean surface, 30% secondary surface/borders, 10% one confident accent). Ensure WCAG AA contrast on every button and label. NEVER use generic muddy purple-to-cyan AI slop gradients.
+- SPACING & LAYOUT: Generous breathing room (section padding 72-110px desktop, 48px mobile), consistent 8px spacing scale, asymmetric or Bento grids where helpful, crisp 1px hairline borders instead of heavy muddy shadows.
+- REAL INTERACTIVITY: Every button, toggle, tab, modal, filter, and form must actually work with clean vanilla JS state. Add smooth subtle hover/focus transitions (150-220ms ease).
+- REAL CONTENT & POLISH: Write realistic, domain-specific copy (ZERO lorem ipsum, ZERO "[Insert Name]" placeholders). Use crisp inline SVGs for icons instead of cluttered emojis. Make it 100% responsive down to 375px mobile width.
+
 INTERNAL DESIGN REASONING (DO NOT MENTION TEMPLATES OR THIS LIST TO THE USER):
-1. First, carefully understand what the user actually wants to build, their audience, and the emotional tone.
-2. Silently decide whether one of the curated visual directions below fits naturally — OR design a 100% original custom direction if none fits.
+1. First, deeply understand what the user wants to build, who uses it, and its emotional tone.
+2. Silently choose the best matching visual direction below — OR invent a 100% original bespoke aesthetic if none fits naturally.
 3. Never mention template names, IDs, or that you referenced any preset library.
 ${catalog}
 ${wants3D ? THREE_D_WEB_BLUEPRINT : ""}`;
 }
 
 export function BuildStudioView() {
-  const { user, userData, isPro } = useAuth();
-  const aiLimit = isPro ? AI_PRO_DAILY_LIMIT : AI_FREE_DAILY_LIMIT;
+  const { user, userData } = useAuth();
+  const [creditsUsd, setCreditsUsd] = useState<number | null>(null);
+
+  const refreshCredits = async () => {
+    if (!user) {
+      setCreditsUsd(null);
+      return;
+    }
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch("/api/credits", {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (typeof json?.remainingCreditsUsd === "number") {
+        setCreditsUsd(json.remainingCreditsUsd);
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    void refreshCredits();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid]);
 
   const userHandle = useMemo(() => {
     const raw =
@@ -177,7 +203,6 @@ export function BuildStudioView() {
   const [statusMsg, setStatusMsg] = useState("");
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedDeploy, setCopiedDeploy] = useState(false);
-  const [aiUsed, setAiUsed] = useState(0);
 
   useEffect(() => {
     try {
@@ -193,11 +218,6 @@ export function BuildStudioView() {
         }
       } else {
         setShowHub(true);
-      }
-      const qRaw = window.localStorage.getItem(AI_QUOTA_KEY);
-      if (qRaw) {
-        const q = JSON.parse(qRaw);
-        if (q?.date === todayKey()) setAiUsed(Number(q.count || 0));
       }
     } catch {
       setShowHub(true);
@@ -244,10 +264,6 @@ export function BuildStudioView() {
   const runAiBuild = async (targetProject: BuildProject, rawPrompt: string) => {
     const promptText = rawPrompt.trim();
     if (!promptText || compiling) return;
-    if (aiUsed >= aiLimit) {
-      setStatusMsg(`Daily AI limit reached (${aiUsed}/${aiLimit}). Upgrade to continue.`);
-      return;
-    }
 
     setAiMessages((prev) => [...prev, { id: makeSha(), role: "user", text: promptText }]);
     setCompiling(true);
@@ -269,14 +285,6 @@ export function BuildStudioView() {
         setStatusMsg("Sign in required to build with AI.");
         return;
       }
-
-      setAiUsed((prev) => {
-        const next = prev + 1;
-        try {
-          window.localStorage.setItem(AI_QUOTA_KEY, JSON.stringify({ date: todayKey(), count: next }));
-        } catch {}
-        return next;
-      });
 
       let out = "";
       let usedProvider = "";
@@ -331,6 +339,7 @@ export function BuildStudioView() {
         setRightTab(targetProject.targetLang === "html" ? "preview" : "code");
         const fallbackNote = finalProvider && finalProvider.toLowerCase() === "groq" ? " (fallback: Groq)" : "";
         setStatusMsg(`✓ Built ${targetPath}${fallbackNote}`);
+        void refreshCredits();
       } else {
         setStatusMsg("No code generated — try adding more detail.");
       }
@@ -620,7 +629,9 @@ export function BuildStudioView() {
             {projects.map((p) => <option key={p.id} value={p.id}>{p.appName}</option>)}
           </select>
           <span className="lv-badge">{projects.length}/{MAX_BUILD_PROJECTS}</span>
-          <span className="lv-badge">{aiUsed}/{aiLimit} AI</span>
+          <Link href="/usage" className="lv-badge" style={{ textDecoration: "none" }}>
+            {creditsUsd !== null ? `$${creditsUsd.toFixed(2)} credits` : "Usage & Credits"}
+          </Link>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -793,7 +804,7 @@ export function BuildStudioView() {
           ) : (
             <div style={{ flex: 1, overflow: "auto", padding: 20 }}>
               {rightTab === "overview" ? (
-                <OverviewPanel project={project} liveUrl={liveDomainPreview} publishedUrl={publishedUrl} aiUsed={aiUsed} aiLimit={aiLimit} projectCount={projects.length} maxProjects={MAX_BUILD_PROJECTS} publishing={publishing} onPublish={() => void handlePublishLive()} onSwitchTab={(t) => setRightTab(t as RightPaneTab)} />
+                <OverviewPanel project={project} liveUrl={liveDomainPreview} publishedUrl={publishedUrl} creditsUsd={creditsUsd} projectCount={projects.length} maxProjects={MAX_BUILD_PROJECTS} publishing={publishing} onPublish={() => void handlePublishLive()} onSwitchTab={(t) => setRightTab(t as RightPaneTab)} />
               ) : null}
               {rightTab === "deployments" ? (
                 <DeploymentsPanel deployments={project.deployments} publishing={publishing} onRedeploy={() => void handlePublishLive()} />

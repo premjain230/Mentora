@@ -32,8 +32,7 @@ export function OverviewPanel({
   project,
   liveUrl,
   publishedUrl,
-  aiUsed,
-  aiLimit,
+  creditsUsd,
   projectCount,
   maxProjects,
   onPublish,
@@ -43,8 +42,7 @@ export function OverviewPanel({
   project: BuildProject;
   liveUrl: string;
   publishedUrl: string | null;
-  aiUsed: number;
-  aiLimit: number;
+  creditsUsd: number | null;
   projectCount: number;
   maxProjects: number;
   onPublish: () => void;
@@ -54,7 +52,6 @@ export function OverviewPanel({
   const latestCommit = project.commits[0];
   const latestDep = project.deployments[0];
   const openIssues = project.issues.filter((i) => i.status === "open").length;
-  const aiPct = Math.min(100, Math.round((aiUsed / Math.max(1, aiLimit)) * 100));
   const htmlCode = project.files.find((f) => f.path.endsWith(".html"))?.content || "";
 
   return (
@@ -174,17 +171,15 @@ export function OverviewPanel({
         </div>
         <div className="vc-card vc-pad">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span className="vc-meta-label">Daily AI Compiles</span>
-            <Link href="/subscription" style={{ fontSize: 11.5, color: "#a1a1aa", textDecoration: "none" }}>
-              Upgrade →
+            <span className="vc-meta-label">AI Credits (Shared)</span>
+            <Link href="/usage" style={{ fontSize: 11.5, color: "#a1a1aa", textDecoration: "none" }}>
+              Usage →
             </Link>
           </div>
           <div className="vc-stat">
-            {aiUsed} / {aiLimit}
+            {creditsUsd !== null ? `$${creditsUsd.toFixed(2)}` : "—"}
           </div>
-          <div style={{ height: 4, borderRadius: 999, background: "#262626", overflow: "hidden", marginTop: 8 }}>
-            <div style={{ width: `${aiPct}%`, height: "100%", background: aiPct >= 90 ? "#ef4444" : "#ededed" }} />
-          </div>
+          <div className="vc-sub">Uses your main account credit balance</div>
         </div>
       </div>
     </div>
