@@ -139,6 +139,8 @@ export function BuildStudioView() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedDeploy, setCopiedDeploy] = useState(false);
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
+  const [publishing, setPublishing] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -217,6 +219,43 @@ export function BuildStudioView() {
       setStatusMsg("Compiled locally (offline preview mode).");
     } finally {
       setCompiling(false);
+    }
+  };
+
+  const handlePublishLive = async () => {
+    if (!user) {
+      setStatusMsg("Sign in to publish your app live to learningallied.world/apps/...");
+      return;
+    }
+    setPublishing(true);
+    setStatusMsg("Publishing live…");
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch("/api/build/publish", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          appName: appName.trim() || "My App",
+          slug: appSlug,
+          ownerHandle: userHandle,
+          code,
+          githubRepo: githubRepo.trim(),
+          customDomain: customDomain.trim(),
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(json?.error || "Could not publish app.");
+      const url = String(json.url || `/apps/${appSlug}`);
+      setPublishedUrl(url);
+      handleSaveApp();
+      setStatusMsg(`🚀 Live at ${window.location.origin}${url}`);
+    } catch (err: any) {
+      setStatusMsg(err?.message || "Publish failed. Please try again.");
+    } finally {
+      setPublishing(false);
     }
   };
 
@@ -384,6 +423,42 @@ export function BuildStudioView() {
           >
             Save App
           </button>
+          <button
+            type="button"
+            disabled={publishing}
+            onClick={() => void handlePublishLive()}
+            style={{
+              padding: "6px 14px",
+              borderRadius: 999,
+              border: "none",
+              background: "#2563eb",
+              color: "#fff",
+              fontSize: 12.5,
+              fontWeight: 700,
+              cursor: publishing ? "wait" : "pointer",
+            }}
+          >
+            {publishing ? "Publishing…" : "Publish Live"}
+          </button>
+          {publishedUrl ? (
+            <Link
+              href={publishedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                padding: "6px 12px",
+                borderRadius: 999,
+                border: "1px solid #86efac",
+                background: "#f0fdf4",
+                color: "#15803d",
+                fontSize: 12,
+                fontWeight: 700,
+                textDecoration: "none",
+              }}
+            >
+              Open Live ↗
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={handleDownloadHtml}
