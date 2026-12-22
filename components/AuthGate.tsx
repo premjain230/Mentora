@@ -22,21 +22,25 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (loading) return;
+    let target: string | null = null;
     if (!user) {
-      router.replace("/login");
-      return;
+      target = "/login";
+    } else if (!user.emailVerified) {
+      target = "/verify-email";
+    } else if (!onboardingDone) {
+      target = getOnboardingRoute();
+    } else if (!homeDone) {
+      target = "/home";
     }
-    if (!user.emailVerified) {
-      router.replace("/verify-email");
-      return;
-    }
-    if (!onboardingDone) {
-      router.replace(getOnboardingRoute());
-      return;
-    }
-    if (!homeDone) {
-      router.replace("/home");
-    }
+    if (!target) return;
+
+    router.replace(target);
+    const navTimer = window.setTimeout(() => {
+      if (window.location.pathname !== target) {
+        window.location.replace(target);
+      }
+    }, 1500);
+    return () => window.clearTimeout(navTimer);
   }, [user, loading, onboardingDone, homeDone, router]);
 
   if (loading || !user || !user.emailVerified || !onboardingDone || !homeDone) {

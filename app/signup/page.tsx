@@ -29,12 +29,20 @@ export default function SignupPage() {
   useEffect(() => {
     if (authLoading || !authUser) return;
     let cancelled = false;
+    let navTimer: number | undefined;
     (async () => {
       const target = await resolvePostAuthRoute(authUser, authUserData);
-      if (!cancelled) router.replace(target);
+      if (cancelled) return;
+      router.replace(target);
+      navTimer = window.setTimeout(() => {
+        if (window.location.pathname === "/signup") {
+          window.location.replace(target);
+        }
+      }, 1200);
     })();
     return () => {
       cancelled = true;
+      if (navTimer) window.clearTimeout(navTimer);
     };
   }, [authLoading, authUser, authUserData, router]);
 
@@ -200,12 +208,12 @@ export default function SignupPage() {
     }
   };
 
-  if (authLoading || authUser) {
+  if (authUser && !authLoading) {
     return (
       <div
         className="ld-splash auth-gate-splash"
         role="status"
-        aria-label="Checking session"
+        aria-label="Redirecting to your workspace"
       >
         <div className="ld">
           <img
