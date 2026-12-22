@@ -61,7 +61,9 @@ export function AppSidebar() {
       return;
     }
     let cancelled = false;
+    let backoffUntil = 0;
     const fetchCredits = () => {
+      if (Date.now() < backoffUntil) return;
       user
         .getIdToken()
         .then((token) =>
@@ -70,7 +72,13 @@ export function AppSidebar() {
             cache: "no-store",
           })
         )
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => {
+          if (r.status >= 500) {
+            backoffUntil = Date.now() + 5 * 60_000;
+            return null;
+          }
+          return r.ok ? r.json() : null;
+        })
         .then((d) => {
           if (cancelled || !d) return;
           setCreditsInfo({
@@ -110,12 +118,13 @@ export function AppSidebar() {
       setPendingInvites(0);
       return;
     }
+    let active = true;
     let unsubMsgs: (() => void) | undefined;
     let unsubNotifs: (() => void) | undefined;
     let unsubInvites: (() => void) | undefined;
 
     initFirebase().then(({ db }) => {
-      if (!db) return;
+      if (!active || !db) return;
       unsubMsgs = onSnapshot(
         query(collection(db, "friendConversations"), where("participants", "array-contains", user.uid)),
         (snap) => {
@@ -146,6 +155,7 @@ export function AppSidebar() {
     });
 
     return () => {
+      active = false;
       unsubMsgs?.();
       unsubNotifs?.();
       unsubInvites?.();

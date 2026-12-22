@@ -41,14 +41,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     let authUnsub: (() => void) | undefined;
     let userDocUnsub: (() => void) | undefined;
     let entDocUnsub: (() => void) | undefined;
     const safetyTimer = window.setTimeout(() => {
-      setLoading(false);
+      if (active) setLoading(false);
     }, 5000);
 
     initFirebase().then(({ auth, db }) => {
+      if (!active) return;
       if (!auth) {
         setLoading(false);
         return;
@@ -131,6 +133,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => {
+      active = false;
       window.clearTimeout(safetyTimer);
       if (authUnsub) authUnsub();
       if (userDocUnsub) userDocUnsub();
