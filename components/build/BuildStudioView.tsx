@@ -29,7 +29,7 @@ import {
   IssuesPanel,
   OverviewPanel,
 } from "./BuildStudioPanels";
-import { DESIGN_TEMPLATES } from "./build-templates";
+import { DESIGN_TEMPLATES, THREE_D_WEB_BLUEPRINT } from "./build-templates";
 
 const STORAGE_KEY = "la_build_projects_v3";
 const AI_QUOTA_KEY = "la_build_ai_quota_v1";
@@ -305,9 +305,11 @@ export function BuildStudioView() {
         let out = "";
         const activeTemplate =
           DESIGN_TEMPLATES.find((t) => t.id === selectedTemplateId) || DESIGN_TEMPLATES[0];
+        const wants3D =
+          Boolean(activeTemplate.is3D) || /\b(3d|three\.?js|webgl|spline|shader|orbit|immersive)\b/i.test(promptText);
         const compilerPrompt =
           project.targetLang === "html"
-            ? `You are Learning Allied Build AI (Claude-like senior designer & engineer). Input language: ${project.inputLang}.\nFOLLOW THIS DESIGN SYSTEM STRICTLY (DO NOT make generic AI slop):\n${activeTemplate.styleRules}\n\nOutput a brief 1-sentence note followed by ONE complete, self-contained HTML file with inline <style> and <script> in a single \`\`\`html code block.\n\nProject: ${project.appName}\n\nRequest:\n${promptText}`
+            ? `You are Learning Allied Build AI (Claude-like senior designer & 3D WebGL engineer). Input language: ${project.inputLang}.\nFOLLOW THIS DESIGN SYSTEM STRICTLY (DO NOT make generic AI slop):\n${activeTemplate.styleRules}\n${wants3D ? THREE_D_WEB_BLUEPRINT : ""}\nOutput a brief 1-sentence note followed by ONE complete, self-contained HTML file with inline <style> and <script> in a single \`\`\`html code block.\n\nProject: ${project.appName}\n\nRequest:\n${promptText}`
             : `You are Learning Allied Build AI (Claude-like coding partner). Input language: ${project.inputLang}. Output a brief 1-sentence note followed by clean, runnable ${selectedTarget.label} code in a single \`\`\`${selectedTarget.ext} code block.\n\nProject: ${project.appName}\n\nRequest:\n${promptText}`;
 
         await streamWorkspaceChat(
@@ -573,8 +575,8 @@ export function BuildStudioView() {
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: "#a1a1aa" }}>
-            <span>Pick a design direction (anti-AI-slop template)</span>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <span>Pick a design direction ({DESIGN_TEMPLATES.length} curated &amp; 3D templates)</span>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, maxHeight: 220, overflowY: "auto", paddingRight: 2 }}>
               {DESIGN_TEMPLATES.map((tpl) => (
                 <button
                   key={tpl.id}
