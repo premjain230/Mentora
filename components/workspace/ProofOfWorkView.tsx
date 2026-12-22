@@ -611,17 +611,45 @@ export function ProofOfWorkView({ username }: { username: string }) {
               <footer
                 style={{
                   borderTop: "1px solid rgba(255,255,255,0.08)",
-                  paddingTop: 16,
+                  paddingTop: 18,
                   display: "flex",
                   justifyContent: "space-between",
+                  alignItems: "center",
                   flexWrap: "wrap",
-                  gap: 8,
+                  gap: 14,
                   fontSize: 12,
                   color: "#71717a",
                 }}
               >
-                <span>Verified dynamically from live Learning Allied activity</span>
-                <span>Updated {formatDate(proof.verifiedAt)}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(
+                      `https://www.learningallied.world/u/${proof.username || username}/proof${
+                        focusRole !== "all" ? `?focus=${focusRole}` : ""
+                      }`
+                    )}`}
+                    alt="QR code for this Proof-of-Work resume"
+                    width={64}
+                    height={64}
+                    style={{
+                      width: 64,
+                      height: 64,
+                      borderRadius: 8,
+                      background: "#fff",
+                      padding: 4,
+                    }}
+                  />
+                  <div>
+                    <div style={{ color: "#e4e4e7", fontWeight: 600, fontSize: 12.5 }}>
+                      Scan to verify live Proof of Work
+                    </div>
+                    <div>Drop this QR onto your resume, slide deck, or portfolio.</div>
+                  </div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div>Verified dynamically from live Learning Allied activity</div>
+                  <div>Updated {formatDate(proof.verifiedAt)}</div>
+                </div>
               </footer>
             </div>
           </article>

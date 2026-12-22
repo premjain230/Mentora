@@ -990,6 +990,24 @@ export function GeneralChatView({
                       prompt:
                         "Turn this rejection, bug postmortem, or failure into a confident, honest STAR interview story (Situation, Task, Action, Result + 1 lesson learned):\n\n",
                     },
+                    {
+                      label: "Think Native → Ship English",
+                      desc: "Draft in any language, output crisp English",
+                      prompt:
+                        "I am writing my raw thoughts in my own language. Translate the intent into clear, natural, confident professional English without losing my personality:\n\n",
+                    },
+                    {
+                      label: "Global Role Readiness",
+                      desc: "Paste any job/scholarship for a gap map",
+                      prompt:
+                        "Compare my skills against this role/scholarship/accelerator requirement. Show a clear gap map and a focused 2-week prep plan:\n\n",
+                    },
+                    {
+                      label: "Build Studio (English → App)",
+                      desc: "Generate live app HTML/CSS/JS right here",
+                      prompt:
+                        "Build a single self-contained HTML/CSS/JS website/app in one ```html code block from this plain English description:\n\n",
+                    },
                   ].map((tool) => (
                     <button
                       key={tool.label}

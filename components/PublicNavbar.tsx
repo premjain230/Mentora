@@ -95,9 +95,9 @@ export function PublicNavbar({
             </nav>
           ) : (
             <nav className="nav-links" aria-label="Primary">
+              <Link href="/build" className="nav-link" aria-current={pathname === "/build" ? "page" : undefined}>Build</Link>
               <a href={`${mainOrigin}/skills`} className="nav-link" aria-current={pathname?.startsWith("/skills") ? "page" : undefined}>Skills</a>
-              <Link href="/#workspace" className="nav-link">Workspace</Link>
-              <Link href="/#audiences" className="nav-link">Who It&apos;s For</Link>
+              <Link href="/#workspace" className="nav-link">Features</Link>
               <Link href="/how-it-works" className="nav-link" aria-current={pathname === "/how-it-works" ? "page" : undefined}>How It Works</Link>
               <Link href="/about" className="nav-link" aria-current={pathname === "/about" ? "page" : undefined}>About</Link>
               <a href={studyOrigin} className="nav-link">Study ↗</a>
