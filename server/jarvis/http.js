@@ -305,47 +305,83 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
       const col = userRoot(uid).collection("jarvisSessions");
 
       if (action === "create") {
-        const { session } = await createOrResolveSession(uid, body?.sessionId, {
-          interactionMode: body?.interactionMode || "hybrid",
-          title: body?.title,
-        });
-        return res.status(201).json({ session });
+        try {
+          const { session } = await withTimeout(
+            createOrResolveSession(uid, body?.sessionId, {
+              interactionMode: body?.interactionMode || "hybrid",
+              title: body?.title,
+            }),
+            6000
+          );
+          return res.status(201).json({ session });
+        } catch (err) {
+          if (isQuotaError(err) || /timeout|timed out/i.test(String(err?.message || ""))) {
+            return res.status(503).json({
+              error: "Jarvis session service is temporarily slow. Please retry in a moment.",
+              reason: isQuotaError(err) ? "firestore_quota" : "timeout",
+            });
+          }
+          throw err;
+        }
       }
 
       if (action === "update_preferences") {
-        const updated = await settingsAdapter.updateUserSettings(uid, body?.preferences || body || {});
-        return res.status(200).json({ jarvisPreferences: updated.jarvisPreferences });
+        try {
+          const updated = await withTimeout(
+            settingsAdapter.updateUserSettings(uid, body?.preferences || body || {}),
+            6000
+          );
+          return res.status(200).json({ jarvisPreferences: updated.jarvisPreferences });
+        } catch (err) {
+          if (isQuotaError(err) || /timeout|timed out/i.test(String(err?.message || ""))) {
+            return res.status(503).json({
+              error: "Could not save preferences right now. Please retry.",
+              reason: isQuotaError(err) ? "firestore_quota" : "timeout",
+            });
+          }
+          throw err;
+        }
       }
 
       const sid = clipInline(body?.sessionId || "", 120);
       if (!isSafeId(sid)) {
         return res.status(400).json({ error: "Valid sessionId is required." });
       }
-      const ref = col.doc(sid);
-      const snap = await ref.get();
-      if (!snap.exists) {
-        return res.status(404).json({ error: "Session not found." });
-      }
+      try {
+        const ref = col.doc(sid);
+        const snap = await withTimeout(ref.get(), 6000);
+        if (!snap.exists) {
+          return res.status(404).json({ error: "Session not found." });
+        }
 
-      if (action === "rename") {
-        const title = clipInline(body?.title || "", 160);
-        if (!title) return res.status(400).json({ error: "Title is required." });
-        await ref.update({ title, updatedAt: serverTs() });
-        return res.status(200).json({ session: serializeSession(await ref.get()) });
-      }
+        if (action === "rename") {
+          const title = clipInline(body?.title || "", 160);
+          if (!title) return res.status(400).json({ error: "Title is required." });
+          await withTimeout(ref.update({ title, updatedAt: serverTs() }), 6000);
+          return res.status(200).json({ session: { ...serializeSession(snap), title, updatedAt: new Date().toISOString() } });
+        }
 
-      if (action === "toggle_save") {
-        const saved = typeof body?.saved === "boolean" ? body.saved : !(snap.data()?.saved === true);
-        await ref.update({ saved, updatedAt: serverTs() });
-        return res.status(200).json({ session: serializeSession(await ref.get()) });
-      }
+        if (action === "toggle_save") {
+          const saved = typeof body?.saved === "boolean" ? body.saved : !(snap.data()?.saved === true);
+          await withTimeout(ref.update({ saved, updatedAt: serverTs() }), 6000);
+          return res.status(200).json({ session: { ...serializeSession(snap), saved, updatedAt: new Date().toISOString() } });
+        }
 
-      if (action === "delete") {
-        await firestore().recursiveDelete(ref);
-        return res.status(200).json({ ok: true, deleted: sid });
-      }
+        if (action === "delete") {
+          await withTimeout(firestore().recursiveDelete(ref), 6000);
+          return res.status(200).json({ ok: true, deleted: sid });
+        }
 
-      return res.status(400).json({ error: "Unknown session action." });
+        return res.status(400).json({ error: "Unknown session action." });
+      } catch (err) {
+        if (isQuotaError(err) || /timeout|timed out/i.test(String(err?.message || ""))) {
+          return res.status(503).json({
+            error: "Jarvis session service is temporarily unavailable. Please retry.",
+            reason: isQuotaError(err) ? "firestore_quota" : "timeout",
+          });
+        }
+        throw err;
+      }
     }
 
     // POST /api/jarvis/message

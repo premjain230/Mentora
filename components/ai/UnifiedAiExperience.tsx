@@ -62,7 +62,7 @@ const TASK_TEMPLATES: TaskTemplate[] = [
   },
   {
     id: "build-studio-extension",
-    title: "Build an app in plain English (/build)",
+    title: "Build a website or app in Jarvis",
     description: "Turn plain English (or any language) into a live HTML/CSS/JS app with GitHub & custom domain export.",
     prompt: "Generate a single self-contained HTML/CSS/JS landing page in a ```html block for my idea. Ask me 1 clarifying question if needed, otherwise output the full code.",
     recommendedMode: "jarvis",

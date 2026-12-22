@@ -20,6 +20,14 @@ import { VoiceSessionOrb } from "@/components/voice/VoiceSessionOrb";
 import { VOICE_CATALOG, type GeminiVoiceName } from "@/components/voice/VoicePickerView";
 import { MarkdownView } from "@/components/workspace/MarkdownView";
 import { JarvisInlineTeamPanel } from "@/components/jarvis/JarvisInlineTeamPanel";
+import { JarvisBuildPreviewPane } from "@/components/jarvis/JarvisBuildPreviewPane";
+import {
+  buildJarvisWebsitePrompt,
+  deriveAppNameFromPrompt,
+  extractHtmlFromResponse,
+  isWebsiteBuildIntent,
+} from "@/lib/build/jarvis-build";
+import { slugify } from "@/components/build/build-types";
 import { WorkspaceTopbar } from "@/components/workspace/UiPrimitives";
 import { IconPlus } from "@/components/workspace/WorkspaceSvgs";
 
@@ -218,6 +226,11 @@ export function JarvisWorkspaceView({
   const [feedbackGiven, setFeedbackGiven] = useState<Record<string, "helpful" | "not_helpful">>({});
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
   const [explicitTeamMode, setExplicitTeamMode] = useState(false);
+  const [buildMode, setBuildMode] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewHtml, setPreviewHtml] = useState("");
+  const [previewAppName, setPreviewAppName] = useState("Jarvis App");
+  const [previewBuilding, setPreviewBuilding] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<Array<{ id: string; name: string; size: number; type: string; content: string; status: "ready" | "error"; error?: string }>>([]);
   const [googleConnected, setGoogleConnected] = useState<boolean | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -303,6 +316,10 @@ export function JarvisWorkspaceView({
     setErrorBanner("");
     setActivityDrawerOpen(false);
     setRailOpen(false);
+    setBuildMode(false);
+    setPreviewOpen(false);
+    setPreviewHtml("");
+    setPreviewBuilding(false);
   }, []);
 
   const replaceSessionUrl = useCallback((sid?: string) => {
@@ -392,6 +409,12 @@ export function JarvisWorkspaceView({
   }, [resetToFreshChat, loadSessions, loadActivityAndPrefs, replaceSessionUrl]);
 
   useEffect(() => {
+    if (searchParams?.get("build") === "1") {
+      setBuildMode(true);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
     if (searchParams?.get("new") === "1" && user && !authLoading) {
       resetToFreshChat();
       void loadSessions().catch(() => {});
@@ -435,15 +458,25 @@ export function JarvisWorkspaceView({
       setErrorBanner("");
       setSending(true);
       const useTeam = explicitTeamMode;
+      const useBuild = buildMode || isWebsiteBuildIntent(text);
       const readyFiles = attachedFiles.filter((f) => f.status === "ready");
       const fileContextBlock = readyFiles.length
         ? `\n\n[Attached files:\n${readyFiles.map((f) => `--- ${f.name} (${f.size} bytes) ---\n${f.content.slice(0, 6000)}`).join("\n\n")}\n]`
         : "";
-      const finalPrompt = `${text}${fileContextBlock}`;
+      const basePrompt = useBuild ? buildJarvisWebsitePrompt(text) : text;
+      const finalPrompt = `${basePrompt}${fileContextBlock}`;
       setComposerText("");
       setExplicitTeamMode(false);
+      setBuildMode(false);
       setAttachedFiles([]);
       setPlusMenuOpen(false);
+
+      if (useBuild) {
+        setPreviewAppName(deriveAppNameFromPrompt(text));
+        setPreviewHtml("");
+        setPreviewBuilding(true);
+        setPreviewOpen(true);
+      }
 
       const tempUserId = `tmp_u_${Date.now()}`;
       const tempAiId = `tmp_a_${Date.now()}`;
@@ -529,6 +562,13 @@ export function JarvisWorkspaceView({
             })
           );
 
+          const extractedHtml = extractHtmlFromResponse(meta.assistantMessage.text || "");
+          if (extractedHtml) {
+            setPreviewHtml(extractedHtml);
+            setPreviewAppName((prev) => prev || deriveAppNameFromPrompt(text));
+            setPreviewOpen(true);
+          }
+
           voiceEngineRef.current?.syncTypedContextToLive(text, meta.assistantMessage.text);
 
           if (prefs.speechEnabled) {
@@ -582,13 +622,14 @@ export function JarvisWorkspaceView({
         );
       } finally {
         setSending(false);
+        setPreviewBuilding(false);
         if (!voiceActive) {
           setVoiceState("idle");
           setStatusMessage("Ready");
         }
       }
     },
-    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, attachedFiles]
+    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, attachedFiles]
   );
 
   const startVoiceSession = async () => {
@@ -805,6 +846,15 @@ export function JarvisWorkspaceView({
     return raw ? raw.split(" ")[0] : "";
   }, [userData, user]);
 
+  const userHandle = useMemo(() => {
+    const raw =
+      (userData as any)?.username ||
+      user?.displayName ||
+      (user?.email ? user.email.split("@")[0] : "") ||
+      "builder";
+    return slugify(raw) || "builder";
+  }, [user, userData]);
+
   const currentVoiceMeta =
     VOICE_CATALOG.find((v) => v.id === prefs.preferredVoice) || VOICE_CATALOG[0];
 
@@ -864,7 +914,7 @@ export function JarvisWorkspaceView({
         }}
       />
 
-      {(explicitTeamMode || attachedFiles.length > 0) && (
+      {(explicitTeamMode || buildMode || attachedFiles.length > 0) && (
         <div className="ws-chat-attachments-row">
           {explicitTeamMode && (
             <span className="ws-pill ws-pill-accent">
@@ -873,6 +923,19 @@ export function JarvisWorkspaceView({
                 type="button"
                 aria-label="Cancel AI Agent Team mode"
                 onClick={() => setExplicitTeamMode(false)}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          )}
+          {buildMode && (
+            <span className="ws-pill ws-pill-accent">
+              ✦ Build Website / App
+              <button
+                type="button"
+                aria-label="Cancel Build mode"
+                onClick={() => setBuildMode(false)}
                 style={{ marginLeft: 4, fontWeight: 700 }}
               >
                 ×
@@ -991,6 +1054,19 @@ export function JarvisWorkspaceView({
               <span style={{ fontWeight: 600 }}>Create AI Agent Team</span>
               <span style={{ fontSize: 11, opacity: 0.65 }}>Coordinate specialists for one complex task</span>
             </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setBuildMode(true);
+                setPlusMenuOpen(false);
+                composerInputRef.current?.focus();
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "9px 10px", borderRadius: 9, background: buildMode ? "rgba(168,85,247,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 600 }}>✦ Build Website / App</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Create live HTML/CSS/JS with preview &amp; publish</span>
+            </button>
           </div>
         </>
       )}
@@ -1001,7 +1077,15 @@ export function JarvisWorkspaceView({
           className="ws-chat-textarea"
           value={composerText}
           onChange={(e) => setComposerText(e.target.value)}
-          placeholder={explicitTeamMode ? "Describe the task for your AI Agent Team..." : isHero ? "Type your request..." : "Ask JARVIS a follow-up..."}
+          placeholder={
+            buildMode
+              ? "Describe the website or app to build (live preview included)..."
+              : explicitTeamMode
+              ? "Describe the task for your AI Agent Team..."
+              : isHero
+              ? "Type your request..."
+              : "Ask JARVIS a follow-up..."
+          }
           rows={1}
           disabled={sending}
           onKeyDown={(e) => {
@@ -1310,7 +1394,17 @@ export function JarvisWorkspaceView({
         </aside>
 
         {/* Main Conversation Pane (Same architecture as /chat mode chat, purple Jarvis horizon) */}
-        <div className="ws-split-main la-chat-stage" style={{ position: "relative" }}>
+        <div
+          className="ws-split-main"
+          style={{
+            display: "grid",
+            gridTemplateColumns: previewOpen ? "minmax(320px, 46%) minmax(0, 54%)" : "minmax(0, 1fr)",
+            minWidth: 0,
+            minHeight: 0,
+            overflow: "hidden",
+          }}
+        >
+        <div className="la-chat-stage" style={{ position: "relative", display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, overflow: "hidden" }}>
           <div
             className={`la-chat-horizon is-jarvis-horizon ${isEmptyState ? "" : "is-dimmed"}`}
             aria-hidden="true"
@@ -1394,6 +1488,51 @@ export function JarvisWorkspaceView({
                         {m.adaptiveExecution && (
                           <JarvisInlineTeamPanel execution={m.adaptiveExecution} />
                         )}
+
+                        {(() => {
+                          const msgHtml = m.transcriptStatus !== "streaming" ? extractHtmlFromResponse(m.text || "") : "";
+                          if (!msgHtml) return null;
+                          return (
+                            <div
+                              style={{
+                                marginTop: 10,
+                                padding: "10px 12px",
+                                borderRadius: 12,
+                                border: "1px solid rgba(168,85,247,0.35)",
+                                background: "rgba(168,85,247,0.08)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 10,
+                                flexWrap: "wrap",
+                              }}
+                            >
+                              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+                                <span style={{ color: "#a855f7", fontWeight: 700 }}>✦</span>
+                                <span style={{ fontWeight: 600 }}>Live Website Preview Ready</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPreviewHtml(msgHtml);
+                                  setPreviewOpen(true);
+                                }}
+                                style={{
+                                  padding: "5px 12px",
+                                  borderRadius: 999,
+                                  border: "none",
+                                  background: "#ededed",
+                                  color: "#09090b",
+                                  fontSize: 12,
+                                  fontWeight: 700,
+                                  cursor: "pointer",
+                                }}
+                              >
+                                Open Preview →
+                              </button>
+                            </div>
+                          );
+                        })()}
 
                         {m.actionCards && m.actionCards.length > 0 && (
                           <div className="la-vs-step-list" style={{ marginTop: 8 }}>
@@ -1535,6 +1674,18 @@ export function JarvisWorkspaceView({
               {renderComposer(false)}
             </div>
           )}
+        </div>
+
+        {previewOpen && (
+          <JarvisBuildPreviewPane
+            html={previewHtml}
+            appName={previewAppName}
+            building={previewBuilding}
+            userHandle={userHandle}
+            getAuthToken={user ? () => user.getIdToken() : null}
+            onClose={() => setPreviewOpen(false)}
+          />
+        )}
         </div>
       </div>
 

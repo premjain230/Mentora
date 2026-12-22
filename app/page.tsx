@@ -18,8 +18,8 @@ const FEATURES = [
     tag: "Build Studio · /build",
     title: "Code in English (or Any Language)",
     desc: "Describe your app in Hindi, Spanish, English, or any language — compile into real, editable HTML/CSS/JS with live preview and GitHub deploy.",
-    href: "/build",
-    cta: "Open Build Studio →",
+    href: "/chat?mode=jarvis&build=1",
+    cta: "Build in Jarvis AI →",
   },
   {
     tag: "Verified Career Proof",
@@ -163,8 +163,8 @@ export default function HomePage() {
               <Link href="/signup" className="sky-btn-primary">
                 <span>Start Free Workspace →</span>
               </Link>
-              <Link href="/build" className="sky-btn-secondary">
-                <span>Try Build Studio</span>
+              <Link href="/chat?mode=jarvis&build=1" className="sky-btn-secondary">
+                <span>Try Build in Jarvis</span>
               </Link>
             </div>
 
@@ -226,7 +226,7 @@ export default function HomePage() {
 
               {/* App Dock */}
               <div className="sky-dock" aria-label="Quick app shortcuts">
-                <Link href="/build" className="sky-dock-item is-main" title="Build Studio">✦</Link>
+                <Link href="/chat?mode=jarvis&build=1" className="sky-dock-item is-main" title="Build in Jarvis AI">✦</Link>
                 <Link href="/chat" className="sky-dock-item" title="AI Chat">💬</Link>
                 <Link href="/jarvis" className="sky-dock-item" title="Jarvis">⚡</Link>
                 <Link href="/crucible" className="sky-dock-item" title="Live Practice">🎯</Link>
@@ -381,8 +381,8 @@ export default function HomePage() {
               <Link href="/signup" className="sky-btn-primary">
                 <span>Create Free Account →</span>
               </Link>
-              <Link href="/build" className="sky-btn-secondary">
-                <span>Open Build Studio</span>
+              <Link href="/chat?mode=jarvis&build=1" className="sky-btn-secondary">
+                <span>Build in Jarvis AI</span>
               </Link>
             </div>
           </div>

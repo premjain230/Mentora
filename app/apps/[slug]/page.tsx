@@ -116,7 +116,7 @@ export default async function HostedAppPage({
           No published app exists at <strong>/apps/{params.slug}</strong> yet. Build and publish your own in minutes.
         </p>
         <Link
-          href="/build"
+          href="/chat?mode=jarvis&build=1"
           style={{
             padding: "10px 22px",
             borderRadius: 999,
@@ -127,7 +127,7 @@ export default async function HostedAppPage({
             fontSize: 14,
           }}
         >
-          Open Build Studio →
+          Build in Jarvis AI →
         </Link>
       </div>
     );
@@ -142,7 +142,7 @@ export default async function HostedAppPage({
         style={{ width: "100%", height: "100%", border: "none", display: "block" }}
       />
       <Link
-        href="/build"
+        href="/chat?mode=jarvis&build=1"
         style={{
           position: "fixed",
           right: 14,

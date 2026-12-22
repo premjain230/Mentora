@@ -166,20 +166,37 @@ async function createOrResolveSession(uid, sessionId, { interactionMode = "hybri
   }
   const newSessionId = isSafeId(sessionId) ? sessionId : newId("jsess");
   const ref = col.doc(newSessionId);
+  const resolvedMode = ["voice", "text", "hybrid"].includes(interactionMode) ? interactionMode : "hybrid";
+  const resolvedTitle = clipInline(title || "New JARVIS Session", 160);
+  const nowIso = new Date().toISOString();
   await ref.set({
     id: newSessionId,
     uid,
-    title: clipInline(title || "New JARVIS Session", 160),
+    title: resolvedTitle,
     status: "active",
-    interactionMode: ["voice", "text", "hybrid"].includes(interactionMode) ? interactionMode : "hybrid",
+    interactionMode: resolvedMode,
     saved: false,
     messageCount: 0,
     lastMessageAt: serverTs(),
     createdAt: serverTs(),
     updatedAt: serverTs(),
   });
-  const fresh = await ref.get();
-  return { ref, session: serializeSession(fresh), isNew: true };
+  return {
+    ref,
+    session: {
+      id: newSessionId,
+      uid,
+      title: resolvedTitle,
+      status: "active",
+      interactionMode: resolvedMode,
+      saved: false,
+      messageCount: 0,
+      lastMessageAt: nowIso,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    isNew: true,
+  };
 }
 
 async function listSessions(uid, { query = "", savedOnly = false, limit = 30 } = {}) {
