@@ -8,6 +8,7 @@ import {
   AI_FREE_DAILY_LIMIT,
   AI_PRO_DAILY_LIMIT,
   CODE_LANGUAGES,
+  MAX_BUILD_PROJECTS,
   NATURAL_LANGUAGES,
   computeSimpleDiff,
   detectFileLang,
@@ -29,15 +30,8 @@ import {
   OverviewPanel,
 } from "./BuildStudioPanels";
 
-const STORAGE_KEY = "la_build_projects_v2";
+const STORAGE_KEY = "la_build_projects_v3";
 const AI_QUOTA_KEY = "la_build_ai_quota_v1";
-
-const DEFAULT_ENGLISH = `Create a clean, modern portfolio landing page for an AI designer named Maya.
-Include:
-- A bold headline and short bio
-- 3 featured project cards with hover lift
-- A working dark/light theme toggle button
-- A simple contact form that shows a thank-you message when submitted`;
 
 function extractHtmlFromResponse(raw: string): string {
   const htmlBlock = raw.match(/```html\s*([\s\S]*?)```/i);
@@ -50,97 +44,54 @@ function extractHtmlFromResponse(raw: string): string {
   return "";
 }
 
-function compileLocalFallback(prompt: string, appName: string): string {
-  const safeTitle = (appName || "My App").replace(/[<>]/g, "");
-  const lines = prompt
-    .split(/\n+/)
-    .map((l) => l.replace(/^[-*•\d.)\s]+/, "").trim())
-    .filter(Boolean);
-  const headline = lines[0] || `Welcome to ${safeTitle}`;
-  const bullets = lines.slice(1, 6);
-
-  const cardsHtml = (
-    bullets.length
-      ? bullets
-      : ["Fast, responsive layout", "Built with plain English", "Ready to export & deploy"]
-  )
-    .map(
-      (item, i) => `
-      <div class="card">
-        <span class="badge">0${i + 1}</span>
-        <h3>${item.replace(/[<>]/g, "")}</h3>
-        <p>Generated live inside Learning Allied Build Studio. Edit freely in English or real code.</p>
-      </div>`
-    )
-    .join("");
-
+function buildStarterHtml(appName: string, prompt: string): string {
+  const title = (appName || "My App").replace(/[<>]/g, "");
+  const desc = (prompt || "Built in plain English with Learning Allied Build Studio.").replace(/[<>]/g, "");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${safeTitle}</title>
+  <title>${title}</title>
   <style>
-    :root { --bg: #f6f9ff; --card: #ffffff; --text: #0f172a; --muted: #475569; --accent: #2563eb; --line: #e2e8f0; }
-    body.dark { --bg: #0b1120; --card: #111827; --text: #f8fafc; --muted: #94a3b8; --accent: #60a5fa; --line: #1e293b; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 52%); color: var(--text); min-height: 100vh; padding: 32px 20px; transition: background .25s, color .25s; }
-    body.dark { background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%); }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; }
-    .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
-    .toggle { border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 14px; border-radius: 999px; font-weight: 600; cursor: pointer; }
-    .hero { text-align: center; max-width: 700px; margin: 0 auto 44px; }
-    .pill { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(37,99,235,0.12); color: var(--accent); font-size: 12px; font-weight: 700; margin-bottom: 14px; }
-    h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 14px; }
-    p.sub { font-size: 17px; color: var(--muted); line-height: 1.55; margin: 0 auto 24px; }
-    .cta { display: inline-block; padding: 12px 24px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; border: none; cursor: pointer; font-size: 15px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 40px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 10px 28px rgba(15,23,42,0.05); transition: transform .18s ease; }
-    .card:hover { transform: translateY(-3px); }
-    .badge { font-size: 11px; font-weight: 800; color: var(--accent); }
-    .card h3 { margin: 8px 0 6px; font-size: 16px; }
-    .card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
-    .contact { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px; max-width: 520px; margin: 0 auto; }
-    .contact input, .contact textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); margin-bottom: 10px; font-family: inherit; }
-    .msg { color: #10b981; font-weight: 600; font-size: 13px; margin-top: 8px; display: none; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #000; color: #ededed; min-height: 100vh; display: grid; place-items: center; padding: 32px; }
+    .box { max-width: 640px; border: 1px solid #262626; background: #0a0a0a; border-radius: 16px; padding: 36px; text-align: center; }
+    h1 { margin: 0 0 12px; font-size: 32px; letter-spacing: -0.03em; }
+    p { margin: 0; color: #a1a1aa; line-height: 1.6; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand">${safeTitle}</div>
-      <button class="toggle" onclick="document.body.classList.toggle('dark')">Toggle Theme</button>
-    </header>
-    <section class="hero">
-      <div class="pill">Built with Plain English · Learning Allied</div>
-      <h1>${headline.replace(/[<>]/g, "")}</h1>
-      <p class="sub">Real, editable HTML, CSS &amp; JavaScript compiled from natural language.</p>
-      <button class="cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get in touch →</button>
-    </section>
-    <section class="grid">${cardsHtml}</section>
-    <section class="contact" id="contact">
-      <h2 style="margin:0 0 12px;font-size:18px;">Send a message</h2>
-      <form onsubmit="event.preventDefault(); document.getElementById('ok').style.display='block'; this.reset();">
-        <input type="text" placeholder="Your name" required />
-        <input type="email" placeholder="you@example.com" required />
-        <textarea rows="3" placeholder="Tell us about your project..." required></textarea>
-        <button class="cta" type="submit" style="width:100%;">Send Message</button>
-        <div class="msg" id="ok">✓ Message sent! We'll get back to you shortly.</div>
-      </form>
-    </section>
+  <div class="box">
+    <h1>${title}</h1>
+    <p>${desc}</p>
   </div>
 </body>
 </html>`;
 }
 
-function createInitialProject(handle: string): BuildProject {
-  const html = compileLocalFallback(DEFAULT_ENGLISH, "Maya Portfolio");
+function createProject(
+  handle: string,
+  opts: { appName: string; githubRepo: string; inputLang: string; targetLang: string; prompt?: string }
+): BuildProject {
+  const safeName = slugify(opts.appName) || "my-app";
+  const selectedLang = CODE_LANGUAGES.find((l) => l.id === opts.targetLang) || CODE_LANGUAGES[0];
+  const mainFile: BuildFile =
+    opts.targetLang === "html"
+      ? {
+          path: "index.html",
+          content: buildStarterHtml(opts.appName, opts.prompt || ""),
+          language: "html",
+        }
+      : {
+          path: selectedLang.defaultFile,
+          content: `// ${opts.appName} — ${selectedLang.label}\n`,
+          language: selectedLang.id,
+        };
   const files: BuildFile[] = [
-    { path: "index.html", content: html, language: "html" },
+    mainFile,
     {
       path: "README.md",
-      content: `# Maya Portfolio\n\nBuilt inside **Learning Allied Build Studio**.\n- Edit in plain English (or any language) or real code\n- Commit changes, switch branches, track issues & deploy live`,
+      content: `# ${opts.appName}\n\n${opts.githubRepo ? `GitHub: ${opts.githubRepo}\n` : ""}Built with Learning Allied Build Studio.\n`,
       language: "markdown",
     },
   ];
@@ -148,30 +99,30 @@ function createInitialProject(handle: string): BuildProject {
     id: makeSha(),
     sha: makeSha(),
     branch: "main",
-    message: "Initial commit: portfolio starter",
+    message: "Initial project setup",
     author: handle || "builder",
     createdAt: new Date().toISOString(),
     snapshot: files,
   };
   return {
     id: `proj_${makeSha()}`,
-    appName: "maya-portfolio",
-    slug: `${handle || "builder"}-maya-portfolio`,
-    description: "Starter portfolio app built with Learning Allied Build Studio",
-    githubRepo: "",
+    appName: opts.appName.trim() || safeName,
+    slug: `${handle || "builder"}-${safeName}`,
+    description: "",
+    githubRepo: opts.githubRepo.trim(),
     customDomain: "",
     activeBranch: "main",
     branches: ["main", "dev"],
-    targetLang: "html",
-    inputLang: "Auto-Detect (Any Language)",
-    prompt: DEFAULT_ENGLISH,
+    targetLang: opts.targetLang,
+    inputLang: opts.inputLang,
+    prompt: opts.prompt || "",
     files,
     commits: [initialCommit],
     issues: [],
     deployments: [],
     envVars: [],
     views: 0,
-    buildsCount: 1,
+    buildsCount: 0,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -193,16 +144,27 @@ export function BuildStudioView() {
     return slugify(raw) || "builder";
   }, [user, userData]);
 
-  const [projects, setProjects] = useState<BuildProject[]>(() => [createInitialProject("builder")]);
-  const [activeProjectId, setActiveProjectId] = useState<string>("");
-  const [tab, setTab] = useState<BuildTab>("code");
+  const [hydrated, setHydrated] = useState(false);
+  const [projects, setProjects] = useState<BuildProject[]>([]);
+  const [activeProjectId, setActiveProjectId] = useState("");
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [tab, setTab] = useState<BuildTab>("overview");
+
+  // Onboarding wizard state
+  const [obName, setObName] = useState("");
+  const [obHasGithub, setObHasGithub] = useState<"no" | "yes">("no");
+  const [obGithubUrl, setObGithubUrl] = useState("");
+  const [obInputLang, setObInputLang] = useState("Auto-Detect (Any Language)");
+  const [obTargetLang, setObTargetLang] = useState("html");
+  const [obError, setObError] = useState("");
+
+  // Code editor state
   const [activeFilePath, setActiveFilePath] = useState("index.html");
   const [editorMode, setEditorMode] = useState<"english" | "code" | "diff">("english");
   const [readOnly, setReadOnly] = useState(false);
   const [newFileName, setNewFileName] = useState("");
   const [newBranchName, setNewBranchName] = useState("");
   const [commitMsg, setCommitMsg] = useState("");
-  const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const [compiling, setCompiling] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
@@ -211,53 +173,61 @@ export function BuildStudioView() {
   const [copiedDeploy, setCopiedDeploy] = useState(false);
   const [aiUsed, setAiUsed] = useState(0);
 
-  // Load saved projects & daily AI quota from localStorage
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as BuildProject[];
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setProjects(parsed);
+          setProjects(parsed.slice(0, MAX_BUILD_PROJECTS));
           setActiveProjectId(parsed[0].id);
           setActiveFilePath(parsed[0].files[0]?.path || "index.html");
+        } else {
+          setShowOnboarding(true);
         }
+      } else {
+        setShowOnboarding(true);
       }
       const qRaw = window.localStorage.getItem(AI_QUOTA_KEY);
       if (qRaw) {
         const q = JSON.parse(qRaw);
         if (q?.date === todayKey()) setAiUsed(Number(q.count || 0));
       }
-    } catch {}
+    } catch {
+      setShowOnboarding(true);
+    } finally {
+      setHydrated(true);
+    }
   }, []);
 
-  // Persist projects whenever updated
   useEffect(() => {
+    if (!hydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(projects.slice(0, 15)));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(projects.slice(0, MAX_BUILD_PROJECTS)));
     } catch {}
-  }, [projects]);
+  }, [projects, hydrated]);
 
   const project = useMemo(
-    () => projects.find((p) => p.id === activeProjectId) || projects[0],
+    () => projects.find((p) => p.id === activeProjectId) || projects[0] || null,
     [projects, activeProjectId]
   );
 
   const activeFile = useMemo(
-    () => project.files.find((f) => f.path === activeFilePath) || project.files[0],
-    [project.files, activeFilePath]
+    () => project?.files.find((f) => f.path === activeFilePath) || project?.files[0] || null,
+    [project, activeFilePath]
   );
 
   const appSlug = useMemo(() => {
-    const namePart = slugify(project.appName) || "my-app";
-    return `${userHandle}-${namePart}`;
-  }, [userHandle, project.appName]);
+    if (!project) return `${userHandle}-app`;
+    return `${userHandle}-${slugify(project.appName) || "app"}`;
+  }, [userHandle, project]);
 
-  const liveDomainPreview = project.customDomain.trim()
+  const liveDomainPreview = project?.customDomain?.trim()
     ? project.customDomain.trim().replace(/^https?:\/\//i, "")
     : `learningallied.world/apps/${appSlug}`;
 
   const updateProject = (updater: (p: BuildProject) => BuildProject) => {
+    if (!project) return;
     setProjects((prev) =>
       prev.map((item) =>
         item.id === project.id ? { ...updater(item), updatedAt: new Date().toISOString() } : item
@@ -265,32 +235,44 @@ export function BuildStudioView() {
     );
   };
 
-  const incrementAiQuota = () => {
-    setAiUsed((prev) => {
-      const next = prev + 1;
-      try {
-        window.localStorage.setItem(AI_QUOTA_KEY, JSON.stringify({ date: todayKey(), count: next }));
-      } catch {}
-      return next;
+  const handleCompleteOnboarding = (e: React.FormEvent) => {
+    e.preventDefault();
+    setObError("");
+    if (projects.length >= MAX_BUILD_PROJECTS) {
+      setObError(`You have reached the maximum of ${MAX_BUILD_PROJECTS} projects. Delete one to create a new project.`);
+      return;
+    }
+    if (!obName.trim()) {
+      setObError("Please enter a project name.");
+      return;
+    }
+    if (obHasGithub === "yes" && !obGithubUrl.trim()) {
+      setObError("Paste your GitHub repository URL, or choose 'Start fresh'.");
+      return;
+    }
+    const created = createProject(userHandle, {
+      appName: obName.trim(),
+      githubRepo: obHasGithub === "yes" ? obGithubUrl.trim() : "",
+      inputLang: obInputLang,
+      targetLang: obTargetLang,
     });
-  };
-
-  const updateActiveFileContent = (nextContent: string) => {
-    if (readOnly || !activeFile) return;
-    updateProject((p) => ({
-      ...p,
-      files: p.files.map((f) => (f.path === activeFile.path ? { ...f, content: nextContent } : f)),
-    }));
+    setProjects((prev) => [created, ...prev].slice(0, MAX_BUILD_PROJECTS));
+    setActiveProjectId(created.id);
+    setActiveFilePath(created.files[0].path);
+    setShowOnboarding(false);
+    setTab("overview");
+    setObName("");
+    setObGithubUrl("");
+    setObHasGithub("no");
+    setStatusMsg(`Created "${created.appName}" (${projects.length + 1}/${MAX_BUILD_PROJECTS} projects).`);
   };
 
   const handleCompile = async () => {
-    const prompt = project.prompt.trim();
-    if (!prompt || compiling) return;
+    if (!project || !project.prompt.trim() || compiling) return;
     if (aiUsed >= aiLimit) {
-      setStatusMsg(`Daily AI limit reached (${aiUsed}/${aiLimit}). Upgrade for more compiles!`);
+      setStatusMsg(`Daily AI limit reached (${aiUsed}/${aiLimit}). Upgrade to continue.`);
       return;
     }
-
     setCompiling(true);
     setStatusMsg("Compiling with AI…");
     const selectedTarget =
@@ -298,12 +280,18 @@ export function BuildStudioView() {
 
     try {
       if (user) {
-        incrementAiQuota();
+        setAiUsed((prev) => {
+          const next = prev + 1;
+          try {
+            window.localStorage.setItem(AI_QUOTA_KEY, JSON.stringify({ date: todayKey(), count: next }));
+          } catch {}
+          return next;
+        });
         let out = "";
         const compilerPrompt =
           project.targetLang === "html"
-            ? `You are the Learning Allied Build Studio compiler. Input language: ${project.inputLang}. Understand the user's request in ANY human language and output ONE complete, self-contained, modern, responsive, interactive HTML file with inline <style> and <script>. Output ONLY a single \`\`\`html code block.\n\nProject: ${project.appName}\n\nRequest:\n${prompt}`
-            : `You are the Learning Allied Build Studio compiler. Input language: ${project.inputLang}. Understand the user's request in ANY human language and output clean, well-commented, production-ready ${selectedTarget.label} code. Output ONLY a single \`\`\`${selectedTarget.ext} code block.\n\nProject: ${project.appName}\n\nRequest:\n${prompt}`;
+            ? `You are Learning Allied Build Studio. Input language: ${project.inputLang}. Output ONE complete, self-contained HTML file with inline <style> and <script> in a single \`\`\`html code block.\n\nProject: ${project.appName}\n\nRequest:\n${project.prompt}`
+            : `You are Learning Allied Build Studio. Input language: ${project.inputLang}. Output clean, runnable ${selectedTarget.label} code in a single \`\`\`${selectedTarget.ext} code block.\n\nProject: ${project.appName}\n\nRequest:\n${project.prompt}`;
 
         await streamWorkspaceChat(
           { question: compilerPrompt, mode: "general", useWebSearch: false },
@@ -316,8 +304,7 @@ export function BuildStudioView() {
             : out.match(/```[a-zA-Z0-9+#-]*\s*([\s\S]*?)```/)?.[1]?.trim() || out.trim();
 
         if (extracted) {
-          const targetPath =
-            project.targetLang === "html" ? "index.html" : selectedTarget.defaultFile;
+          const targetPath = project.targetLang === "html" ? "index.html" : selectedTarget.defaultFile;
           updateProject((p) => {
             const exists = p.files.some((f) => f.path === targetPath);
             const nextFiles = exists
@@ -326,25 +313,13 @@ export function BuildStudioView() {
             return { ...p, files: nextFiles, buildsCount: p.buildsCount + 1 };
           });
           setActiveFilePath(targetPath);
-          if (project.targetLang !== "html") setEditorMode("code");
+          setEditorMode("code");
           setStatusMsg(`✓ Compiled to ${selectedTarget.label} (${targetPath}).`);
           setCompiling(false);
           return;
         }
       }
-
-      const fallback = compileLocalFallback(prompt, project.appName || "My App");
-      updateProject((p) => ({
-        ...p,
-        files: p.files.map((f) => (f.path === "index.html" ? { ...f, content: fallback } : f)),
-        buildsCount: p.buildsCount + 1,
-      }));
-      setActiveFilePath("index.html");
-      setStatusMsg(
-        user
-          ? "Preview updated locally."
-          : "Guest demo compiled locally — sign in for full AI generation across all languages."
-      );
+      setStatusMsg(user ? "AI returned no code block — try being more specific." : "Please sign in to compile with AI.");
     } catch {
       setStatusMsg("Compile failed — please retry.");
     } finally {
@@ -352,68 +327,10 @@ export function BuildStudioView() {
     }
   };
 
-  const handleCommit = () => {
-    const msg = commitMsg.trim() || `Update ${activeFile?.path || "files"}`;
-    const newCommit: BuildCommit = {
-      id: makeSha(),
-      sha: makeSha(),
-      branch: project.activeBranch,
-      message: msg,
-      author: userHandle,
-      createdAt: new Date().toISOString(),
-      snapshot: project.files.map((f) => ({ ...f })),
-    };
-    updateProject((p) => ({ ...p, commits: [newCommit, ...p.commits].slice(0, 30) }));
-    setCommitMsg("");
-    setStatusMsg(`✓ Committed "${msg}" (${newCommit.sha}) on ${project.activeBranch}`);
-  };
-
-  const handleRestoreCommit = (commit: BuildCommit) => {
-    updateProject((p) => ({ ...p, files: commit.snapshot.map((f) => ({ ...f })) }));
-    setStatusMsg(`↩ Restored files to commit ${commit.sha} ("${commit.message}")`);
-  };
-
-  const handleAddFile = () => {
-    const clean = newFileName.trim().replace(/^\/+/, "");
-    if (!clean) return;
-    if (project.files.some((f) => f.path === clean)) {
-      setActiveFilePath(clean);
-      setNewFileName("");
-      return;
-    }
-    const nextFile: BuildFile = {
-      path: clean,
-      content: `// ${clean}\n`,
-      language: detectFileLang(clean),
-    };
-    updateProject((p) => ({ ...p, files: [...p.files, nextFile] }));
-    setActiveFilePath(clean);
-    setEditorMode("code");
-    setNewFileName("");
-  };
-
-  const handleDeleteFile = (path: string) => {
-    if (project.files.length <= 1) return;
-    const remaining = project.files.filter((f) => f.path !== path);
-    updateProject((p) => ({ ...p, files: remaining }));
-    if (activeFilePath === path) setActiveFilePath(remaining[0].path);
-  };
-
-  const handleCreateBranch = () => {
-    const clean = slugify(newBranchName);
-    if (!clean || project.branches.includes(clean)) return;
-    updateProject((p) => ({
-      ...p,
-      branches: [...p.branches, clean],
-      activeBranch: clean,
-    }));
-    setNewBranchName("");
-    setStatusMsg(`Switched to new branch "${clean}".`);
-  };
-
   const handlePublishLive = async () => {
+    if (!project) return;
     if (!user) {
-      setStatusMsg("Please sign in to publish your app live to /apps/" + appSlug);
+      setStatusMsg("Sign in to publish your app live.");
       return;
     }
     const htmlFile = project.files.find((f) => f.path.endsWith(".html")) || activeFile;
@@ -425,10 +342,7 @@ export function BuildStudioView() {
       const token = await user.getIdToken();
       const res = await fetch("/api/build/publish", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           appName: project.appName,
           slug: appSlug,
@@ -441,25 +355,26 @@ export function BuildStudioView() {
       const json = await res.json().catch(() => null);
       if (!res.ok) throw new Error(json?.error || "Publish failed.");
       const url = String(json.url || `/apps/${appSlug}`);
-      const dep = {
-        id: makeSha(),
-        url,
-        branch: project.activeBranch,
-        commitSha: project.commits[0]?.sha || makeSha(),
-        message: project.commits[0]?.message || `Deploy ${project.appName}`,
-        status: "Ready" as const,
-        environment: project.activeBranch === "main" ? ("Production" as const) : ("Preview" as const),
-        durationMs: Math.max(420, Date.now() - start),
-        createdAt: new Date().toISOString(),
-      };
       updateProject((p) => ({
         ...p,
         slug: appSlug,
-        deployments: [dep, ...p.deployments].slice(0, 25),
-        views: p.views + 1,
+        deployments: [
+          {
+            id: makeSha(),
+            url,
+            branch: p.activeBranch,
+            commitSha: p.commits[0]?.sha || makeSha(),
+            message: p.commits[0]?.message || `Deploy ${p.appName}`,
+            status: "Ready" as const,
+            environment: (p.activeBranch === "main" ? "Production" : "Preview") as "Production" | "Preview",
+            durationMs: Math.max(420, Date.now() - start),
+            createdAt: new Date().toISOString(),
+          },
+          ...p.deployments,
+        ].slice(0, 25),
       }));
       setPublishedUrl(url);
-      setStatusMsg(`🚀 Deployed live at ${window.location.origin}${url}`);
+      setStatusMsg(`Deployed live at ${window.location.origin}${url}`);
     } catch (err: any) {
       setStatusMsg(err?.message || "Could not publish app.");
     } finally {
@@ -467,469 +382,545 @@ export function BuildStudioView() {
     }
   };
 
-  const handleDownloadActive = () => {
-    if (!activeFile) return;
-    const blob = new Blob([activeFile.content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = activeFile.path.split("/").pop() || "code.txt";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleCopyGithubSteps = async () => {
-    const repo = project.githubRepo.trim() || `https://github.com/${userHandle}/${slugify(project.appName) || "my-app"}.git`;
-    const steps = [
-      `git init`,
-      `git add .`,
-      `git commit -m "${project.commits[0]?.message || "Initial commit"}"`,
-      `git branch -M ${project.activeBranch}`,
-      `git remote add origin ${repo}`,
-      `git push -u origin ${project.activeBranch}`,
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(steps);
-      setCopiedDeploy(true);
-      setTimeout(() => setCopiedDeploy(false), 1800);
-    } catch {}
+  const handleCommit = () => {
+    if (!project) return;
+    const msg = commitMsg.trim() || `Update ${activeFile?.path || "files"}`;
+    const c: BuildCommit = {
+      id: makeSha(),
+      sha: makeSha(),
+      branch: project.activeBranch,
+      message: msg,
+      author: userHandle,
+      createdAt: new Date().toISOString(),
+      snapshot: project.files.map((f) => ({ ...f })),
+    };
+    updateProject((p) => ({ ...p, commits: [c, ...p.commits].slice(0, 30) }));
+    setCommitMsg("");
+    setStatusMsg(`Committed "${msg}" (${c.sha}) on ${project.activeBranch}`);
   };
 
   const diffLines = useMemo(() => {
-    if (!activeFile) return [];
-    const lastCommitFile = project.commits[0]?.snapshot.find((f) => f.path === activeFile.path);
-    return computeSimpleDiff(lastCommitFile?.content || "", activeFile.content);
-  }, [project.commits, activeFile]);
+    if (!project || !activeFile) return [];
+    const last = project.commits[0]?.snapshot.find((f) => f.path === activeFile.path);
+    return computeSimpleDiff(last?.content || "", activeFile.content);
+  }, [project, activeFile]);
 
-  const htmlPreviewContent =
-    project.files.find((f) => f.path.endsWith(".html"))?.content || "";
-  const isHtmlActive = Boolean(activeFile?.path.endsWith(".html"));
+  const sharedCss = `
+    .vc-shell { min-height: 100vh; background: #000000; color: #ededed; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; }
+    .vc-sidebar { width: 228px; flex-shrink: 0; border-right: 1px solid #1f1f1f; background: #000; padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .vc-nav-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 7px; font-size: 13px; color: #a1a1aa; background: none; border: none; width: 100%; text-align: left; cursor: pointer; text-decoration: none; font-weight: 500; }
+    .vc-nav-item:hover { background: #111; color: #ededed; }
+    .vc-nav-item.is-active { background: #171717; color: #ededed; font-weight: 600; }
+    .vc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .vc-topbar { height: 52px; border-bottom: 1px solid #1f1f1f; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #000; position: sticky; top: 0; z-index: 20; }
+    .vc-content { padding: 24px; max-width: 1220px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .vc-card { background: #0a0a0a; border: 1px solid #222222; border-radius: 10px; overflow: hidden; }
+    .vc-card-head { padding: 14px 18px; border-bottom: 1px solid #1f1f1f; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .vc-pad { padding: 18px; }
+    .vc-overview-grid { display: grid; grid-template-columns: 320px 1fr; gap: 22px; padding: 18px; align-items: start; }
+    .vc-preview-thumb { width: 100%; height: 190px; border-radius: 8px; border: 1px solid #222; overflow: hidden; background: #111; }
+    .vc-page-title { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+    .vc-meta-label { font-size: 12px; color: #71717a; margin-bottom: 3px; }
+    .vc-stat { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: #ededed; }
+    .vc-sub { font-size: 12px; color: #71717a; margin-top: 3px; }
+    .vc-list { background: #0a0a0a; border: 1px solid #222222; border-radius: 10px; overflow: hidden; }
+    .vc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 13px 16px; border-bottom: 1px solid #1a1a1a; }
+    .vc-row:last-child { border-bottom: none; }
+    .vc-empty { padding: 34px 18px; text-align: center; color: #71717a; font-size: 13px; }
+    .vc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 13px; border-radius: 7px; font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
+    .vc-btn-white { background: #ededed; color: #000; }
+    .vc-btn-white:hover { background: #fff; }
+    .vc-btn-ghost { background: #0a0a0a; color: #ededed; border-color: #2a2a2a; }
+    .vc-btn-ghost:hover { background: #141414; }
+    .vc-btn-danger { background: transparent; color: #f87171; border-color: #450a0a; }
+    .vc-input { padding: 7px 11px; border-radius: 7px; border: 1px solid #2a2a2a; background: #050505; color: #ededed; font-size: 12.5px; outline: none; }
+    .vc-input:focus { border-color: #52525b; }
+    .vc-badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; background: #171717; border: 1px solid #2a2a2a; color: #d4d4d8; }
+    .vc-badge-blue { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #1d4ed8; color: #fff; }
+    @media (max-width: 860px) {
+      .vc-shell { flex-direction: column; }
+      .vc-sidebar { width: 100%; height: auto; position: static; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid #1f1f1f; }
+      .vc-overview-grid { grid-template-columns: 1fr; }
+    }
+  `;
+
+  if (!hydrated) {
+    return (
+      <div className="vc-shell" style={{ placeItems: "center", justifyContent: "center" }}>
+        <style>{sharedCss}</style>
+        <div style={{ color: "#71717a", fontSize: 13 }}>Loading Build Studio…</div>
+      </div>
+    );
+  }
+
+  // Personalized First-Entry Onboarding (Vercel-style dark card)
+  if (showOnboarding || !project) {
+    return (
+      <div className="vc-shell" style={{ justifyContent: "center", alignItems: "center", padding: 24 }}>
+        <style>{sharedCss}</style>
+        <form
+          onSubmit={handleCompleteOnboarding}
+          className="vc-card vc-pad"
+          style={{ width: "100%", maxWidth: 500, display: "flex", flexDirection: "column", gap: 16 }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", color: "#ededed", fontWeight: 700, fontSize: 14 }}>
+              <img src="/learningallied-white.svg" alt="" width={20} height={20} />
+              <span>Build Studio</span>
+            </Link>
+            <span className="vc-badge">{projects.length} / {MAX_BUILD_PROJECTS} projects</span>
+          </div>
+
+          <div>
+            <h1 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" }}>
+              Create your project
+            </h1>
+            <p style={{ margin: 0, fontSize: 13, color: "#71717a" }}>
+              Personalize your workspace — connect an existing GitHub repo or start from scratch.
+            </p>
+          </div>
+
+          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: "#a1a1aa" }}>
+            Project name
+            <input
+              className="vc-input"
+              placeholder="e.g. portfolio, saas-landing, api-demo"
+              value={obName}
+              onChange={(e) => setObName(e.target.value)}
+            />
+            {obName.trim() ? (
+              <span style={{ fontSize: 11.5, color: "#71717a" }}>
+                URL: learningallied.world/apps/{userHandle}-{slugify(obName) || "app"}
+              </span>
+            ) : null}
+          </label>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12.5, color: "#a1a1aa" }}>
+            <span>Does this project already exist on GitHub?</span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button type="button" className={`vc-btn ${obHasGithub === "no" ? "vc-btn-white" : "vc-btn-ghost"}`} style={{ flex: 1 }} onClick={() => setObHasGithub("no")}>
+                No, start fresh
+              </button>
+              <button type="button" className={`vc-btn ${obHasGithub === "yes" ? "vc-btn-white" : "vc-btn-ghost"}`} style={{ flex: 1 }} onClick={() => setObHasGithub("yes")}>
+                Yes, connect GitHub
+              </button>
+            </div>
+            {obHasGithub === "yes" ? (
+              <input
+                className="vc-input"
+                placeholder="https://github.com/username/repository"
+                value={obGithubUrl}
+                onChange={(e) => setObGithubUrl(e.target.value)}
+              />
+            ) : null}
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: "#a1a1aa" }}>
+              Write in
+              <select className="vc-input" value={obInputLang} onChange={(e) => setObInputLang(e.target.value)}>
+                {NATURAL_LANGUAGES.map((l) => (
+                  <option key={l} value={l}>{l}</option>
+                ))}
+              </select>
+            </label>
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: "#a1a1aa" }}>
+              Compile to
+              <select className="vc-input" value={obTargetLang} onChange={(e) => setObTargetLang(e.target.value)}>
+                {CODE_LANGUAGES.map((l) => (
+                  <option key={l.id} value={l.id}>{l.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {obError ? (
+            <div style={{ fontSize: 12.5, color: "#f87171", background: "#1a0606", border: "1px solid #450a0a", padding: "8px 10px", borderRadius: 7 }}>
+              {obError}
+            </div>
+          ) : null}
+
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+            {projects.length > 0 ? (
+              <button type="button" className="vc-btn vc-btn-ghost" onClick={() => setShowOnboarding(false)}>
+                Cancel
+              </button>
+            ) : (
+              <Link href="/home" className="vc-btn vc-btn-ghost">
+                Back to Home
+              </Link>
+            )}
+            <button type="submit" className="vc-btn vc-btn-white">
+              Create Project →
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
 
   return (
-    <div className="bs-root">
-      <style>{`
-        .bs-root { min-height: 100vh; background: linear-gradient(180deg, #e5f2ff 0%, #f8fbff 18%, #ffffff 100%); color: #0f172a; font-family: var(--font-main, system-ui, -apple-system, sans-serif); display: flex; flex-direction: column; }
-        .bs-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(15,23,42,0.04); }
-        .bs-btn { padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 12.5px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; }
-        .bs-btn-primary { background: #2563eb; color: #fff; }
-        .bs-btn-secondary { background: #fff; color: #0f172a; border-color: #cbd5e1; }
-        .bs-btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
-        .bs-input { padding: 7px 10px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 12.5px; background: #fff; color: #0f172a; outline: none; }
-        .bs-pill { padding: 2px 8px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 700; }
-        .bs-kpi-label { font-size: 12px; color: #64748b; font-weight: 600; }
-        .bs-kpi-num { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 2px; }
-        .bs-kpi-sub { font-size: 11.5px; color: #64748b; }
-        .bs-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 0 20px; border-bottom: 1px solid #e2e8f0; background: rgba(255,255,255,0.85); }
-        .bs-tab { padding: 10px 14px; font-size: 13px; font-weight: 600; color: #475569; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
-        .bs-tab.is-active { color: #0f172a; border-bottom-color: #2563eb; }
-      `}</style>
+    <div className="vc-shell">
+      <style>{sharedCss}</style>
 
-      {/* Top Navbar */}
-      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "12px 20px", borderBottom: "1px solid #e2e8f0", background: "rgba(255,255,255,0.88)", backdropFilter: "blur(12px)", position: "sticky", top: 0, zIndex: 25 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", color: "#0f172a", fontWeight: 800, fontSize: 15 }}>
-            <img src="/learningallied-black.svg" alt="" width={22} height={22} />
-            <span>Build Studio</span>
+      {/* Left Vercel-style Sidebar */}
+      <aside className="vc-sidebar" aria-label="Build Studio navigation">
+        <div style={{ padding: "4px 8px 12px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+          <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 7, textDecoration: "none", color: "#ededed", fontWeight: 600, fontSize: 13.5 }}>
+            <img src="/learningallied-white.svg" alt="" width={18} height={18} />
+            <span>{userHandle}</span>
           </Link>
-          <span style={{ color: "#cbd5e1" }}>/</span>
-          <select
-            aria-label="Switch project"
-            className="bs-input"
-            value={project.id}
-            onChange={(e) => {
-              const found = projects.find((p) => p.id === e.target.value);
-              if (found) {
-                setActiveProjectId(found.id);
-                setActiveFilePath(found.files[0]?.path || "index.html");
-              }
-            }}
-          >
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.appName}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="bs-btn bs-btn-secondary"
-            onClick={() => {
-              const next = createInitialProject(userHandle);
-              next.appName = `app-${projects.length + 1}`;
-              setProjects((prev) => [next, ...prev]);
-              setActiveProjectId(next.id);
-              setActiveFilePath("index.html");
-            }}
-          >
-            + New App
-          </button>
-          <span className="bs-pill">{aiUsed}/{aiLimit} AI today</span>
+          <span className="vc-badge" style={{ fontSize: 10 }}>{projects.length}/{MAX_BUILD_PROJECTS}</span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <Link href="/home" className="bs-btn bs-btn-secondary">Home</Link>
-          <Link href="/chat" className="bs-btn bs-btn-secondary">AI Chat</Link>
-          <Link href="/jarvis" className="bs-btn bs-btn-secondary">Jarvis</Link>
-          <button type="button" className="bs-btn bs-btn-secondary" onClick={handleDownloadActive}>
-            Download File
-          </button>
-          <button type="button" className="bs-btn bs-btn-primary" disabled={publishing} onClick={() => void handlePublishLive()}>
-            {publishing ? "Deploying…" : "Publish Live"}
-          </button>
-          {publishedUrl ? (
-            <Link href={publishedUrl} target="_blank" rel="noopener noreferrer" className="bs-btn bs-btn-secondary">
-              Open Live ↗
-            </Link>
-          ) : null}
-        </div>
-      </header>
-
-      {/* GitHub + Vercel Sub-Navigation Tabs */}
-      <nav className="bs-tabs" aria-label="Build Studio sections">
         {(
           [
             ["overview", "Overview"],
-            ["code", `Code (${project.files.length})`],
-            ["deployments", `Deployments (${project.deployments.length})`],
-            ["issues", `Issues (${project.issues.filter((i) => i.status === "open").length})`],
-            ["env", `Env Vars (${project.envVars.length})`],
+            ["code", "Code & Files"],
+            ["deployments", "Deployments"],
             ["analytics", "Analytics"],
+            ["issues", "Issues"],
+            ["env", "Environment Variables"],
             ["settings", "Domains & Settings"],
           ] as [BuildTab, string][]
         ).map(([id, label]) => (
-          <button key={id} type="button" className={`bs-tab ${tab === id ? "is-active" : ""}`} onClick={() => setTab(id)}>
-            {label}
+          <button key={id} type="button" className={`vc-nav-item ${tab === id ? "is-active" : ""}`} onClick={() => setTab(id)}>
+            <span>{label}</span>
           </button>
         ))}
-      </nav>
 
-      {/* Tab Content */}
-      <main style={{ flex: 1, padding: 16, maxWidth: 1440, width: "100%", margin: "0 auto", display: "flex", flexDirection: "column", gap: 14 }}>
-        {statusMsg ? (
-          <div style={{ padding: "8px 14px", borderRadius: 10, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 12.5, color: "#1d4ed8", fontWeight: 600 }}>
-            {statusMsg}
+        <div style={{ marginTop: "auto", paddingTop: 14, borderTop: "1px solid #1f1f1f", display: "flex", flexDirection: "column", gap: 4 }}>
+          <Link href="/home" className="vc-nav-item">← Home</Link>
+          <Link href="/chat" className="vc-nav-item">AI Chat</Link>
+          <Link href="/jarvis" className="vc-nav-item">Jarvis</Link>
+        </div>
+      </aside>
+
+      {/* Right Main Area */}
+      <div className="vc-main">
+        <header className="vc-topbar">
+          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+            <select
+              aria-label="Switch project"
+              className="vc-input"
+              value={project.id}
+              onChange={(e) => {
+                const found = projects.find((p) => p.id === e.target.value);
+                if (found) {
+                  setActiveProjectId(found.id);
+                  setActiveFilePath(found.files[0]?.path || "index.html");
+                }
+              }}
+            >
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.appName}</option>
+              ))}
+            </select>
+            <span style={{ fontSize: 12, color: "#71717a" }}>
+              {tab === "overview" ? "Overview" : tab === "env" ? "Environment Variables" : tab[0].toUpperCase() + tab.slice(1)}
+            </span>
           </div>
-        ) : null}
 
-        {tab === "overview" ? (
-          <OverviewPanel
-            project={project}
-            liveUrl={liveDomainPreview}
-            publishedUrl={publishedUrl}
-            aiUsed={aiUsed}
-            aiLimit={aiLimit}
-            publishing={publishing}
-            onPublish={() => void handlePublishLive()}
-            onSwitchTab={setTab}
-          />
-        ) : null}
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span className="vc-badge">{aiUsed}/{aiLimit} AI</span>
+            <button
+              type="button"
+              className="vc-btn vc-btn-ghost"
+              onClick={() => {
+                if (projects.length >= MAX_BUILD_PROJECTS) {
+                  setStatusMsg(`Maximum of ${MAX_BUILD_PROJECTS} projects reached. Delete one in Settings to add another.`);
+                  return;
+                }
+                setShowOnboarding(true);
+              }}
+            >
+              + Create New
+            </button>
+          </div>
+        </header>
 
-        {tab === "deployments" ? (
-          <DeploymentsPanel deployments={project.deployments} publishing={publishing} onRedeploy={() => void handlePublishLive()} />
-        ) : null}
+        <main className="vc-content">
+          {statusMsg ? (
+            <div style={{ padding: "8px 12px", borderRadius: 8, background: "#0f172a", border: "1px solid #1e3a8a", color: "#93c5fd", fontSize: 12.5 }}>
+              {statusMsg}
+            </div>
+          ) : null}
 
-        {tab === "issues" ? (
-          <IssuesPanel
-            issues={project.issues}
-            onAddIssue={(title, description, label) => {
-              const issue: BuildIssue = {
-                id: makeSha(),
-                number: project.issues.length + 1,
-                title,
-                description,
-                label,
-                status: "open",
-                createdAt: new Date().toISOString(),
-              };
-              updateProject((p) => ({ ...p, issues: [issue, ...p.issues] }));
-            }}
-            onToggleIssue={(id) =>
-              updateProject((p) => ({
-                ...p,
-                issues: p.issues.map((i) =>
-                  i.id === id ? { ...i, status: i.status === "open" ? "closed" : "open" } : i
-                ),
-              }))
-            }
-            onDeleteIssue={(id) =>
-              updateProject((p) => ({ ...p, issues: p.issues.filter((i) => i.id !== id) }))
-            }
-          />
-        ) : null}
+          {tab === "overview" ? (
+            <OverviewPanel
+              project={project}
+              liveUrl={liveDomainPreview}
+              publishedUrl={publishedUrl}
+              aiUsed={aiUsed}
+              aiLimit={aiLimit}
+              projectCount={projects.length}
+              maxProjects={MAX_BUILD_PROJECTS}
+              publishing={publishing}
+              onPublish={() => void handlePublishLive()}
+              onSwitchTab={setTab}
+            />
+          ) : null}
 
-        {tab === "env" ? (
-          <EnvVarsPanel
-            envVars={project.envVars}
-            onAddEnv={(key, value, scope) => {
-              const next: BuildEnvVar = { id: makeSha(), key, value, scope };
-              updateProject((p) => ({ ...p, envVars: [...p.envVars, next] }));
-            }}
-            onDeleteEnv={(id) =>
-              updateProject((p) => ({ ...p, envVars: p.envVars.filter((e) => e.id !== id) }))
-            }
-          />
-        ) : null}
+          {tab === "deployments" ? (
+            <DeploymentsPanel deployments={project.deployments} publishing={publishing} onRedeploy={() => void handlePublishLive()} />
+          ) : null}
 
-        {tab === "analytics" ? <AnalyticsPanel project={project} /> : null}
-
-        {tab === "settings" ? (
-          <DomainsSettingsPanel
-            project={project}
-            onUpdateMeta={(patch) => updateProject((p) => ({ ...p, ...patch }))}
-            onCopyGithubSteps={() => void handleCopyGithubSteps()}
-            copiedDeploy={copiedDeploy}
-            onDeleteProject={() => {
-              if (projects.length <= 1) {
-                setStatusMsg("Keep at least 1 project in Build Studio.");
-                return;
+          {tab === "env" ? (
+            <EnvVarsPanel
+              envVars={project.envVars}
+              onAddEnv={(key, value, scope) => {
+                const next: BuildEnvVar = { id: makeSha(), key, value, scope };
+                updateProject((p) => ({ ...p, envVars: [...p.envVars, next] }));
+              }}
+              onDeleteEnv={(id) =>
+                updateProject((p) => ({ ...p, envVars: p.envVars.filter((e) => e.id !== id) }))
               }
-              const next = projects.filter((p) => p.id !== project.id);
-              setProjects(next);
-              setActiveProjectId(next[0].id);
-            }}
-          />
-        ) : null}
+            />
+          ) : null}
 
-        {tab === "code" ? (
-          <div style={{ display: "grid", gridTemplateColumns: "minmax(200px, 240px) minmax(0, 1.1fr) minmax(0, 1fr)", gap: 14, alignItems: "stretch" }}>
-            {/* Left Rail: GitHub Branches + Files + Commits */}
-            <aside className="bs-card" style={{ padding: 12, display: "flex", flexDirection: "column", gap: 12 }}>
-              <div>
-                <div className="bs-kpi-label" style={{ marginBottom: 6 }}>Branch</div>
-                <select
-                  className="bs-input"
-                  style={{ width: "100%" }}
-                  value={project.activeBranch}
-                  onChange={(e) => updateProject((p) => ({ ...p, activeBranch: e.target.value }))}
-                >
-                  {project.branches.map((b) => (
-                    <option key={b} value={b}>{b}</option>
-                  ))}
-                </select>
-                <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
-                  <input className="bs-input" style={{ flex: 1, minWidth: 0 }} placeholder="new-branch" value={newBranchName} onChange={(e) => setNewBranchName(e.target.value)} />
-                  <button type="button" className="bs-btn bs-btn-secondary" style={{ padding: "5px 9px" }} onClick={handleCreateBranch}>+</button>
+          {tab === "issues" ? (
+            <IssuesPanel
+              issues={project.issues}
+              onAddIssue={(title, description, label) => {
+                const issue: BuildIssue = {
+                  id: makeSha(),
+                  number: project.issues.length + 1,
+                  title,
+                  description,
+                  label,
+                  status: "open",
+                  createdAt: new Date().toISOString(),
+                };
+                updateProject((p) => ({ ...p, issues: [issue, ...p.issues] }));
+              }}
+              onToggleIssue={(id) =>
+                updateProject((p) => ({
+                  ...p,
+                  issues: p.issues.map((i) =>
+                    i.id === id ? { ...i, status: i.status === "open" ? "closed" : "open" } : i
+                  ),
+                }))
+              }
+              onDeleteIssue={(id) =>
+                updateProject((p) => ({ ...p, issues: p.issues.filter((i) => i.id !== id) }))
+              }
+            />
+          ) : null}
+
+          {tab === "analytics" ? <AnalyticsPanel project={project} /> : null}
+
+          {tab === "settings" ? (
+            <DomainsSettingsPanel
+              project={project}
+              onUpdateMeta={(patch) => updateProject((p) => ({ ...p, ...patch }))}
+              copiedDeploy={copiedDeploy}
+              onCopyGithubSteps={async () => {
+                const repo = project.githubRepo || `https://github.com/${userHandle}/${slugify(project.appName)}.git`;
+                try {
+                  await navigator.clipboard.writeText(
+                    `git init\ngit add .\ngit commit -m "${project.commits[0]?.message || "Initial commit"}"\ngit branch -M ${project.activeBranch}\ngit remote add origin ${repo}\ngit push -u origin ${project.activeBranch}`
+                  );
+                  setCopiedDeploy(true);
+                  setTimeout(() => setCopiedDeploy(false), 1800);
+                } catch {}
+              }}
+              onDeleteProject={() => {
+                const remaining = projects.filter((p) => p.id !== project.id);
+                setProjects(remaining);
+                if (remaining.length > 0) {
+                  setActiveProjectId(remaining[0].id);
+                  setActiveFilePath(remaining[0].files[0]?.path || "index.html");
+                } else {
+                  setActiveProjectId("");
+                  setShowOnboarding(true);
+                }
+              }}
+            />
+          ) : null}
+
+          {tab === "code" ? (
+            <div style={{ display: "grid", gridTemplateColumns: "220px minmax(0, 1fr)", gap: 14 }}>
+              {/* Files + Branches + Commits */}
+              <div className="vc-card vc-pad" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <div>
+                  <div className="vc-meta-label">Branch</div>
+                  <select className="vc-input" style={{ width: "100%" }} value={project.activeBranch} onChange={(e) => updateProject((p) => ({ ...p, activeBranch: e.target.value }))}>
+                    {project.branches.map((b) => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                  <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
+                    <input className="vc-input" style={{ flex: 1, minWidth: 0 }} placeholder="new-branch" value={newBranchName} onChange={(e) => setNewBranchName(e.target.value)} />
+                    <button
+                      type="button"
+                      className="vc-btn vc-btn-ghost"
+                      style={{ padding: "5px 9px" }}
+                      onClick={() => {
+                        const clean = slugify(newBranchName);
+                        if (!clean || project.branches.includes(clean)) return;
+                        updateProject((p) => ({ ...p, branches: [...p.branches, clean], activeBranch: clean }));
+                        setNewBranchName("");
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <div className="bs-kpi-label" style={{ marginBottom: 6 }}>Files</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  {project.files.map((f) => (
-                    <div key={f.path} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <div>
+                  <div className="vc-meta-label">Files</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    {project.files.map((f) => (
                       <button
+                        key={f.path}
                         type="button"
                         onClick={() => setActiveFilePath(f.path)}
-                        style={{
-                          flex: 1,
-                          textAlign: "left",
-                          padding: "6px 8px",
-                          borderRadius: 8,
-                          border: "none",
-                          background: activeFile?.path === f.path ? "#eff6ff" : "transparent",
-                          color: activeFile?.path === f.path ? "#1d4ed8" : "#334155",
-                          fontWeight: activeFile?.path === f.path ? 700 : 500,
-                          fontSize: 12.5,
-                          cursor: "pointer",
-                        }}
+                        className={`vc-nav-item ${activeFile?.path === f.path ? "is-active" : ""}`}
+                        style={{ padding: "5px 8px", fontSize: 12 }}
                       >
                         {f.path}
                       </button>
-                      {project.files.length > 1 ? (
-                        <button type="button" onClick={() => handleDeleteFile(f.path)} style={{ border: "none", background: "none", color: "#94a3b8", cursor: "pointer" }}>×</button>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-                <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
-                  <input className="bs-input" style={{ flex: 1, minWidth: 0 }} placeholder="App.tsx" value={newFileName} onChange={(e) => setNewFileName(e.target.value)} />
-                  <button type="button" className="bs-btn bs-btn-secondary" style={{ padding: "5px 9px" }} onClick={handleAddFile}>+</button>
-                </div>
-              </div>
-
-              <div>
-                <div className="bs-kpi-label" style={{ marginBottom: 6 }}>Commit History</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 220, overflow: "auto" }}>
-                  {project.commits.slice(0, 8).map((c) => (
-                    <div key={c.id} style={{ padding: "7px 8px", borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0", fontSize: 11.5 }}>
-                      <div style={{ fontWeight: 700, color: "#0f172a" }}>{c.message}</div>
-                      <div style={{ color: "#64748b", display: "flex", justifyContent: "space-between", marginTop: 2 }}>
-                        <code>{c.sha}</code>
-                        <button type="button" onClick={() => handleRestoreCommit(c)} style={{ border: "none", background: "none", color: "#2563eb", fontWeight: 700, cursor: "pointer", padding: 0 }}>
-                          Restore
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </aside>
-
-            {/* Center Pane: Natural Language / Real Code / Diff */}
-            <section className="bs-card" style={{ padding: 0, overflow: "hidden", display: "flex", flexDirection: "column", minHeight: 560 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", padding: "10px 12px", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
-                <div style={{ display: "inline-flex", background: "#e2e8f0", borderRadius: 999, padding: 2 }}>
-                  {(["english", "code", "diff"] as const).map((m) => (
+                    ))}
+                  </div>
+                  <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
+                    <input className="vc-input" style={{ flex: 1, minWidth: 0 }} placeholder="App.tsx" value={newFileName} onChange={(e) => setNewFileName(e.target.value)} />
                     <button
-                      key={m}
                       type="button"
-                      onClick={() => setEditorMode(m)}
-                      style={{
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        border: "none",
-                        background: editorMode === m ? "#fff" : "transparent",
-                        fontWeight: 700,
-                        fontSize: 12,
-                        cursor: "pointer",
+                      className="vc-btn vc-btn-ghost"
+                      style={{ padding: "5px 9px" }}
+                      onClick={() => {
+                        const clean = newFileName.trim().replace(/^\/+/, "");
+                        if (!clean) return;
+                        updateProject((p) => ({
+                          ...p,
+                          files: p.files.some((f) => f.path === clean)
+                            ? p.files
+                            : [...p.files, { path: clean, content: `// ${clean}\n`, language: detectFileLang(clean) }],
+                        }));
+                        setActiveFilePath(clean);
+                        setEditorMode("code");
+                        setNewFileName("");
                       }}
                     >
-                      {m === "english" ? "English AI" : m === "code" ? activeFile?.path || "Code" : "Diff"}
+                      +
                     </button>
-                  ))}
+                  </div>
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <button type="button" className="bs-btn bs-btn-secondary" style={{ padding: "4px 10px" }} onClick={() => setReadOnly((v) => !v)}>
-                    {readOnly ? "🔒 Read-Only" : "✎ Editing"}
-                  </button>
-                  <button
-                    type="button"
-                    className="bs-btn bs-btn-secondary"
-                    style={{ padding: "4px 10px" }}
-                    onClick={async () => {
-                      if (!activeFile) return;
-                      try {
-                        await navigator.clipboard.writeText(activeFile.content);
-                        setCopiedCode(true);
-                        setTimeout(() => setCopiedCode(false), 1500);
-                      } catch {}
-                    }}
-                  >
-                    {copiedCode ? "✓ Copied" : "Copy"}
-                  </button>
+                <div>
+                  <div className="vc-meta-label">Commits</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 200, overflow: "auto" }}>
+                    {project.commits.slice(0, 6).map((c) => (
+                      <div key={c.id} style={{ padding: 7, borderRadius: 6, border: "1px solid #1f1f1f", fontSize: 11.5 }}>
+                        <div style={{ color: "#ededed" }}>{c.message}</div>
+                        <div style={{ display: "flex", justifyContent: "space-between", color: "#71717a", marginTop: 2 }}>
+                          <code>{c.sha}</code>
+                          <button type="button" style={{ background: "none", border: "none", color: "#60a5fa", cursor: "pointer", padding: 0, fontSize: 11 }} onClick={() => updateProject((p) => ({ ...p, files: c.snapshot.map((f) => ({ ...f })) }))}>
+                            Restore
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {editorMode === "english" ? (
-                <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: 12, gap: 10 }}>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <select className="bs-input" value={project.inputLang} onChange={(e) => updateProject((p) => ({ ...p, inputLang: e.target.value }))}>
-                      {NATURAL_LANGUAGES.map((l) => (
-                        <option key={l} value={l}>{l}</option>
-                      ))}
-                    </select>
-                    <select className="bs-input" value={project.targetLang} onChange={(e) => updateProject((p) => ({ ...p, targetLang: e.target.value }))}>
-                      {CODE_LANGUAGES.map((l) => (
-                        <option key={l.id} value={l.id}>{l.label}</option>
-                      ))}
-                    </select>
+              {/* Editor + AI Compile + Diff */}
+              <div className="vc-card" style={{ display: "flex", flexDirection: "column", minHeight: 540 }}>
+                <div className="vc-card-head">
+                  <div style={{ display: "flex", gap: 6 }}>
+                    {(["english", "code", "diff"] as const).map((m) => (
+                      <button key={m} type="button" className={`vc-btn ${editorMode === m ? "vc-btn-white" : "vc-btn-ghost"}`} style={{ padding: "4px 10px" }} onClick={() => setEditorMode(m)}>
+                        {m === "english" ? "Natural Language AI" : m === "code" ? activeFile?.path || "Code" : "Diff"}
+                      </button>
+                    ))}
                   </div>
-                  <textarea
-                    value={project.prompt}
-                    onChange={(e) => updateProject((p) => ({ ...p, prompt: e.target.value }))}
-                    placeholder="Describe your app in English, Hindi, Spanish, or any language..."
-                    style={{ flex: 1, minHeight: 300, padding: 12, borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 14, lineHeight: 1.6, fontFamily: "inherit", resize: "vertical" }}
-                  />
-                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                    <button type="button" className="bs-btn bs-btn-primary" disabled={compiling} onClick={() => void handleCompile()}>
-                      {compiling ? "Compiling…" : "Compile with AI →"}
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button type="button" className="vc-btn vc-btn-ghost" style={{ padding: "4px 10px" }} onClick={() => setReadOnly((v) => !v)}>
+                      {readOnly ? "Read-Only" : "Editing"}
+                    </button>
+                    <button
+                      type="button"
+                      className="vc-btn vc-btn-ghost"
+                      style={{ padding: "4px 10px" }}
+                      onClick={async () => {
+                        if (!activeFile) return;
+                        try {
+                          await navigator.clipboard.writeText(activeFile.content);
+                          setCopiedCode(true);
+                          setTimeout(() => setCopiedCode(false), 1500);
+                        } catch {}
+                      }}
+                    >
+                      {copiedCode ? "Copied" : "Copy"}
                     </button>
                   </div>
                 </div>
-              ) : editorMode === "diff" ? (
-                <div style={{ flex: 1, overflow: "auto", background: "#0b1120", padding: 12, fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12 }}>
-                  {diffLines.map((line, i) => (
-                    <div
-                      key={i}
-                      style={{
-                        padding: "1px 8px",
-                        background:
-                          line.type === "add"
-                            ? "rgba(16,185,129,0.18)"
-                            : line.type === "del"
-                              ? "rgba(239,68,68,0.18)"
-                              : "transparent",
-                        color:
-                          line.type === "add"
-                            ? "#6ee7b7"
-                            : line.type === "del"
-                              ? "#fca5a5"
-                              : "#cbd5e1",
-                        whiteSpace: "pre-wrap",
-                      }}
-                    >
-                      {line.type === "add" ? "+ " : line.type === "del" ? "- " : "  "}
-                      {line.text}
+
+                {editorMode === "english" ? (
+                  <div className="vc-pad" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 10 }}>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <select className="vc-input" value={project.inputLang} onChange={(e) => updateProject((p) => ({ ...p, inputLang: e.target.value }))}>
+                        {NATURAL_LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
+                      </select>
+                      <select className="vc-input" value={project.targetLang} onChange={(e) => updateProject((p) => ({ ...p, targetLang: e.target.value }))}>
+                        {CODE_LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+                      </select>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <textarea
-                  value={activeFile?.content || ""}
-                  readOnly={readOnly}
-                  onChange={(e) => updateActiveFileContent(e.target.value)}
-                  spellCheck={false}
-                  style={{
-                    flex: 1,
-                    padding: 14,
-                    border: "none",
-                    background: readOnly ? "#1e293b" : "#0f172a",
-                    color: "#e2e8f0",
-                    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-                    fontSize: 12.5,
-                    lineHeight: 1.55,
-                    resize: "none",
-                    outline: "none",
-                  }}
-                />
-              )}
-
-              {/* Git Commit Bar */}
-              <div style={{ display: "flex", gap: 8, padding: 10, borderTop: "1px solid #e2e8f0", background: "#f8fafc" }}>
-                <input
-                  className="bs-input"
-                  style={{ flex: 1 }}
-                  placeholder={`Commit message on ${project.activeBranch}...`}
-                  value={commitMsg}
-                  onChange={(e) => setCommitMsg(e.target.value)}
-                />
-                <button type="button" className="bs-btn bs-btn-primary" onClick={handleCommit}>
-                  Commit
-                </button>
-              </div>
-            </section>
-
-            {/* Right Pane: Live Preview */}
-            <section className="bs-card" style={{ padding: 0, overflow: "hidden", display: "flex", flexDirection: "column", minHeight: 560 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
-                <span style={{ fontSize: 12, color: "#475569", fontWeight: 600 }}>{liveDomainPreview}</span>
-                <div style={{ display: "inline-flex", background: "#e2e8f0", borderRadius: 999, padding: 2 }}>
-                  {(["desktop", "mobile"] as const).map((v) => (
-                    <button key={v} type="button" onClick={() => setViewport(v)} style={{ padding: "3px 9px", borderRadius: 999, border: "none", background: viewport === v ? "#fff" : "transparent", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
-                      {v === "desktop" ? "Desktop" : "Mobile"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div style={{ flex: 1, background: isHtmlActive || project.targetLang === "html" ? "#f1f5f9" : "#0b1120", display: "flex", justifyContent: "center", padding: viewport === "mobile" ? 12 : 0 }}>
-                {project.targetLang === "html" && htmlPreviewContent ? (
-                  <iframe
-                    title="Live Preview"
-                    sandbox="allow-scripts allow-forms"
-                    srcDoc={htmlPreviewContent}
-                    style={{ width: viewport === "mobile" ? 360 : "100%", height: "100%", minHeight: 500, border: "none", background: "#fff", borderRadius: viewport === "mobile" ? 16 : 0 }}
-                  />
+                    <textarea
+                      className="vc-input"
+                      style={{ flex: 1, minHeight: 320, resize: "vertical", lineHeight: 1.6, fontSize: 13.5 }}
+                      placeholder="Describe what to build in English, Hindi, Spanish, or any language..."
+                      value={project.prompt}
+                      onChange={(e) => updateProject((p) => ({ ...p, prompt: e.target.value }))}
+                    />
+                    <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+                      <button type="button" className="vc-btn vc-btn-white" disabled={compiling} onClick={() => void handleCompile()}>
+                        {compiling ? "Compiling…" : "Compile with AI →"}
+                      </button>
+                    </div>
+                  </div>
+                ) : editorMode === "diff" ? (
+                  <div style={{ flex: 1, overflow: "auto", padding: 14, fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12 }}>
+                    {diffLines.map((line, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          padding: "1px 8px",
+                          background: line.type === "add" ? "rgba(16,185,129,0.16)" : line.type === "del" ? "rgba(239,68,68,0.16)" : "transparent",
+                          color: line.type === "add" ? "#6ee7b7" : line.type === "del" ? "#fca5a5" : "#a1a1aa",
+                          whiteSpace: "pre-wrap",
+                        }}
+                      >
+                        {line.type === "add" ? "+ " : line.type === "del" ? "- " : "  "}
+                        {line.text}
+                      </div>
+                    ))}
+                  </div>
                 ) : (
-                  <pre style={{ margin: 0, padding: 14, width: "100%", color: "#e2e8f0", fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12, lineHeight: 1.55, overflow: "auto", whiteSpace: "pre-wrap" }}>
-                    {activeFile?.content || ""}
-                  </pre>
+                  <textarea
+                    value={activeFile?.content || ""}
+                    readOnly={readOnly}
+                    onChange={(e) =>
+                      !readOnly &&
+                      activeFile &&
+                      updateProject((p) => ({
+                        ...p,
+                        files: p.files.map((f) => (f.path === activeFile.path ? { ...f, content: e.target.value } : f)),
+                      }))
+                    }
+                    spellCheck={false}
+                    style={{ flex: 1, padding: 14, background: readOnly ? "#111" : "#050505", color: "#ededed", border: "none", fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12.5, lineHeight: 1.55, outline: "none", resize: "none" }}
+                  />
                 )}
+
+                <div style={{ display: "flex", gap: 8, padding: 10, borderTop: "1px solid #1f1f1f" }}>
+                  <input className="vc-input" style={{ flex: 1 }} placeholder={`Commit message on ${project.activeBranch}...`} value={commitMsg} onChange={(e) => setCommitMsg(e.target.value)} />
+                  <button type="button" className="vc-btn vc-btn-white" onClick={handleCommit}>Commit</button>
+                </div>
               </div>
-            </section>
-          </div>
-        ) : null}
-      </main>
+            </div>
+          ) : null}
+        </main>
+      </div>
     </div>
   );
 }

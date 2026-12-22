@@ -108,6 +108,7 @@ export const CODE_LANGUAGES = [
 
 export const AI_FREE_DAILY_LIMIT = 15;
 export const AI_PRO_DAILY_LIMIT = 200;
+export const MAX_BUILD_PROJECTS = 4;
 
 export function makeSha(): string {
   return Math.random().toString(16).slice(2, 9);
