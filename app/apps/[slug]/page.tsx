@@ -6,21 +6,33 @@ export const dynamic = "force-dynamic";
 
 const common = require("../../../server/workspace/common");
 
-async function loadApp(slug: string) {
+async function loadApp(slug: string, countView = false) {
   const clean = String(slug || "")
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-")
     .slice(0, 64);
   if (!clean) return null;
   try {
-    const snap = await common.firestore().collection("publishedApps").doc(clean).get();
+    const ref = common.firestore().collection("publishedApps").doc(clean);
+    const snap = await ref.get();
     if (!snap.exists) return null;
     const d = snap.data() || {};
+    if (countView && d.isPublic !== false) {
+      void ref
+        .set(
+          { views: common.adminSdk().firestore.FieldValue.increment(1) },
+          { merge: true }
+        )
+        .catch(() => {});
+    }
     return {
       slug: snap.id,
       appName: String(d.appName || snap.id),
       ownerHandle: String(d.ownerHandle || "builder"),
       code: String(d.code || ""),
+      searchable: d.searchable !== false,
+      isPublic: d.isPublic !== false,
+      seoDescription: String(d.seoDescription || ""),
     };
   } catch {
     return null;
@@ -32,12 +44,16 @@ export async function generateMetadata({
 }: {
   params: { slug: string };
 }): Promise<Metadata> {
-  const app = await loadApp(params.slug);
+  const app = await loadApp(params.slug, false);
   return {
     title: app ? `${app.appName} — Built with Learning Allied` : "App Not Found | Learning Allied",
     description: app
-      ? `Live web app built in plain English & HTML/CSS/JS by @${app.ownerHandle} on Learning Allied Build Studio.`
+      ? app.seoDescription ||
+        `Live web app built by @${app.ownerHandle} on Learning Allied Build Studio.`
       : "This hosted app could not be found.",
+    robots: app && app.isPublic && app.searchable
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
   };
 }
 
@@ -46,9 +62,9 @@ export default async function HostedAppPage({
 }: {
   params: { slug: string };
 }) {
-  const app = await loadApp(params.slug);
+  const app = await loadApp(params.slug, true);
 
-  if (!app) {
+  if (!app || !app.isPublic) {
     return (
       <div
         style={{

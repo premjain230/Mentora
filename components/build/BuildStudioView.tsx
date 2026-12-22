@@ -226,6 +226,38 @@ export function BuildStudioView() {
     }
   }, []);
 
+  // Sync real server visitor counts & published flags from Firestore
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch("/api/build/publish", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const apps = Array.isArray(json?.apps) ? json.apps : [];
+        if (apps.length === 0) return;
+        setProjects((prev) =>
+          prev.map((p) => {
+            const match = apps.find((a: any) => a.slug === p.slug);
+            if (!match) return p;
+            return {
+              ...p,
+              views: Number(match.views ?? p.views),
+              searchable: match.searchable !== false,
+              isPublic: match.isPublic !== false,
+              seoDescription: match.seoDescription || p.seoDescription || "",
+            };
+          })
+        );
+      } catch {}
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid]);
+
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -410,6 +442,9 @@ export function BuildStudioView() {
           code: htmlFile.content,
           githubRepo: project.githubRepo,
           customDomain: project.customDomain,
+          searchable: project.searchable !== false,
+          isPublic: project.isPublic !== false,
+          seoDescription: project.seoDescription || "",
         }),
       });
       const json = await res.json().catch(() => null);
@@ -599,6 +634,65 @@ export function BuildStudioView() {
             </div>
             {hubError ? <div style={{ color: "#f87171", fontSize: 12.5 }}>{hubError}</div> : null}
           </div>
+
+          {projects.length > 0 ? (
+            <section style={{ marginTop: 36 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
+                  Your Projects ({projects.length}/{MAX_BUILD_PROJECTS})
+                </h2>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
+                {projects.map((p) => (
+                  <div
+                    key={p.id}
+                    style={{
+                      padding: 14,
+                      borderRadius: 14,
+                      border: "1px solid rgba(255,255,255,0.12)",
+                      background: "rgba(20,20,22,0.88)",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 10,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 14.5 }}>{p.appName}</div>
+                      <div style={{ fontSize: 11.5, color: "#a1a1aa", marginTop: 3 }}>
+                        {p.views} view{p.views === 1 ? "" : "s"} · {p.deployments.length} deploy{p.deployments.length === 1 ? "" : "s"} · {p.searchable !== false ? "Searchable" : "No-Index"}
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button
+                        type="button"
+                        className="lv-btn lv-btn-white"
+                        style={{ flex: 1, padding: "5px 10px" }}
+                        onClick={() => {
+                          setActiveProjectId(p.id);
+                          setActiveFilePath(p.files[0]?.path || "README.md");
+                          setShowHub(false);
+                          setRightTab(p.buildsCount > 0 ? "preview" : "overview");
+                        }}
+                      >
+                        Open →
+                      </button>
+                      {p.deployments[0]?.url ? (
+                        <Link
+                          href={p.deployments[0].url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="lv-btn lv-btn-ghost"
+                          style={{ padding: "5px 10px" }}
+                        >
+                          ↗
+                        </Link>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
         </main>
       </div>
     );

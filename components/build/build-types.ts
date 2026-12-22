@@ -71,6 +71,9 @@ export interface BuildProject {
   envVars: BuildEnvVar[];
   views: number;
   buildsCount: number;
+  searchable?: boolean;
+  isPublic?: boolean;
+  seoDescription?: string;
   updatedAt: string;
 }
 

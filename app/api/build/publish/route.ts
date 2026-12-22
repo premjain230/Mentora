@@ -39,6 +39,10 @@ export async function GET(req: NextRequest) {
           code: String(d.code || ""),
           githubRepo: String(d.githubRepo || ""),
           customDomain: String(d.customDomain || ""),
+          views: Number(d.views || 0),
+          searchable: d.searchable !== false,
+          isPublic: d.isPublic !== false,
+          seoDescription: String(d.seoDescription || ""),
           updatedAt: common.toIso(d.updatedAt),
         },
       });
@@ -63,6 +67,10 @@ export async function GET(req: NextRequest) {
           appName: String(d.appName || docSnap.id),
           githubRepo: String(d.githubRepo || ""),
           customDomain: String(d.customDomain || ""),
+          views: Number(d.views || 0),
+          searchable: d.searchable !== false,
+          isPublic: d.isPublic !== false,
+          seoDescription: String(d.seoDescription || ""),
           updatedAt: common.toIso(d.updatedAt),
         };
       }),
@@ -115,6 +123,9 @@ export async function POST(req: NextRequest) {
     const ownerHandle = slugify(String(body.ownerHandle || decoded.name || decoded.email?.split("@")[0] || "builder")) || "builder";
     const githubRepo = typeof body.githubRepo === "string" ? body.githubRepo.trim().slice(0, 200) : "";
     const customDomain = typeof body.customDomain === "string" ? body.customDomain.trim().slice(0, 120) : "";
+    const searchable = body.searchable !== false;
+    const isPublic = body.isPublic !== false;
+    const seoDescription = typeof body.seoDescription === "string" ? body.seoDescription.trim().slice(0, 220) : "";
 
     await ref.set(
       {
@@ -125,8 +136,11 @@ export async function POST(req: NextRequest) {
         code,
         githubRepo,
         customDomain,
+        searchable,
+        isPublic,
+        seoDescription,
         updatedAt: common.serverTs(),
-        ...(existing.exists ? {} : { createdAt: common.serverTs() }),
+        ...(existing.exists ? {} : { createdAt: common.serverTs(), views: 0 }),
       },
       { merge: true }
     );

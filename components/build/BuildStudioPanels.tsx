@@ -497,11 +497,27 @@ export function DomainsSettingsPanel({
   onDeleteProject,
 }: {
   project: BuildProject;
-  onUpdateMeta: (patch: Partial<Pick<BuildProject, "appName" | "description" | "githubRepo" | "customDomain">>) => void;
+  onUpdateMeta: (
+    patch: Partial<
+      Pick<
+        BuildProject,
+        "appName" | "description" | "githubRepo" | "customDomain" | "searchable" | "isPublic" | "seoDescription"
+      >
+    >
+  ) => void;
   onCopyGithubSteps: () => void;
   copiedDeploy: boolean;
   onDeleteProject: () => void;
 }) {
+  const handleDownloadProject = () => {
+    const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${project.slug || project.appName}.project.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <h1 className="vc-page-title">Domains &amp; Settings</h1>
@@ -520,15 +536,52 @@ export function DomainsSettingsPanel({
             Custom Domain
             <input className="vc-input" placeholder="yourapp.com" value={project.customDomain} onChange={(e) => onUpdateMeta({ customDomain: e.target.value })} />
           </label>
+          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: "#a1a1aa" }}>
+            SEO Search Description
+            <input className="vc-input" placeholder="Shown on Google & search engines" value={project.seoDescription || ""} onChange={(e) => onUpdateMeta({ seoDescription: e.target.value })} />
+          </label>
+        </div>
+
+        {/* Search Indexing & Access Controls */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, borderRadius: 10, background: "#050505", border: "1px solid #222", fontSize: 13 }}>
+          <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, cursor: "pointer" }}>
+            <div>
+              <strong style={{ color: "#ededed", display: "block" }}>Allow Search Engines (SEO Indexing)</strong>
+              <span style={{ fontSize: 12, color: "#71717a" }}>
+                On by default — your published site automatically transfers to search engines unless you turn this off.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={project.searchable !== false}
+              onChange={(e) => onUpdateMeta({ searchable: e.target.checked })}
+            />
+          </label>
+          <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, cursor: "pointer", borderTop: "1px solid #1a1a1a", paddingTop: 10 }}>
+            <div>
+              <strong style={{ color: "#ededed", display: "block" }}>Public Website Access</strong>
+              <span style={{ fontSize: 12, color: "#71717a" }}>
+                Turn off to hide this published app from visitors.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={project.isPublic !== false}
+              onChange={(e) => onUpdateMeta({ isPublic: e.target.checked })}
+            />
+          </label>
         </div>
 
         <div style={{ padding: 12, borderRadius: 10, background: "#050505", border: "1px solid #222", fontSize: 12.5, color: "#a1a1aa" }}>
-          <strong style={{ color: "#ededed", display: "block", marginBottom: 6 }}>DNS Configuration</strong>
+          <strong style={{ color: "#ededed", display: "block", marginBottom: 6 }}>DNS Configuration &amp; Full Export</strong>
           <div>• Root (<code>@</code>): <code>A</code> → <code>76.76.21.21</code></div>
           <div>• Subdomain (<code>www</code>): <code>CNAME</code> → <code>cname.vercel-dns.com</code></div>
-          <div style={{ marginTop: 10 }}>
+          <div style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button type="button" className="vc-btn vc-btn-ghost" onClick={onCopyGithubSteps}>
               {copiedDeploy ? "✓ Copied Git Push Commands" : "Copy GitHub Push Commands"}
+            </button>
+            <button type="button" className="vc-btn vc-btn-ghost" onClick={handleDownloadProject}>
+              Export Full Project (.json)
             </button>
           </div>
         </div>
