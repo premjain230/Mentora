@@ -108,31 +108,51 @@ export default function WelcomeOnboardingPage() {
 
     if (!isEditMode && isOnboardingCompleted(user.uid, userData)) {
       router.replace("/home");
-      return;
+      // Hard navigation fallback in case SPA transition stalls.
+      const navTimer = window.setTimeout(() => {
+        if (window.location.pathname === "/welcome") {
+          window.location.replace("/home");
+        }
+      }, 1500);
+      return () => window.clearTimeout(navTimer);
     }
+
+    // Pre-fill immediately from AuthContext so the user never stares at a loading screen.
+    setDisplayName((prev) => prev || userData?.displayName || user.displayName || "");
+    setLoadingProfile(false);
+  }, [authLoading, user, userData, router]);
+
+  // Hydrate full profile from server once per signed-in user (never cancelled by userData updates).
+  const loadedForUidRef = React.useRef<string | null>(null);
+  useEffect(() => {
+    if (authLoading || !user || !user.emailVerified) return;
+    if (loadedForUidRef.current === user.uid) return;
+    loadedForUidRef.current = user.uid;
 
     let cancelled = false;
     workspaceRequest<ProfileResponse>("profile")
       .then((res) => {
         if (cancelled) return;
         const p = res.profile || {};
-        setDisplayName(p.displayName || user.displayName || "");
-        setUsername(p.username || "");
-        setInitialUsername(p.username || "");
-        setSkills(Array.isArray(p.skills) ? p.skills : []);
-        setLearningInterests(
-          Array.isArray(p.learningInterests) ? p.learningInterests : []
-        );
-        setLearningGoals(Array.isArray(p.learningGoals) ? p.learningGoals : []);
-        setLinkedin(p.socialLinks?.linkedin || "");
-        setGithub(p.socialLinks?.github || "");
-        setInstagram(p.socialLinks?.instagram || "");
-        setYoutube(p.socialLinks?.youtube || "");
+        if (p.displayName) setDisplayName(p.displayName);
+        if (p.username) {
+          setUsername(p.username);
+          setInitialUsername(p.username);
+        }
+        if (Array.isArray(p.skills) && p.skills.length) setSkills(p.skills);
+        if (Array.isArray(p.learningInterests) && p.learningInterests.length) {
+          setLearningInterests(p.learningInterests);
+        }
+        if (Array.isArray(p.learningGoals) && p.learningGoals.length) {
+          setLearningGoals(p.learningGoals);
+        }
+        if (p.socialLinks?.linkedin) setLinkedin(p.socialLinks.linkedin);
+        if (p.socialLinks?.github) setGithub(p.socialLinks.github);
+        if (p.socialLinks?.instagram) setInstagram(p.socialLinks.instagram);
+        if (p.socialLinks?.youtube) setYoutube(p.socialLinks.youtube);
       })
       .catch(() => {
-        if (!cancelled) {
-          setDisplayName(user.displayName || "");
-        }
+        /* Safe to ignore: form is already usable from AuthContext data */
       })
       .finally(() => {
         if (!cancelled) setLoadingProfile(false);
@@ -141,7 +161,7 @@ export default function WelcomeOnboardingPage() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, userData, router]);
+  }, [authLoading, user]);
 
   useEffect(() => {
     const clean = username.trim().toLowerCase().replace(/^@+/, "");

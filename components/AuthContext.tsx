@@ -44,6 +44,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let authUnsub: (() => void) | undefined;
     let userDocUnsub: (() => void) | undefined;
     let entDocUnsub: (() => void) | undefined;
+    const safetyTimer = window.setTimeout(() => {
+      setLoading(false);
+    }, 5000);
 
     initFirebase().then(({ auth, db }) => {
       if (!auth) {
@@ -128,6 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => {
+      window.clearTimeout(safetyTimer);
       if (authUnsub) authUnsub();
       if (userDocUnsub) userDocUnsub();
       if (entDocUnsub) entDocUnsub();
