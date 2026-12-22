@@ -125,10 +125,41 @@ function compileLocalFallback(prompt: string, appName: string): string {
 
 const STORAGE_KEY = "la_build_studio_apps_v1";
 
+const NATURAL_LANGUAGES = [
+  "Auto-Detect (Any Language)",
+  "English",
+  "Hindi (हिन्दी)",
+  "Spanish (Español)",
+  "French (Français)",
+  "German (Deutsch)",
+  "Portuguese (Português)",
+  "Arabic (العربية)",
+  "Japanese (日本語)",
+  "Korean (한국어)",
+  "Chinese (中文)",
+  "Russian (Русский)",
+  "Italian (Italiano)",
+];
+
+const CODE_LANGUAGES = [
+  { id: "html", label: "HTML / CSS / JS (Live Web)", ext: "html" },
+  { id: "typescript", label: "TypeScript / React (TSX)", ext: "tsx" },
+  { id: "python", label: "Python", ext: "py" },
+  { id: "javascript", label: "JavaScript (Node.js)", ext: "js" },
+  { id: "sql", label: "SQL", ext: "sql" },
+  { id: "java", label: "Java", ext: "java" },
+  { id: "cpp", label: "C++", ext: "cpp" },
+  { id: "go", label: "Go", ext: "go" },
+  { id: "rust", label: "Rust", ext: "rs" },
+  { id: "php", label: "PHP", ext: "php" },
+];
+
 export function BuildStudioView() {
   const { user, userData } = useAuth();
   const [appName, setAppName] = useState("maya-portfolio");
   const [englishPrompt, setEnglishPrompt] = useState(DEFAULT_ENGLISH);
+  const [inputLang, setInputLang] = useState("Auto-Detect (Any Language)");
+  const [targetLang, setTargetLang] = useState("html");
   const [githubRepo, setGithubRepo] = useState("");
   const [customDomain, setCustomDomain] = useState("");
   const [editorMode, setEditorMode] = useState<"english" | "code">("english");
@@ -187,9 +218,14 @@ export function BuildStudioView() {
     try {
       if (user) {
         let out = "";
+        const selectedTarget = CODE_LANGUAGES.find((l) => l.id === targetLang) || CODE_LANGUAGES[0];
+        const compilerPrompt =
+          targetLang === "html"
+            ? `You are the Learning Allied Build Studio compiler. Input language: ${inputLang}. Understand the user's specification in ANY human language and convert it into ONE complete, self-contained, modern, responsive, interactive HTML file with inline <style> and <script>. Output ONLY a single \`\`\`html code block and nothing else.\n\nApp Name: ${appName}\nGitHub Repo (optional): ${githubRepo || "none"}\nCustom Domain (optional): ${customDomain || liveDomainPreview}\n\nSpecification:\n${prompt}`
+            : `You are the Learning Allied Build Studio multi-language compiler. Input language: ${inputLang}. Understand the user's specification in ANY human language and output clean, production-ready, well-commented ${selectedTarget.label} code. Output ONLY a single \`\`\`${selectedTarget.id} code block and nothing else.\n\nProject Name: ${appName}\nGitHub Repo (optional): ${githubRepo || "none"}\n\nSpecification:\n${prompt}`;
         await streamWorkspaceChat(
           {
-            question: `You are the Learning Allied Build Studio compiler. Convert the user's natural language specification (in ANY language they wrote) into ONE complete, self-contained, modern, responsive, interactive HTML file with inline <style> and <script>. Output ONLY a single \`\`\`html code block and nothing else.\n\nApp Name: ${appName}\nGitHub Repo (optional): ${githubRepo || "none"}\nCustom Domain (optional): ${customDomain || liveDomainPreview}\n\nSpecification:\n${prompt}`,
+            question: compilerPrompt,
             mode: "general",
             useWebSearch: false,
           },
@@ -199,12 +235,24 @@ export function BuildStudioView() {
             },
           }
         );
-        const extracted = extractHtmlFromResponse(out);
-        if (extracted) {
-          setCode(extracted);
-          setStatusMsg("✓ Compiled with AI! Preview updated live.");
-          setCompiling(false);
-          return;
+        if (targetLang === "html") {
+          const extracted = extractHtmlFromResponse(out);
+          if (extracted) {
+            setCode(extracted);
+            setStatusMsg("✓ Compiled with AI! Preview updated live.");
+            setCompiling(false);
+            return;
+          }
+        } else {
+          const match = out.match(/```[a-zA-Z0-9+#-]*\s*([\s\S]*?)```/);
+          const extractedCode = match?.[1]?.trim() || out.trim();
+          if (extractedCode) {
+            setCode(extractedCode);
+            setEditorMode("code");
+            setStatusMsg(`✓ Compiled to ${selectedTarget.label}! Switched to code view.`);
+            setCompiling(false);
+            return;
+          }
         }
       }
       // Instant local preview fallback for signed-out visitors or non-HTML AI replies
@@ -279,11 +327,14 @@ export function BuildStudioView() {
   };
 
   const handleDownloadHtml = () => {
-    const blob = new Blob([code], { type: "text/html;charset=utf-8" });
+    const selectedTarget = CODE_LANGUAGES.find((l) => l.id === targetLang) || CODE_LANGUAGES[0];
+    const ext = targetLang === "html" ? "html" : selectedTarget.ext;
+    const mime = targetLang === "html" ? "text/html;charset=utf-8" : "text/plain;charset=utf-8";
+    const blob = new Blob([code], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${appSlug}.html`;
+    a.download = `${appSlug}.${ext}`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -506,6 +557,48 @@ export function BuildStudioView() {
               width: 150,
             }}
           />
+        </label>
+        <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <span style={{ color: "#475569", fontWeight: 600 }}>Write in:</span>
+          <select
+            aria-label="Natural input language"
+            value={inputLang}
+            onChange={(e) => setInputLang(e.target.value)}
+            style={{
+              padding: "5px 8px",
+              borderRadius: 8,
+              border: "1px solid #cbd5e1",
+              fontSize: 12,
+              background: "#fff",
+            }}
+          >
+            {NATURAL_LANGUAGES.map((lang) => (
+              <option key={lang} value={lang}>
+                {lang}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <span style={{ color: "#475569", fontWeight: 600 }}>Compile to:</span>
+          <select
+            aria-label="Target programming language"
+            value={targetLang}
+            onChange={(e) => setTargetLang(e.target.value)}
+            style={{
+              padding: "5px 8px",
+              borderRadius: 8,
+              border: "1px solid #cbd5e1",
+              fontSize: 12,
+              background: "#fff",
+            }}
+          >
+            {CODE_LANGUAGES.map((lang) => (
+              <option key={lang.id} value={lang.id}>
+                {lang.label}
+              </option>
+            ))}
+          </select>
         </label>
         <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <span style={{ color: "#475569", fontWeight: 600 }}>GitHub:</span>
@@ -823,25 +916,45 @@ export function BuildStudioView() {
           <div
             style={{
               flex: 1,
-              background: "#f1f5f9",
+              background: targetLang === "html" ? "#f1f5f9" : "#0b1120",
               display: "flex",
               justifyContent: "center",
-              padding: viewport === "mobile" ? 16 : 0,
+              padding: viewport === "mobile" && targetLang === "html" ? 16 : 0,
             }}
           >
-            <iframe
-              title="Live App Preview"
-              sandbox="allow-scripts allow-forms"
-              srcDoc={code}
-              style={{
-                width: viewport === "mobile" ? 390 : "100%",
-                height: "100%",
-                minHeight: 490,
-                border: viewport === "mobile" ? "1px solid #cbd5e1" : "none",
-                borderRadius: viewport === "mobile" ? 20 : 0,
-                background: "#fff",
-              }}
-            />
+            {targetLang === "html" ? (
+              <iframe
+                title="Live App Preview"
+                sandbox="allow-scripts allow-forms"
+                srcDoc={code}
+                style={{
+                  width: viewport === "mobile" ? 390 : "100%",
+                  height: "100%",
+                  minHeight: 490,
+                  border: viewport === "mobile" ? "1px solid #cbd5e1" : "none",
+                  borderRadius: viewport === "mobile" ? 20 : 0,
+                  background: "#fff",
+                }}
+              />
+            ) : (
+              <pre
+                style={{
+                  margin: 0,
+                  padding: 18,
+                  width: "100%",
+                  minHeight: 490,
+                  overflow: "auto",
+                  color: "#e2e8f0",
+                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                  fontSize: 12.5,
+                  lineHeight: 1.6,
+                  whiteSpace: "pre-wrap",
+                  wordBreak: "break-word",
+                }}
+              >
+                {code}
+              </pre>
+            )}
           </div>
         </section>
       </div>
