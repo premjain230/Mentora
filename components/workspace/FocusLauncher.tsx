@@ -56,22 +56,15 @@ export function FocusLauncher({
   const [confidence, setConfidence] = useState<20 | 50 | 80 | 100>(50);
   const [winBanner, setWinBanner] = useState<string | null>(null);
   const [bigDayOpen, setBigDayOpen] = useState(false);
-  const [bigDayName, setBigDayName] = useState(() => {
-    if (typeof window === "undefined") return "";
+  const [bigDayName, setBigDayName] = useState("");
+  const [bigDayDate, setBigDayDate] = useState("");
+
+  React.useEffect(() => {
     try {
-      return window.localStorage.getItem("la_big_day_name") || "";
-    } catch {
-      return "";
-    }
-  });
-  const [bigDayDate, setBigDayDate] = useState(() => {
-    if (typeof window === "undefined") return "";
-    try {
-      return window.localStorage.getItem("la_big_day_date") || "";
-    } catch {
-      return "";
-    }
-  });
+      setBigDayName(window.localStorage.getItem("la_big_day_name") || "");
+      setBigDayDate(window.localStorage.getItem("la_big_day_date") || "");
+    } catch {}
+  }, []);
 
   const daysUntilBigDay = useMemo(() => {
     if (!bigDayDate) return null;

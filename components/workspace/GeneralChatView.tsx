@@ -173,22 +173,15 @@ export function GeneralChatView({
   const [mode, setMode] = useState<WorkspaceChatMode>("general");
   const [userLevel, setUserLevel] = useState<"beginner" | "intermediate" | "advanced">("beginner");
   const [useWebSearch, setUseWebSearch] = useState<"auto" | boolean>("auto");
-  const [noSpoilerCoach, setNoSpoilerCoach] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
+  const [noSpoilerCoach, setNoSpoilerCoach] = useState<boolean>(false);
+  const [keepMyVoice, setKeepMyVoice] = useState<boolean>(false);
+
+  useEffect(() => {
     try {
-      return window.localStorage.getItem("la_no_spoiler_coach") === "1";
-    } catch {
-      return false;
-    }
-  });
-  const [keepMyVoice, setKeepMyVoice] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return window.localStorage.getItem("la_keep_my_voice") === "1";
-    } catch {
-      return false;
-    }
-  });
+      setNoSpoilerCoach(window.localStorage.getItem("la_no_spoiler_coach") === "1");
+      setKeepMyVoice(window.localStorage.getItem("la_keep_my_voice") === "1");
+    } catch {}
+  }, []);
   const [redTeamMode, setRedTeamMode] = useState<boolean>(false);
   const [uglyDraftMode, setUglyDraftMode] = useState<boolean>(false);
   const [toolkitOpen, setToolkitOpen] = useState<boolean>(false);

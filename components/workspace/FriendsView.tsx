@@ -89,22 +89,15 @@ export function FriendsView() {
 
   // Quick filter for My Friends
   const [friendFilter, setFriendFilter] = useState("");
-  const [swapTeach, setSwapTeach] = useState(() => {
-    if (typeof window === "undefined") return "";
+  const [swapTeach, setSwapTeach] = useState("");
+  const [swapLearn, setSwapLearn] = useState("");
+
+  useEffect(() => {
     try {
-      return window.localStorage.getItem("la_swap_teach") || "";
-    } catch {
-      return "";
-    }
-  });
-  const [swapLearn, setSwapLearn] = useState(() => {
-    if (typeof window === "undefined") return "";
-    try {
-      return window.localStorage.getItem("la_swap_learn") || "";
-    } catch {
-      return "";
-    }
-  });
+      setSwapTeach(window.localStorage.getItem("la_swap_teach") || "");
+      setSwapLearn(window.localStorage.getItem("la_swap_learn") || "");
+    } catch {}
+  }, []);
   const [swapCopied, setSwapCopied] = useState(false);
 
   const load = useCallback(async () => {

@@ -14,14 +14,14 @@ export function CollabWarRoomBrief({ overview, onNavigate }: CollabWarRoomBriefP
   const [copiedDecision, setCopiedDecision] = useState(false);
   const [copiedMentor, setCopiedMentor] = useState(false);
   const [focusSeconds, setFocusSeconds] = useState<number | null>(null);
-  const [pulse, setPulse] = useState<"on_track" | "slow" | "blocked">(() => {
-    if (typeof window === "undefined") return "on_track";
+  const [pulse, setPulse] = useState<"on_track" | "slow" | "blocked">("on_track");
+
+  React.useEffect(() => {
     try {
       const saved = window.localStorage.getItem(`la_pulse_${overview.workspace.id}`);
-      if (saved === "slow" || saved === "blocked") return saved;
+      if (saved === "slow" || saved === "blocked") setPulse(saved);
     } catch {}
-    return "on_track";
-  });
+  }, [overview.workspace.id]);
 
   React.useEffect(() => {
     if (focusSeconds === null || focusSeconds <= 0) return;
