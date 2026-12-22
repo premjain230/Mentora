@@ -85,6 +85,17 @@ export function FocusLauncher({
     [recentPlans]
   );
 
+  const decayingStudio = useMemo(() => {
+    const fourteenDaysMs = 14 * 86400000;
+    return (
+      recentStudios.find((s) => {
+        if (s.masteryPct >= 85) return false;
+        if (!s.updatedAt) return true;
+        return Date.now() - new Date(s.updatedAt).getTime() >= fourteenDaysMs;
+      }) || null
+    );
+  }, [recentStudios]);
+
   const SCENARIO_CARDS = [
     {
       tag: "Backend · SQL",
@@ -440,6 +451,36 @@ export function FocusLauncher({
             style={{ color: "#fbbf24", fontWeight: 700, textDecoration: "none" }}
           >
             Audit Plan →
+          </Link>
+        </div>
+      ) : null}
+
+      {decayingStudio ? (
+        <div
+          style={{
+            marginTop: 8,
+            padding: "8px 12px",
+            borderRadius: 10,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 8,
+            fontSize: 12.5,
+            background: "rgba(59,130,246,0.08)",
+            border: "1px solid rgba(59,130,246,0.25)",
+          }}
+        >
+          <span>
+            <strong>Skill Decay Check:</strong> You haven&apos;t refreshed <strong>{decayingStudio.skillName}</strong> ({decayingStudio.masteryPct}%) recently.
+          </span>
+          <Link
+            href={`/chat?prompt=${encodeURIComponent(
+              `Give me a fast 3-minute active-recall refresher quiz on "${decayingStudio.skillName}" so I don't forget it.`
+            )}`}
+            style={{ color: "#60a5fa", fontWeight: 700, textDecoration: "none" }}
+          >
+            3m Refresher →
           </Link>
         </div>
       ) : null}

@@ -1218,11 +1218,23 @@ export function CrucibleView() {
                   onClick={() => {
                     setCategory("job_interview");
                     setDifficulty("realistic");
-                    setObjective("Practice saying 'I don't know' with confidence and reasoning through the problem live");
+                    setObjective("Say 'I don't know' with confidence and reason through the problem live");
                     setContextText("Ask me an unfamiliar deep question and evaluate how calmly I admit what I don't know, state my assumptions, and think from first principles.");
                   }}
                 >
                   🧭 Say &quot;I Don&apos;t Know&quot; Well
+                </button>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={() => {
+                    setCategory("communication");
+                    setDifficulty("supportive");
+                    setObjective("Live Post-Mortem: replay a past meeting or interview that went badly and redo the turning point");
+                    setContextText("I'll paste what happened and where I lost momentum. Help me replay just that 2-minute turning point with a calmer, sharper response.");
+                  }}
+                >
+                  🔁 Replay a Bad Call
                 </button>
               </div>
 

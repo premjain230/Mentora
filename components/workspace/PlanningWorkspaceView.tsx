@@ -725,6 +725,14 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
             >
               {generating ? "Generating…" : tasks.length === 0 ? "Generate with AI" : "AI Expand Plan"}
             </button>
+            <a
+              href={`/chat?prompt=${encodeURIComponent(
+                `Create a "Bad-Week Survival Plan" (Minimum Viable Week) for "${plan.name}". Pick ONLY the highest-leverage 20% of tasks that keep momentum alive if I only have 2–3 low-energy hours this week, and explain what I'm safely pausing.`
+              )}`}
+              className="ws-btn ws-btn-sm"
+            >
+              Bad-Week Plan
+            </a>
             <button
               type="button"
               className={`ws-btn ws-btn-sm ${assistantOpen ? "ws-btn-accent" : ""}`}

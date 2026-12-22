@@ -12,7 +12,16 @@ export function CollabWarRoomBrief({ overview, onNavigate }: CollabWarRoomBriefP
   const [copied, setCopied] = useState(false);
   const [copiedDelta, setCopiedDelta] = useState(false);
   const [copiedDecision, setCopiedDecision] = useState(false);
+  const [copiedMentor, setCopiedMentor] = useState(false);
   const [focusSeconds, setFocusSeconds] = useState<number | null>(null);
+  const [pulse, setPulse] = useState<"on_track" | "slow" | "blocked">(() => {
+    if (typeof window === "undefined") return "on_track";
+    try {
+      const saved = window.localStorage.getItem(`la_pulse_${overview.workspace.id}`);
+      if (saved === "slow" || saved === "blocked") return saved;
+    } catch {}
+    return "on_track";
+  });
 
   React.useEffect(() => {
     if (focusSeconds === null || focusSeconds <= 0) return;
@@ -140,6 +149,30 @@ export function CollabWarRoomBrief({ overview, onNavigate }: CollabWarRoomBriefP
     }
   };
 
+  const handleCopyMentorPacket = async () => {
+    const packet = [
+      `# Mentor Handoff Packet — ${overview.workspace.name}`,
+      `Status pulse: ${pulse === "on_track" ? "On track" : pulse === "slow" ? "Slow" : "Blocked"}`,
+      `Progress: ${brief.doneTasks}/${brief.totalTasks} items done (${brief.completionPct}%)`,
+      "",
+      "## What we tried / Completed",
+      brief.doneTasks > 0 ? `- ${brief.doneTasks} completed task(s)/milestone(s) so far.` : "- Just getting started.",
+      "",
+      "## Where we're stuck / Open risks",
+      brief.openQuestions.length
+        ? brief.openQuestions.map((q) => `- ${q.question}`).join("\n")
+        : "- No open research blockers logged.",
+      "",
+      "## The 1 question we need your help on",
+      "- ",
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(packet);
+      setCopiedMentor(true);
+      setTimeout(() => setCopiedMentor(false), 2200);
+    } catch {}
+  };
+
   const handleCopyDoc = async () => {
     try {
       await navigator.clipboard.writeText(buildDecisionDoc());
@@ -208,6 +241,31 @@ export function CollabWarRoomBrief({ overview, onNavigate }: CollabWarRoomBriefP
           <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--text-muted)" }}>
             Live snapshot of open questions, assigned action items, and a shareable decision doc.
           </p>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+            <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Weekly pulse:</span>
+            {(
+              [
+                { id: "on_track", label: "On track" },
+                { id: "slow", label: "Slow" },
+                { id: "blocked", label: "Blocked" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`la-seg-btn ${pulse === opt.id ? "is-active" : ""}`}
+                style={{ padding: "2px 8px", fontSize: 11 }}
+                onClick={() => {
+                  setPulse(opt.id);
+                  try {
+                    window.localStorage.setItem(`la_pulse_${overview.workspace.id}`, opt.id);
+                  } catch {}
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button type="button" className="ws-btn ws-btn-sm" onClick={handleToggleSilentFocus}>
@@ -219,6 +277,9 @@ export function CollabWarRoomBrief({ overview, onNavigate }: CollabWarRoomBriefP
           </button>
           <button type="button" className="ws-btn ws-btn-sm" onClick={handleCopyDecisionLog}>
             {copiedDecision ? "✓ Journal Template Copied" : "Log Decision"}
+          </button>
+          <button type="button" className="ws-btn ws-btn-sm" onClick={handleCopyMentorPacket}>
+            {copiedMentor ? "✓ Packet Copied" : "Mentor Packet"}
           </button>
           <button type="button" className="ws-btn ws-btn-sm" onClick={handleCopyDelta}>
             {copiedDelta ? "✓ Delta Copied" : "What Changed"}

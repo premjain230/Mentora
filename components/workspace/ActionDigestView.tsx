@@ -544,6 +544,16 @@ export function ActionDigestView() {
                             </ul>
                           </>
                         ) : null}
+                        <div style={{ marginTop: 10 }}>
+                          <Link
+                            href={`/chat?prompt=${encodeURIComponent(
+                              `Contradiction Detector: Compare the main ideas from "${selectedResource.title}" below against common counter-arguments or risks of echo-chamber bias. Highlight the top 3 blind spots or disagreements.\n\nMain ideas:\n${selectedResource.digestExtraction.mainIdeas.map((m) => `- ${m}`).join("\n")}`
+                            )}`}
+                            className="ws-btn ws-btn-sm"
+                          >
+                            ⚡ Check Contradictions in Chat →
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   ) : (

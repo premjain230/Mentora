@@ -551,6 +551,35 @@ export function MentalModelView() {
                         affectedNodeIds={highlightedNodes}
                       />
 
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "10px 14px", borderRadius: 12, background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.28)" }}>
+                        <div style={{ fontSize: 12.5 }}>
+                          <strong>Break the Diagram:</strong> Pick a core node to fail and predict what cascades first.
+                        </div>
+                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                          <button
+                            type="button"
+                            className="ws-btn ws-btn-sm"
+                            onClick={() => {
+                              const nodes = active.diagram.nodes || [];
+                              if (!nodes.length) return;
+                              const picked = nodes[Math.floor(Math.random() * nodes.length)];
+                              setHighlightedNodes([picked.id]);
+                              setNotice(`Failure simulated: "${picked.label}" went down — predict the cascade effect!`);
+                            }}
+                          >
+                            ⚡ Simulate Node Failure
+                          </button>
+                          <Link
+                            href={`/chat?prompt=${encodeURIComponent(
+                              `Break my mental model "${active.diagram.title}". Pick 1 critical node (${active.diagram.nodes.map((n) => n.label).slice(0, 6).join(", ")}), break it, and ask me to predict what fails or cascades first. Don't give the answer until I reply.`
+                            )}`}
+                            className="ws-btn ws-btn-sm ws-btn-primary"
+                          >
+                            Test Cascade in Chat →
+                          </Link>
+                        </div>
+                      </div>
+
                       <div className="la-split-2">
                         <div className="ws-panel" style={{ padding: 14 }}>
                           <h4 style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 600 }}>Dependencies &amp; Prerequisites</h4>

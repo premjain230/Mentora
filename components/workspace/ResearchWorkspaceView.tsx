@@ -1284,6 +1284,48 @@ export function ResearchWorkspaceView({ projectId }: { projectId: string }) {
                 />
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {/* Evidence Strength Meter */}
+                  {(() => {
+                    const strongCount = sources.filter(
+                      (s) =>
+                        s.credibility === "peer_reviewed" ||
+                        s.credibility === "authoritative" ||
+                        s.type === "paper"
+                    ).length;
+                    const pct = Math.round((strongCount / sources.length) * 100);
+                    return (
+                      <div
+                        className="ws-panel"
+                        style={{
+                          padding: "12px 14px",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 6,
+                          borderColor: pct >= 50 ? "rgba(16,185,129,0.32)" : "rgba(245,158,11,0.32)",
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 12.5 }}>
+                          <strong>
+                            Evidence Strength Meter: {strongCount}/{sources.length} strong source{sources.length === 1 ? "" : "s"} ({pct}%)
+                          </strong>
+                          <span style={{ color: pct >= 50 ? "#34d399" : "#fbbf24", fontWeight: 600 }}>
+                            {strongCount < 2
+                              ? "Add a counter-argument or peer-reviewed source"
+                              : "Well-grounded evidence mix"}
+                          </span>
+                        </div>
+                        <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+                          <div
+                            style={{
+                              width: `${pct}%`,
+                              height: "100%",
+                              background: pct >= 50 ? "#10b981" : "#f59e0b",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
                   {sources.map((src) => (
                     <div key={src.id} className="ws-panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
                       <div style={{ minWidth: 0 }}>
