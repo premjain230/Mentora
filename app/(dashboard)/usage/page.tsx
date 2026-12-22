@@ -319,6 +319,54 @@ export default function UsageCreditsPage() {
               )}
             </form>
           </div>
+
+          {/* Stack Replaced Value Tracker */}
+          <div
+            style={{
+              padding: "24px 0 0",
+              borderTop: "1px solid var(--border)",
+            }}
+          >
+            <div style={{ fontSize: "0.98rem", fontWeight: 600, marginBottom: 4 }}>
+              Tools consolidated in one balance
+            </div>
+            <p style={{ fontSize: "0.84rem", opacity: 0.65, margin: "0 0 14px", lineHeight: 1.5 }}>
+              Instead of paying separately for 4–5 subscriptions, your single Learning Allied account covers:
+            </p>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
+                gap: 10,
+              }}
+            >
+              {[
+                { tool: "AI Chat & Web Research", replaces: "Generic chatbot (~$20/mo)", href: "/chat" },
+                { tool: "Live Practice & Interviews", replaces: "Mock interview apps (~$29/mo)", href: "/crucible" },
+                { tool: "Plans, Library & War Rooms", replaces: "Notes + AI add-on (~$18/mo)", href: "/planning" },
+                { tool: "Code Studio & Proof Resume", replaces: "Sandbox + portfolio host (~$15/mo)", href: "/skills/studio" },
+              ].map((item) => (
+                <Link
+                  key={item.tool}
+                  href={item.href}
+                  style={{
+                    display: "block",
+                    padding: "12px 14px",
+                    borderRadius: 12,
+                    border: "1px solid var(--border-strong)",
+                    background: "var(--bg-card)",
+                    color: "inherit",
+                    textDecoration: "none",
+                  }}
+                >
+                  <div style={{ fontSize: "0.86rem", fontWeight: 600 }}>{item.tool}</div>
+                  <div style={{ fontSize: "0.76rem", opacity: 0.62, marginTop: 4 }}>
+                    Replaces {item.replaces}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>

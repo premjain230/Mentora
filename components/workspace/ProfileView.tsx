@@ -310,8 +310,18 @@ export function ProfileView() {
                 <span className="ws-btn-label">View Public Profile</span>
               </Link>
             ) : null}
+            {publicHandle ? (
+              <Link
+                href={`/u/${encodeURIComponent(publicHandle)}/proof`}
+                className="ws-btn ws-btn-sm ws-btn-primary"
+                aria-label="Proof of Work Resume"
+                title="Shareable Verified Proof-of-Work Resume"
+              >
+                <span className="ws-btn-label">Proof of Work</span>
+              </Link>
+            ) : null}
             <Link
-              href="/welcome"
+              href="/welcome?edit=1"
               className="ws-btn ws-btn-sm ws-btn-ghost"
               aria-label="Personalize AI Onboarding"
               title="Personalize AI Onboarding"

@@ -3,6 +3,11 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthContext";
+import {
+  isOnboardingCompleted,
+  persistWelcomeCompleted,
+  setLocalOnboardingCompleted,
+} from "@/lib/auth-flow";
 import { workspaceRequest } from "@/lib/workspace/client";
 import "@/css/onboarding-dona.css";
 
@@ -55,7 +60,7 @@ const GOAL_PRESETS = [
 
 export default function WelcomeOnboardingPage() {
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
+  const { user, userData, loading: authLoading, patchUserData } = useAuth();
 
   const [step, setStep] = useState(0);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -92,6 +97,19 @@ export default function WelcomeOnboardingPage() {
       router.replace("/login");
       return;
     }
+    if (!user.emailVerified) {
+      router.replace("/verify-email");
+      return;
+    }
+
+    const isEditMode =
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("edit") === "1";
+
+    if (!isEditMode && isOnboardingCompleted(user.uid, userData)) {
+      router.replace("/home");
+      return;
+    }
 
     let cancelled = false;
     workspaceRequest<ProfileResponse>("profile")
@@ -123,7 +141,7 @@ export default function WelcomeOnboardingPage() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, router]);
+  }, [authLoading, user, userData, router]);
 
   useEffect(() => {
     const clean = username.trim().toLowerCase().replace(/^@+/, "");
@@ -205,6 +223,10 @@ export default function WelcomeOnboardingPage() {
   };
 
   const handleFinish = async () => {
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
     if (usernameStatus === "taken" || usernameStatus === "invalid") {
       setStep(0);
       setErrorMsg("Please choose a valid, available username.");
@@ -212,33 +234,75 @@ export default function WelcomeOnboardingPage() {
     }
     setSaving(true);
     setErrorMsg("");
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const profilePayload = {
+      displayName: displayName.trim() || user.displayName || "Member",
+      skills,
+      learningInterests,
+      learningGoals,
+      socialLinks: {
+        linkedin: linkedin.trim(),
+        github: github.trim(),
+        instagram: instagram.trim(),
+        youtube: youtube.trim(),
+      },
+      personalizationCompleted: true,
+      timezone: tz,
+    };
     try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
       await workspaceRequest("profile", {
         method: "POST",
         body: {
           action: "update_profile",
-          displayName: displayName.trim(),
           username: username.trim().toLowerCase().replace(/^@+/, ""),
-          skills,
-          learningInterests,
-          learningGoals,
-          socialLinks: {
-            linkedin: linkedin.trim(),
-            github: github.trim(),
-            instagram: instagram.trim(),
-            youtube: youtube.trim(),
-          },
-          personalizationCompleted: true,
-          timezone: tz,
+          ...profilePayload,
         },
       });
-      router.replace("/chat");
     } catch (err: any) {
-      setErrorMsg(err?.message || "Could not save your personalization profile.");
-    } finally {
-      setSaving(false);
+      // Only stop on explicit username validation/conflict errors.
+      if (err?.status === 400 || err?.status === 409) {
+        setStep(0);
+        setErrorMsg(err?.message || "Please choose a valid, available username.");
+        setSaving(false);
+        return;
+      }
+      // Fallback: persist completion directly to Firestore so users never get stuck on /welcome.
+      try {
+        await persistWelcomeCompleted(user, profilePayload);
+      } catch (fbErr: any) {
+        console.warn("Fallback welcome persistence failed:", fbErr);
+      }
     }
+    setLocalOnboardingCompleted(user.uid);
+    patchUserData({ personalizationCompleted: true });
+    router.replace("/home");
+    setSaving(false);
+  };
+
+  const handleSkip = async () => {
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    setSaving(true);
+    setErrorMsg("");
+    try {
+      await persistWelcomeCompleted(user);
+    } catch (err) {
+      console.warn("Could not persist skip flag to Firestore:", err);
+      // Best-effort server write as secondary fallback.
+      await workspaceRequest("profile", {
+        method: "POST",
+        body: {
+          action: "update_profile",
+          personalizationCompleted: true,
+        },
+      }).catch(() => {});
+    }
+    setLocalOnboardingCompleted(user.uid);
+    patchUserData({ personalizationCompleted: true });
+    router.replace("/home");
+    setSaving(false);
   };
 
   if (authLoading || loadingProfile) {
@@ -656,7 +720,8 @@ export default function WelcomeOnboardingPage() {
             <button
               type="button"
               className="dona-ob-secondary"
-              onClick={() => router.replace("/chat")}
+              disabled={saving}
+              onClick={() => void handleSkip()}
             >
               Skip
             </button>

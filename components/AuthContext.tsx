@@ -19,6 +19,7 @@ interface AuthContextType {
   loading: boolean;
   signOut: () => Promise<void>;
   refreshUserData: () => Promise<void>;
+  patchUserData: (partial: Partial<UserPlanData>) => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -29,6 +30,7 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   signOut: async () => {},
   refreshUserData: async () => {},
+  patchUserData: () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -157,6 +159,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const patchUserData = (partial: Partial<UserPlanData>) => {
+    setUserData((prev) => ({ ...(prev || {}), ...partial }));
+  };
+
   const isPro = resolveIsPro({ claims, entitlement, userData });
   const isAdmin =
     claims?.admin === true ||
@@ -172,6 +178,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         signOut: handleSignOut,
         refreshUserData,
+        patchUserData,
       }}
     >
       {children}

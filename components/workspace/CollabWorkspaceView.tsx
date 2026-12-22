@@ -17,6 +17,7 @@ import {
 } from "./SocialSvgs";
 import { CollabDashboardView } from "./collab/CollabDashboardView";
 import { CollabAiChatView } from "./collab/CollabAiChatView";
+import { CollabWarRoomBrief } from "./collab/CollabWarRoomBrief";
 import {
   CollabActivityView,
   CollabLibraryView,
@@ -188,6 +189,9 @@ export function CollabWorkspaceView({ workspaceId }: { workspaceId: string }) {
                       </div>
                     </div>
                   </section>
+
+                  {/* Lightweight War Room Brief: open action items, questions & decision doc */}
+                  <CollabWarRoomBrief overview={overview} onNavigate={navigateSection} />
 
                   {/* Quick Summary Grid */}
                   <div className="la-pub-grid la-pub-grid-3">

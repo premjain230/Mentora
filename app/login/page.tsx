@@ -11,30 +11,14 @@ import {
   sendPasswordResetEmail,
 } from "firebase/auth";
 import { initFirebase } from "../../lib/firebase";
+import { resolvePostAuthRoute } from "../../lib/auth-flow";
+import { useAuth } from "../../components/AuthContext";
 import { getStudyUrl, getWorkspaceUrl, isStudyHost } from "../../lib/workspace/host";
 
 const SUPPORT_EMAIL = "hello@learningallied.com";
 
 async function resolvePostLoginRoute(user: any): Promise<string> {
-  if (!user?.emailVerified) return "/verify-email";
-  const studyHost =
-    typeof window !== "undefined" && isStudyHost(window.location.host);
-  const onboardingRoute = studyHost ? "/onboarding" : "/welcome";
-  try {
-    const { db } = await initFirebase();
-    if (!db || !user?.uid) return onboardingRoute;
-    const { doc, getDoc } = await import("firebase/firestore");
-    const snap = await getDoc(doc(db, "users", user.uid));
-    if (snap.exists()) {
-      const data = snap.data() || {};
-      if (studyHost ? data.onboardingComplete === true : data.personalizationCompleted === true) {
-        return "/home";
-      }
-    }
-    return onboardingRoute;
-  } catch {
-    return "/home";
-  }
+  return resolvePostAuthRoute(user);
 }
 
 async function syncGoogleUser(user: any) {
@@ -200,6 +184,7 @@ function BrandMark({
 
 export default function LoginPage() {
   const router = useRouter();
+  const { user: authUser, userData: authUserData, loading: authLoading } = useAuth();
   const [host, setHost] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -209,6 +194,18 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [infoMsg, setInfoMsg] = useState("");
   const [theme, setTheme] = useState<"dark" | "light">("light");
+
+  useEffect(() => {
+    if (authLoading || !authUser) return;
+    let cancelled = false;
+    (async () => {
+      const target = await resolvePostAuthRoute(authUser, authUserData);
+      if (!cancelled) router.replace(target);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, authUser, authUserData, router]);
 
   useEffect(() => {
     setHost(window.location.host);
@@ -364,6 +361,27 @@ export default function LoginPage() {
   };
 
   const busy = loading || googleLoading;
+
+  if (authLoading || authUser) {
+    return (
+      <div
+        className="ld-splash auth-gate-splash"
+        role="status"
+        aria-label="Checking session"
+      >
+        <div className="ld">
+          <img
+            src="/learningallied-white.svg"
+            alt=""
+            width={60}
+            height={60}
+            decoding="async"
+          />
+          <div className="ld-bar" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-page">

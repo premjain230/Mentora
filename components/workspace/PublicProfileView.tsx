@@ -224,6 +224,14 @@ export function PublicProfileView({ identifier }: { identifier: string }) {
 
                       {/* Action Buttons */}
                       <div className="la-pub-actions">
+                        {profile.username ? (
+                          <Link
+                            href={`/u/${encodeURIComponent(profile.username)}/proof`}
+                            className="ws-btn ws-btn-sm"
+                          >
+                            <span>Proof of Work ↗</span>
+                          </Link>
+                        ) : null}
                         {profile.relationship === "self" ? (
                           <Link href="/profile" className="ws-btn ws-btn-primary ws-btn-sm">
                             <IconEdit size={14} />

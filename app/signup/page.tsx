@@ -12,16 +12,31 @@ import {
 } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { initFirebase } from "../../lib/firebase";
+import { resolvePostAuthRoute } from "../../lib/auth-flow";
+import { useAuth } from "../../components/AuthContext";
 import { getStudyUrl, getWorkspaceUrl, isStudyHost } from "../../lib/workspace/host";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { user: authUser, userData: authUserData, loading: authLoading } = useAuth();
   const [host, setHost] = useState("");
   const [step, setStep] = useState(1);
 
   useEffect(() => {
     setHost(window.location.host);
   }, []);
+
+  useEffect(() => {
+    if (authLoading || !authUser) return;
+    let cancelled = false;
+    (async () => {
+      const target = await resolvePostAuthRoute(authUser, authUserData);
+      if (!cancelled) router.replace(target);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, authUser, authUserData, router]);
 
   const studyHost = isStudyHost(host);
   const [firstName, setFirstName] = useState("");
@@ -169,7 +184,7 @@ export default function SignupPage() {
         if (!user.emailVerified) {
           router.replace("/verify-email");
         } else {
-          router.replace(isStudyFlow ? "/onboarding" : "/welcome");
+          router.replace(await resolvePostAuthRoute(user));
         }
       }
     } catch (err: any) {
@@ -184,6 +199,27 @@ export default function SignupPage() {
       setGoogleLoading(false);
     }
   };
+
+  if (authLoading || authUser) {
+    return (
+      <div
+        className="ld-splash auth-gate-splash"
+        role="status"
+        aria-label="Checking session"
+      >
+        <div className="ld">
+          <img
+            src="/learningallied-white.svg"
+            alt=""
+            width={60}
+            height={60}
+            decoding="async"
+          />
+          <div className="ld-bar" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

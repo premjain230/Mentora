@@ -457,14 +457,33 @@ export function LibraryView() {
                         {item.summary}
                       </p>
                     ) : null}
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--text-muted)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, flexWrap: "wrap", fontSize: 11.5, color: "var(--text-muted)" }}>
                       <span>
                         {item.folder} · {formatBytes(item.sizeBytes)}
                         {item.linkedProjectRefs.length > 0
                           ? ` · ${item.linkedProjectRefs.length} linked project(s)`
                           : ""}
                       </span>
-                      <span>{formatRelativeDate(item.updatedAt)}</span>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                        {(() => {
+                          const ageDays = item.updatedAt
+                            ? Math.floor((Date.now() - new Date(item.updatedAt).getTime()) / 86400000)
+                            : 0;
+                          if (ageDays >= 14 && item.linkedProjectRefs.length === 0) {
+                            return (
+                              <span
+                                className="ws-pill"
+                                title="Saved over 14 days ago with no linked project — open and distill into 3 bullets!"
+                                style={{ fontSize: 10, padding: "1px 6px", color: "#fbbf24", borderColor: "rgba(245,158,11,0.35)" }}
+                              >
+                                {ageDays}d · Distill
+                              </span>
+                            );
+                          }
+                          return null;
+                        })()}
+                        <span>{formatRelativeDate(item.updatedAt)}</span>
+                      </span>
                     </div>
                   </button>
                 ))}

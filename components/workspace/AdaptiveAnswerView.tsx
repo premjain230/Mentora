@@ -57,6 +57,16 @@ export function AdaptiveAnswerView({
   onLaunchSuggestedAction?: (action: NonNullable<OptimizedApproach["suggestedAction"]>) => void;
 }) {
   const [approachOpen, setApproachOpen] = useState(false);
+  const [noiseFilterOn, setNoiseFilterOn] = useState(false);
+
+  const takeaways = React.useMemo(() => {
+    if (!content || content.length < 400) return [];
+    return content
+      .split(/\n+/)
+      .map((line) => line.replace(/^[-*#\d.)\s]+/, "").trim())
+      .filter((line) => line.length >= 28 && line.length <= 220)
+      .slice(0, 3);
+  }, [content]);
 
   const showApproach =
     Boolean(optimizedApproach) &&
@@ -206,7 +216,28 @@ export function AdaptiveAnswerView({
         </a>
       ) : null}
 
-      <MarkdownView content={content} webSources={webSources} onOpenInStudio={onOpenInStudio} />
+      {noiseFilterOn && takeaways.length > 0 ? (
+        <div
+          className="ws-panel"
+          style={{
+            padding: "12px 14px",
+            marginBottom: 10,
+            borderColor: "rgba(59,130,246,0.35)",
+            background: "rgba(59,130,246,0.08)",
+          }}
+        >
+          <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6, color: "#93c5fd" }}>
+            3-Takeaway Noise Filter
+          </div>
+          <ol style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.6 }}>
+            {takeaways.map((t, idx) => (
+              <li key={idx}>{t}</li>
+            ))}
+          </ol>
+        </div>
+      ) : (
+        <MarkdownView content={content} webSources={webSources} onOpenInStudio={onOpenInStudio} />
+      )}
 
       {!isStreaming && extraVisuals.length > 0 ? (
         <div
@@ -322,10 +353,50 @@ export function AdaptiveAnswerView({
 
       {!isStreaming && content ? (
         <div className="ws-chat-msg-foot">
-          <span className="ws-chat-model-tag">
-            Learning Allied AI
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span className="ws-chat-model-tag">
+              Learning Allied AI
+            </span>
+            {webSources.length > 0 ? (
+              <span
+                className="ws-pill"
+                title="Click source links above to verify exact quotes"
+                style={{
+                  fontSize: 10.5,
+                  padding: "1px 7px",
+                  color: "#34d399",
+                  borderColor: "rgba(16,185,129,0.35)",
+                  background: "rgba(16,185,129,0.1)",
+                }}
+              >
+                ✓ Receipt: {webSources.length} source{webSources.length === 1 ? "" : "s"}
+              </span>
+            ) : (
+              <span
+                className="ws-pill"
+                title="Generated from model reasoning without live web citations — verify critical facts"
+                style={{
+                  fontSize: 10.5,
+                  padding: "1px 7px",
+                  color: "#fbbf24",
+                  borderColor: "rgba(245,158,11,0.35)",
+                  background: "rgba(245,158,11,0.1)",
+                }}
+              >
+                No Web Receipt
+              </span>
+            )}
+          </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            {takeaways.length > 0 ? (
+              <button
+                type="button"
+                className="ws-chat-action-mini"
+                onClick={() => setNoiseFilterOn((v) => !v)}
+              >
+                {noiseFilterOn ? "Show Full Answer" : "3-Takeaway Filter"}
+              </button>
+            ) : null}
             {onSaveToLibrary ? (
               <button type="button" className="ws-chat-action-mini" onClick={onSaveToLibrary}>
                 {saved ? "Saved to Library" : "Save to Library"}

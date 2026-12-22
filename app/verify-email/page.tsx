@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, sendEmailVerification, signOut } from "firebase/auth";
 import { initFirebase } from "../../lib/firebase";
+import { resolvePostAuthRoute } from "../../lib/auth-flow";
 
 export default function VerifyEmailPage() {
   const router = useRouter();
@@ -18,13 +19,13 @@ export default function VerifyEmailPage() {
     let unsubscribe: (() => void) | undefined;
     initFirebase().then(({ auth }) => {
       if (!auth) return;
-      unsubscribe = onAuthStateChanged(auth, (user) => {
+      unsubscribe = onAuthStateChanged(auth, async (user) => {
         if (!user) {
           router.replace("/login");
         } else {
           setEmail(user.email || "");
           if (user.emailVerified) {
-            router.replace("/home");
+            router.replace(await resolvePostAuthRoute(user));
           }
         }
       });
@@ -62,7 +63,7 @@ export default function VerifyEmailPage() {
         await auth.currentUser.reload();
         if (auth.currentUser.emailVerified) {
           await auth.currentUser.getIdToken(true).catch(() => {});
-          router.replace("/home");
+          router.replace(await resolvePostAuthRoute(auth.currentUser));
         } else {
           setErrorMsg("Your email is not verified yet. Please click the link in your email and try again.");
         }

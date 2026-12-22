@@ -1151,6 +1151,81 @@ export function CrucibleView() {
                 </div>
               </div>
 
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={() => {
+                    setCategory("technical_interview");
+                    setDifficulty("realistic");
+                    setObjective("Live Bug-Hunt: diagnose a production API latency spike & N+1 SQL query bug under a senior engineer's questioning");
+                    setContextText("A Node.js endpoint jumped from 120ms to 4.2s p95 after a recent deploy. Walk through your first hypothesis, logs/metrics you'd inspect, root cause isolation, and safe rollback/fix.");
+                  }}
+                >
+                  🐛 Live Bug-Hunt Preset
+                </button>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={() => {
+                    setCategory("technical_interview");
+                    setDifficulty("realistic");
+                    setObjective("Defend my Code Studio project architecture, tradeoffs, and edge cases to earn a Defended Live badge");
+                    setContextText("Ask me why I chose this stack/data model, what breaks at 10x traffic, how I handled error states, and how I would test it.");
+                  }}
+                >
+                  ✓ Defend My Project Live
+                </button>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={() => {
+                    setCategory("negotiation");
+                    setDifficulty("realistic");
+                    setObjective("Ask for a raise or better offer calmly with concrete proof of impact");
+                    setContextText("Role-play a budget-conscious manager. Push back gently on timing and budget so I practice defending my value without sounding defensive.");
+                  }}
+                >
+                  💰 Asking for a Raise
+                </button>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={() => {
+                    setCategory("client_meeting");
+                    setDifficulty("realistic");
+                    setObjective("Push back on an unrealistic deadline without losing trust");
+                    setContextText("Role-play a stressed stakeholder asking for a 2-week feature in 3 days. Help me practice offering scope tradeoffs clearly.");
+                  }}
+                >
+                  ⏳ Push Back on Deadline
+                </button>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={() => {
+                    setCategory("communication");
+                    setDifficulty("realistic");
+                    setObjective("Give honest, kind feedback to a teammate who missed expectations");
+                    setContextText("Role-play a teammate who feels defensive at first. Test my ability to stay empathetic, specific, and solution-focused.");
+                  }}
+                >
+                  💬 Honest Feedback
+                </button>
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={() => {
+                    setCategory("job_interview");
+                    setDifficulty("realistic");
+                    setObjective("Practice saying 'I don't know' with confidence and reasoning through the problem live");
+                    setContextText("Ask me an unfamiliar deep question and evaluate how calmly I admit what I don't know, state my assumptions, and think from first principles.");
+                  }}
+                >
+                  🧭 Say &quot;I Don&apos;t Know&quot; Well
+                </button>
+              </div>
+
               <div>
                 <label className="ws-label" htmlFor="cru-obj">2. Your Objective</label>
                 <input

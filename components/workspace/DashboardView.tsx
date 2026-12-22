@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthContext";
+import { markHomeCompleted } from "@/lib/auth-flow";
 import { workspaceRequest } from "@/lib/workspace/client";
 import { getStudyUrl } from "@/lib/workspace/host";
 import type {
@@ -20,6 +21,7 @@ import {
   LoadingBlock,
   formatRelativeDate,
 } from "./UiPrimitives";
+import { FocusLauncher } from "./FocusLauncher";
 import {
   DistributionBubbleChart,
   IconArrowUpRight,
@@ -109,7 +111,7 @@ const LIVE_PRACTICE_QUICK = [
 
 export function DashboardView() {
   const router = useRouter();
-  const { user, userData } = useAuth();
+  const { user, userData, patchUserData } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -124,6 +126,14 @@ export function DashboardView() {
   useEffect(() => {
     setHost(window.location.host);
   }, []);
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    if (!userData?.homeCompleted) {
+      patchUserData({ homeCompleted: true });
+    }
+    void markHomeCompleted(user.uid);
+  }, [user?.uid, userData?.homeCompleted, patchUserData]);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -381,6 +391,18 @@ export function DashboardView() {
             <LoadingBlock rows={5} />
           ) : data ? (
             <>
+              {/* ── Focus Launcher: Single highest-leverage next step ── */}
+              {activeTab === "overview" && (
+                <FocusLauncher
+                  recentPlans={data.recentPlans}
+                  recentResearch={data.recentResearch}
+                  recentChats={data.recentChats}
+                  recentStudios={data.recentStudios}
+                  streak={data.streak}
+                  crucibleStats={data.crucibleStats}
+                />
+              )}
+
               {/* ── ROW 1: Momentum + Calendar (Left) | Studio & Plan Velocity (Right) ── */}
               {(activeTab === "overview" || activeTab === "plans") && (
                 <div className="la-bento-row-1">
@@ -420,7 +442,9 @@ export function DashboardView() {
                                 : `Best ${data.streak?.longestStreak ?? 0}d`}
                             </span>
                           </div>
-                          <span className="la-kpi-label">Verified learning streak</span>
+                          <span className="la-kpi-label">
+                            Streak · {Math.round((Math.min(14, activityDaySet.size) / 14) * 100)}% Momentum
+                          </span>
                         </div>
                         <div className="la-kpi-block">
                           <div className="la-kpi-row">

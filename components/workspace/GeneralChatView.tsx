@@ -173,6 +173,24 @@ export function GeneralChatView({
   const [mode, setMode] = useState<WorkspaceChatMode>("general");
   const [userLevel, setUserLevel] = useState<"beginner" | "intermediate" | "advanced">("beginner");
   const [useWebSearch, setUseWebSearch] = useState<"auto" | boolean>("auto");
+  const [noSpoilerCoach, setNoSpoilerCoach] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem("la_no_spoiler_coach") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [keepMyVoice, setKeepMyVoice] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem("la_keep_my_voice") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [redTeamMode, setRedTeamMode] = useState<boolean>(false);
+  const [uglyDraftMode, setUglyDraftMode] = useState<boolean>(false);
   const [memoryOpen, setMemoryOpen] = useState(false);
   const [memoryGoal, setMemoryGoal] = useState("");
   const [memoryDecisions, setMemoryDecisions] = useState("");
@@ -425,11 +443,36 @@ export function GeneralChatView({
       setStreamBuffer(streamAccum);
     };
 
+    const coachPrefixes: string[] = [];
+    if (noSpoilerCoach) {
+      coachPrefixes.push(
+        "[COACH MODE — NO SPOILERS: Do NOT give the final answer or complete copy-paste code directly. Ask 1–2 guiding Socratic questions, give a small hint, and let me think through the next step.]"
+      );
+    }
+    if (keepMyVoice) {
+      coachPrefixes.push(
+        "[KEEP MY VOICE: When editing or improving my text, preserve my natural phrasing and tone. Do NOT make it sound robotic or over-polished. Only flag weak logic, repetition, or unclear sentences.]"
+      );
+    }
+    if (redTeamMode) {
+      coachPrefixes.push(
+        "[RED-TEAM MODE: Be a calm, ruthless skeptic. Attack my assumptions directly, expose blind spots, and list the top 3 concrete ways this idea or plan could fail in real life.]"
+      );
+    }
+    if (uglyDraftMode) {
+      coachPrefixes.push(
+        "[UGLY FIRST DRAFT MODE: Encourage momentum over perfection. Do NOT judge grammar or polish yet. Turn my messy thoughts into a clean outline with 1 clear next step.]"
+      );
+    }
+    const outboundQuestion = coachPrefixes.length
+      ? `${coachPrefixes.join("\n")}\n\n${text}`
+      : text;
+
     try {
       const result = await streamWorkspaceChat(
         {
           chatId: activeChat?.id || null,
-          question: text,
+          question: outboundQuestion,
           mode,
           userLevel,
           useWebSearch,
@@ -842,6 +885,58 @@ export function GeneralChatView({
               <span>
                 {useWebSearch === "auto" ? "Smart Web" : useWebSearch ? "Always Web" : "Web Off"}
               </span>
+            </button>
+            <button
+              type="button"
+              className={`ws-chat-tool-btn ${noSpoilerCoach ? "active" : ""}`}
+              aria-pressed={noSpoilerCoach}
+              title="No-Spoiler Coach: Get Socratic hints instead of full answers"
+              onClick={() => {
+                setNoSpoilerCoach((prev) => {
+                  const next = !prev;
+                  try {
+                    window.localStorage.setItem("la_no_spoiler_coach", next ? "1" : "0");
+                  } catch {}
+                  return next;
+                });
+              }}
+            >
+              <span>{noSpoilerCoach ? "No-Spoiler ON" : "No-Spoiler"}</span>
+            </button>
+            <button
+              type="button"
+              className={`ws-chat-tool-btn ${keepMyVoice ? "active" : ""}`}
+              aria-pressed={keepMyVoice}
+              title="Keep My Voice: Only flag clarity/logic gaps without rewriting your natural tone"
+              onClick={() => {
+                setKeepMyVoice((prev) => {
+                  const next = !prev;
+                  try {
+                    window.localStorage.setItem("la_keep_my_voice", next ? "1" : "0");
+                  } catch {}
+                  return next;
+                });
+              }}
+            >
+              <span>{keepMyVoice ? "Voice ON" : "Keep Voice"}</span>
+            </button>
+            <button
+              type="button"
+              className={`ws-chat-tool-btn ${redTeamMode ? "active" : ""}`}
+              aria-pressed={redTeamMode}
+              title="Red-Team My Idea: Attack assumptions & list 3 ways this fails in real life"
+              onClick={() => setRedTeamMode((v) => !v)}
+            >
+              <span>{redTeamMode ? "Red-Team ON" : "Red-Team"}</span>
+            </button>
+            <button
+              type="button"
+              className={`ws-chat-tool-btn ${uglyDraftMode ? "active" : ""}`}
+              aria-pressed={uglyDraftMode}
+              title="Ugly First Draft: Turn messy notes into a clean structure without judging grammar"
+              onClick={() => setUglyDraftMode((v) => !v)}
+            >
+              <span>{uglyDraftMode ? "Draft ON" : "Ugly Draft"}</span>
             </button>
             <select
               className="ws-chat-tool-btn"
