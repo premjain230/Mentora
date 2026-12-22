@@ -453,6 +453,22 @@ export function AppSidebar() {
               </Link>
 
               <Link
+                href="/build"
+                data-nav="build"
+                className={`nav-item ${isActivePath(pathname, "/build") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                    <path d="m8 10 2.5 2L8 14" />
+                    <path d="M13 14h3" />
+                  </svg>
+                </span>
+                <span className="nav-text">Build Studio</span>
+                <span className="nav-badge">New</span>
+              </Link>
+
+              <Link
                 href="/skills"
                 data-nav="skills"
                 className={`nav-item ${isActivePath(pathname, "/skills") ? "active" : ""}`}

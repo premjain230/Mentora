@@ -4,17 +4,33 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthContext";
 import { streamWorkspaceChat } from "@/lib/workspace/client";
+import {
+  AI_FREE_DAILY_LIMIT,
+  AI_PRO_DAILY_LIMIT,
+  CODE_LANGUAGES,
+  NATURAL_LANGUAGES,
+  computeSimpleDiff,
+  detectFileLang,
+  makeSha,
+  slugify,
+  type BuildCommit,
+  type BuildEnvVar,
+  type BuildFile,
+  type BuildIssue,
+  type BuildProject,
+  type BuildTab,
+} from "./build-types";
+import {
+  AnalyticsPanel,
+  DeploymentsPanel,
+  DomainsSettingsPanel,
+  EnvVarsPanel,
+  IssuesPanel,
+  OverviewPanel,
+} from "./BuildStudioPanels";
 
-interface SavedApp {
-  id: string;
-  appName: string;
-  slug: string;
-  languageInput: string;
-  githubRepo: string;
-  customDomain: string;
-  code: string;
-  updatedAt: string;
-}
+const STORAGE_KEY = "la_build_projects_v2";
+const AI_QUOTA_KEY = "la_build_ai_quota_v1";
 
 const DEFAULT_ENGLISH = `Create a clean, modern portfolio landing page for an AI designer named Maya.
 Include:
@@ -22,15 +38,6 @@ Include:
 - 3 featured project cards with hover lift
 - A working dark/light theme toggle button
 - A simple contact form that shows a thank-you message when submitted`;
-
-function slugify(raw: string): string {
-  return String(raw || "")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-}
 
 function extractHtmlFromResponse(raw: string): string {
   const htmlBlock = raw.match(/```html\s*([\s\S]*?)```/i);
@@ -52,13 +59,17 @@ function compileLocalFallback(prompt: string, appName: string): string {
   const headline = lines[0] || `Welcome to ${safeTitle}`;
   const bullets = lines.slice(1, 6);
 
-  const cardsHtml = (bullets.length ? bullets : ["Fast, responsive layout", "Built with plain English", "Ready to export & deploy"])
+  const cardsHtml = (
+    bullets.length
+      ? bullets
+      : ["Fast, responsive layout", "Built with plain English", "Ready to export & deploy"]
+  )
     .map(
       (item, i) => `
       <div class="card">
         <span class="badge">0${i + 1}</span>
         <h3>${item.replace(/[<>]/g, "")}</h3>
-        <p>Generated live inside Learning Allied Build Studio. Edit freely in English or real HTML/CSS/JS.</p>
+        <p>Generated live inside Learning Allied Build Studio. Edit freely in English or real code.</p>
       </div>`
     )
     .join("");
@@ -123,73 +134,55 @@ function compileLocalFallback(prompt: string, appName: string): string {
 </html>`;
 }
 
-const STORAGE_KEY = "la_build_studio_apps_v1";
+function createInitialProject(handle: string): BuildProject {
+  const html = compileLocalFallback(DEFAULT_ENGLISH, "Maya Portfolio");
+  const files: BuildFile[] = [
+    { path: "index.html", content: html, language: "html" },
+    {
+      path: "README.md",
+      content: `# Maya Portfolio\n\nBuilt inside **Learning Allied Build Studio**.\n- Edit in plain English (or any language) or real code\n- Commit changes, switch branches, track issues & deploy live`,
+      language: "markdown",
+    },
+  ];
+  const initialCommit: BuildCommit = {
+    id: makeSha(),
+    sha: makeSha(),
+    branch: "main",
+    message: "Initial commit: portfolio starter",
+    author: handle || "builder",
+    createdAt: new Date().toISOString(),
+    snapshot: files,
+  };
+  return {
+    id: `proj_${makeSha()}`,
+    appName: "maya-portfolio",
+    slug: `${handle || "builder"}-maya-portfolio`,
+    description: "Starter portfolio app built with Learning Allied Build Studio",
+    githubRepo: "",
+    customDomain: "",
+    activeBranch: "main",
+    branches: ["main", "dev"],
+    targetLang: "html",
+    inputLang: "Auto-Detect (Any Language)",
+    prompt: DEFAULT_ENGLISH,
+    files,
+    commits: [initialCommit],
+    issues: [],
+    deployments: [],
+    envVars: [],
+    views: 0,
+    buildsCount: 1,
+    updatedAt: new Date().toISOString(),
+  };
+}
 
-const NATURAL_LANGUAGES = [
-  "Auto-Detect (Any Language)",
-  "English",
-  "Hindi (हिन्दी)",
-  "Spanish (Español)",
-  "French (Français)",
-  "German (Deutsch)",
-  "Portuguese (Português)",
-  "Arabic (العربية)",
-  "Japanese (日本語)",
-  "Korean (한국어)",
-  "Chinese (中文)",
-  "Russian (Русский)",
-  "Italian (Italiano)",
-];
-
-const CODE_LANGUAGES = [
-  { id: "html", label: "HTML / CSS / JS (Live Web)", ext: "html" },
-  { id: "typescript", label: "TypeScript / React (TSX)", ext: "tsx" },
-  { id: "python", label: "Python", ext: "py" },
-  { id: "javascript", label: "JavaScript (Node.js)", ext: "js" },
-  { id: "sql", label: "SQL", ext: "sql" },
-  { id: "java", label: "Java", ext: "java" },
-  { id: "cpp", label: "C++", ext: "cpp" },
-  { id: "go", label: "Go", ext: "go" },
-  { id: "rust", label: "Rust", ext: "rs" },
-  { id: "php", label: "PHP", ext: "php" },
-];
+function todayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 export function BuildStudioView() {
-  const { user, userData } = useAuth();
-  const [appName, setAppName] = useState("maya-portfolio");
-  const [englishPrompt, setEnglishPrompt] = useState(DEFAULT_ENGLISH);
-  const [inputLang, setInputLang] = useState("Auto-Detect (Any Language)");
-  const [targetLang, setTargetLang] = useState("html");
-  const [githubRepo, setGithubRepo] = useState("");
-  const [customDomain, setCustomDomain] = useState("");
-  const [editorMode, setEditorMode] = useState<"english" | "code">("english");
-  const [code, setCode] = useState(() => compileLocalFallback(DEFAULT_ENGLISH, "Maya Portfolio"));
-  const [compiling, setCompiling] = useState(false);
-  const [statusMsg, setStatusMsg] = useState("");
-  const [savedApps, setSavedApps] = useState<SavedApp[]>([]);
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [copiedDeploy, setCopiedDeploy] = useState(false);
-  const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
-  const [publishing, setPublishing] = useState(false);
-  const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setSavedApps(parsed);
-      }
-    } catch {}
-    const params = new URLSearchParams(window.location.search);
-    const p = params.get("prompt");
-    if (p) {
-      setEnglishPrompt(p);
-      setCode(compileLocalFallback(p, appName));
-    }
-    const repo = params.get("repo");
-    if (repo) setGithubRepo(repo);
-  }, []);
+  const { user, userData, isPro } = useAuth();
+  const aiLimit = isPro ? AI_PRO_DAILY_LIMIT : AI_FREE_DAILY_LIMIT;
 
   const userHandle = useMemo(() => {
     const raw =
@@ -200,83 +193,234 @@ export function BuildStudioView() {
     return slugify(raw) || "builder";
   }, [user, userData]);
 
-  const appSlug = useMemo(() => {
-    const namePart = slugify(appName) || "my-app";
-    return `${userHandle}-${namePart}`;
-  }, [userHandle, appName]);
+  const [projects, setProjects] = useState<BuildProject[]>(() => [createInitialProject("builder")]);
+  const [activeProjectId, setActiveProjectId] = useState<string>("");
+  const [tab, setTab] = useState<BuildTab>("code");
+  const [activeFilePath, setActiveFilePath] = useState("index.html");
+  const [editorMode, setEditorMode] = useState<"english" | "code" | "diff">("english");
+  const [readOnly, setReadOnly] = useState(false);
+  const [newFileName, setNewFileName] = useState("");
+  const [newBranchName, setNewBranchName] = useState("");
+  const [commitMsg, setCommitMsg] = useState("");
+  const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
+  const [compiling, setCompiling] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState("");
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedDeploy, setCopiedDeploy] = useState(false);
+  const [aiUsed, setAiUsed] = useState(0);
 
-  const liveDomainPreview = customDomain.trim()
-    ? customDomain.trim().replace(/^https?:\/\//i, "")
-    : `learningallied.world/${appSlug}`;
+  // Load saved projects & daily AI quota from localStorage
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as BuildProject[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setProjects(parsed);
+          setActiveProjectId(parsed[0].id);
+          setActiveFilePath(parsed[0].files[0]?.path || "index.html");
+        }
+      }
+      const qRaw = window.localStorage.getItem(AI_QUOTA_KEY);
+      if (qRaw) {
+        const q = JSON.parse(qRaw);
+        if (q?.date === todayKey()) setAiUsed(Number(q.count || 0));
+      }
+    } catch {}
+  }, []);
+
+  // Persist projects whenever updated
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(projects.slice(0, 15)));
+    } catch {}
+  }, [projects]);
+
+  const project = useMemo(
+    () => projects.find((p) => p.id === activeProjectId) || projects[0],
+    [projects, activeProjectId]
+  );
+
+  const activeFile = useMemo(
+    () => project.files.find((f) => f.path === activeFilePath) || project.files[0],
+    [project.files, activeFilePath]
+  );
+
+  const appSlug = useMemo(() => {
+    const namePart = slugify(project.appName) || "my-app";
+    return `${userHandle}-${namePart}`;
+  }, [userHandle, project.appName]);
+
+  const liveDomainPreview = project.customDomain.trim()
+    ? project.customDomain.trim().replace(/^https?:\/\//i, "")
+    : `learningallied.world/apps/${appSlug}`;
+
+  const updateProject = (updater: (p: BuildProject) => BuildProject) => {
+    setProjects((prev) =>
+      prev.map((item) =>
+        item.id === project.id ? { ...updater(item), updatedAt: new Date().toISOString() } : item
+      )
+    );
+  };
+
+  const incrementAiQuota = () => {
+    setAiUsed((prev) => {
+      const next = prev + 1;
+      try {
+        window.localStorage.setItem(AI_QUOTA_KEY, JSON.stringify({ date: todayKey(), count: next }));
+      } catch {}
+      return next;
+    });
+  };
+
+  const updateActiveFileContent = (nextContent: string) => {
+    if (readOnly || !activeFile) return;
+    updateProject((p) => ({
+      ...p,
+      files: p.files.map((f) => (f.path === activeFile.path ? { ...f, content: nextContent } : f)),
+    }));
+  };
 
   const handleCompile = async () => {
-    const prompt = englishPrompt.trim();
+    const prompt = project.prompt.trim();
     if (!prompt || compiling) return;
+    if (aiUsed >= aiLimit) {
+      setStatusMsg(`Daily AI limit reached (${aiUsed}/${aiLimit}). Upgrade for more compiles!`);
+      return;
+    }
+
     setCompiling(true);
-    setStatusMsg("Compiling natural language into real HTML/CSS/JS…");
+    setStatusMsg("Compiling with AI…");
+    const selectedTarget =
+      CODE_LANGUAGES.find((l) => l.id === project.targetLang) || CODE_LANGUAGES[0];
 
     try {
       if (user) {
+        incrementAiQuota();
         let out = "";
-        const selectedTarget = CODE_LANGUAGES.find((l) => l.id === targetLang) || CODE_LANGUAGES[0];
         const compilerPrompt =
-          targetLang === "html"
-            ? `You are the Learning Allied Build Studio compiler. Input language: ${inputLang}. Understand the user's specification in ANY human language and convert it into ONE complete, self-contained, modern, responsive, interactive HTML file with inline <style> and <script>. Output ONLY a single \`\`\`html code block and nothing else.\n\nApp Name: ${appName}\nGitHub Repo (optional): ${githubRepo || "none"}\nCustom Domain (optional): ${customDomain || liveDomainPreview}\n\nSpecification:\n${prompt}`
-            : `You are the Learning Allied Build Studio multi-language compiler. Input language: ${inputLang}. Understand the user's specification in ANY human language and output clean, production-ready, well-commented ${selectedTarget.label} code. Output ONLY a single \`\`\`${selectedTarget.id} code block and nothing else.\n\nProject Name: ${appName}\nGitHub Repo (optional): ${githubRepo || "none"}\n\nSpecification:\n${prompt}`;
+          project.targetLang === "html"
+            ? `You are the Learning Allied Build Studio compiler. Input language: ${project.inputLang}. Understand the user's request in ANY human language and output ONE complete, self-contained, modern, responsive, interactive HTML file with inline <style> and <script>. Output ONLY a single \`\`\`html code block.\n\nProject: ${project.appName}\n\nRequest:\n${prompt}`
+            : `You are the Learning Allied Build Studio compiler. Input language: ${project.inputLang}. Understand the user's request in ANY human language and output clean, well-commented, production-ready ${selectedTarget.label} code. Output ONLY a single \`\`\`${selectedTarget.ext} code block.\n\nProject: ${project.appName}\n\nRequest:\n${prompt}`;
+
         await streamWorkspaceChat(
-          {
-            question: compilerPrompt,
-            mode: "general",
-            useWebSearch: false,
-          },
-          {
-            onDelta: (chunk) => {
-              out += chunk;
-            },
-          }
+          { question: compilerPrompt, mode: "general", useWebSearch: false },
+          { onDelta: (chunk) => (out += chunk) }
         );
-        if (targetLang === "html") {
-          const extracted = extractHtmlFromResponse(out);
-          if (extracted) {
-            setCode(extracted);
-            setStatusMsg("✓ Compiled with AI! Preview updated live.");
-            setCompiling(false);
-            return;
-          }
-        } else {
-          const match = out.match(/```[a-zA-Z0-9+#-]*\s*([\s\S]*?)```/);
-          const extractedCode = match?.[1]?.trim() || out.trim();
-          if (extractedCode) {
-            setCode(extractedCode);
-            setEditorMode("code");
-            setStatusMsg(`✓ Compiled to ${selectedTarget.label}! Switched to code view.`);
-            setCompiling(false);
-            return;
-          }
+
+        const extracted =
+          project.targetLang === "html"
+            ? extractHtmlFromResponse(out)
+            : out.match(/```[a-zA-Z0-9+#-]*\s*([\s\S]*?)```/)?.[1]?.trim() || out.trim();
+
+        if (extracted) {
+          const targetPath =
+            project.targetLang === "html" ? "index.html" : selectedTarget.defaultFile;
+          updateProject((p) => {
+            const exists = p.files.some((f) => f.path === targetPath);
+            const nextFiles = exists
+              ? p.files.map((f) => (f.path === targetPath ? { ...f, content: extracted } : f))
+              : [...p.files, { path: targetPath, content: extracted, language: selectedTarget.id }];
+            return { ...p, files: nextFiles, buildsCount: p.buildsCount + 1 };
+          });
+          setActiveFilePath(targetPath);
+          if (project.targetLang !== "html") setEditorMode("code");
+          setStatusMsg(`✓ Compiled to ${selectedTarget.label} (${targetPath}).`);
+          setCompiling(false);
+          return;
         }
       }
-      // Instant local preview fallback for signed-out visitors or non-HTML AI replies
-      setCode(compileLocalFallback(prompt, appName || "My App"));
+
+      const fallback = compileLocalFallback(prompt, project.appName || "My App");
+      updateProject((p) => ({
+        ...p,
+        files: p.files.map((f) => (f.path === "index.html" ? { ...f, content: fallback } : f)),
+        buildsCount: p.buildsCount + 1,
+      }));
+      setActiveFilePath("index.html");
       setStatusMsg(
         user
-          ? "Preview compiled locally. Sign in or refine your prompt for full AI generation."
-          : "Live demo compiled! Sign in for unlimited custom AI app generation."
+          ? "Preview updated locally."
+          : "Guest demo compiled locally — sign in for full AI generation across all languages."
       );
     } catch {
-      setCode(compileLocalFallback(prompt, appName || "My App"));
-      setStatusMsg("Compiled locally (offline preview mode).");
+      setStatusMsg("Compile failed — please retry.");
     } finally {
       setCompiling(false);
     }
   };
 
-  const handlePublishLive = async () => {
-    if (!user) {
-      setStatusMsg("Sign in to publish your app live to learningallied.world/apps/...");
+  const handleCommit = () => {
+    const msg = commitMsg.trim() || `Update ${activeFile?.path || "files"}`;
+    const newCommit: BuildCommit = {
+      id: makeSha(),
+      sha: makeSha(),
+      branch: project.activeBranch,
+      message: msg,
+      author: userHandle,
+      createdAt: new Date().toISOString(),
+      snapshot: project.files.map((f) => ({ ...f })),
+    };
+    updateProject((p) => ({ ...p, commits: [newCommit, ...p.commits].slice(0, 30) }));
+    setCommitMsg("");
+    setStatusMsg(`✓ Committed "${msg}" (${newCommit.sha}) on ${project.activeBranch}`);
+  };
+
+  const handleRestoreCommit = (commit: BuildCommit) => {
+    updateProject((p) => ({ ...p, files: commit.snapshot.map((f) => ({ ...f })) }));
+    setStatusMsg(`↩ Restored files to commit ${commit.sha} ("${commit.message}")`);
+  };
+
+  const handleAddFile = () => {
+    const clean = newFileName.trim().replace(/^\/+/, "");
+    if (!clean) return;
+    if (project.files.some((f) => f.path === clean)) {
+      setActiveFilePath(clean);
+      setNewFileName("");
       return;
     }
+    const nextFile: BuildFile = {
+      path: clean,
+      content: `// ${clean}\n`,
+      language: detectFileLang(clean),
+    };
+    updateProject((p) => ({ ...p, files: [...p.files, nextFile] }));
+    setActiveFilePath(clean);
+    setEditorMode("code");
+    setNewFileName("");
+  };
+
+  const handleDeleteFile = (path: string) => {
+    if (project.files.length <= 1) return;
+    const remaining = project.files.filter((f) => f.path !== path);
+    updateProject((p) => ({ ...p, files: remaining }));
+    if (activeFilePath === path) setActiveFilePath(remaining[0].path);
+  };
+
+  const handleCreateBranch = () => {
+    const clean = slugify(newBranchName);
+    if (!clean || project.branches.includes(clean)) return;
+    updateProject((p) => ({
+      ...p,
+      branches: [...p.branches, clean],
+      activeBranch: clean,
+    }));
+    setNewBranchName("");
+    setStatusMsg(`Switched to new branch "${clean}".`);
+  };
+
+  const handlePublishLive = async () => {
+    if (!user) {
+      setStatusMsg("Please sign in to publish your app live to /apps/" + appSlug);
+      return;
+    }
+    const htmlFile = project.files.find((f) => f.path.endsWith(".html")) || activeFile;
+    if (!htmlFile) return;
+
     setPublishing(true);
-    setStatusMsg("Publishing live…");
+    const start = Date.now();
     try {
       const token = await user.getIdToken();
       const res = await fetch("/api/build/publish", {
@@ -286,678 +430,506 @@ export function BuildStudioView() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          appName: appName.trim() || "My App",
+          appName: project.appName,
           slug: appSlug,
           ownerHandle: userHandle,
-          code,
-          githubRepo: githubRepo.trim(),
-          customDomain: customDomain.trim(),
+          code: htmlFile.content,
+          githubRepo: project.githubRepo,
+          customDomain: project.customDomain,
         }),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(json?.error || "Could not publish app.");
+      if (!res.ok) throw new Error(json?.error || "Publish failed.");
       const url = String(json.url || `/apps/${appSlug}`);
+      const dep = {
+        id: makeSha(),
+        url,
+        branch: project.activeBranch,
+        commitSha: project.commits[0]?.sha || makeSha(),
+        message: project.commits[0]?.message || `Deploy ${project.appName}`,
+        status: "Ready" as const,
+        environment: project.activeBranch === "main" ? ("Production" as const) : ("Preview" as const),
+        durationMs: Math.max(420, Date.now() - start),
+        createdAt: new Date().toISOString(),
+      };
+      updateProject((p) => ({
+        ...p,
+        slug: appSlug,
+        deployments: [dep, ...p.deployments].slice(0, 25),
+        views: p.views + 1,
+      }));
       setPublishedUrl(url);
-      handleSaveApp();
-      setStatusMsg(`🚀 Live at ${window.location.origin}${url}`);
+      setStatusMsg(`🚀 Deployed live at ${window.location.origin}${url}`);
     } catch (err: any) {
-      setStatusMsg(err?.message || "Publish failed. Please try again.");
+      setStatusMsg(err?.message || "Could not publish app.");
     } finally {
       setPublishing(false);
     }
   };
 
-  const handleSaveApp = () => {
-    const entry: SavedApp = {
-      id: appSlug,
-      appName: appName.trim() || "My App",
-      slug: appSlug,
-      languageInput: englishPrompt,
-      githubRepo: githubRepo.trim(),
-      customDomain: customDomain.trim(),
-      code,
-      updatedAt: new Date().toISOString(),
-    };
-    const next = [entry, ...savedApps.filter((a) => a.slug !== entry.slug)].slice(0, 12);
-    setSavedApps(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {}
-    setStatusMsg(`✓ Saved "${entry.appName}" — preview URL: ${liveDomainPreview}`);
-  };
-
-  const handleDownloadHtml = () => {
-    const selectedTarget = CODE_LANGUAGES.find((l) => l.id === targetLang) || CODE_LANGUAGES[0];
-    const ext = targetLang === "html" ? "html" : selectedTarget.ext;
-    const mime = targetLang === "html" ? "text/html;charset=utf-8" : "text/plain;charset=utf-8";
-    const blob = new Blob([code], { type: mime });
+  const handleDownloadActive = () => {
+    if (!activeFile) return;
+    const blob = new Blob([activeFile.content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${appSlug}.${ext}`;
+    a.download = activeFile.path.split("/").pop() || "code.txt";
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 1800);
-    } catch {}
-  };
-
   const handleCopyGithubSteps = async () => {
-    const repo = githubRepo.trim() || `https://github.com/${userHandle}/${slugify(appName) || "my-app"}.git`;
+    const repo = project.githubRepo.trim() || `https://github.com/${userHandle}/${slugify(project.appName) || "my-app"}.git`;
     const steps = [
-      `# Deploy ${appName || appSlug} to GitHub${customDomain.trim() ? ` & ${customDomain.trim()}` : ""}`,
-      `mkdir ${slugify(appName) || "my-app"} && cd ${slugify(appName) || "my-app"}`,
-      `# Save downloaded ${appSlug}.html as index.html`,
       `git init`,
-      `git add index.html`,
-      `git commit -m "Built with Learning Allied Build Studio"`,
-      `git branch -M main`,
+      `git add .`,
+      `git commit -m "${project.commits[0]?.message || "Initial commit"}"`,
+      `git branch -M ${project.activeBranch}`,
       `git remote add origin ${repo}`,
-      `git push -u origin main`,
-      customDomain.trim() ? `# Add CNAME file containing: ${customDomain.trim()}` : `# Enable GitHub Pages or connect Vercel/Cloudflare`,
+      `git push -u origin ${project.activeBranch}`,
     ].join("\n");
     try {
       await navigator.clipboard.writeText(steps);
       setCopiedDeploy(true);
-      setTimeout(() => setCopiedDeploy(false), 2000);
+      setTimeout(() => setCopiedDeploy(false), 1800);
     } catch {}
   };
 
+  const diffLines = useMemo(() => {
+    if (!activeFile) return [];
+    const lastCommitFile = project.commits[0]?.snapshot.find((f) => f.path === activeFile.path);
+    return computeSimpleDiff(lastCommitFile?.content || "", activeFile.content);
+  }, [project.commits, activeFile]);
+
+  const htmlPreviewContent =
+    project.files.find((f) => f.path.endsWith(".html"))?.content || "";
+  const isHtmlActive = Boolean(activeFile?.path.endsWith(".html"));
+
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "linear-gradient(180deg, #dff0ff 0%, #f7fbff 22%, #ffffff 100%)",
-        color: "#0f172a",
-        fontFamily: "var(--font-main, system-ui, -apple-system, sans-serif)",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      {/* Top Studio Header */}
-      <header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          flexWrap: "wrap",
-          padding: "12px 20px",
-          borderBottom: "1px solid rgba(15,23,42,0.08)",
-          background: "rgba(255,255,255,0.82)",
-          backdropFilter: "blur(12px)",
-          position: "sticky",
-          top: 0,
-          zIndex: 20,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <Link
-            href="/"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              color: "#0f172a",
-              textDecoration: "none",
-              fontWeight: 800,
-              fontSize: 15,
-            }}
-          >
-            <img src="/learningallied-black.svg" alt="" width={24} height={24} />
+    <div className="bs-root">
+      <style>{`
+        .bs-root { min-height: 100vh; background: linear-gradient(180deg, #e5f2ff 0%, #f8fbff 18%, #ffffff 100%); color: #0f172a; font-family: var(--font-main, system-ui, -apple-system, sans-serif); display: flex; flex-direction: column; }
+        .bs-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(15,23,42,0.04); }
+        .bs-btn { padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 12.5px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; }
+        .bs-btn-primary { background: #2563eb; color: #fff; }
+        .bs-btn-secondary { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+        .bs-btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+        .bs-input { padding: 7px 10px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 12.5px; background: #fff; color: #0f172a; outline: none; }
+        .bs-pill { padding: 2px 8px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 700; }
+        .bs-kpi-label { font-size: 12px; color: #64748b; font-weight: 600; }
+        .bs-kpi-num { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 2px; }
+        .bs-kpi-sub { font-size: 11.5px; color: #64748b; }
+        .bs-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 0 20px; border-bottom: 1px solid #e2e8f0; background: rgba(255,255,255,0.85); }
+        .bs-tab { padding: 10px 14px; font-size: 13px; font-weight: 600; color: #475569; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+        .bs-tab.is-active { color: #0f172a; border-bottom-color: #2563eb; }
+      `}</style>
+
+      {/* Top Navbar */}
+      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "12px 20px", borderBottom: "1px solid #e2e8f0", background: "rgba(255,255,255,0.88)", backdropFilter: "blur(12px)", position: "sticky", top: 0, zIndex: 25 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", color: "#0f172a", fontWeight: 800, fontSize: 15 }}>
+            <img src="/learningallied-black.svg" alt="" width={22} height={22} />
             <span>Build Studio</span>
           </Link>
-          <span
-            style={{
-              fontSize: 11.5,
-              fontWeight: 600,
-              padding: "3px 10px",
-              borderRadius: 999,
-              background: "#eff6ff",
-              color: "#2563eb",
-              border: "1px solid #bfdbfe",
+          <span style={{ color: "#cbd5e1" }}>/</span>
+          <select
+            aria-label="Switch project"
+            className="bs-input"
+            value={project.id}
+            onChange={(e) => {
+              const found = projects.find((p) => p.id === e.target.value);
+              if (found) {
+                setActiveProjectId(found.id);
+                setActiveFilePath(found.files[0]?.path || "index.html");
+              }
             }}
           >
-            {liveDomainPreview}
-          </span>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.appName}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="bs-btn bs-btn-secondary"
+            onClick={() => {
+              const next = createInitialProject(userHandle);
+              next.appName = `app-${projects.length + 1}`;
+              setProjects((prev) => [next, ...prev]);
+              setActiveProjectId(next.id);
+              setActiveFilePath("index.html");
+            }}
+          >
+            + New App
+          </button>
+          <span className="bs-pill">{aiUsed}/{aiLimit} AI today</span>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <Link
-            href="/chat"
-            style={{
-              padding: "6px 12px",
-              borderRadius: 999,
-              border: "1px solid #cbd5e1",
-              background: "#fff",
-              color: "#0f172a",
-              fontSize: 12.5,
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
-            AI Chat
-          </Link>
-          <Link
-            href="/jarvis"
-            style={{
-              padding: "6px 12px",
-              borderRadius: 999,
-              border: "1px solid #cbd5e1",
-              background: "#fff",
-              color: "#0f172a",
-              fontSize: 12.5,
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
-            Jarvis
-          </Link>
-          <button
-            type="button"
-            onClick={handleSaveApp}
-            style={{
-              padding: "6px 14px",
-              borderRadius: 999,
-              border: "1px solid #cbd5e1",
-              background: "#fff",
-              color: "#0f172a",
-              fontSize: 12.5,
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            Save App
+          <Link href="/home" className="bs-btn bs-btn-secondary">Home</Link>
+          <Link href="/chat" className="bs-btn bs-btn-secondary">AI Chat</Link>
+          <Link href="/jarvis" className="bs-btn bs-btn-secondary">Jarvis</Link>
+          <button type="button" className="bs-btn bs-btn-secondary" onClick={handleDownloadActive}>
+            Download File
           </button>
-          <button
-            type="button"
-            disabled={publishing}
-            onClick={() => void handlePublishLive()}
-            style={{
-              padding: "6px 14px",
-              borderRadius: 999,
-              border: "none",
-              background: "#2563eb",
-              color: "#fff",
-              fontSize: 12.5,
-              fontWeight: 700,
-              cursor: publishing ? "wait" : "pointer",
-            }}
-          >
-            {publishing ? "Publishing…" : "Publish Live"}
+          <button type="button" className="bs-btn bs-btn-primary" disabled={publishing} onClick={() => void handlePublishLive()}>
+            {publishing ? "Deploying…" : "Publish Live"}
           </button>
           {publishedUrl ? (
-            <Link
-              href={publishedUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                padding: "6px 12px",
-                borderRadius: 999,
-                border: "1px solid #86efac",
-                background: "#f0fdf4",
-                color: "#15803d",
-                fontSize: 12,
-                fontWeight: 700,
-                textDecoration: "none",
-              }}
-            >
+            <Link href={publishedUrl} target="_blank" rel="noopener noreferrer" className="bs-btn bs-btn-secondary">
               Open Live ↗
             </Link>
           ) : null}
-          <button
-            type="button"
-            onClick={handleDownloadHtml}
-            style={{
-              padding: "6px 14px",
-              borderRadius: 999,
-              border: "none",
-              background: "#0f172a",
-              color: "#fff",
-              fontSize: 12.5,
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            Export HTML
-          </button>
         </div>
       </header>
 
-      {/* Project Config Strip */}
-      <div
-        style={{
-          display: "flex",
-          gap: 10,
-          flexWrap: "wrap",
-          alignItems: "center",
-          padding: "10px 20px",
-          borderBottom: "1px solid rgba(15,23,42,0.06)",
-          background: "rgba(255,255,255,0.65)",
-          fontSize: 12.5,
-        }}
-      >
-        <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ color: "#475569", fontWeight: 600 }}>App:</span>
-          <input
-            type="text"
-            value={appName}
-            onChange={(e) => setAppName(e.target.value)}
-            placeholder="my-app"
-            style={{
-              padding: "5px 10px",
-              borderRadius: 8,
-              border: "1px solid #cbd5e1",
-              fontSize: 12.5,
-              width: 150,
-            }}
-          />
-        </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ color: "#475569", fontWeight: 600 }}>Write in:</span>
-          <select
-            aria-label="Natural input language"
-            value={inputLang}
-            onChange={(e) => setInputLang(e.target.value)}
-            style={{
-              padding: "5px 8px",
-              borderRadius: 8,
-              border: "1px solid #cbd5e1",
-              fontSize: 12,
-              background: "#fff",
-            }}
-          >
-            {NATURAL_LANGUAGES.map((lang) => (
-              <option key={lang} value={lang}>
-                {lang}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ color: "#475569", fontWeight: 600 }}>Compile to:</span>
-          <select
-            aria-label="Target programming language"
-            value={targetLang}
-            onChange={(e) => setTargetLang(e.target.value)}
-            style={{
-              padding: "5px 8px",
-              borderRadius: 8,
-              border: "1px solid #cbd5e1",
-              fontSize: 12,
-              background: "#fff",
-            }}
-          >
-            {CODE_LANGUAGES.map((lang) => (
-              <option key={lang.id} value={lang.id}>
-                {lang.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ color: "#475569", fontWeight: 600 }}>GitHub:</span>
-          <input
-            type="text"
-            value={githubRepo}
-            onChange={(e) => setGithubRepo(e.target.value)}
-            placeholder="github.com/you/repo (optional)"
-            style={{
-              padding: "5px 10px",
-              borderRadius: 8,
-              border: "1px solid #cbd5e1",
-              fontSize: 12.5,
-              width: 220,
-            }}
-          />
-        </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ color: "#475569", fontWeight: 600 }}>Domain:</span>
-          <input
-            type="text"
-            value={customDomain}
-            onChange={(e) => setCustomDomain(e.target.value)}
-            placeholder="yourapp.com (optional)"
-            style={{
-              padding: "5px 10px",
-              borderRadius: 8,
-              border: "1px solid #cbd5e1",
-              fontSize: 12.5,
-              width: 170,
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          onClick={handleCopyGithubSteps}
-          style={{
-            padding: "5px 12px",
-            borderRadius: 8,
-            border: "1px solid #bfdbfe",
-            background: "#eff6ff",
-            color: "#1d4ed8",
-            fontWeight: 600,
-            fontSize: 12,
-            cursor: "pointer",
-          }}
-        >
-          {copiedDeploy ? "✓ GitHub Deploy Copied" : "Copy GitHub Deploy"}
-        </button>
+      {/* GitHub + Vercel Sub-Navigation Tabs */}
+      <nav className="bs-tabs" aria-label="Build Studio sections">
+        {(
+          [
+            ["overview", "Overview"],
+            ["code", `Code (${project.files.length})`],
+            ["deployments", `Deployments (${project.deployments.length})`],
+            ["issues", `Issues (${project.issues.filter((i) => i.status === "open").length})`],
+            ["env", `Env Vars (${project.envVars.length})`],
+            ["analytics", "Analytics"],
+            ["settings", "Domains & Settings"],
+          ] as [BuildTab, string][]
+        ).map(([id, label]) => (
+          <button key={id} type="button" className={`bs-tab ${tab === id ? "is-active" : ""}`} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </nav>
 
-        {savedApps.length > 0 ? (
-          <select
-            aria-label="Load saved app"
-            defaultValue=""
-            onChange={(e) => {
-              const found = savedApps.find((a) => a.slug === e.target.value);
-              if (found) {
-                setAppName(found.appName);
-                setEnglishPrompt(found.languageInput);
-                setGithubRepo(found.githubRepo);
-                setCustomDomain(found.customDomain);
-                setCode(found.code);
-              }
-            }}
-            style={{
-              padding: "5px 10px",
-              borderRadius: 8,
-              border: "1px solid #cbd5e1",
-              fontSize: 12,
-              background: "#fff",
-            }}
-          >
-            <option value="">Saved apps ({savedApps.length})</option>
-            {savedApps.map((a) => (
-              <option key={a.slug} value={a.slug}>
-                {a.appName}
-              </option>
-            ))}
-          </select>
-        ) : null}
-      </div>
-
-      {/* Main Split Workspace */}
-      <div
-        style={{
-          flex: 1,
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))",
-          gap: 16,
-          padding: 16,
-          minHeight: 0,
-        }}
-      >
-        {/* Left Pane: Natural Language OR Real Code */}
-        <section
-          style={{
-            background: "#fff",
-            border: "1px solid #e2e8f0",
-            borderRadius: 18,
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-            boxShadow: "0 14px 34px rgba(15,23,42,0.06)",
-            minHeight: 540,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              padding: "10px 14px",
-              borderBottom: "1px solid #e2e8f0",
-              background: "#f8fafc",
-            }}
-          >
-            <div style={{ display: "inline-flex", background: "#e2e8f0", borderRadius: 999, padding: 3 }}>
-              <button
-                type="button"
-                onClick={() => setEditorMode("english")}
-                style={{
-                  padding: "5px 12px",
-                  borderRadius: 999,
-                  border: "none",
-                  background: editorMode === "english" ? "#fff" : "transparent",
-                  fontWeight: 700,
-                  fontSize: 12,
-                  color: "#0f172a",
-                  cursor: "pointer",
-                }}
-              >
-                English / Any Language
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditorMode("code")}
-                style={{
-                  padding: "5px 12px",
-                  borderRadius: 999,
-                  border: "none",
-                  background: editorMode === "code" ? "#fff" : "transparent",
-                  fontWeight: 700,
-                  fontSize: 12,
-                  color: "#0f172a",
-                  cursor: "pointer",
-                }}
-              >
-                Real HTML/CSS/JS
-              </button>
-            </div>
-
-            {editorMode === "code" ? (
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                style={{
-                  padding: "5px 10px",
-                  borderRadius: 8,
-                  border: "1px solid #cbd5e1",
-                  background: "#fff",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                {copiedCode ? "✓ Copied" : "Copy Code"}
-              </button>
-            ) : null}
+      {/* Tab Content */}
+      <main style={{ flex: 1, padding: 16, maxWidth: 1440, width: "100%", margin: "0 auto", display: "flex", flexDirection: "column", gap: 14 }}>
+        {statusMsg ? (
+          <div style={{ padding: "8px 14px", borderRadius: 10, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 12.5, color: "#1d4ed8", fontWeight: 600 }}>
+            {statusMsg}
           </div>
+        ) : null}
 
-          {editorMode === "english" ? (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: 14, gap: 12 }}>
-              <div style={{ fontSize: 13, color: "#475569" }}>
-                Describe what you want to build in plain English, Hindi, Spanish, French — any language. We compile it into real, editable code.
-              </div>
-              <textarea
-                value={englishPrompt}
-                onChange={(e) => setEnglishPrompt(e.target.value)}
-                placeholder="Write your app or website in plain English..."
-                style={{
-                  flex: 1,
-                  minHeight: 320,
-                  padding: 14,
-                  borderRadius: 12,
-                  border: "1px solid #cbd5e1",
-                  fontSize: 14.5,
-                  lineHeight: 1.65,
-                  resize: "vertical",
-                  fontFamily: "inherit",
-                  color: "#0f172a",
-                  outline: "none",
-                }}
-              />
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 12, color: "#64748b" }}>
-                  {statusMsg || (user ? "Connected to Learning Allied AI compiler." : "Guest mode — live local compiler ready.")}
-                </span>
-                <button
-                  type="button"
-                  disabled={compiling}
-                  onClick={() => void handleCompile()}
-                  style={{
-                    padding: "10px 22px",
-                    borderRadius: 999,
-                    border: "none",
-                    background: "#2563eb",
-                    color: "#fff",
-                    fontWeight: 700,
-                    fontSize: 14,
-                    cursor: compiling ? "wait" : "pointer",
-                    boxShadow: "0 10px 24px rgba(37,99,235,0.28)",
-                  }}
+        {tab === "overview" ? (
+          <OverviewPanel
+            project={project}
+            liveUrl={liveDomainPreview}
+            publishedUrl={publishedUrl}
+            aiUsed={aiUsed}
+            aiLimit={aiLimit}
+            publishing={publishing}
+            onPublish={() => void handlePublishLive()}
+            onSwitchTab={setTab}
+          />
+        ) : null}
+
+        {tab === "deployments" ? (
+          <DeploymentsPanel deployments={project.deployments} publishing={publishing} onRedeploy={() => void handlePublishLive()} />
+        ) : null}
+
+        {tab === "issues" ? (
+          <IssuesPanel
+            issues={project.issues}
+            onAddIssue={(title, description, label) => {
+              const issue: BuildIssue = {
+                id: makeSha(),
+                number: project.issues.length + 1,
+                title,
+                description,
+                label,
+                status: "open",
+                createdAt: new Date().toISOString(),
+              };
+              updateProject((p) => ({ ...p, issues: [issue, ...p.issues] }));
+            }}
+            onToggleIssue={(id) =>
+              updateProject((p) => ({
+                ...p,
+                issues: p.issues.map((i) =>
+                  i.id === id ? { ...i, status: i.status === "open" ? "closed" : "open" } : i
+                ),
+              }))
+            }
+            onDeleteIssue={(id) =>
+              updateProject((p) => ({ ...p, issues: p.issues.filter((i) => i.id !== id) }))
+            }
+          />
+        ) : null}
+
+        {tab === "env" ? (
+          <EnvVarsPanel
+            envVars={project.envVars}
+            onAddEnv={(key, value, scope) => {
+              const next: BuildEnvVar = { id: makeSha(), key, value, scope };
+              updateProject((p) => ({ ...p, envVars: [...p.envVars, next] }));
+            }}
+            onDeleteEnv={(id) =>
+              updateProject((p) => ({ ...p, envVars: p.envVars.filter((e) => e.id !== id) }))
+            }
+          />
+        ) : null}
+
+        {tab === "analytics" ? <AnalyticsPanel project={project} /> : null}
+
+        {tab === "settings" ? (
+          <DomainsSettingsPanel
+            project={project}
+            onUpdateMeta={(patch) => updateProject((p) => ({ ...p, ...patch }))}
+            onCopyGithubSteps={() => void handleCopyGithubSteps()}
+            copiedDeploy={copiedDeploy}
+            onDeleteProject={() => {
+              if (projects.length <= 1) {
+                setStatusMsg("Keep at least 1 project in Build Studio.");
+                return;
+              }
+              const next = projects.filter((p) => p.id !== project.id);
+              setProjects(next);
+              setActiveProjectId(next[0].id);
+            }}
+          />
+        ) : null}
+
+        {tab === "code" ? (
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(200px, 240px) minmax(0, 1.1fr) minmax(0, 1fr)", gap: 14, alignItems: "stretch" }}>
+            {/* Left Rail: GitHub Branches + Files + Commits */}
+            <aside className="bs-card" style={{ padding: 12, display: "flex", flexDirection: "column", gap: 12 }}>
+              <div>
+                <div className="bs-kpi-label" style={{ marginBottom: 6 }}>Branch</div>
+                <select
+                  className="bs-input"
+                  style={{ width: "100%" }}
+                  value={project.activeBranch}
+                  onChange={(e) => updateProject((p) => ({ ...p, activeBranch: e.target.value }))}
                 >
-                  {compiling ? "Compiling…" : "Compile to Live App →"}
+                  {project.branches.map((b) => (
+                    <option key={b} value={b}>{b}</option>
+                  ))}
+                </select>
+                <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
+                  <input className="bs-input" style={{ flex: 1, minWidth: 0 }} placeholder="new-branch" value={newBranchName} onChange={(e) => setNewBranchName(e.target.value)} />
+                  <button type="button" className="bs-btn bs-btn-secondary" style={{ padding: "5px 9px" }} onClick={handleCreateBranch}>+</button>
+                </div>
+              </div>
+
+              <div>
+                <div className="bs-kpi-label" style={{ marginBottom: 6 }}>Files</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  {project.files.map((f) => (
+                    <div key={f.path} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveFilePath(f.path)}
+                        style={{
+                          flex: 1,
+                          textAlign: "left",
+                          padding: "6px 8px",
+                          borderRadius: 8,
+                          border: "none",
+                          background: activeFile?.path === f.path ? "#eff6ff" : "transparent",
+                          color: activeFile?.path === f.path ? "#1d4ed8" : "#334155",
+                          fontWeight: activeFile?.path === f.path ? 700 : 500,
+                          fontSize: 12.5,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {f.path}
+                      </button>
+                      {project.files.length > 1 ? (
+                        <button type="button" onClick={() => handleDeleteFile(f.path)} style={{ border: "none", background: "none", color: "#94a3b8", cursor: "pointer" }}>×</button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+                <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
+                  <input className="bs-input" style={{ flex: 1, minWidth: 0 }} placeholder="App.tsx" value={newFileName} onChange={(e) => setNewFileName(e.target.value)} />
+                  <button type="button" className="bs-btn bs-btn-secondary" style={{ padding: "5px 9px" }} onClick={handleAddFile}>+</button>
+                </div>
+              </div>
+
+              <div>
+                <div className="bs-kpi-label" style={{ marginBottom: 6 }}>Commit History</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 220, overflow: "auto" }}>
+                  {project.commits.slice(0, 8).map((c) => (
+                    <div key={c.id} style={{ padding: "7px 8px", borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0", fontSize: 11.5 }}>
+                      <div style={{ fontWeight: 700, color: "#0f172a" }}>{c.message}</div>
+                      <div style={{ color: "#64748b", display: "flex", justifyContent: "space-between", marginTop: 2 }}>
+                        <code>{c.sha}</code>
+                        <button type="button" onClick={() => handleRestoreCommit(c)} style={{ border: "none", background: "none", color: "#2563eb", fontWeight: 700, cursor: "pointer", padding: 0 }}>
+                          Restore
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </aside>
+
+            {/* Center Pane: Natural Language / Real Code / Diff */}
+            <section className="bs-card" style={{ padding: 0, overflow: "hidden", display: "flex", flexDirection: "column", minHeight: 560 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", padding: "10px 12px", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
+                <div style={{ display: "inline-flex", background: "#e2e8f0", borderRadius: 999, padding: 2 }}>
+                  {(["english", "code", "diff"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setEditorMode(m)}
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        border: "none",
+                        background: editorMode === m ? "#fff" : "transparent",
+                        fontWeight: 700,
+                        fontSize: 12,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {m === "english" ? "English AI" : m === "code" ? activeFile?.path || "Code" : "Diff"}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <button type="button" className="bs-btn bs-btn-secondary" style={{ padding: "4px 10px" }} onClick={() => setReadOnly((v) => !v)}>
+                    {readOnly ? "🔒 Read-Only" : "✎ Editing"}
+                  </button>
+                  <button
+                    type="button"
+                    className="bs-btn bs-btn-secondary"
+                    style={{ padding: "4px 10px" }}
+                    onClick={async () => {
+                      if (!activeFile) return;
+                      try {
+                        await navigator.clipboard.writeText(activeFile.content);
+                        setCopiedCode(true);
+                        setTimeout(() => setCopiedCode(false), 1500);
+                      } catch {}
+                    }}
+                  >
+                    {copiedCode ? "✓ Copied" : "Copy"}
+                  </button>
+                </div>
+              </div>
+
+              {editorMode === "english" ? (
+                <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: 12, gap: 10 }}>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <select className="bs-input" value={project.inputLang} onChange={(e) => updateProject((p) => ({ ...p, inputLang: e.target.value }))}>
+                      {NATURAL_LANGUAGES.map((l) => (
+                        <option key={l} value={l}>{l}</option>
+                      ))}
+                    </select>
+                    <select className="bs-input" value={project.targetLang} onChange={(e) => updateProject((p) => ({ ...p, targetLang: e.target.value }))}>
+                      {CODE_LANGUAGES.map((l) => (
+                        <option key={l.id} value={l.id}>{l.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <textarea
+                    value={project.prompt}
+                    onChange={(e) => updateProject((p) => ({ ...p, prompt: e.target.value }))}
+                    placeholder="Describe your app in English, Hindi, Spanish, or any language..."
+                    style={{ flex: 1, minHeight: 300, padding: 12, borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 14, lineHeight: 1.6, fontFamily: "inherit", resize: "vertical" }}
+                  />
+                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                    <button type="button" className="bs-btn bs-btn-primary" disabled={compiling} onClick={() => void handleCompile()}>
+                      {compiling ? "Compiling…" : "Compile with AI →"}
+                    </button>
+                  </div>
+                </div>
+              ) : editorMode === "diff" ? (
+                <div style={{ flex: 1, overflow: "auto", background: "#0b1120", padding: 12, fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12 }}>
+                  {diffLines.map((line, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        padding: "1px 8px",
+                        background:
+                          line.type === "add"
+                            ? "rgba(16,185,129,0.18)"
+                            : line.type === "del"
+                              ? "rgba(239,68,68,0.18)"
+                              : "transparent",
+                        color:
+                          line.type === "add"
+                            ? "#6ee7b7"
+                            : line.type === "del"
+                              ? "#fca5a5"
+                              : "#cbd5e1",
+                        whiteSpace: "pre-wrap",
+                      }}
+                    >
+                      {line.type === "add" ? "+ " : line.type === "del" ? "- " : "  "}
+                      {line.text}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <textarea
+                  value={activeFile?.content || ""}
+                  readOnly={readOnly}
+                  onChange={(e) => updateActiveFileContent(e.target.value)}
+                  spellCheck={false}
+                  style={{
+                    flex: 1,
+                    padding: 14,
+                    border: "none",
+                    background: readOnly ? "#1e293b" : "#0f172a",
+                    color: "#e2e8f0",
+                    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                    fontSize: 12.5,
+                    lineHeight: 1.55,
+                    resize: "none",
+                    outline: "none",
+                  }}
+                />
+              )}
+
+              {/* Git Commit Bar */}
+              <div style={{ display: "flex", gap: 8, padding: 10, borderTop: "1px solid #e2e8f0", background: "#f8fafc" }}>
+                <input
+                  className="bs-input"
+                  style={{ flex: 1 }}
+                  placeholder={`Commit message on ${project.activeBranch}...`}
+                  value={commitMsg}
+                  onChange={(e) => setCommitMsg(e.target.value)}
+                />
+                <button type="button" className="bs-btn bs-btn-primary" onClick={handleCommit}>
+                  Commit
                 </button>
               </div>
-            </div>
-          ) : (
-            <textarea
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              spellCheck={false}
-              style={{
-                flex: 1,
-                padding: 14,
-                border: "none",
-                background: "#0f172a",
-                color: "#e2e8f0",
-                fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-                fontSize: 12.5,
-                lineHeight: 1.55,
-                resize: "none",
-                outline: "none",
-              }}
-            />
-          )}
-        </section>
+            </section>
 
-        {/* Right Pane: Live Browser Preview */}
-        <section
-          style={{
-            background: "#fff",
-            border: "1px solid #e2e8f0",
-            borderRadius: 18,
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-            boxShadow: "0 14px 34px rgba(15,23,42,0.06)",
-            minHeight: 540,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 10,
-              padding: "10px 14px",
-              borderBottom: "1px solid #e2e8f0",
-              background: "#f8fafc",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ef4444" }} />
-              <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#f59e0b" }} />
-              <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#10b981" }} />
-              <span
-                style={{
-                  marginLeft: 8,
-                  fontSize: 12,
-                  color: "#475569",
-                  background: "#fff",
-                  border: "1px solid #e2e8f0",
-                  padding: "3px 10px",
-                  borderRadius: 999,
-                }}
-              >
-                {liveDomainPreview}
-              </span>
-            </div>
-            <div style={{ display: "inline-flex", background: "#e2e8f0", borderRadius: 999, padding: 2 }}>
-              <button
-                type="button"
-                onClick={() => setViewport("desktop")}
-                style={{
-                  padding: "3px 10px",
-                  borderRadius: 999,
-                  border: "none",
-                  background: viewport === "desktop" ? "#fff" : "transparent",
-                  fontSize: 11.5,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Desktop
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewport("mobile")}
-                style={{
-                  padding: "3px 10px",
-                  borderRadius: 999,
-                  border: "none",
-                  background: viewport === "mobile" ? "#fff" : "transparent",
-                  fontSize: 11.5,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Mobile
-              </button>
-            </div>
+            {/* Right Pane: Live Preview */}
+            <section className="bs-card" style={{ padding: 0, overflow: "hidden", display: "flex", flexDirection: "column", minHeight: 560 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
+                <span style={{ fontSize: 12, color: "#475569", fontWeight: 600 }}>{liveDomainPreview}</span>
+                <div style={{ display: "inline-flex", background: "#e2e8f0", borderRadius: 999, padding: 2 }}>
+                  {(["desktop", "mobile"] as const).map((v) => (
+                    <button key={v} type="button" onClick={() => setViewport(v)} style={{ padding: "3px 9px", borderRadius: 999, border: "none", background: viewport === v ? "#fff" : "transparent", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
+                      {v === "desktop" ? "Desktop" : "Mobile"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ flex: 1, background: isHtmlActive || project.targetLang === "html" ? "#f1f5f9" : "#0b1120", display: "flex", justifyContent: "center", padding: viewport === "mobile" ? 12 : 0 }}>
+                {project.targetLang === "html" && htmlPreviewContent ? (
+                  <iframe
+                    title="Live Preview"
+                    sandbox="allow-scripts allow-forms"
+                    srcDoc={htmlPreviewContent}
+                    style={{ width: viewport === "mobile" ? 360 : "100%", height: "100%", minHeight: 500, border: "none", background: "#fff", borderRadius: viewport === "mobile" ? 16 : 0 }}
+                  />
+                ) : (
+                  <pre style={{ margin: 0, padding: 14, width: "100%", color: "#e2e8f0", fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12, lineHeight: 1.55, overflow: "auto", whiteSpace: "pre-wrap" }}>
+                    {activeFile?.content || ""}
+                  </pre>
+                )}
+              </div>
+            </section>
           </div>
-
-          <div
-            style={{
-              flex: 1,
-              background: targetLang === "html" ? "#f1f5f9" : "#0b1120",
-              display: "flex",
-              justifyContent: "center",
-              padding: viewport === "mobile" && targetLang === "html" ? 16 : 0,
-            }}
-          >
-            {targetLang === "html" ? (
-              <iframe
-                title="Live App Preview"
-                sandbox="allow-scripts allow-forms"
-                srcDoc={code}
-                style={{
-                  width: viewport === "mobile" ? 390 : "100%",
-                  height: "100%",
-                  minHeight: 490,
-                  border: viewport === "mobile" ? "1px solid #cbd5e1" : "none",
-                  borderRadius: viewport === "mobile" ? 20 : 0,
-                  background: "#fff",
-                }}
-              />
-            ) : (
-              <pre
-                style={{
-                  margin: 0,
-                  padding: 18,
-                  width: "100%",
-                  minHeight: 490,
-                  overflow: "auto",
-                  color: "#e2e8f0",
-                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-                  fontSize: 12.5,
-                  lineHeight: 1.6,
-                  whiteSpace: "pre-wrap",
-                  wordBreak: "break-word",
-                }}
-              >
-                {code}
-              </pre>
-            )}
-          </div>
-        </section>
-      </div>
+        ) : null}
+      </main>
     </div>
   );
 }
