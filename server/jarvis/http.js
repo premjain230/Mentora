@@ -99,8 +99,37 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
     // GET /api/jarvis/session/[sessionId]
     if (req.method === "GET" && cleanRoute === "session-detail") {
       const sid = clipInline(sessionIdParam || req.query?.sessionId || "", 120);
-      const data = await getSessionDetail(uid, sid);
-      return res.status(200).json(data);
+      try {
+        const data = await withTimeout(getSessionDetail(uid, sid), 5000);
+        return res.status(200).json(data);
+      } catch (err) {
+        if (isQuotaError(err) || /timeout|timed out/i.test(String(err?.message || ""))) {
+          if (!isSafeId(sid)) {
+            return res.status(400).json({ error: "Invalid sessionId." });
+          }
+          const nowIso = new Date().toISOString();
+          return res.status(200).json({
+            session: {
+              id: sid,
+              uid,
+              title: "JARVIS Conversation",
+              status: "active",
+              interactionMode: "hybrid",
+              saved: false,
+              messageCount: 0,
+              lastMessageAt: nowIso,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+            },
+            messages: [],
+            activities: [],
+            pendingActions: [],
+            degraded: true,
+            reason: isQuotaError(err) ? "firestore_quota" : "timeout",
+          });
+        }
+        throw err;
+      }
     }
 
     // GET /api/jarvis/dashboard
@@ -204,46 +233,63 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
     // GET /api/jarvis/activity
     if (req.method === "GET" && cleanRoute === "activity") {
       const sid = clipInline(req.query?.sessionId || "", 120);
-      const [settings, sessionsRes] = await Promise.all([
-        settingsAdapter.getUserSettings(uid).catch(() => null),
-        listSessions(uid, { limit: 6 }).catch(() => ({ sessions: [] })),
-      ]);
-
+      let settings = null;
       let activities = [];
-      if (isSafeId(sid)) {
-        const snap = await userRoot(uid)
-          .collection("jarvisSessions")
-          .doc(sid)
-          .collection("activities")
-          .orderBy("createdAt", "desc")
-          .limit(30)
-          .get()
-          .catch(() => ({ docs: [] }));
-        activities = snap.docs.map(serializeJarvisActivity);
-      } else {
-        const latestIds = (sessionsRes.sessions || []).slice(0, 4).map((s) => s.id);
-        const snaps = await Promise.all(
-          latestIds.map((id) =>
+      let degraded = false;
+      try {
+        const [settingsRes, sessionsRes] = await withTimeout(
+          Promise.all([
+            settingsAdapter.getUserSettings(uid).catch(() => null),
+            listSessions(uid, { limit: 6 }).catch(() => ({ sessions: [] })),
+          ]),
+          5000
+        );
+        settings = settingsRes;
+
+        if (isSafeId(sid)) {
+          const snap = await withTimeout(
             userRoot(uid)
               .collection("jarvisSessions")
-              .doc(id)
+              .doc(sid)
               .collection("activities")
               .orderBy("createdAt", "desc")
-              .limit(10)
-              .get()
-              .catch(() => ({ docs: [] }))
-          )
-        );
-        activities = snaps
-          .flatMap((s) => s.docs.map(serializeJarvisActivity))
-          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
-          .slice(0, 30);
+              .limit(30)
+              .get(),
+            3000
+          ).catch(() => ({ docs: [] }));
+          activities = snap.docs.map(serializeJarvisActivity);
+        } else {
+          const latestIds = (sessionsRes.sessions || []).slice(0, 4).map((s) => s.id);
+          const snaps = await withTimeout(
+            Promise.all(
+              latestIds.map((id) =>
+                userRoot(uid)
+                  .collection("jarvisSessions")
+                  .doc(id)
+                  .collection("activities")
+                  .orderBy("createdAt", "desc")
+                  .limit(10)
+                  .get()
+                  .catch(() => ({ docs: [] }))
+              )
+            ),
+            3000
+          ).catch(() => []);
+          activities = snaps
+            .flatMap((s) => s.docs.map(serializeJarvisActivity))
+            .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
+            .slice(0, 30);
+        }
+      } catch (err) {
+        if (!isQuotaError(err)) console.warn("[jarvis] activity degraded:", err?.message || err);
+        degraded = true;
       }
 
       return res.status(200).json({
         activities,
         jarvisPreferences: settings?.jarvisPreferences || null,
         capabilities: getProviderCapabilities(),
+        ...(degraded ? { degraded: true, reason: "firestore_quota" } : {}),
       });
     }
 
