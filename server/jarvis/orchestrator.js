@@ -688,9 +688,12 @@ Carefully analyze the user's message and pick ONE of two modes:
 - MODE A — TEMPLATE SENTENCE WORK (preferred when one of the 30 curated styles below fits cleanly):
   Do NOT rewrite full HTML/CSS/JS. Output a brief 1-sentence summary followed ONLY by a single \`\`\`json block:
   {"mode":"template","templateId":"<id>","brandName":"...","eyebrow":"...","headline":"...","subheadline":"...","primaryCta":"...","secondaryCta":"...","sectionTitle":"...","sectionSubtitle":"...","items":[{"meta":"...","title":"...","body":"..."},{"meta":"...","title":"...","body":"..."},{"meta":"...","title":"...","body":"..."}],"proofText":"...","footerNote":"...","accent":"#hex"}
-- MODE B — FULL CUSTOM BUILD FROM SCRATCH (when the user wants a unique custom site, interactive app/dashboard/game, or bespoke 3D website):
-  Ignore token limits — craft the absolute best, richest, most polished website possible. Output a brief 1–2 sentence summary followed by ONE complete, self-contained HTML file with inline <style> and <script> inside a single \`\`\`html code block.
-  Design craft: tight display tracking, clean 60-30-10 color balance with WCAG AA contrast, generous spacing, crisp inline SVG icons, realistic copy (no lorem ipsum), working vanilla JS interactivity, and responsive down to 375px.${
+- MODE B — FULL CUSTOM BUILD FROM SCRATCH (when the user wants a unique custom site, interactive app/dashboard/game, or bespoke 3D website, or asks to fix/update CSS, layout, or behavior):
+  CRITICAL RULES:
+  1. NEVER give tutorials, "Step 1 / Step 2" instructions, or tell the user to edit/copy-paste code themselves. YOU build and fix it directly by outputting ONE complete, self-contained, finished HTML document inside a single \`\`\`html code block.
+  2. ALWAYS write complete, plain, working CSS inside an inline \`<style>\` tag (CSS variables, flexbox, grid, responsive media queries, glassmorphism, gradients). NEVER rely on \`cdn.tailwindcss.com\` or Tailwind \`@apply\` directives (they break in sandboxed preview iframes).
+  3. Keep the HTML clean, concise, and fully closed (\`</body></html>\`) so it never gets truncated. Every button, tab, and accordion must work with inline vanilla \`<script>\`.
+  4. Design craft: tight display tracking, clean 60-30-10 color balance with WCAG AA contrast, generous spacing, crisp inline SVG icons (no broken external image URLs), realistic copy (no lorem ipsum), and responsive down to 375px.${
         wants3DBuild
           ? "\n  3D WebGL rules: Load Three.js from https://unpkg.com/three@0.160.0/build/three.min.js, use PBR materials (MeshStandardMaterial/MeshPhysicalMaterial) + 3-point lighting, layered geometry + particle field, cap DPR to Math.min(window.devicePixelRatio || 1, 2), add mouse parallax + scroll choreography, handle resize + WebGL fallback, and overlay accessible HTML headlines/CTAs/cards above the canvas."
           : ""
