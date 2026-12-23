@@ -22,7 +22,7 @@ const ORGANIZATION_PROFILE = Object.freeze({
   architecture: {
     web: "Next.js 14 (App Router), React 18, TypeScript, Node.js API routes, Firebase Auth & Cloud Firestore, deployed on Vercel.",
     mobile: "Flutter mobile application (in mobile/).",
-    ai: "Google Gemini primary (gemini-3.8-flash) with automatic Groq fallback (llama-3.3-70b-versatile), plus real-time multi-provider web search and SSRF-hardened URL reader.",
+    ai: "Google Gemini primary (gemini-4-hydrogen, gemini-4-helium, gemini-3.8-flash), automatic NVIDIA Nemotron fallback (nemotron-3.5-super-vl-120b-a12b), and tertiary Groq fallback (openai/gpt-oss-120b), plus real-time multi-provider web search and SSRF-hardened URL reader.",
   },
   distinctFrom: [
     "Learning Ally (learningally.org) — unrelated US nonprofit for dyslexia/audiobooks founded by Anne T. MacDonald.",

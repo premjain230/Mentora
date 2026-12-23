@@ -2113,6 +2113,60 @@ async function aiComplete(options = {}) {
     }
   };
 
+  // Preferred provider routing: when caller picks nvidia/groq with allowFallback=true, try it first
+  if (options.provider === "nvidia" && hasNvidia && options.allowFallback === true) {
+    const nvidiaMeta = {};
+    const nvidiaStart = Date.now();
+    try {
+      const nvidiaModel = resolveNvidiaModel(options.model);
+      const result = await nvidiaComplete({
+        ...options,
+        model: nvidiaModel,
+        timeoutMs: options.nvidiaTimeoutMs ?? options.timeoutMs,
+        metaOut: nvidiaMeta,
+        requestId,
+        apiRoute,
+      });
+      diagnostics.nvidia = { attempted: true, status: "ok", httpStatus: nvidiaMeta.httpStatus || 200, model: nvidiaMeta.model || nvidiaModel, durationMs: nvidiaMeta.durationMs ?? (Date.now() - nvidiaStart), failureCategory: null };
+      diagnostics.finalProvider = "nvidia";
+      if (options.metaOut && typeof options.metaOut === "object") {
+        options.metaOut.provider = "nvidia";
+        options.metaOut.model = nvidiaMeta.model || nvidiaModel;
+        attachDiagnostics(options.metaOut);
+      }
+      return result;
+    } catch (nvidiaErr) {
+      diagnostics.nvidia = { attempted: true, status: "error", httpStatus: nvidiaErr?.httpStatus || nvidiaErr?.statusCode || 502, model: nvidiaErr?.model || resolveNvidiaModel(options.model), durationMs: nvidiaErr?.durationMs ?? (Date.now() - nvidiaStart), failureCategory: nvidiaErr?.failureCategory || "api_error" };
+      diagnostics.fallbackTriggered = true;
+    }
+  }
+  if (options.provider === "groq" && hasGroq && options.allowFallback === true) {
+    const groqMeta = {};
+    const groqStart = Date.now();
+    try {
+      const groqModel = resolveGroqModel(options.model);
+      const result = await groqComplete({
+        ...options,
+        model: groqModel,
+        timeoutMs: options.groqTimeoutMs ?? options.timeoutMs,
+        metaOut: groqMeta,
+        requestId,
+        apiRoute,
+      });
+      diagnostics.groq = { attempted: true, status: "ok", httpStatus: groqMeta.httpStatus || 200, model: groqMeta.model || groqModel, durationMs: groqMeta.durationMs ?? (Date.now() - groqStart), failureCategory: null };
+      diagnostics.finalProvider = "groq";
+      if (options.metaOut && typeof options.metaOut === "object") {
+        options.metaOut.provider = "groq";
+        options.metaOut.model = groqMeta.model || groqModel;
+        attachDiagnostics(options.metaOut);
+      }
+      return result;
+    } catch (groqErr) {
+      diagnostics.groq = { attempted: true, status: "error", httpStatus: groqErr?.httpStatus || groqErr?.statusCode || 502, model: groqErr?.model || resolveGroqModel(options.model), durationMs: groqErr?.durationMs ?? (Date.now() - groqStart), failureCategory: groqErr?.failureCategory || "api_error" };
+      diagnostics.fallbackTriggered = true;
+    }
+  }
+
   // Manual provider selection: respect user choice without silent rerouting
   const isExplicitGroq = (options.provider === "groq" || (options.manual === true && options.model && !String(options.model).toLowerCase().includes("gemini"))) && options.allowFallback !== true;
   if (isExplicitGroq) {
@@ -2553,6 +2607,58 @@ async function aiStream(options = {}) {
       target.diagnostics = diagnostics;
     }
   };
+
+  // Preferred provider routing for streaming: try user-selected nvidia/groq first
+  if (provider === "nvidia" && hasNvidia && allowFallback === true) {
+    const nvidiaMeta = {};
+    const nvidiaStart = Date.now();
+    try {
+      await nvidiaStream({
+        ...options,
+        model: resolveNvidiaModel(model),
+        timeoutMs: options.nvidiaTimeoutMs ?? timeoutMs,
+        requestId,
+        apiRoute,
+        metaOut: nvidiaMeta,
+      });
+      diagnostics.nvidia = { attempted: true, status: "ok", httpStatus: nvidiaMeta.httpStatus || 200, model: nvidiaMeta.model || resolveNvidiaModel(model), durationMs: nvidiaMeta.durationMs ?? (Date.now() - nvidiaStart), failureCategory: null };
+      diagnostics.finalProvider = "nvidia";
+      attachDiagnostics(metaOut);
+      if (metaOut && typeof metaOut === "object") {
+        metaOut.provider = "nvidia";
+        metaOut.model = nvidiaMeta.model || resolveNvidiaModel(model);
+      }
+      return;
+    } catch (nvidiaErr) {
+      diagnostics.nvidia = { attempted: true, status: "error", httpStatus: nvidiaErr?.httpStatus || nvidiaErr?.statusCode || 502, model: nvidiaErr?.model || resolveNvidiaModel(model), durationMs: nvidiaErr?.durationMs ?? (Date.now() - nvidiaStart), failureCategory: nvidiaErr?.failureCategory || "api_error" };
+      diagnostics.fallbackTriggered = true;
+    }
+  }
+  if (provider === "groq" && hasGroq && allowFallback === true) {
+    const groqMeta = {};
+    const groqStart = Date.now();
+    try {
+      await groqStream({
+        ...options,
+        model: resolveGroqModel(model),
+        timeoutMs: groqTimeoutMs ?? timeoutMs,
+        requestId,
+        apiRoute,
+        metaOut: groqMeta,
+      });
+      diagnostics.groq = { attempted: true, status: "ok", httpStatus: groqMeta.httpStatus || 200, model: groqMeta.model || resolveGroqModel(model), durationMs: groqMeta.durationMs ?? (Date.now() - groqStart), failureCategory: null };
+      diagnostics.finalProvider = "groq";
+      attachDiagnostics(metaOut);
+      if (metaOut && typeof metaOut === "object") {
+        metaOut.provider = "groq";
+        metaOut.model = groqMeta.model || resolveGroqModel(model);
+      }
+      return;
+    } catch (groqErr) {
+      diagnostics.groq = { attempted: true, status: "error", httpStatus: groqErr?.httpStatus || groqErr?.statusCode || 502, model: groqErr?.model || resolveGroqModel(model), durationMs: groqErr?.durationMs ?? (Date.now() - groqStart), failureCategory: groqErr?.failureCategory || "api_error" };
+      diagnostics.fallbackTriggered = true;
+    }
+  }
 
   const isExplicitGroq = (provider === "groq" || (options.manual === true && model && !String(model).toLowerCase().includes("gemini"))) && allowFallback !== true;
   if (isExplicitGroq) {

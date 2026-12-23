@@ -286,14 +286,16 @@ function resolveModelRouting({ requestedModel, intent, needsResearch }) {
     }
   }
 
-  // AUTO Mode: Primary provider is Google Gemini for every request, with automatic Groq failover
+  // AUTO Mode: Primary Google Gemini -> Secondary NVIDIA Nemotron -> Tertiary Groq failover
   return {
     provider: "gemini",
     model: "gemini-4-hydrogen",
-    fallbackProvider: "groq",
-    fallbackModel: "llama-3.3-70b-versatile",
+    fallbackProvider: "nvidia",
+    fallbackModel: "nemotron-3.5-super-vl-120b-a12b",
+    tertiaryFallbackProvider: "groq",
+    tertiaryFallbackModel: "openai/gpt-oss-120b",
     isAuto: true,
-    reason: "Auto mode: Google Gemini primary with automatic Groq failover",
+    reason: "Auto mode: Google Gemini primary -> NVIDIA Nemotron fallback -> Groq failover",
   };
 }
 

@@ -173,6 +173,7 @@ export function GeneralChatView({
   const [mode, setMode] = useState<WorkspaceChatMode>("general");
   const [userLevel, setUserLevel] = useState<"beginner" | "intermediate" | "advanced">("beginner");
   const [useWebSearch, setUseWebSearch] = useState<"auto" | boolean>("auto");
+  const [selectedModel, setSelectedModel] = useState<string>("auto");
   const [noSpoilerCoach, setNoSpoilerCoach] = useState<boolean>(false);
   const [keepMyVoice, setKeepMyVoice] = useState<boolean>(false);
 
@@ -180,6 +181,8 @@ export function GeneralChatView({
     try {
       setNoSpoilerCoach(window.localStorage.getItem("la_no_spoiler_coach") === "1");
       setKeepMyVoice(window.localStorage.getItem("la_keep_my_voice") === "1");
+      const savedModel = window.localStorage.getItem("la_chat_model");
+      if (savedModel) setSelectedModel(savedModel);
     } catch {}
   }, []);
   const [redTeamMode, setRedTeamMode] = useState<boolean>(false);
@@ -463,6 +466,14 @@ export function GeneralChatView({
       : text;
 
     try {
+      const modelProvider =
+        selectedModel === "nemotron-3.5-super-vl-120b-a12b"
+          ? "nvidia"
+          : selectedModel === "openai/gpt-oss-120b"
+          ? "groq"
+          : selectedModel.startsWith("gemini-")
+          ? "gemini"
+          : "auto";
       const result = await streamWorkspaceChat(
         {
           chatId: activeChat?.id || null,
@@ -471,6 +482,8 @@ export function GeneralChatView({
           userLevel,
           useWebSearch,
           attachedResourceIds: attachedDocs.map((d) => d.id),
+          model: selectedModel !== "auto" ? selectedModel : undefined,
+          provider: modelProvider !== "auto" ? modelProvider : undefined,
         },
         {
           onDelta: (chunk) => {
@@ -880,6 +893,26 @@ export function GeneralChatView({
                 {useWebSearch === "auto" ? "Smart Web" : useWebSearch ? "Always Web" : "Web Off"}
               </span>
             </button>
+            <select
+              className="ws-chat-tool-btn"
+              aria-label="Select AI Model"
+              title="Switch AI model"
+              value={selectedModel}
+              onChange={(e) => {
+                const next = e.target.value;
+                setSelectedModel(next);
+                try {
+                  window.localStorage.setItem("la_chat_model", next);
+                } catch {}
+              }}
+              style={{ cursor: "pointer", paddingRight: 8, maxWidth: 168 }}
+            >
+              <option value="auto">Auto (Smart)</option>
+              <option value="gemini-4-helium">Gemini Helium</option>
+              <option value="gemini-4-hydrogen">Gemini Hydrogen</option>
+              <option value="nemotron-3.5-super-vl-120b-a12b">Nemotron 3.5 Super</option>
+              <option value="openai/gpt-oss-120b">OpenAI OSS 120B</option>
+            </select>
             <button
               type="button"
               className={`ws-chat-tool-btn ${noSpoilerCoach ? "active" : ""}`}

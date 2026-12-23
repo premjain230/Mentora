@@ -950,7 +950,27 @@ async function handleChatPost(req, res, decoded, body) {
       void insertWorkspaceMessageToSupabase(chatId, { ...userMsgPayload, createdAt: new Date().toISOString() });
     }
 
+    const ALLOWED_USER_CHAT_MODELS = new Set([
+      "gemini-4-helium",
+      "gemini-4-hydrogen",
+      "gemini-3.8-flash",
+      "nemotron-3.5-super-vl-120b-a12b",
+      "openai/gpt-oss-120b",
+    ]);
+    const requestedUserModel =
+      typeof body.model === "string" && ALLOWED_USER_CHAT_MODELS.has(body.model.trim())
+        ? body.model.trim()
+        : null;
+    const requestedUserProvider =
+      requestedUserModel === "nemotron-3.5-super-vl-120b-a12b"
+        ? "nvidia"
+        : requestedUserModel === "openai/gpt-oss-120b"
+        ? "groq"
+        : requestedUserModel && requestedUserModel.startsWith("gemini-")
+        ? "gemini"
+        : "auto";
     const selectedChatModel =
+      requestedUserModel ||
       runtimeConfig.activeModelOverride?.modelId ||
       selectGeminiModelForQuery({
         question,
@@ -966,6 +986,11 @@ async function handleChatPost(req, res, decoded, body) {
         voiceMode,
       });
 
+    const isBuildModeRequest = /SMART BUILD MODE ROUTING|CURATED 30-TEMPLATE LIBRARY|3D WEBSITE ENGINEERING RULES/i.test(
+      String(question || "")
+    );
+    const effectiveMaxTokens = isBuildModeRequest ? 32768 : 3200;
+
     if (action === "send") {
       const metaOut = {};
       let rawReply = null;
@@ -974,7 +999,7 @@ async function handleChatPost(req, res, decoded, body) {
           modelId: runtimeConfig.activeModelOverride.modelId,
           messages,
           temperature: mode === "brainstorm" ? 0.75 : 0.55,
-          maxTokens: 3200,
+          maxTokens: effectiveMaxTokens,
           metaOut,
         });
       }
@@ -982,9 +1007,10 @@ async function handleChatPost(req, res, decoded, body) {
         rawReply = await aiComplete({
           messages,
           model: selectedChatModel,
+          provider: requestedUserProvider,
           allowFallback: true,
           temperature: mode === "brainstorm" ? 0.75 : 0.55,
-          maxTokens: 3200,
+          maxTokens: effectiveMaxTokens,
           metaOut,
           requestId,
           apiRoute: "/api/workspace/chat:send",
@@ -1111,9 +1137,10 @@ async function handleChatPost(req, res, decoded, body) {
       await aiStream({
         messages,
         model: selectedChatModel,
+        provider: requestedUserProvider,
         allowFallback: true,
         temperature: mode === "brainstorm" ? 0.75 : 0.55,
-        maxTokens: 3200,
+        maxTokens: effectiveMaxTokens,
         requestId,
         apiRoute: "/api/workspace/chat:stream",
         metaOut,
