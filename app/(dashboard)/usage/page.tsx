@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { onAuthStateChanged, type User } from "firebase/auth";
 import { initFirebase } from "@/lib/firebase";
 
 interface CreditsData {
@@ -10,13 +11,18 @@ interface CreditsData {
   date: string;
   grantedToday: boolean;
   dailyCreditsUsd: number;
+  monthlyCreditsUsd?: number;
   dailyTokenLimit: number;
+  monthlyTokenLimit?: number;
   tokensUsed: number;
   creditsUsedUsd: number;
   remainingTokens: number;
   remainingCreditsUsd: number;
+  monthlyRemainingUsd?: number;
+  totalRemainingUsd?: number;
   prepaidCreditsUsd: number;
   pctRemaining: number;
+  fallback?: string;
 }
 
 export default function UsageCreditsPage() {
@@ -27,12 +33,14 @@ export default function UsageCreditsPage() {
   const [promoStatus, setPromoStatus] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
   const [applyingPromo, setApplyingPromo] = useState(false);
 
-  const loadCredits = useCallback(async () => {
+  const loadCredits = useCallback(async (userOverride?: User | null) => {
     setError("");
+    setLoading(true);
     try {
       const { auth } = await initFirebase();
-      const user = auth?.currentUser;
+      const user = userOverride !== undefined ? userOverride : auth?.currentUser;
       if (!user) {
+        setData(null);
         setLoading(false);
         return;
       }
@@ -52,7 +60,33 @@ export default function UsageCreditsPage() {
   }, []);
 
   useEffect(() => {
-    void loadCredits();
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    (async () => {
+      try {
+        const { auth } = await initFirebase();
+        if (!active || !auth) {
+          if (active) setLoading(false);
+          return;
+        }
+        if (auth.currentUser) {
+          void loadCredits(auth.currentUser);
+        }
+        unsubscribe = onAuthStateChanged(auth, (u) => {
+          if (!active) return;
+          void loadCredits(u);
+        });
+      } catch (err: any) {
+        if (active) {
+          setError(err?.message || "Failed to initialize auth.");
+          setLoading(false);
+        }
+      }
+    })();
+    return () => {
+      active = false;
+      if (unsubscribe) unsubscribe();
+    };
   }, [loadCredits]);
 
   const handleApplyPromo = async (e: React.FormEvent) => {
@@ -89,10 +123,15 @@ export default function UsageCreditsPage() {
     }
   };
 
-  const remainingUsd = data ? data.remainingCreditsUsd.toFixed(2) : "0.00";
-  const dailyUsd = data ? data.dailyCreditsUsd.toFixed(2) : "0.50";
-  const prepaidUsd = data ? data.prepaidCreditsUsd.toFixed(2) : "0.00";
-  const pctRemaining = data ? Math.max(0, Math.min(100, data.pctRemaining)) : 0;
+  const remainingUsd = data
+    ? Number(data.monthlyRemainingUsd ?? data.remainingCreditsUsd ?? 0).toFixed(2)
+    : "0.00";
+  const dailyUsd = data
+    ? Number(data.monthlyCreditsUsd ?? data.dailyCreditsUsd ?? 3.0).toFixed(2)
+    : "3.00";
+  const prepaidUsd = data ? Number(data.prepaidCreditsUsd ?? 0).toFixed(2) : "0.00";
+  const tokenLimit = data ? Number(data.monthlyTokenLimit ?? data.dailyTokenLimit ?? 300_000) : 300_000;
+  const pctRemaining = data ? Math.max(0, Math.min(100, Number(data.pctRemaining) || 0)) : 0;
 
   return (
     <div
@@ -183,7 +222,7 @@ export default function UsageCreditsPage() {
               </div>
               <div style={{ fontSize: "0.8rem", opacity: 0.58, marginTop: 8 }}>
                 {data
-                  ? `${data.tokensUsed.toLocaleString()} of ${data.dailyTokenLimit.toLocaleString()} tokens used this month · Resets 1st of month (UTC)`
+                  ? `${Number(data.tokensUsed || 0).toLocaleString()} of ${tokenLimit.toLocaleString()} tokens used this month · Resets 1st of month (UTC)`
                   : "Resets 1st of month (UTC)"}
               </div>
             </div>

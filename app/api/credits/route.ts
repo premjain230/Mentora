@@ -96,10 +96,10 @@ async function handler(req: any, res: any) {
         return res.status(200).json(includeHistory ? { ...credits, history } : credits);
       } catch (err) {
         if (isFirestoreQuotaError(err)) {
-          const fallbackCredits = await loadCreditSnapshotFallback(uid);
-          if (fallbackCredits) {
-            return res.status(200).json(includeHistory ? { ...fallbackCredits, history: [] } : fallbackCredits);
-          }
+          const fallbackCredits =
+            (await loadCreditSnapshotFallback(uid)) ||
+            buildDefaultCreditFallback(new Date().toISOString().slice(0, 7));
+          return res.status(200).json(includeHistory ? { ...fallbackCredits, history: [] } : fallbackCredits);
         }
         throw err;
       }
