@@ -1107,10 +1107,21 @@ export function JarvisWorkspaceView({
                 const next = !plusMenuOpen;
                 setPlusMenuOpen(next);
                 if (next && googleConnected === null) {
-                  fetch("/api/integrations/google/status", { credentials: "same-origin" })
-                    .then((r) => (r.ok ? r.json() : null))
-                    .then((d) => setGoogleConnected(Boolean(d?.connected)))
-                    .catch(() => setGoogleConnected(false));
+                  if (!user) {
+                    setGoogleConnected(false);
+                  } else {
+                    user
+                      .getIdToken()
+                      .then((token) =>
+                        fetch("/api/integrations/google/status", {
+                          headers: { Authorization: `Bearer ${token}` },
+                          credentials: "same-origin",
+                        })
+                      )
+                      .then((r) => (r.ok ? r.json() : null))
+                      .then((d) => setGoogleConnected(Boolean(d?.connected)))
+                      .catch(() => setGoogleConnected(false));
+                  }
                 }
               }}
             >

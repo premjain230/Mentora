@@ -316,8 +316,27 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
           return res.status(201).json({ session });
         } catch (err) {
           if (isQuotaError(err) || /timeout|timed out/i.test(String(err?.message || ""))) {
-            return res.status(503).json({
-              error: "Jarvis session service is temporarily slow. Please retry in a moment.",
+            const nowIso = new Date().toISOString();
+            const fallbackId = isSafeId(body?.sessionId)
+              ? body.sessionId
+              : `jsess_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+            const mode = ["voice", "text", "hybrid"].includes(body?.interactionMode)
+              ? body.interactionMode
+              : "hybrid";
+            return res.status(200).json({
+              session: {
+                id: fallbackId,
+                uid,
+                title: clipInline(body?.title || "New JARVIS Session", 160),
+                status: "active",
+                interactionMode: mode,
+                saved: false,
+                messageCount: 0,
+                lastMessageAt: nowIso,
+                createdAt: nowIso,
+                updatedAt: nowIso,
+              },
+              degraded: true,
               reason: isQuotaError(err) ? "firestore_quota" : "timeout",
             });
           }
@@ -334,8 +353,9 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
           return res.status(200).json({ jarvisPreferences: updated.jarvisPreferences });
         } catch (err) {
           if (isQuotaError(err) || /timeout|timed out/i.test(String(err?.message || ""))) {
-            return res.status(503).json({
-              error: "Could not save preferences right now. Please retry.",
+            return res.status(200).json({
+              jarvisPreferences: body?.preferences || {},
+              degraded: true,
               reason: isQuotaError(err) ? "firestore_quota" : "timeout",
             });
           }

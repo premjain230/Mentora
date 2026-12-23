@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/components/AuthContext";
 import { GeneralChatView } from "@/components/workspace/GeneralChatView";
 import { JarvisWorkspaceView } from "@/components/jarvis/JarvisWorkspaceView";
 import { AiModePill } from "@/components/ai/AiModePill";
@@ -86,6 +87,7 @@ export function UnifiedAiExperience({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user } = useAuth();
   const urlMode = searchParams?.get("mode");
   const resolvedInitial: AiExperienceMode =
     urlMode === "jarvis" ? "jarvis" : urlMode === "chat" ? "chat" : initialMode;
@@ -102,11 +104,22 @@ export function UnifiedAiExperience({
 
   useEffect(() => {
     if (!tasksOpen || googleConnected !== null) return;
-    fetch("/api/integrations/google/status", { credentials: "same-origin" })
+    if (!user) {
+      setGoogleConnected(false);
+      return;
+    }
+    user
+      .getIdToken()
+      .then((token) =>
+        fetch("/api/integrations/google/status", {
+          headers: { Authorization: `Bearer ${token}` },
+          credentials: "same-origin",
+        })
+      )
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setGoogleConnected(Boolean(d?.connected)))
       .catch(() => setGoogleConnected(false));
-  }, [tasksOpen, googleConnected]);
+  }, [tasksOpen, googleConnected, user]);
 
   const switchMode = (next: AiExperienceMode) => {
     setMode(next);
