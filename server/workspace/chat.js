@@ -11,6 +11,13 @@ const {
   checkAndIncrementChat,
   firestore,
 } = require("./common");
+const { isQuotaError, withTimeout } = require("../_shared");
+const {
+  listWorkspaceChatsFromSupabase,
+  getWorkspaceChatFromSupabase,
+  upsertWorkspaceChatToSupabase,
+  insertWorkspaceMessageToSupabase,
+} = require("../_supabase");
 const { selectGeminiModelForQuery } = require("../_ai");
 const {
   reserveCredits,
@@ -162,25 +169,50 @@ async function handleChatGet(req, res, decoded) {
 
   if (id) {
     if (!isSafeId(id)) return res.status(400).json({ error: "Invalid chat id." });
-    const chatRef = col.doc(id);
-    const chatSnap = await chatRef.get();
-    if (!chatSnap.exists) return res.status(404).json({ error: "Conversation not found." });
+    try {
+      const chatRef = col.doc(id);
+      const chatSnap = await withTimeout(chatRef.get(), 6000);
+      if (!chatSnap.exists) {
+        const sbData = await getWorkspaceChatFromSupabase(uid, id, Number(req.query?.limit) || 60);
+        if (sbData) return res.status(200).json({ ...sbData, source: "supabase" });
+        return res.status(404).json({ error: "Conversation not found." });
+      }
 
-    const limitNum = Math.min(100, Math.max(10, Number(req.query?.limit) || 60));
-    const msgsSnap = await chatRef
-      .collection("messages")
-      .orderBy("createdAt", "desc")
-      .limit(limitNum)
-      .get();
+      const limitNum = Math.min(100, Math.max(10, Number(req.query?.limit) || 60));
+      const msgsSnap = await withTimeout(
+        chatRef
+          .collection("messages")
+          .orderBy("createdAt", "desc")
+          .limit(limitNum)
+          .get(),
+        6000
+      );
 
-    const messages = msgsSnap.docs.reverse().map(serializeMessage);
-    return res.status(200).json({ chat: serializeChat(chatSnap), messages });
+      const messages = msgsSnap.docs.reverse().map(serializeMessage);
+      return res.status(200).json({ chat: serializeChat(chatSnap), messages });
+    } catch (err) {
+      if (isQuotaError(err)) {
+        const sbData = await getWorkspaceChatFromSupabase(uid, id, Number(req.query?.limit) || 60);
+        if (sbData) return res.status(200).json({ ...sbData, degraded: true, source: "supabase" });
+        return res.status(200).json({ chat: null, messages: [], degraded: true, reason: "firestore_quota" });
+      }
+      throw err;
+    }
   }
 
   const limitNum = Math.min(60, Math.max(1, Number(req.query?.limit) || 40));
-  const snap = await col.orderBy("updatedAt", "desc").limit(limitNum).get();
-  const chats = snap.docs.map(serializeChat).filter((c) => !c.archived);
-  return res.status(200).json({ chats });
+  try {
+    const snap = await withTimeout(col.orderBy("updatedAt", "desc").limit(limitNum).get(), 6000);
+    const chats = snap.docs.map(serializeChat).filter((c) => !c.archived);
+    return res.status(200).json({ chats });
+  } catch (err) {
+    if (isQuotaError(err)) {
+      const sbChats = await listWorkspaceChatsFromSupabase(uid, limitNum);
+      if (sbChats) return res.status(200).json({ chats: sbChats, degraded: true, source: "supabase" });
+      return res.status(200).json({ chats: [], degraded: true, reason: "firestore_quota" });
+    }
+    throw err;
+  }
 }
 
 async function handleChatPost(req, res, decoded, body) {
@@ -343,13 +375,22 @@ async function handleChatPost(req, res, decoded, body) {
     const question = clip(body.question, 16000);
     if (!question) return res.status(400).json({ error: "Message cannot be empty." });
 
-    // Enforce existing daily free-plan / Pro entitlement gate ONCE
+    // Enforce existing daily free-plan / Pro entitlement gate ONCE.
+    // On Firestore quota/timeout errors, degrade gracefully so AI Chat keeps responding
+    // instead of returning 503 Usage service temporarily unavailable.
     let gate;
+    let degradedFirestore = false;
     try {
-      gate = await checkAndIncrementChat(uid, decoded);
+      gate = await withTimeout(checkAndIncrementChat(uid, decoded), 5000);
     } catch (err) {
-      console.error("[workspace:chat] gate failed:", err?.message || err);
-      return res.status(503).json({ error: "Usage service temporarily unavailable. Please retry." });
+      if (isQuotaError(err)) {
+        console.warn("[workspace:chat] gate degraded due to Firestore quota/timeout:", err?.code || err?.message);
+        degradedFirestore = true;
+        gate = { allowed: true, plan: "free", degraded: true };
+      } else {
+        console.error("[workspace:chat] gate failed:", err?.message || err);
+        return res.status(503).json({ error: "Usage service temporarily unavailable. Please retry." });
+      }
     }
     if (!gate.allowed) {
       return res.status(gate.status || 429).json({
@@ -364,14 +405,20 @@ async function handleChatPost(req, res, decoded, body) {
     }
 
     const chatCreditReqId = `wchat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const reservation = await reserveCredits(uid, decoded, {
-      estimatedTokens: Math.max(1500, estimateTokensFromText(question) + 1200),
-      requestId: chatCreditReqId,
-      source: "workspace-chat",
-    }).catch((err) => {
-      console.error("[workspace-chat] credit reserve failed:", err?.message || err);
-      return { allowed: true, reserveFailed: true };
-    });
+    const reservation = degradedFirestore
+      ? { allowed: true, reserveFailed: true, degraded: true }
+      : await withTimeout(
+          reserveCredits(uid, decoded, {
+            estimatedTokens: Math.max(1500, estimateTokensFromText(question) + 1200),
+            requestId: chatCreditReqId,
+            source: "workspace-chat",
+          }),
+          5000
+        ).catch((err) => {
+          console.error("[workspace-chat] credit reserve failed:", err?.message || err);
+          if (isQuotaError(err)) degradedFirestore = true;
+          return { allowed: true, reserveFailed: true };
+        });
     if (!reservation.allowed) {
       return res.status(reservation.status || 429).json({
         error: {
@@ -451,16 +498,28 @@ async function handleChatPost(req, res, decoded, body) {
     let chatId = isSafeId(body.chatId) ? body.chatId : null;
     let chatRef = chatId ? col.doc(chatId) : null;
     let existingChatData = null;
-    if (chatRef) {
-      const existingSnap = await chatRef.get();
-      if (!existingSnap.exists) chatRef = null;
-      else existingChatData = existingSnap.data();
+    if (chatRef && !degradedFirestore) {
+      try {
+        const existingSnap = await withTimeout(chatRef.get(), 5000);
+        if (!existingSnap.exists) chatRef = null;
+        else existingChatData = existingSnap.data();
+      } catch (err) {
+        if (isQuotaError(err)) {
+          degradedFirestore = true;
+          const sbChat = await getWorkspaceChatFromSupabase(uid, chatId, 14);
+          if (sbChat?.chat) existingChatData = sbChat.chat;
+        } else {
+          throw err;
+        }
+      }
     }
 
     if (!chatRef) {
       chatId = newId("wchat");
       chatRef = col.doc(chatId);
-      await chatRef.set({
+    }
+    if (!existingChatData) {
+      const newChatPayload = {
         id: chatId,
         uid,
         title: titleFromQuestion(question),
@@ -473,9 +532,24 @@ async function handleChatPost(req, res, decoded, body) {
         convertedToPlanId: null,
         linkedPlanId: null,
         linkedStudioId: null,
-        createdAt: serverTs(),
-        updatedAt: serverTs(),
-      });
+      };
+      if (!degradedFirestore) {
+        try {
+          await withTimeout(
+            chatRef.set({ ...newChatPayload, createdAt: serverTs(), updatedAt: serverTs() }),
+            5000
+          );
+        } catch (err) {
+          if (isQuotaError(err)) {
+            degradedFirestore = true;
+          } else {
+            throw err;
+          }
+        }
+      }
+      if (degradedFirestore) {
+        void upsertWorkspaceChatToSupabase(newChatPayload);
+      }
     }
 
     const linkedPlanId = existingChatData?.linkedPlanId || existingChatData?.convertedToPlanId || null;
@@ -488,7 +562,14 @@ async function handleChatPost(req, res, decoded, body) {
 
     // Load recent history + memory + attached library resources + intelligent web research + live linked plan/studio + cross-workspace knowledge
     const [msgsSnap, memorySnap, webRes, attachedDocs, activePlanSummary, studioSnap, learningProfSnap, recentLibSnap, recentResSnap, userProfileContext] = await Promise.all([
-      chatRef.collection("messages").orderBy("createdAt", "desc").limit(14).get(),
+      degradedFirestore
+        ? getWorkspaceChatFromSupabase(uid, chatId, 14)
+            .then((sb) => ({ docs: (sb?.messages || []).slice().reverse().map((m) => ({ id: m.id, data: () => m })) }))
+            .catch(() => ({ docs: [] }))
+        : withTimeout(chatRef.collection("messages").orderBy("createdAt", "desc").limit(14).get(), 5000).catch((err) => {
+            if (isQuotaError(err)) degradedFirestore = true;
+            return { docs: [] };
+          }),
       userRoot(uid).collection("learning").doc("memory").get().catch(() => null),
       searchDecision.strategy !== "direct"
         ? runWebResearch({
@@ -805,9 +886,9 @@ async function handleChatPost(req, res, decoded, body) {
       { role: "user", content: question },
     ];
 
-    // Save user message immediately
+    // Save user message immediately (best-effort on Firestore quota exhaustion)
     const userMsgId = newId("wmsg");
-    await chatRef.collection("messages").doc(userMsgId).set({
+    const userMsgPayload = {
       id: userMsgId,
       uid,
       role: "user",
@@ -818,8 +899,24 @@ async function handleChatPost(req, res, decoded, body) {
         resourceType: a.resourceType,
       })),
       webSources: [],
-      createdAt: serverTs(),
-    });
+    };
+    if (!degradedFirestore) {
+      try {
+        await withTimeout(
+          chatRef.collection("messages").doc(userMsgId).set({ ...userMsgPayload, createdAt: serverTs() }),
+          5000
+        );
+      } catch (err) {
+        if (isQuotaError(err)) {
+          degradedFirestore = true;
+        } else {
+          throw err;
+        }
+      }
+    }
+    if (degradedFirestore) {
+      void insertWorkspaceMessageToSupabase(chatId, { ...userMsgPayload, createdAt: new Date().toISOString() });
+    }
 
     const selectedChatModel =
       runtimeConfig.activeModelOverride?.modelId ||
@@ -870,7 +967,7 @@ async function handleChatPost(req, res, decoded, body) {
             })
           : rawReply;
       const aiMsgId = newId("wmsg");
-      await chatRef.collection("messages").doc(aiMsgId).set({
+      const aiMsgPayload = {
         id: aiMsgId,
         uid,
         role: "assistant",
@@ -881,20 +978,46 @@ async function handleChatPost(req, res, decoded, body) {
         artifacts,
         provider: metaOut.provider || null,
         model: metaOut.model || null,
-        createdAt: serverTs(),
-      });
+      };
+      if (!degradedFirestore) {
+        await withTimeout(
+          chatRef.collection("messages").doc(aiMsgId).set({ ...aiMsgPayload, createdAt: serverTs() }),
+          5000
+        ).catch((err) => {
+          if (isQuotaError(err)) degradedFirestore = true;
+        });
+      }
       const aiTitle = shouldGenerateAiTitle
         ? await generateAiChatTitle({ question, answer: replyText, mode })
         : existingChatData?.title;
 
-      await chatRef.update({
-        ...(shouldGenerateAiTitle && aiTitle ? { title: aiTitle } : {}),
-        mode,
-        linkedPlanId: newLinkedPlanId || null,
-        linkedStudioId: newLinkedStudioId || null,
-        messageCount: history.length + 2,
-        updatedAt: serverTs(),
-      });
+      if (!degradedFirestore) {
+        await withTimeout(
+          chatRef.update({
+            ...(shouldGenerateAiTitle && aiTitle ? { title: aiTitle } : {}),
+            mode,
+            linkedPlanId: newLinkedPlanId || null,
+            linkedStudioId: newLinkedStudioId || null,
+            messageCount: history.length + 2,
+            updatedAt: serverTs(),
+          }),
+          5000
+        ).catch((err) => {
+          if (isQuotaError(err)) degradedFirestore = true;
+        });
+      }
+      if (degradedFirestore) {
+        void upsertWorkspaceChatToSupabase({
+          id: chatId,
+          uid,
+          title: aiTitle || existingChatData?.title || titleFromQuestion(question),
+          mode,
+          linkedPlanId: newLinkedPlanId || null,
+          linkedStudioId: newLinkedStudioId || null,
+          messageCount: history.length + 2,
+        });
+        void insertWorkspaceMessageToSupabase(chatId, { ...aiMsgPayload, createdAt: new Date().toISOString() });
+      }
       recordAiInteraction({
         requestId,
         uid,
@@ -990,7 +1113,7 @@ async function handleChatPost(req, res, decoded, body) {
           aiTitle = await generateAiChatTitle({ question, answer: finalContent, mode });
         }
         const aiMsgId = newId("wmsg");
-        await chatRef.collection("messages").doc(aiMsgId).set({
+        const streamAiPayload = {
           id: aiMsgId,
           uid,
           role: "assistant",
@@ -1001,24 +1124,52 @@ async function handleChatPost(req, res, decoded, body) {
           artifacts,
           provider: metaOut?.diagnostics?.finalProvider || metaOut?.provider || null,
           model: metaOut?.model || null,
-          createdAt: serverTs(),
-        });
-        await chatRef.update({
-          ...(shouldGenerateAiTitle && aiTitle ? { title: aiTitle } : {}),
-          mode,
-          linkedPlanId: newLinkedPlanId || null,
-          linkedStudioId: newLinkedStudioId || null,
-          messageCount: history.length + 2,
-          updatedAt: serverTs(),
-        });
-        await recordActivity(uid, {
-          workspace: "chat",
-          action: "chatted",
-          entityId: chatId,
-          entityTitle: aiTitle,
-          summary: clipInline(question, 160),
-          href: `/chat?id=${chatId}`,
-        });
+        };
+        if (!degradedFirestore) {
+          await withTimeout(
+            chatRef.collection("messages").doc(aiMsgId).set({ ...streamAiPayload, createdAt: serverTs() }),
+            5000
+          ).catch((err) => {
+            if (isQuotaError(err)) degradedFirestore = true;
+          });
+          if (!degradedFirestore) {
+            await withTimeout(
+              chatRef.update({
+                ...(shouldGenerateAiTitle && aiTitle ? { title: aiTitle } : {}),
+                mode,
+                linkedPlanId: newLinkedPlanId || null,
+                linkedStudioId: newLinkedStudioId || null,
+                messageCount: history.length + 2,
+                updatedAt: serverTs(),
+              }),
+              5000
+            ).catch((err) => {
+              if (isQuotaError(err)) degradedFirestore = true;
+            });
+          }
+          if (!degradedFirestore) {
+            await recordActivity(uid, {
+              workspace: "chat",
+              action: "chatted",
+              entityId: chatId,
+              entityTitle: aiTitle,
+              summary: clipInline(question, 160),
+              href: `/chat?id=${chatId}`,
+            }).catch(() => {});
+          }
+        }
+        if (degradedFirestore) {
+          void upsertWorkspaceChatToSupabase({
+            id: chatId,
+            uid,
+            title: aiTitle || titleFromQuestion(question),
+            mode,
+            linkedPlanId: newLinkedPlanId || null,
+            linkedStudioId: newLinkedStudioId || null,
+            messageCount: history.length + 2,
+          });
+          void insertWorkspaceMessageToSupabase(chatId, { ...streamAiPayload, createdAt: new Date().toISOString() });
+        }
         recordAiInteraction({
           requestId,
           uid,

@@ -31,6 +31,7 @@ const {
   newId,
   checkAndIncrementChat,
 } = require("../workspace/common");
+const { isQuotaError, withTimeout } = require("../_shared");
 const { buildUserProfileContext } = require("../workspace/profile");
 const { assemblePersonalContext } = require("./context-assembler");
 const {
@@ -311,17 +312,57 @@ async function processJarvisMessage({
     }
   };
 
-  // Step 3: Resolve unified session
-  const { ref: sessionRef, session } = await createOrResolveSession(uid, sessionId, {
-    interactionMode: inputMode === "voice" ? "hybrid" : "hybrid",
-  });
+  // Step 3: Resolve unified session (timeout/quota-safe so Jarvis keeps answering)
+  let degradedFirestore = false;
+  let sessionRef;
+  let session;
+  try {
+    const resolved = await withTimeout(
+      createOrResolveSession(uid, sessionId, {
+        interactionMode: inputMode === "voice" ? "hybrid" : "hybrid",
+      }),
+      5000
+    );
+    sessionRef = resolved.ref;
+    session = resolved.session;
+  } catch (err) {
+    if (isQuotaError(err)) {
+      degradedFirestore = true;
+      const fallbackSid = isSafeId(sessionId) ? sessionId : newId("jsess");
+      sessionRef = userRoot(uid).collection("jarvisSessions").doc(fallbackSid);
+      const nowIso = new Date().toISOString();
+      session = {
+        id: fallbackSid,
+        uid,
+        title: deriveSessionTitle(cleanMessage),
+        status: "active",
+        interactionMode: "hybrid",
+        saved: false,
+        messageCount: 0,
+        lastMessageAt: nowIso,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+    } else {
+      throw err;
+    }
+  }
 
   // Load compact history + active pending actions + unified 8-category personal context
   const [histSnap, pendingSnap, profileCtx, personalCtx] = await Promise.all([
-    sessionRef.collection("messages").orderBy("createdAt", "desc").limit(14).get(),
-    sessionRef.collection("pendingActions").where("status", "==", "pending").limit(3).get().catch(() => ({ docs: [] })),
-    buildUserProfileContext(uid).catch(() => ""),
-    assemblePersonalContext(uid, { query: cleanMessage, workspace: "jarvis", maxPerCategory: 4 }).catch(() => ({ promptBlock: "" })),
+    degradedFirestore
+      ? Promise.resolve({ docs: [] })
+      : withTimeout(sessionRef.collection("messages").orderBy("createdAt", "desc").limit(14).get(), 5000).catch((err) => {
+          if (isQuotaError(err)) degradedFirestore = true;
+          return { docs: [] };
+        }),
+    degradedFirestore
+      ? Promise.resolve({ docs: [] })
+      : withTimeout(sessionRef.collection("pendingActions").where("status", "==", "pending").limit(3).get(), 5000).catch(() => ({ docs: [] })),
+    degradedFirestore ? Promise.resolve("") : withTimeout(buildUserProfileContext(uid), 5000).catch(() => ""),
+    degradedFirestore
+      ? Promise.resolve({ promptBlock: "" })
+      : withTimeout(assemblePersonalContext(uid, { query: cleanMessage, workspace: "jarvis", maxPerCategory: 4 }), 5000).catch(() => ({ promptBlock: "" })),
   ]);
 
   const history = histSnap.docs.reverse().map(serializeJarvisMessage);
@@ -333,27 +374,42 @@ async function processJarvisMessage({
     hasPendingAction: activePending.length > 0,
   });
 
-  // Save user message immediately to preserve exact turn order
+  // Save user message immediately to preserve exact turn order (best-effort on quota exhaustion)
   const userMsgId = newId("jmsg");
-  await sessionRef.collection("messages").doc(userMsgId).set({
-    id: userMsgId,
-    uid,
-    role: "user",
-    text: cleanMessage,
-    inputMode: inputMode === "voice" ? "voice" : "text",
-    transcriptStatus: "final",
-    relatedModule: pageContext?.module || intent.requiredModules[0] || null,
-    relatedResourceIds: [],
-    executionStatus: "completed",
-    createdAt: serverTs(),
-  });
+  if (!degradedFirestore) {
+    await withTimeout(
+      sessionRef.collection("messages").doc(userMsgId).set({
+        id: userMsgId,
+        uid,
+        role: "user",
+        text: cleanMessage,
+        inputMode: inputMode === "voice" ? "voice" : "text",
+        transcriptStatus: "final",
+        relatedModule: pageContext?.module || intent.requiredModules[0] || null,
+        relatedResourceIds: [],
+        executionStatus: "completed",
+        createdAt: serverTs(),
+      }),
+      5000
+    ).catch((err) => {
+      if (isQuotaError(err)) degradedFirestore = true;
+    });
+  }
 
   const creditReqId = idempotencyKey || requestId;
-  const reservation = await reserveCredits(uid, decoded, {
-    estimatedTokens: Math.max(1500, estimateTokensFromText(cleanMessage) + 1200),
-    requestId: creditReqId,
-    source: "jarvis",
-  });
+  const reservation = degradedFirestore
+    ? { allowed: true, reserveFailed: true, degraded: true }
+    : await withTimeout(
+        reserveCredits(uid, decoded, {
+          estimatedTokens: Math.max(1500, estimateTokensFromText(cleanMessage) + 1200),
+          requestId: creditReqId,
+          source: "jarvis",
+        }),
+        5000
+      ).catch((err) => {
+        if (isQuotaError(err)) degradedFirestore = true;
+        return { allowed: true, reserveFailed: true };
+      });
   if (!reservation.allowed) {
     const limitReply = reservation.error || "Insufficient credits for this request.";
     const aiMsgId = newId("jmsg");

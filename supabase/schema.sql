@@ -53,6 +53,49 @@ alter table public.published_apps enable row level security;
 alter table public.credit_snapshots enable row level security;
 alter table public.build_projects enable row level security;
 
+-- Workspace AI Chat fallback tables (used automatically when Firestore hits quota limits)
+create table if not exists public.workspace_chats (
+  id text primary key,
+  uid text not null,
+  title text not null default 'New Chat',
+  mode text not null default 'general',
+  pinned boolean not null default false,
+  archived boolean not null default false,
+  attached_resource_ids jsonb not null default '[]'::jsonb,
+  message_count integer not null default 0,
+  linked_plan_id text,
+  linked_studio_id text,
+  converted_to_research_id text,
+  converted_to_plan_id text,
+  project_memory jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_workspace_chats_uid_updated
+  on public.workspace_chats (uid, updated_at desc);
+
+create table if not exists public.workspace_messages (
+  id text primary key,
+  chat_id text not null references public.workspace_chats(id) on delete cascade,
+  uid text not null,
+  role text not null,
+  content text not null default '',
+  attachments jsonb not null default '[]'::jsonb,
+  web_sources jsonb not null default '[]'::jsonb,
+  optimized_approach jsonb,
+  artifacts jsonb not null default '[]'::jsonb,
+  provider text,
+  model text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_workspace_messages_chat_created
+  on public.workspace_messages (chat_id, created_at asc);
+
+alter table public.workspace_chats enable row level security;
+alter table public.workspace_messages enable row level security;
+
 -- Atomic view counter helper for /apps/[slug]
 create or replace function public.increment_published_app_views(app_slug text)
 returns void
