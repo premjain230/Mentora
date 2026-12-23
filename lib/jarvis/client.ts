@@ -175,6 +175,8 @@ export async function streamJarvisTurn(
     explicitTeamRequest?: boolean;
     buildWebsite?: boolean;
     autoPrompt?: boolean;
+    model?: string;
+    provider?: string;
     signal?: AbortSignal;
   },
   callbacks: {
@@ -208,6 +210,8 @@ export async function streamJarvisTurn(
       explicitTeamRequest: params.explicitTeamRequest === true,
       buildWebsite: params.buildWebsite === true,
       autoPrompt: params.autoPrompt === true,
+      model: params.model,
+      provider: params.provider,
     }),
     signal: params.signal,
     credentials: "same-origin",

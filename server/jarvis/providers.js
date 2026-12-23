@@ -169,7 +169,7 @@ async function callGeminiWithTools({
     contents,
     generationConfig: {
       temperature: Math.max(0, Math.min(1, Number(temperature) || 0.25)),
-      maxOutputTokens: Math.max(256, Math.min(4096, Number(maxTokens) || 1600)),
+      maxOutputTokens: Math.max(256, Math.min(32768, Number(maxTokens) || 1600)),
     },
     ...(systemParts.length > 0 ? { systemInstruction: { parts: systemParts } } : {}),
     ...(Array.isArray(functionDeclarations) && functionDeclarations.length > 0
@@ -275,11 +275,40 @@ async function runToolPlanningTurn({
   maxTokens = 1400,
   temperature = 0.25,
   model,
+  provider = "auto",
   skipGemini = false,
   requestId = generateRequestId(),
 }) {
   const fullMessages = [{ role: "system", content: systemPrompt }, ...messages];
   let geminiFailed = Boolean(skipGemini);
+
+  // Respect explicit user choice for NVIDIA Nemotron or Groq in Jarvis
+  if ((provider === "nvidia" || provider === "groq") && !skipGemini) {
+    const directMeta = {};
+    try {
+      const directRes = await aiComplete({
+        messages: fullMessages,
+        provider,
+        model,
+        allowFallback: true,
+        temperature,
+        maxTokens,
+        metaOut: directMeta,
+        requestId,
+        apiRoute: "/api/jarvis/message:user_selected_model",
+      });
+      return {
+        text: String(directRes || "").trim(),
+        toolCalls: [],
+        provider: directMeta.provider || provider,
+        model: directMeta.model || model,
+        fallbackUsed: Boolean(directMeta.diagnostics?.fallbackTriggered),
+        usage: {},
+      };
+    } catch (err) {
+      geminiFailed = false;
+    }
+  }
 
   if (!skipGemini && isUsableKey(process.env.GEMINI_API_KEY)) {
     try {

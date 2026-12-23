@@ -23,8 +23,8 @@ import { JarvisInlineTeamPanel } from "@/components/jarvis/JarvisInlineTeamPanel
 import { JarvisBuildPreviewPane } from "@/components/jarvis/JarvisBuildPreviewPane";
 import {
   deriveAppNameFromPrompt,
-  extractHtmlFromResponse,
   isWebsiteBuildIntent,
+  resolveBuildOutput,
 } from "@/lib/build/jarvis-build";
 import { slugify } from "@/components/build/build-types";
 import { WorkspaceTopbar } from "@/components/workspace/UiPrimitives";
@@ -227,6 +227,14 @@ export function JarvisWorkspaceView({
   const [explicitTeamMode, setExplicitTeamMode] = useState(false);
   const [buildMode, setBuildMode] = useState(false);
   const [autoPromptMode, setAutoPromptMode] = useState(false);
+  const [selectedModel, setSelectedModel] = useState<string>("auto");
+
+  useEffect(() => {
+    try {
+      const savedModel = window.localStorage.getItem("la_chat_model");
+      if (savedModel) setSelectedModel(savedModel);
+    } catch {}
+  }, []);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewHtml, setPreviewHtml] = useState("");
   const [previewAppName, setPreviewAppName] = useState("Jarvis App");
@@ -513,6 +521,14 @@ export function JarvisWorkspaceView({
           replaceSessionUrl(sid);
         }
 
+        const modelProvider =
+          selectedModel === "nemotron-3.5-super-vl-120b-a12b"
+            ? "nvidia"
+            : selectedModel === "openai/gpt-oss-120b"
+            ? "groq"
+            : selectedModel.startsWith("gemini-")
+            ? "gemini"
+            : "auto";
         const meta = await streamJarvisTurn(
           {
             sessionId: sid,
@@ -521,6 +537,8 @@ export function JarvisWorkspaceView({
             explicitTeamRequest: useTeam,
             buildWebsite: useBuild,
             autoPrompt: useAutoPrompt,
+            model: selectedModel !== "auto" ? selectedModel : undefined,
+            provider: modelProvider !== "auto" ? modelProvider : undefined,
             idempotencyKey: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           },
           {
@@ -570,9 +588,12 @@ export function JarvisWorkspaceView({
             })
           );
 
-          const extractedHtml = extractHtmlFromResponse(meta.assistantMessage.text || "");
-          if (extractedHtml) {
-            setPreviewHtml(extractedHtml);
+          const resolvedBuild = resolveBuildOutput(
+            meta.assistantMessage.text || "",
+            deriveAppNameFromPrompt(text)
+          );
+          if (resolvedBuild.html) {
+            setPreviewHtml(resolvedBuild.html);
             setPreviewAppName((prev) => prev || deriveAppNameFromPrompt(text));
             setPreviewOpen(true);
           }
@@ -1175,6 +1196,26 @@ export function JarvisWorkspaceView({
               </svg>
               {attachedFiles.length > 0 ? <span>{attachedFiles.length}</span> : null}
             </button>
+            <select
+              className="ws-chat-tool-btn"
+              aria-label="Select AI Model"
+              title="Switch AI model"
+              value={selectedModel}
+              onChange={(e) => {
+                const next = e.target.value;
+                setSelectedModel(next);
+                try {
+                  window.localStorage.setItem("la_chat_model", next);
+                } catch {}
+              }}
+              style={{ cursor: "pointer", paddingRight: 8, maxWidth: 168 }}
+            >
+              <option value="auto">Auto (Smart)</option>
+              <option value="gemini-4-helium">Gemini Helium</option>
+              <option value="gemini-4-hydrogen">Gemini Hydrogen</option>
+              <option value="nemotron-3.5-super-vl-120b-a12b">Nemotron 3.5 Super</option>
+              <option value="openai/gpt-oss-120b">OpenAI OSS 120B</option>
+            </select>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <button
@@ -1535,7 +1576,10 @@ export function JarvisWorkspaceView({
                         )}
 
                         {(() => {
-                          const msgHtml = m.transcriptStatus !== "streaming" ? extractHtmlFromResponse(m.text || "") : "";
+                          const msgHtml =
+                            m.transcriptStatus !== "streaming"
+                              ? resolveBuildOutput(m.text || "").html
+                              : "";
                           if (!msgHtml) return null;
                           return (
                             <div

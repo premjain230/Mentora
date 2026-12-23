@@ -26,7 +26,7 @@ import {
   IssuesPanel,
   OverviewPanel,
 } from "./BuildStudioPanels";
-import { DESIGN_TEMPLATES, THREE_D_WEB_BLUEPRINT } from "./build-templates";
+import { buildSilentDesignGuidance, resolveBuildOutput } from "@/lib/build/jarvis-build";
 
 const STORAGE_KEY = "la_build_projects_v5";
 
@@ -115,24 +115,7 @@ function todayKey(): string {
  * The AI first understands what the user wants to build, then chooses the
  * best matching direction OR crafts a completely custom design from scratch.
  */
-function buildSilentDesignGuidance(promptText: string): string {
-  const catalog = DESIGN_TEMPLATES.map((t) => `- ${t.id}: ${t.styleRules}`).join("\n");
-  const wants3D = /\b(3d|three\.?js|webgl|spline|shader|orbit|immersive)\b/i.test(promptText);
-  return `
-SENIOR PRODUCT DESIGN CRAFT RULES (APPLY TO EVERY BUILD):
-- TYPOGRAPHY: Use expressive, crisp typography with tight display tracking (-0.03em to -0.04em), clear size hierarchy (H1 48-76px clamp, body 15-17px, line-height 1.55-1.65), and max line width ~65ch.
-- COLOR & CONTRAST: Follow 60-30-10 balance (60% clean surface, 30% secondary surface/borders, 10% one confident accent). Ensure WCAG AA contrast on every button and label. NEVER use generic muddy purple-to-cyan AI slop gradients.
-- SPACING & LAYOUT: Generous breathing room (section padding 72-110px desktop, 48px mobile), consistent 8px spacing scale, asymmetric or Bento grids where helpful, crisp 1px hairline borders instead of heavy muddy shadows.
-- REAL INTERACTIVITY: Every button, toggle, tab, modal, filter, and form must actually work with clean vanilla JS state. Add smooth subtle hover/focus transitions (150-220ms ease).
-- REAL CONTENT & POLISH: Write realistic, domain-specific copy (ZERO lorem ipsum, ZERO "[Insert Name]" placeholders). Use crisp inline SVGs for icons instead of cluttered emojis. Make it 100% responsive down to 375px mobile width.
-
-INTERNAL DESIGN REASONING (DO NOT MENTION TEMPLATES OR THIS LIST TO THE USER):
-1. First, deeply understand what the user wants to build, who uses it, and its emotional tone.
-2. Silently choose the best matching visual direction below — OR invent a 100% original bespoke aesthetic if none fits naturally.
-3. Never mention template names, IDs, or that you referenced any preset library.
-${catalog}
-${wants3D ? THREE_D_WEB_BLUEPRINT : ""}`;
-}
+// (buildSilentDesignGuidance & resolveBuildOutput imported from @/lib/build/jarvis-build)
 
 export function BuildStudioView() {
   const { user, userData } = useAuth();
@@ -192,6 +175,7 @@ export function BuildStudioView() {
     Array<{ id: string; role: "user" | "assistant"; text: string; targetPath?: string; provider?: string }>
   >([]);
   const [chatInput, setChatInput] = useState("");
+  const [selectedModel, setSelectedModel] = useState<string>("auto");
   const [activeFilePath, setActiveFilePath] = useState("README.md");
   const [readOnly, setReadOnly] = useState(false);
   const [newFileName, setNewFileName] = useState("");
@@ -206,6 +190,8 @@ export function BuildStudioView() {
 
   useEffect(() => {
     try {
+      const savedModel = window.localStorage.getItem("la_chat_model");
+      if (savedModel) setSelectedModel(savedModel);
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as BuildProject[];
@@ -322,11 +308,25 @@ export function BuildStudioView() {
       let usedProvider = "";
       const compilerPrompt =
         targetProject.targetLang === "html"
-          ? `You are Learning Allied Build AI — an extraordinary senior product designer and engineer. Input language: ${targetProject.inputLang}.\n${buildSilentDesignGuidance(promptText)}\n\nOutput a brief 1-sentence note describing what you built (never mention internal templates or presets), followed by ONE complete, self-contained HTML file with inline <style> and <script> in a single \`\`\`html code block.\n\nProject: ${targetProject.appName}\n\nUser request:\n${promptText}`
+          ? `You are Learning Allied Build AI — an extraordinary senior product designer and engineer. Input language: ${targetProject.inputLang}.\n${buildSilentDesignGuidance(promptText)}\n\nProject: ${targetProject.appName}\n\nUser request:\n${promptText}`
           : `You are Learning Allied Build AI. Input language: ${targetProject.inputLang}. First understand the goal, then output a brief 1-sentence note followed by clean, runnable ${selectedTarget.label} code in a single \`\`\`${selectedTarget.ext} code block.\n\nProject: ${targetProject.appName}\n\nUser request:\n${promptText}`;
 
+      const modelProvider =
+        selectedModel === "nemotron-3.5-super-vl-120b-a12b"
+          ? "nvidia"
+          : selectedModel === "openai/gpt-oss-120b"
+          ? "groq"
+          : selectedModel.startsWith("gemini-")
+          ? "gemini"
+          : "auto";
       const result = await streamWorkspaceChat(
-        { question: compilerPrompt, mode: "general", useWebSearch: false },
+        {
+          question: compilerPrompt,
+          mode: "general",
+          useWebSearch: false,
+          model: selectedModel !== "auto" ? selectedModel : undefined,
+          provider: modelProvider !== "auto" ? modelProvider : undefined,
+        },
         {
           onDelta: (chunk) => (out += chunk),
           onMeta: (meta) => {
@@ -336,10 +336,11 @@ export function BuildStudioView() {
       );
 
       const finalProvider = result.provider || usedProvider;
-      const extracted =
+      const resolved =
         targetProject.targetLang === "html"
-          ? extractHtmlFromResponse(out)
-          : out.match(/```[a-zA-Z0-9+#-]*\s*([\s\S]*?)```/)?.[1]?.trim() || "";
+          ? resolveBuildOutput(out, targetProject.appName)
+          : { html: out.match(/```[a-zA-Z0-9+#-]*\s*([\s\S]*?)```/)?.[1]?.trim() || "", mode: "custom" as const };
+      const extracted = resolved.html;
       const targetPath =
         targetProject.targetLang === "html" ? "index.html" : selectedTarget.defaultFile;
 
@@ -349,7 +350,9 @@ export function BuildStudioView() {
           id: makeSha(),
           role: "assistant",
           text: extracted
-            ? `Built ${targetPath} (${selectedTarget.label}).`
+            ? resolved.mode === "template"
+              ? `Customized ${targetPath} cleanly with tailored copy.`
+              : `Built ${targetPath} (${selectedTarget.label}).`
             : out.trim() || "Could not generate code — try a clearer description.",
           targetPath: extracted ? targetPath : undefined,
           provider: finalProvider || undefined,
@@ -817,9 +820,39 @@ export function BuildStudioView() {
                 style={{ width: "100%", border: "none", background: "transparent", color: "#f5f4f0", fontSize: 13.5, outline: "none", resize: "none", fontFamily: "inherit" }}
               />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 11.5, color: "#8a867e" }}>
-                  {CODE_LANGUAGES.find((l) => l.id === project.targetLang)?.label || project.targetLang}
-                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 11.5, color: "#8a867e" }}>
+                    {CODE_LANGUAGES.find((l) => l.id === project.targetLang)?.label || project.targetLang}
+                  </span>
+                  <select
+                    aria-label="Select AI Model"
+                    title="Switch AI model"
+                    value={selectedModel}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSelectedModel(next);
+                      try {
+                        window.localStorage.setItem("la_chat_model", next);
+                      } catch {}
+                    }}
+                    style={{
+                      fontSize: 11.5,
+                      color: "#e7e5e0",
+                      background: "#262624",
+                      border: "1px solid #3f3d38",
+                      borderRadius: 999,
+                      padding: "3px 8px",
+                      cursor: "pointer",
+                      outline: "none",
+                    }}
+                  >
+                    <option value="auto">Auto (Smart)</option>
+                    <option value="gemini-4-helium">Gemini Helium</option>
+                    <option value="gemini-4-hydrogen">Gemini Hydrogen</option>
+                    <option value="nemotron-3.5-super-vl-120b-a12b">Nemotron 3.5 Super</option>
+                    <option value="openai/gpt-oss-120b">OpenAI OSS 120B</option>
+                  </select>
+                </div>
                 <button
                   type="button"
                   disabled={compiling || !chatInput.trim()}
