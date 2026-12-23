@@ -1,5 +1,12 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { BuildStudioView } from "@/components/build/BuildStudioView";
 
-export default function BuildRedirectPage() {
-  redirect("/chat?mode=jarvis&build=1");
+export const metadata: Metadata = {
+  title: "Build Studio — Code Apps in Plain English",
+  description:
+    "Write apps and websites in plain English (or any language) or real HTML/CSS/JS with live preview, custom domain preview, and GitHub export.",
+};
+
+export default function BuildStudioPage() {
+  return <BuildStudioView />;
 }

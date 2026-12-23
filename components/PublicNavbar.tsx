@@ -95,7 +95,7 @@ export function PublicNavbar({
             </nav>
           ) : (
             <nav className="nav-links" aria-label="Primary">
-              <Link href="/chat?mode=jarvis&build=1" className="nav-link">Build</Link>
+              <Link href="/build" className="nav-link" aria-current={pathname === "/build" ? "page" : undefined}>Build</Link>
               <a href={`${mainOrigin}/skills`} className="nav-link" aria-current={pathname?.startsWith("/skills") ? "page" : undefined}>Skills</a>
               <Link href="/#workspace" className="nav-link">Features</Link>
               <Link href="/how-it-works" className="nav-link" aria-current={pathname === "/how-it-works" ? "page" : undefined}>How It Works</Link>
