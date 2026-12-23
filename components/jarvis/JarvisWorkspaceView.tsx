@@ -658,7 +658,7 @@ export function JarvisWorkspaceView({
         }
       }
     },
-    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, autoPromptMode, attachedFiles]
+    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, autoPromptMode, selectedModel, attachedFiles]
   );
 
   const startVoiceSession = async () => {
