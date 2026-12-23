@@ -410,40 +410,73 @@ async function processJarvisMessage({
         if (isQuotaError(err)) degradedFirestore = true;
         return { allowed: true, reserveFailed: true };
       });
+
+  // Bounded best-effort persistence: never let an exhausted/slow Firestore block
+  // the Jarvis SSE response after the AI reply is already ready.
+  const persistJarvisTurn = async ({ aiMsgPayload, sessionTitle, messageCount }) => {
+    if (!degradedFirestore) {
+      try {
+        await withTimeout(
+          Promise.all([
+            sessionRef
+              .collection("messages")
+              .doc(aiMsgPayload.id)
+              .set({ ...aiMsgPayload, createdAt: serverTs() }),
+            sessionRef.update({
+              title: sessionTitle,
+              messageCount,
+              lastMessageAt: serverTs(),
+              updatedAt: serverTs(),
+            }),
+          ]),
+          4000
+        );
+      } catch (err) {
+        if (isQuotaError(err)) degradedFirestore = true;
+        console.warn("[jarvis] persistence degraded:", err?.code || err?.message);
+      }
+    }
+  };
+  const localUserMsg = {
+    id: userMsgId,
+    uid,
+    role: "user",
+    text: cleanMessage,
+    inputMode: inputMode === "voice" ? "voice" : "text",
+    transcriptStatus: "final",
+    relatedModule: pageContext?.module || intent.requiredModules[0] || null,
+    relatedResourceIds: [],
+    executionStatus: "completed",
+    createdAt: new Date().toISOString(),
+  };
+
   if (!reservation.allowed) {
     const limitReply = reservation.error || "Insufficient credits for this request.";
     const aiMsgId = newId("jmsg");
-    await Promise.all([
-      sessionRef.collection("messages").doc(aiMsgId).set({
-        id: aiMsgId,
-        uid,
-        role: "assistant",
-        text: limitReply,
-        inputMode: "text",
-        transcriptStatus: "final",
-        executionStatus: "partial",
-        actionCards: [],
-        sourceRefs: [],
-        createdAt: serverTs(),
-      }),
-      sessionRef.update({
-        title: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
-        messageCount: (session.messageCount || 0) + 2,
-        lastMessageAt: serverTs(),
-        updatedAt: serverTs(),
-      }),
-    ]);
-    const [savedUserMsg, savedAiMsg] = await Promise.all([
-      sessionRef.collection("messages").doc(userMsgId).get(),
-      sessionRef.collection("messages").doc(aiMsgId).get(),
-    ]);
+    const sessionTitle = session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title;
+    const aiMsgPayload = {
+      id: aiMsgId,
+      uid,
+      role: "assistant",
+      text: limitReply,
+      inputMode: "text",
+      transcriptStatus: "final",
+      executionStatus: "partial",
+      actionCards: [],
+      sourceRefs: [],
+    };
+    await persistJarvisTurn({
+      aiMsgPayload,
+      sessionTitle,
+      messageCount: (session.messageCount || 0) + 2,
+    });
     emit("delta", { chunk: limitReply });
     const payload = {
       sessionId: session.id,
-      sessionTitle: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
+      sessionTitle,
       intent: intent.primaryIntent,
-      userMessage: serializeJarvisMessage(savedUserMsg),
-      assistantMessage: serializeJarvisMessage(savedAiMsg),
+      userMessage: serializeJarvisMessage(localUserMsg),
+      assistantMessage: serializeJarvisMessage({ ...aiMsgPayload, createdAt: new Date().toISOString() }),
       actionCards: [],
       sourceRefs: [],
       pendingAction: null,
@@ -469,44 +502,37 @@ async function processJarvisMessage({
   ) {
     const quota =
       typeof checkAndIncrementChat === "function"
-        ? await checkAndIncrementChat(uid, decoded).catch(() => ({ allowed: true }))
+        ? await withTimeout(checkAndIncrementChat(uid, decoded), 4000).catch(() => ({ allowed: true }))
         : { allowed: true };
 
     if (!quota.allowed) {
       const limitReply = quota.error || "Daily AI limit reached. Please try again tomorrow.";
       const aiMsgId = newId("jmsg");
-      await Promise.all([
-        sessionRef.collection("messages").doc(aiMsgId).set({
-          id: aiMsgId,
-          uid,
-          role: "assistant",
-          text: limitReply,
-          inputMode: "text",
-          transcriptStatus: "final",
-          executionStatus: "partial",
-          actionCards: [],
-          sourceRefs: [],
-          createdAt: serverTs(),
-        }),
-        sessionRef.update({
-          title: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
-          messageCount: (session.messageCount || 0) + 2,
-          lastMessageAt: serverTs(),
-          updatedAt: serverTs(),
-        }),
-      ]);
-      const [savedUserMsg, savedAiMsg] = await Promise.all([
-        sessionRef.collection("messages").doc(userMsgId).get(),
-        sessionRef.collection("messages").doc(aiMsgId).get(),
-      ]);
+      const sessionTitle = session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title;
+      const aiMsgPayload = {
+        id: aiMsgId,
+        uid,
+        role: "assistant",
+        text: limitReply,
+        inputMode: "text",
+        transcriptStatus: "final",
+        executionStatus: "partial",
+        actionCards: [],
+        sourceRefs: [],
+      };
+      await persistJarvisTurn({
+        aiMsgPayload,
+        sessionTitle,
+        messageCount: (session.messageCount || 0) + 2,
+      });
       emit("delta", { chunk: limitReply });
       const payload = {
         sessionId: session.id,
-        sessionTitle: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
+        sessionTitle,
         intent: intent.primaryIntent,
         executionMode: adaptiveRoute.mode,
-        userMessage: serializeJarvisMessage(savedUserMsg),
-        assistantMessage: serializeJarvisMessage(savedAiMsg),
+        userMessage: serializeJarvisMessage(localUserMsg),
+        assistantMessage: serializeJarvisMessage({ ...aiMsgPayload, createdAt: new Date().toISOString() }),
         actionCards: [],
         sourceRefs: [],
         pendingAction: null,
@@ -555,55 +581,53 @@ async function processJarvisMessage({
     const adaptiveExecution = buildExecutionSummary(task, adaptiveRoute.mode);
     const finalReplyText = task.finalResponse || "I couldn't complete this multi-agent request.";
     if (task.status === "COMPLETED" || task.status === "PARTIAL") {
-      await settleCredits(uid, decoded, {
-        requestId: creditReqId,
-        actualTokens: estimateTokensFromText(cleanMessage) + estimateTokensFromText(finalReplyText),
-        source: `jarvis-team:${adaptiveRoute.mode}`,
-      }).catch((e) => console.error("[jarvis] team credit settle failed:", e?.message || e));
+      await withTimeout(
+        settleCredits(uid, decoded, {
+          requestId: creditReqId,
+          actualTokens: estimateTokensFromText(cleanMessage) + estimateTokensFromText(finalReplyText),
+          source: `jarvis-team:${adaptiveRoute.mode}`,
+        }),
+        3000
+      ).catch((e) => console.error("[jarvis] team credit settle failed:", e?.message || e));
     } else {
-      await releaseCreditReservation(uid, creditReqId, `team_${String(task.status || "failed").toLowerCase()}`).catch(() => {});
+      await withTimeout(
+        releaseCreditReservation(uid, creditReqId, `team_${String(task.status || "failed").toLowerCase()}`),
+        3000
+      ).catch(() => {});
     }
     const aiMsgId = newId("jmsg");
-    await Promise.all([
-      sessionRef.collection("messages").doc(aiMsgId).set({
-        id: aiMsgId,
-        uid,
-        role: "assistant",
-        text: finalReplyText,
-        inputMode: "text",
-        transcriptStatus: "final",
-        relatedModule: "multi_agent",
-        relatedResourceIds: [task.id],
-        executionStatus: task.status === "COMPLETED" ? "completed" : "partial",
-        executionMode: adaptiveRoute.mode,
-        adaptiveExecution,
-        actionCards: [],
-        sourceRefs: [],
-        pendingAction: null,
-        createdAt: serverTs(),
-      }),
-      sessionRef.update({
-        title: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
-        messageCount: (session.messageCount || 0) + 2,
-        lastMessageAt: serverTs(),
-        updatedAt: serverTs(),
-      }),
-    ]);
-
-    const [savedUserMsg, savedAiMsg] = await Promise.all([
-      sessionRef.collection("messages").doc(userMsgId).get(),
-      sessionRef.collection("messages").doc(aiMsgId).get(),
-    ]);
+    const sessionTitle = session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title;
+    const aiMsgPayload = {
+      id: aiMsgId,
+      uid,
+      role: "assistant",
+      text: finalReplyText,
+      inputMode: "text",
+      transcriptStatus: "final",
+      relatedModule: "multi_agent",
+      relatedResourceIds: [task.id],
+      executionStatus: task.status === "COMPLETED" ? "completed" : "partial",
+      executionMode: adaptiveRoute.mode,
+      adaptiveExecution,
+      actionCards: [],
+      sourceRefs: [],
+      pendingAction: null,
+    };
+    await persistJarvisTurn({
+      aiMsgPayload,
+      sessionTitle,
+      messageCount: (session.messageCount || 0) + 2,
+    });
 
     emit("delta", { chunk: finalReplyText });
     const responsePayload = {
       sessionId: session.id,
-      sessionTitle: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
+      sessionTitle,
       intent: intent.primaryIntent,
       executionMode: adaptiveRoute.mode,
       adaptiveExecution,
-      userMessage: serializeJarvisMessage(savedUserMsg),
-      assistantMessage: serializeJarvisMessage(savedAiMsg),
+      userMessage: serializeJarvisMessage(localUserMsg),
+      assistantMessage: serializeJarvisMessage({ ...aiMsgPayload, createdAt: new Date().toISOString() }),
       actionCards: [],
       sourceRefs: [],
       pendingAction: null,
@@ -620,12 +644,15 @@ async function processJarvisMessage({
     modules: intent.requiredModules,
   });
 
-  const { contextData, sourceRefs, fencedContextBlock } = await resolveContext(uid, {
-    messageText: cleanMessage,
-    intentResult: intent,
-    pageContext,
-    timeZone,
-  });
+  const { contextData, sourceRefs, fencedContextBlock } = await withTimeout(
+    resolveContext(uid, {
+      messageText: cleanMessage,
+      intentResult: intent,
+      pageContext,
+      timeZone,
+    }),
+    6000
+  ).catch(() => ({ contextData: {}, sourceRefs: [], fencedContextBlock: "" }));
 
   // Build prompt & conversation history using Shared Response Intelligence Engine
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -895,40 +922,34 @@ TOOL USAGE POLICY:
     executedTools[0]?.module || pageContext?.module || intent.requiredModules[0] || null;
   const relatedResourceIds = collectResourceIds(executedTools);
 
-  // Step 15 & 16: Persist assistant response & update session metadata
+  // Step 15 & 16: Persist assistant response & update session metadata (bounded, best-effort)
   const aiMsgId = newId("jmsg");
-  await Promise.all([
-    sessionRef.collection("messages").doc(aiMsgId).set({
-      id: aiMsgId,
-      uid,
-      role: "assistant",
-      text: finalReplyText,
-      inputMode: "text",
-      transcriptStatus: "final",
-      relatedModule,
-      relatedResourceIds,
-      executionStatus: executedTools.some((t) => t.status === "failed" || t.status === "denied")
-        ? "partial"
-        : "completed",
-      actionCards,
-      sourceRefs: mergedSources,
-      pendingAction: pendingActionForUi,
-      provider: usedProvider,
-      model: usedModel,
-      createdAt: serverTs(),
-    }),
-    sessionRef.update({
-      title: session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title,
-      messageCount: (session.messageCount || 0) + 2,
-      lastMessageAt: serverTs(),
-      updatedAt: serverTs(),
-    }),
-  ]);
-
-  const [savedUserMsg, savedAiMsg] = await Promise.all([
-    sessionRef.collection("messages").doc(userMsgId).get(),
-    sessionRef.collection("messages").doc(aiMsgId).get(),
-  ]);
+  const sessionTitle = session.messageCount === 0 ? deriveSessionTitle(cleanMessage) : session.title;
+  const aiMsgPayload = {
+    id: aiMsgId,
+    uid,
+    role: "assistant",
+    text: finalReplyText,
+    inputMode: "text",
+    transcriptStatus: "final",
+    relatedModule,
+    relatedResourceIds,
+    executionStatus: executedTools.some((t) => t.status === "failed" || t.status === "denied")
+      ? "partial"
+      : "completed",
+    actionCards,
+    sourceRefs: mergedSources,
+    pendingAction: pendingActionForUi,
+    provider: usedProvider,
+    model: usedModel,
+  };
+  await persistJarvisTurn({
+    aiMsgPayload,
+    sessionTitle,
+    messageCount: (session.messageCount || 0) + 2,
+  });
+  const savedUserMsg = localUserMsg;
+  const savedAiMsg = { ...aiMsgPayload, createdAt: new Date().toISOString() };
 
   // Non-blocking workflow pattern tracking, Proof of Work, Continuity snapshot & living memory extraction
   if (executedTools.length > 0 || pendingActionForUi) {
@@ -975,15 +996,21 @@ TOOL USAGE POLICY:
   }
 
   // Emit text deltas if streaming
-  await settleCredits(uid, decoded, {
-    requestId: creditReqId,
-    actualTokens: estimateTokensFromText(cleanMessage) + estimateTokensFromText(finalReplyText),
-    source: usedProvider ? `jarvis:${usedProvider}` : "jarvis",
-  }).catch((e) => console.error("[jarvis] credit settle failed:", e?.message || e));
-  await recordQualifyingActivity(uid, {
-    type: "jarvis_session",
-    label: "Jarvis AI session",
-  }).catch(() => {});
+  await withTimeout(
+    settleCredits(uid, decoded, {
+      requestId: creditReqId,
+      actualTokens: estimateTokensFromText(cleanMessage) + estimateTokensFromText(finalReplyText),
+      source: usedProvider ? `jarvis:${usedProvider}` : "jarvis",
+    }),
+    3000
+  ).catch((e) => console.error("[jarvis] credit settle failed:", e?.message || e));
+  await withTimeout(
+    recordQualifyingActivity(uid, {
+      type: "jarvis_session",
+      label: "Jarvis AI session",
+    }),
+    2500
+  ).catch(() => {});
   emit("delta", { chunk: finalReplyText });
 
   const responsePayload = {
