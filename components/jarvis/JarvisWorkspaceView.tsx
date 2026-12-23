@@ -378,6 +378,11 @@ export function JarvisWorkspaceView({
         if (urlSid && !forceNew) {
           await openSession(urlSid);
           await loadActivityAndPrefs(urlSid);
+        } else if (!forceNew && activeSessionRef.current) {
+          // The user may have sent a message (creating a fresh session) while
+          // conversation history was still loading. Keep that active session
+          // instead of resetting the chat and wiping the visible turn.
+          await loadActivityAndPrefs(activeSessionRef.current);
         } else {
           resetToFreshChat();
           await loadActivityAndPrefs();
