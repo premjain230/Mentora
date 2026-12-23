@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "skills": {
+    "data-designer": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/data-designer/SKILL.md",
+      "computedHash": "576f87037585c1a5a5c696b0aadb2199e61dd42c4ceda35777cb99323dd4b34f"
+    },
+    "dynamo-agent-harness": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dynamo-agent-harness/SKILL.md",
+      "computedHash": "42107e5774bed302c40442985a20793ae2335ecbf1779b719c0eba930de4a11a"
+    },
+    "dynamo-router-starter": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dynamo-router-starter/SKILL.md",
+      "computedHash": "cb330bd00f90ef1800825840cb512ced6f974b1275d6a90a9ac8ebb1733d44ae"
+    },
+    "nemo-retriever": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/nemo-retriever/SKILL.md",
+      "computedHash": "cb0297593945665be7192eb7f0d1b1b049ebf4f50a760d70f3316b9e40c92fb7"
+    },
+    "nemo-retriever-mcp": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/nemo-retriever-mcp/SKILL.md",
+      "computedHash": "972606ad6d0fc1ea1994e07a860bdea08322485ddd4d0c2046a1a4fa5f352a04"
+    },
+    "nemotron-policy-generator": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/nemotron-policy-generator/SKILL.md",
+      "computedHash": "d29f030fd4636f48aec48aefbe3605553753d7d91ee22c24ef066e1eca1be53f"
+    },
+    "nemotron-retrieval-recipes": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/nemotron-retrieval-recipes/SKILL.md",
+      "computedHash": "7033fbde10e5fca20163d5e536eeb24602b88feaf89d7ca94720fd543ef4bbd6"
+    },
+    "nemotron-speech": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/nemotron-speech/SKILL.md",
+      "computedHash": "bf444165dacb50c79fec0d882a628bb1a84ddd79df51924911efaa57e03ca45c"
+    },
+    "nemotron-voice-agent-builder": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/nemotron-voice-agent-builder/SKILL.md",
+      "computedHash": "fbc1006c010225290133d8622b20603b2bd7835e02d7153af748506501a6a3e2"
+    },
+    "rag-blueprint": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/rag-blueprint/SKILL.md",
+      "computedHash": "4621085caf70c1ab91cf321dcd97ed432e44150565c30f9b2d87bbb4a2b62dfe"
+    },
+    "rag-eval": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/rag-eval/SKILL.md",
+      "computedHash": "3c8d0780708a1d4d40a9286b77ff34f79ae8b2a62f4ca685cee21a154762f916"
+    },
+    "rag-perf": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/rag-perf/SKILL.md",
+      "computedHash": "f669e5c80e2adbc49e9de24e19c97751c5b56d78884b94142adac73343b6d213"
+    },
+    "skillevaluator": {
+      "source": "NVIDIA/skills",
+      "sourceType": "github",
+      "skillPath": "skills/skillevaluator/SKILL.md",
+      "computedHash": "0d251ffbdff1f03a53f7f8bfd217cacc1475ed8e77ac39396394ed20e0bca28f"
+    }
+  }
+}

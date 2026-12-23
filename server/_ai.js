@@ -3,10 +3,11 @@
 //
 // Providers:
 //   1. Google Gemini (Primary AI when GEMINI_API_KEY is configured)
-//   2. Groq (Automatic Fallback when Gemini is unavailable, rate-limited, or unconfigured)
+//   2. NVIDIA Nemotron (Secondary Fallback when NVIDIA_API_KEY is configured)
+//   3. Groq (Tertiary Fallback when Gemini and NVIDIA are unavailable, rate-limited, or unconfigured)
 //
 // Features & Guarantees:
-//   - Deterministic priority: Gemini -> Groq.
+//   - Deterministic priority: Gemini -> NVIDIA -> Groq.
 //   - Automatic fallback on ANY recoverable Gemini error (429 rate limit, 400/401/403 auth,
 //     404 model unavailable, 5xx server error, timeout, network error, empty response,
 //     malformed response, or unparseable JSON).
@@ -26,6 +27,9 @@ const crypto = require("crypto");
 const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
 const GROQ_FAST_MODEL = "openai/gpt-oss-20b";
 const GROQ_MODEL = process.env.GROQ_MODEL || GROQ_DEFAULT_MODEL;
+const NVIDIA_DEFAULT_MODEL = "nemotron-3.5-super-vl-120b-a12b";
+const NVIDIA_MODEL = process.env.NVIDIA_MODEL || NVIDIA_DEFAULT_MODEL;
+const NVIDIA_API_URL = (process.env.NVIDIA_API_BASE_URL || "https://integrate.api.nvidia.com/v1").replace(/\/+$/, "") + "/chat/completions";
 const GEMINI_FAST_MODEL = "gemini-3.8-flash";
 const GEMINI_DEFAULT_MODEL = "gemini-4-hydrogen";
 const GEMINI_CODING_MODEL = "gemini-4-helium";
@@ -432,7 +436,7 @@ async function geminiComplete({
     contents,
     generationConfig: {
       temperature: Math.max(0, Math.min(2, Number(temperature) || 0.4)),
-      maxOutputTokens: Math.max(1, Math.min(8192, Number(maxTokens) || 3000)),
+      maxOutputTokens: Math.max(1, Math.min(32768, Number(maxTokens) || 3000)),
       ...(json ? { responseMimeType: "application/json" } : {}),
     },
   };
@@ -737,7 +741,7 @@ async function geminiStream({
     contents,
     generationConfig: {
       temperature: Math.max(0, Math.min(2, Number(temperature) || 0.4)),
-      maxOutputTokens: Math.max(1, Math.min(8192, Number(maxTokens) || 3000)),
+      maxOutputTokens: Math.max(1, Math.min(32768, Number(maxTokens) || 3000)),
     },
   };
 
@@ -1136,7 +1140,7 @@ async function groqComplete({
         model: targetModel,
         messages,
         temperature: Math.max(0, Math.min(2, Number(temperature) || 0.6)),
-        max_tokens: Math.max(1, Math.min(4096, Number(maxTokens) || 3000)),
+        max_tokens: Math.max(1, Math.min(8192, Number(maxTokens) || 3000)),
         response_format: json && hasJsonWord && !_disableJsonFormat ? { type: "json_object" } : undefined,
         ...(extraBody || {}),
       }),
@@ -1500,7 +1504,7 @@ async function groqStream({
         model: targetModel,
         messages,
         temperature: Math.max(0, Math.min(2, Number(temperature) || 0.65)),
-        max_tokens: Math.max(1, Math.min(4096, Number(maxTokens) || 2048)),
+        max_tokens: Math.max(1, Math.min(8192, Number(maxTokens) || 2048)),
         stream: true,
         ...(extraBody || {}),
       }),
@@ -1802,10 +1806,295 @@ async function groqStream({
  * timeouts, rate limits (429), 5xx server errors, 400 invalid request/key,
  * network issues, empty responses, and parse errors.
  */
+/**
+ * Resolves the NVIDIA model identifier (defaults to nemotron-3.5-super-vl-120b-a12b).
+ */
+function resolveNvidiaModel(model) {
+  if (typeof model === "string") {
+    const clean = model.trim();
+    if (clean && /nemotron|nvidia\//i.test(clean)) return clean;
+  }
+  return cleanEnvValue(process.env.NVIDIA_MODEL) || NVIDIA_DEFAULT_MODEL;
+}
+
+/**
+ * Direct NVIDIA API completion (Secondary Fallback Provider).
+ * Uses OpenAI-compatible Chat Completions endpoint on integrate.api.nvidia.com.
+ */
+async function nvidiaComplete({
+  messages,
+  json = false,
+  temperature = 0.6,
+  maxTokens = 3000,
+  model,
+  signal,
+  timeoutMs,
+  usageOut,
+  metaOut,
+  requestId,
+  apiRoute,
+}) {
+  const diag = { requestId: requestId || undefined, apiRoute: apiRoute || undefined };
+  const apiKey = cleanEnvValue(process.env.NVIDIA_API_KEY);
+  if (!isUsableKey(apiKey)) {
+    throw Object.assign(new Error("NVIDIA_API_KEY is not configured or is a placeholder."), {
+      statusCode: 500,
+      httpStatus: 500,
+      provider: "nvidia",
+      failureCategory: "auth_error",
+      retryable: false,
+    });
+  }
+
+  const effectiveTimeout = getTimeoutMs("nvidia", timeoutMs);
+  const localController = new AbortController();
+  const timeoutId = setTimeout(() => localController.abort(), effectiveTimeout);
+  const combinedSignal = combineSignals(signal, localController.signal);
+  const targetModel = resolveNvidiaModel(model);
+  const startTime = Date.now();
+  let resp;
+
+  try {
+    const hasJsonWord =
+      Array.isArray(messages) &&
+      messages.some((m) => typeof m?.content === "string" && /json/i.test(m.content));
+    resp = await fetch(NVIDIA_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      signal: combinedSignal,
+      body: JSON.stringify({
+        model: targetModel,
+        messages,
+        temperature: Math.max(0, Math.min(2, Number(temperature) || 0.6)),
+        max_tokens: Math.max(1, Math.min(8192, Number(maxTokens) || 3000)),
+        response_format: json && hasJsonWord ? { type: "json_object" } : undefined,
+        stream: false,
+      }),
+    });
+  } catch (networkErr) {
+    clearTimeout(timeoutId);
+    const durationMs = Date.now() - startTime;
+    const isTimeout = networkErr?.name === "AbortError" || networkErr?.name === "TimeoutError";
+    const failureCategory = isTimeout ? "timeout" : "network_error";
+    const msg = isTimeout
+      ? `NVIDIA request timed out after ${effectiveTimeout}ms`
+      : sanitizeKey(networkErr?.message || String(networkErr), apiKey);
+    logAiEvent("warn", isTimeout ? "TIMEOUT" : "CONNECT_ERROR", {
+      ...diag,
+      selectedProvider: "auto",
+      providerAttempted: "nvidia",
+      model: targetModel,
+      status: isTimeout ? 504 : 502,
+      httpStatus: isTimeout ? 504 : 502,
+      failureCategory,
+      durationMs,
+      error: msg,
+    });
+    throw Object.assign(new Error(msg), {
+      statusCode: isTimeout ? 504 : 502,
+      httpStatus: isTimeout ? 504 : 502,
+      provider: "nvidia",
+      model: targetModel,
+      durationMs,
+      failureCategory,
+      retryable: true,
+    });
+  }
+
+  clearTimeout(timeoutId);
+  const durationMs = Date.now() - startTime;
+
+  if (!resp.ok) {
+    const rawText = await resp.text().catch(() => "");
+    const safeErr = sanitizeKey(rawText.slice(0, 300) || `HTTP ${resp.status}`, apiKey);
+    const failureCategory = classifyFailure(resp.status, safeErr);
+    throw Object.assign(new Error(`NVIDIA API error (${resp.status}): ${safeErr}`), {
+      statusCode: resp.status,
+      httpStatus: resp.status,
+      provider: "nvidia",
+      model: targetModel,
+      durationMs,
+      failureCategory,
+      retryable: true,
+    });
+  }
+
+  const data = await resp.json().catch(() => null);
+  const content = data?.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) {
+    throw Object.assign(new Error("NVIDIA API returned an empty response."), {
+      statusCode: 502,
+      httpStatus: resp.status || 200,
+      provider: "nvidia",
+      model: targetModel,
+      durationMs,
+      failureCategory: "empty_response",
+      retryable: true,
+    });
+  }
+
+  if (usageOut && typeof usageOut === "object" && data?.usage) {
+    usageOut.usage = data.usage;
+    usageOut.model = data.model || targetModel;
+  }
+  if (metaOut && typeof metaOut === "object") {
+    metaOut.provider = "nvidia";
+    metaOut.model = data.model || targetModel;
+    metaOut.httpStatus = resp.status || 200;
+    metaOut.durationMs = durationMs;
+  }
+
+  return json ? extractJson(content) : content;
+}
+
+/**
+ * Direct NVIDIA API streaming completion (Secondary Fallback Provider).
+ */
+async function nvidiaStream({
+  messages,
+  temperature = 0.65,
+  maxTokens = 2048,
+  model,
+  signal,
+  timeoutMs,
+  onChunk,
+  metaOut,
+  requestId,
+  apiRoute,
+}) {
+  const apiKey = cleanEnvValue(process.env.NVIDIA_API_KEY);
+  if (!isUsableKey(apiKey)) {
+    throw Object.assign(new Error("NVIDIA_API_KEY is not configured or is a placeholder."), {
+      statusCode: 500,
+      httpStatus: 500,
+      provider: "nvidia",
+      failureCategory: "auth_error",
+      retryable: false,
+    });
+  }
+
+  const effectiveTimeout = getTimeoutMs("nvidia", timeoutMs);
+  const localController = new AbortController();
+  const timeoutId = setTimeout(() => localController.abort(), effectiveTimeout);
+  const combinedSignal = combineSignals(signal, localController.signal);
+  const targetModel = resolveNvidiaModel(model);
+  const startTime = Date.now();
+  let resp;
+
+  try {
+    resp = await fetch(NVIDIA_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      signal: combinedSignal,
+      body: JSON.stringify({
+        model: targetModel,
+        messages,
+        temperature: Math.max(0, Math.min(2, Number(temperature) || 0.65)),
+        max_tokens: Math.max(1, Math.min(8192, Number(maxTokens) || 2048)),
+        stream: true,
+      }),
+    });
+  } catch (networkErr) {
+    clearTimeout(timeoutId);
+    const durationMs = Date.now() - startTime;
+    const isTimeout = networkErr?.name === "AbortError" || networkErr?.name === "TimeoutError";
+    const failureCategory = isTimeout ? "timeout" : "network_error";
+    const msg = isTimeout
+      ? `NVIDIA stream timed out after ${effectiveTimeout}ms`
+      : sanitizeKey(networkErr?.message || String(networkErr), apiKey);
+    throw Object.assign(new Error(msg), {
+      statusCode: isTimeout ? 504 : 502,
+      httpStatus: isTimeout ? 504 : 502,
+      provider: "nvidia",
+      model: targetModel,
+      durationMs,
+      failureCategory,
+      retryable: true,
+    });
+  }
+
+  if (!resp.ok || !resp.body) {
+    clearTimeout(timeoutId);
+    const rawText = await resp.text().catch(() => "");
+    const safeErr = sanitizeKey(rawText.slice(0, 300) || `HTTP ${resp.status}`, apiKey);
+    throw Object.assign(new Error(`NVIDIA stream error (${resp.status}): ${safeErr}`), {
+      statusCode: resp.status || 502,
+      httpStatus: resp.status || 502,
+      provider: "nvidia",
+      model: targetModel,
+      durationMs: Date.now() - startTime,
+      failureCategory: classifyFailure(resp.status || 502, safeErr),
+      retryable: true,
+    });
+  }
+
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let totalChunks = 0;
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line || !line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (payload === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(payload);
+          const delta = parsed?.choices?.[0]?.delta?.content;
+          if (typeof delta === "string" && delta.length > 0) {
+            totalChunks++;
+            if (typeof onChunk === "function") onChunk(delta);
+          }
+        } catch {
+          // Skip malformed SSE line
+        }
+      }
+    }
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  const durationMs = Date.now() - startTime;
+  if (metaOut && typeof metaOut === "object") {
+    metaOut.provider = "nvidia";
+    metaOut.model = targetModel;
+    metaOut.httpStatus = resp.status || 200;
+    metaOut.durationMs = durationMs;
+    metaOut.chunks = totalChunks;
+  }
+
+  if (totalChunks === 0) {
+    throw Object.assign(new Error("NVIDIA stream completed with zero tokens."), {
+      statusCode: 502,
+      httpStatus: resp.status || 200,
+      provider: "nvidia",
+      model: targetModel,
+      durationMs,
+      failureCategory: "empty_response",
+      retryable: true,
+    });
+  }
+}
+
 async function aiComplete(options = {}) {
   const requestId = options.requestId || generateRequestId();
   const apiRoute = options.apiRoute || "unknown";
   const hasGemini = isUsableKey(process.env.GEMINI_API_KEY);
+  const hasNvidia = isUsableKey(process.env.NVIDIA_API_KEY);
   const hasGroq = isUsableKey(process.env.GROQ_API_KEY);
   const diagnostics = {
     requestId,
@@ -1813,6 +2102,7 @@ async function aiComplete(options = {}) {
     stream: false,
     gemini: { attempted: false, status: null, httpStatus: null, model: null, durationMs: null, failureCategory: null },
     fallbackTriggered: false,
+    nvidia: { attempted: false, status: null, httpStatus: null, model: null, durationMs: null, failureCategory: null },
     groq: { attempted: false, status: null, httpStatus: null, model: null, durationMs: null, failureCategory: null },
     finalProvider: "none",
   };
@@ -1890,14 +2180,14 @@ async function aiComplete(options = {}) {
     }
   }
 
-  if (!hasGemini && !hasGroq) {
+  if (!hasGemini && !hasNvidia && !hasGroq) {
     logAiEvent("error", "NO_CONFIG", {
       requestId,
       apiRoute,
-      error: "Neither GEMINI_API_KEY nor GROQ_API_KEY is configured.",
+      error: "Neither GEMINI_API_KEY, NVIDIA_API_KEY, nor GROQ_API_KEY is configured.",
     });
     throw Object.assign(
-      new Error("Neither GEMINI_API_KEY nor GROQ_API_KEY is configured in the environment."),
+      new Error("Neither GEMINI_API_KEY, NVIDIA_API_KEY, nor GROQ_API_KEY is configured in the environment."),
       { statusCode: 500, retryable: false, diagnostics }
     );
   }
@@ -1958,7 +2248,89 @@ async function aiComplete(options = {}) {
         failureCategory,
       };
 
-      // If Groq is configured, trigger automatic fallback
+      // Priority 2: If NVIDIA is configured, try Nemotron fallback before Groq
+      if (hasNvidia) {
+        diagnostics.fallbackTriggered = true;
+        logAiEvent("warn", "FALLBACK_TRIGGERED", {
+          requestId,
+          apiRoute,
+          selectedProvider: "auto",
+          primary: "gemini",
+          fallback: "nvidia",
+          statusCode: geminiErr.statusCode || 502,
+          httpStatus: geminiHttpStatus,
+          model: geminiModel,
+          failureCategory,
+          durationMs: geminiDurationMs,
+          reason: safeGeminiError.slice(0, 150),
+        });
+
+        const nvidiaStart = Date.now();
+        const nvidiaModel = resolveNvidiaModel(options.model);
+        const nvidiaMeta = {};
+        try {
+          const result = await nvidiaComplete({
+            ...options,
+            model: nvidiaModel,
+            timeoutMs: options.nvidiaTimeoutMs ?? options.timeoutMs,
+            metaOut: nvidiaMeta,
+            requestId,
+            apiRoute,
+            signal: options.signal && !options.signal.aborted ? options.signal : undefined,
+          });
+          const nvidiaDurationMs = nvidiaMeta.durationMs ?? (Date.now() - nvidiaStart);
+          const usedNvidiaModel = nvidiaMeta.model || nvidiaModel;
+          diagnostics.nvidia = {
+            attempted: true,
+            status: "ok",
+            httpStatus: nvidiaMeta.httpStatus || 200,
+            model: usedNvidiaModel,
+            durationMs: nvidiaDurationMs,
+            failureCategory: null,
+          };
+          diagnostics.finalProvider = "nvidia";
+          if (options.metaOut && typeof options.metaOut === "object") {
+            options.metaOut.provider = "nvidia";
+            options.metaOut.model = usedNvidiaModel;
+            attachDiagnostics(options.metaOut);
+          }
+          logAiEvent("info", "FALLBACK_SUCCESS", {
+            requestId,
+            apiRoute,
+            selectedProvider: "auto",
+            providerAttempted: "nvidia",
+            model: usedNvidiaModel,
+            fallbackSucceeded: true,
+            status: 200,
+            httpStatus: diagnostics.nvidia.httpStatus,
+            durationMs: nvidiaDurationMs,
+            finalProvider: "nvidia",
+          });
+          return result;
+        } catch (nvidiaErr) {
+          const nvidiaDurationMs = nvidiaErr?.durationMs ?? (Date.now() - nvidiaStart);
+          diagnostics.nvidia = {
+            attempted: true,
+            status: "error",
+            httpStatus: nvidiaErr?.httpStatus || nvidiaErr?.statusCode || 502,
+            model: nvidiaErr?.model || nvidiaModel,
+            durationMs: nvidiaDurationMs,
+            failureCategory: nvidiaErr?.failureCategory || classifyFailure(nvidiaErr?.statusCode || 502, nvidiaErr),
+          };
+          logAiEvent("warn", "FALLBACK_FAILED", {
+            requestId,
+            apiRoute,
+            selectedProvider: "auto",
+            providerAttempted: "nvidia",
+            model: nvidiaErr?.model || nvidiaModel,
+            nextFallback: hasGroq ? "groq" : "none",
+            durationMs: nvidiaDurationMs,
+            reason: sanitizeKey(nvidiaErr?.message || "Unknown NVIDIA error", cleanEnvValue(process.env.NVIDIA_API_KEY)).slice(0, 150),
+          });
+        }
+      }
+
+      // Priority 3: If Groq is configured, trigger automatic fallback
       if (hasGroq) {
         diagnostics.fallbackTriggered = true;
         logAiEvent("warn", "FALLBACK_TRIGGERED", {
@@ -2163,6 +2535,7 @@ async function aiStream(options = {}) {
   const requestId = options.requestId || generateRequestId();
   const apiRoute = options.apiRoute || "unknown";
   const hasGemini = isUsableKey(process.env.GEMINI_API_KEY);
+  const hasNvidia = isUsableKey(process.env.NVIDIA_API_KEY);
   const hasGroq = isUsableKey(process.env.GROQ_API_KEY);
   const diagnostics = {
     requestId,
@@ -2170,6 +2543,7 @@ async function aiStream(options = {}) {
     stream: true,
     gemini: { attempted: false, status: null, httpStatus: null, model: null, durationMs: null, failureCategory: null },
     fallbackTriggered: false,
+    nvidia: { attempted: false, status: null, httpStatus: null, model: null, durationMs: null, failureCategory: null },
     groq: { attempted: false, status: null, httpStatus: null, model: null, durationMs: null, failureCategory: null },
     finalProvider: "none",
   };
@@ -2211,17 +2585,17 @@ async function aiStream(options = {}) {
     });
   }
 
-  if (!hasGemini && !hasGroq) {
+  if (!hasGemini && !hasNvidia && !hasGroq) {
     logAiEvent("error", "NO_CONFIG", {
       requestId,
       apiRoute,
       stream: true,
-      error: "Neither GEMINI_API_KEY nor GROQ_API_KEY is configured.",
+      error: "Neither GEMINI_API_KEY, NVIDIA_API_KEY, nor GROQ_API_KEY is configured.",
     });
-    throw Object.assign(new Error("Neither GEMINI_API_KEY nor GROQ_API_KEY is configured in the environment."), { statusCode: 500, retryable: false, diagnostics });
+    throw Object.assign(new Error("Neither GEMINI_API_KEY, NVIDIA_API_KEY, nor GROQ_API_KEY is configured in the environment."), { statusCode: 500, retryable: false, diagnostics });
   }
 
-  // Auto mode: Priority 1 Gemini -> Priority 2 Groq
+  // Auto mode: Priority 1 Gemini -> Priority 2 NVIDIA -> Priority 3 Groq
   if (hasGemini) {
     let tokenCount = 0;
     const geminiStart = Date.now();
@@ -2307,6 +2681,97 @@ async function aiStream(options = {}) {
         durationMs: geminiDurationMs,
         failureCategory,
       };
+
+      // Priority 2: NVIDIA Nemotron streaming fallback
+      if (hasNvidia) {
+        diagnostics.fallbackTriggered = true;
+        logAiEvent("warn", "FALLBACK_TRIGGERED", {
+          requestId,
+          apiRoute,
+          selectedProvider: "auto",
+          primary: "gemini",
+          fallback: "nvidia",
+          statusCode: geminiErr.statusCode || 502,
+          httpStatus: geminiHttpStatus,
+          model: usedGeminiModel,
+          failureCategory,
+          durationMs: geminiDurationMs,
+          stream: true,
+          tokensStreamedBeforeFailure: tokenCount,
+          reason: safeGeminiError.slice(0, 150),
+        });
+
+        if (tokenCount > 0 && typeof onProviderSwitch === "function") {
+          onProviderSwitch({
+            from: "gemini",
+            to: "nvidia",
+            tokensStreamed: tokenCount,
+            reason: safeGeminiError.slice(0, 100),
+          });
+        }
+
+        const nvidiaStart = Date.now();
+        const nvidiaModel = resolveNvidiaModel(model);
+        const nvidiaMeta = {};
+        try {
+          await nvidiaStream({
+            ...options,
+            model: nvidiaModel,
+            timeoutMs: options.nvidiaTimeoutMs ?? timeoutMs,
+            metaOut: nvidiaMeta,
+            requestId,
+            apiRoute,
+            signal: options.signal && !options.signal.aborted ? options.signal : undefined,
+          });
+          const nvidiaDurationMs = nvidiaMeta.durationMs ?? (Date.now() - nvidiaStart);
+          const usedNvidiaModel = nvidiaMeta.model || nvidiaModel;
+          diagnostics.nvidia = {
+            attempted: true,
+            status: "ok",
+            httpStatus: nvidiaMeta.httpStatus || 200,
+            model: usedNvidiaModel,
+            durationMs: nvidiaDurationMs,
+            failureCategory: null,
+          };
+          diagnostics.finalProvider = "nvidia";
+          attachDiagnostics(metaOut);
+          logAiEvent("info", "FALLBACK_SUCCESS", {
+            requestId,
+            apiRoute,
+            selectedProvider: "auto",
+            providerAttempted: "nvidia",
+            model: usedNvidiaModel,
+            fallbackSucceeded: true,
+            status: 200,
+            httpStatus: diagnostics.nvidia.httpStatus,
+            durationMs: nvidiaDurationMs,
+            stream: true,
+            finalProvider: "nvidia",
+          });
+          return;
+        } catch (nvidiaErr) {
+          const nvidiaDurationMs = nvidiaErr?.durationMs ?? (Date.now() - nvidiaStart);
+          diagnostics.nvidia = {
+            attempted: true,
+            status: "error",
+            httpStatus: nvidiaErr?.httpStatus || nvidiaErr?.statusCode || 502,
+            model: nvidiaErr?.model || nvidiaModel,
+            durationMs: nvidiaDurationMs,
+            failureCategory: nvidiaErr?.failureCategory || classifyFailure(nvidiaErr?.statusCode || 502, nvidiaErr),
+          };
+          logAiEvent("warn", "FALLBACK_FAILED", {
+            requestId,
+            apiRoute,
+            selectedProvider: "auto",
+            providerAttempted: "nvidia",
+            model: nvidiaErr?.model || nvidiaModel,
+            nextFallback: hasGroq ? "groq" : "none",
+            durationMs: nvidiaDurationMs,
+            stream: true,
+            reason: sanitizeKey(nvidiaErr?.message || "Unknown NVIDIA stream error", cleanEnvValue(process.env.NVIDIA_API_KEY)).slice(0, 150),
+          });
+        }
+      }
 
       if (hasGroq) {
         diagnostics.fallbackTriggered = true;
@@ -2513,9 +2978,14 @@ module.exports = {
   aiComplete,
   aiStream,
   geminiComplete,
+  nvidiaComplete,
   groqComplete,
   geminiStream,
+  nvidiaStream,
   groqStream,
+  NVIDIA_MODEL,
+  NVIDIA_DEFAULT_MODEL,
+  resolveNvidiaModel,
   classifyFailure,
   logAiEvent,
   generateRequestId,
