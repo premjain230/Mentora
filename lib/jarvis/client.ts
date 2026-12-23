@@ -173,6 +173,8 @@ export async function streamJarvisTurn(
     pageContext?: JarvisPageContext | null;
     idempotencyKey?: string;
     explicitTeamRequest?: boolean;
+    buildWebsite?: boolean;
+    autoPrompt?: boolean;
     signal?: AbortSignal;
   },
   callbacks: {
@@ -204,6 +206,8 @@ export async function streamJarvisTurn(
       timeZone: tz,
       idempotencyKey: params.idempotencyKey,
       explicitTeamRequest: params.explicitTeamRequest === true,
+      buildWebsite: params.buildWebsite === true,
+      autoPrompt: params.autoPrompt === true,
     }),
     signal: params.signal,
     credentials: "same-origin",

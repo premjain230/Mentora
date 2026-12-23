@@ -462,6 +462,8 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
         timeZone: body?.timeZone,
         idempotencyKey: body?.idempotencyKey,
         explicitTeamRequest: body?.explicitTeamRequest === true,
+        buildWebsite: body?.buildWebsite === true,
+        autoPrompt: body?.autoPrompt === true,
       });
       return res.status(200).json(payload);
     }
@@ -487,6 +489,8 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
           timeZone: body?.timeZone,
           idempotencyKey: body?.idempotencyKey,
           explicitTeamRequest: body?.explicitTeamRequest === true,
+          buildWebsite: body?.buildWebsite === true,
+          autoPrompt: body?.autoPrompt === true,
           onEvent: (evt) => writeEvent(evt),
         });
       } catch (streamErr) {

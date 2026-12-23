@@ -22,7 +22,6 @@ import { MarkdownView } from "@/components/workspace/MarkdownView";
 import { JarvisInlineTeamPanel } from "@/components/jarvis/JarvisInlineTeamPanel";
 import { JarvisBuildPreviewPane } from "@/components/jarvis/JarvisBuildPreviewPane";
 import {
-  buildJarvisWebsitePrompt,
   deriveAppNameFromPrompt,
   extractHtmlFromResponse,
   isWebsiteBuildIntent,
@@ -227,6 +226,7 @@ export function JarvisWorkspaceView({
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
   const [explicitTeamMode, setExplicitTeamMode] = useState(false);
   const [buildMode, setBuildMode] = useState(false);
+  const [autoPromptMode, setAutoPromptMode] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewHtml, setPreviewHtml] = useState("");
   const [previewAppName, setPreviewAppName] = useState("Jarvis App");
@@ -464,15 +464,16 @@ export function JarvisWorkspaceView({
       setSending(true);
       const useTeam = explicitTeamMode;
       const useBuild = buildMode || isWebsiteBuildIntent(text);
+      const useAutoPrompt = autoPromptMode;
       const readyFiles = attachedFiles.filter((f) => f.status === "ready");
       const fileContextBlock = readyFiles.length
         ? `\n\n[Attached files:\n${readyFiles.map((f) => `--- ${f.name} (${f.size} bytes) ---\n${f.content.slice(0, 6000)}`).join("\n\n")}\n]`
         : "";
-      const basePrompt = useBuild ? buildJarvisWebsitePrompt(text) : text;
-      const finalPrompt = `${basePrompt}${fileContextBlock}`;
+      const finalPrompt = `${text}${fileContextBlock}`;
       setComposerText("");
       setExplicitTeamMode(false);
       setBuildMode(false);
+      setAutoPromptMode(false);
       setAttachedFiles([]);
       setPlusMenuOpen(false);
 
@@ -518,6 +519,8 @@ export function JarvisWorkspaceView({
             message: finalPrompt,
             inputMode: "text",
             explicitTeamRequest: useTeam,
+            buildWebsite: useBuild,
+            autoPrompt: useAutoPrompt,
             idempotencyKey: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           },
           {
@@ -634,7 +637,7 @@ export function JarvisWorkspaceView({
         }
       }
     },
-    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, attachedFiles]
+    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, autoPromptMode, attachedFiles]
   );
 
   const startVoiceSession = async () => {
@@ -919,7 +922,7 @@ export function JarvisWorkspaceView({
         }}
       />
 
-      {(explicitTeamMode || buildMode || attachedFiles.length > 0) && (
+      {(explicitTeamMode || buildMode || autoPromptMode || attachedFiles.length > 0) && (
         <div className="ws-chat-attachments-row">
           {explicitTeamMode && (
             <span className="ws-pill ws-pill-accent">
@@ -941,6 +944,19 @@ export function JarvisWorkspaceView({
                 type="button"
                 aria-label="Cancel Build mode"
                 onClick={() => setBuildMode(false)}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          )}
+          {autoPromptMode && (
+            <span className="ws-pill ws-pill-accent">
+              ✨ Auto-Prompt
+              <button
+                type="button"
+                aria-label="Cancel Auto-Prompt mode"
+                onClick={() => setAutoPromptMode(false)}
                 style={{ marginLeft: 4, fontWeight: 700 }}
               >
                 ×
@@ -1071,6 +1087,19 @@ export function JarvisWorkspaceView({
             >
               <span style={{ fontWeight: 600 }}>✦ Build Website / App</span>
               <span style={{ fontSize: 11, opacity: 0.65 }}>Create live HTML/CSS/JS with preview &amp; publish</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setAutoPromptMode((v) => !v);
+                setPlusMenuOpen(false);
+                composerInputRef.current?.focus();
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "9px 10px", borderRadius: 9, background: autoPromptMode ? "rgba(59,130,246,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 600 }}>✨ Auto-Prompt {autoPromptMode ? "(ON)" : ""}</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Add hidden design &amp; 3D quality rules automatically</span>
             </button>
           </div>
         </>
