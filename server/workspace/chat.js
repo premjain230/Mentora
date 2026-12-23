@@ -432,18 +432,21 @@ async function handleChatPost(req, res, decoded, body) {
     const settleChatCreditsOnce = async ({ actualTokens, source = "workspace-chat" }) => {
       if (creditFinalized || reservation.reserveFailed) return;
       creditFinalized = true;
-      await settleCredits(uid, decoded, {
-        requestId: chatCreditReqId,
-        actualTokens: Math.max(1, Math.round(Number(actualTokens) || 0)),
-        source,
-      }).catch((err) => {
+      await withTimeout(
+        settleCredits(uid, decoded, {
+          requestId: chatCreditReqId,
+          actualTokens: Math.max(1, Math.round(Number(actualTokens) || 0)),
+          source,
+        }),
+        3000
+      ).catch((err) => {
         console.error("[workspace-chat] credit settle failed:", err?.message || err);
       });
     };
     const releaseChatCreditsOnce = async (reason = "request_failed") => {
       if (creditFinalized || reservation.reserveFailed) return;
       creditFinalized = true;
-      await releaseCreditReservation(uid, chatCreditReqId, reason).catch(() => {});
+      await withTimeout(releaseCreditReservation(uid, chatCreditReqId, reason), 3000).catch(() => {});
     };
     if (res && typeof res.on === "function") {
       res.on("finish", () => {
@@ -560,6 +563,21 @@ async function handleChatPost(req, res, decoded, body) {
       !existingChatData.title ||
       existingChatData.title === "New Chat";
 
+    // Firestore can be in quota exhaustion where raw SDK reads retry for 45s+.
+    // Every context read must settle quickly and fall back to empties / Supabase so
+    // the request never hits the 45s router timeout and never returns 503.
+    const safeRead = (makePromise, fallback, ms = 2000) => {
+      if (degradedFirestore) return Promise.resolve(fallback);
+      try {
+        return withTimeout(Promise.resolve(makePromise()), ms).catch((err) => {
+          if (isQuotaError(err)) degradedFirestore = true;
+          return fallback;
+        });
+      } catch {
+        return Promise.resolve(fallback);
+      }
+    };
+
     // Load recent history + memory + attached library resources + intelligent web research + live linked plan/studio + cross-workspace knowledge
     const [msgsSnap, memorySnap, webRes, attachedDocs, activePlanSummary, studioSnap, learningProfSnap, recentLibSnap, recentResSnap, userProfileContext] = await Promise.all([
       degradedFirestore
@@ -570,7 +588,7 @@ async function handleChatPost(req, res, decoded, body) {
             if (isQuotaError(err)) degradedFirestore = true;
             return { docs: [] };
           }),
-      userRoot(uid).collection("learning").doc("memory").get().catch(() => null),
+      safeRead(() => userRoot(uid).collection("learning").doc("memory").get(), null),
       searchDecision.strategy !== "direct"
         ? runWebResearch({
             question,
@@ -596,22 +614,25 @@ async function handleChatPost(req, res, decoded, body) {
         : Promise.resolve({ sources: [], contextBlock: "", failedUrls: [] }),
       Promise.all(
         attachedIds.map((rid) =>
-          userRoot(uid)
-            .collection("libraryResources")
-            .doc(rid)
-            .get()
-            .then((s) => (s.exists ? serializeResource(s, true) : null))
-            .catch(() => null)
+          safeRead(
+            () =>
+              userRoot(uid)
+                .collection("libraryResources")
+                .doc(rid)
+                .get()
+                .then((s) => (s.exists ? serializeResource(s, true) : null)),
+            null
+          )
         )
       ),
-      linkedPlanId ? summarizePlanStateForAI(uid, linkedPlanId).catch(() => null) : Promise.resolve(null),
+      linkedPlanId ? safeRead(() => summarizePlanStateForAI(uid, linkedPlanId), null) : Promise.resolve(null),
       linkedStudioId
-        ? userRoot(uid).collection("skillStudios").doc(linkedStudioId).get().catch(() => null)
+        ? safeRead(() => userRoot(uid).collection("skillStudios").doc(linkedStudioId).get(), null)
         : Promise.resolve(null),
-      userRoot(uid).collection("learningProfile").doc("state").get().catch(() => null),
-      userRoot(uid).collection("libraryResources").orderBy("updatedAt", "desc").limit(12).get().catch(() => ({ docs: [] })),
-      userRoot(uid).collection("researchProjects").orderBy("updatedAt", "desc").limit(6).get().catch(() => ({ docs: [] })),
-      buildUserProfileContext(uid).catch(() => ""),
+      safeRead(() => userRoot(uid).collection("learningProfile").doc("state").get(), null),
+      safeRead(() => userRoot(uid).collection("libraryResources").orderBy("updatedAt", "desc").limit(12).get(), { docs: [] }),
+      safeRead(() => userRoot(uid).collection("researchProjects").orderBy("updatedAt", "desc").limit(6).get(), { docs: [] }),
+      safeRead(() => buildUserProfileContext(uid), ""),
     ]);
 
     const userLevel = VALID_LEVELS.has(body.userLevel)
@@ -684,27 +705,38 @@ async function handleChatPost(req, res, decoded, body) {
       .map((d) => ({ role: d.data().role, content: d.data().content }));
 
     const reqStartMs = Date.now();
-    const runtimeConfig = await getActiveRuntimeConfig().catch(() => ({ version: 1, promptDirectives: [], memoryRetrieval: {} }));
+    const runtimeConfig = await safeRead(
+      () => getActiveRuntimeConfig(),
+      { version: 1, promptDirectives: [], memoryRetrieval: {} }
+    );
     const shortTermMem = buildShortTermMemory({
       messages: history,
       projectMemory: projMem,
       activeTask: question,
     });
     const [retrievedMem, personalCtx] = await Promise.all([
-      retrieveRelevantMemories({
-        uid,
-        query: question,
-        workspace: "chat",
-        history,
-        maxTotal: runtimeConfig.memoryRetrieval?.maxTotal || 8,
-        minScore: runtimeConfig.memoryRetrieval?.minScore || 2.2,
-        maxCharBudget: runtimeConfig.memoryRetrieval?.maxCharBudget || 2400,
-      }).catch(() => ({ items: [], formatted: "", stats: { retrieved: 0 } })),
-      assemblePersonalContext(uid, {
-        query: question,
-        workspace: "chat",
-        maxPerCategory: 3,
-      }).catch(() => ({ promptBlock: "" })),
+      safeRead(
+        () =>
+          retrieveRelevantMemories({
+            uid,
+            query: question,
+            workspace: "chat",
+            history,
+            maxTotal: runtimeConfig.memoryRetrieval?.maxTotal || 8,
+            minScore: runtimeConfig.memoryRetrieval?.minScore || 2.2,
+            maxCharBudget: runtimeConfig.memoryRetrieval?.maxCharBudget || 2400,
+          }),
+        { items: [], formatted: "", stats: { retrieved: 0 } }
+      ),
+      safeRead(
+        () =>
+          assemblePersonalContext(uid, {
+            query: question,
+            workspace: "chat",
+            maxPerCategory: 3,
+          }),
+        { promptBlock: "" }
+      ),
     ]);
 
     const legacyMemories = Array.isArray(memorySnap?.data()?.items) && !retrievedMem.formatted
@@ -1148,14 +1180,17 @@ async function handleChatPost(req, res, decoded, body) {
             });
           }
           if (!degradedFirestore) {
-            await recordActivity(uid, {
-              workspace: "chat",
-              action: "chatted",
-              entityId: chatId,
-              entityTitle: aiTitle,
-              summary: clipInline(question, 160),
-              href: `/chat?id=${chatId}`,
-            }).catch(() => {});
+            await withTimeout(
+              recordActivity(uid, {
+                workspace: "chat",
+                action: "chatted",
+                entityId: chatId,
+                entityTitle: aiTitle,
+                summary: clipInline(question, 160),
+                href: `/chat?id=${chatId}`,
+              }),
+              2500
+            ).catch(() => {});
           }
         }
         if (degradedFirestore) {
@@ -1210,11 +1245,14 @@ async function handleChatPost(req, res, decoded, body) {
           actualTokens: actualTokensUsed,
           source: usedProvider ? `workspace-chat:${usedProvider}` : "workspace-chat",
         });
-        await recordQualifyingActivity(uid, {
-          type: "ai_chat",
-          label: "AI Chat session",
-          timeZone: body.timezone || body.timeZone || undefined,
-        }).catch(() => {});
+        await withTimeout(
+          recordQualifyingActivity(uid, {
+            type: "ai_chat",
+            label: "AI Chat session",
+            timeZone: body.timezone || body.timeZone || undefined,
+          }),
+          2500
+        ).catch(() => {});
       }
 
       if (streamStarted) {
