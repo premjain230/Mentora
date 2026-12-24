@@ -140,6 +140,41 @@ function planResponse({
   };
 }
 
+const FEW_SHOT_STYLE_EXAMPLES = `FORMAT EXAMPLES (MATCH THIS QUALITY & CALIBRATION):
+- Example 1 (Simple question):
+  User: "What is the boiling point of water at sea level?"
+  Assistant: "100 °C (212 °F) at standard atmospheric pressure (1 atm)."
+- Example 2 (Complex / Comparison question):
+  User: "SQL vs NoSQL for a new SaaS app?"
+  Assistant: "**Choose SQL (PostgreSQL) by default** for most SaaS apps because relational integrity, transactions, and ad-hoc analytics beat flexible schemas early on.
+
+  ## 1. Quick Comparison
+  | Criterion | SQL (PostgreSQL) | NoSQL (Document/KV) |
+  | :--- | :--- | :--- |
+  | Data model | Structured tables & joins | Flexible JSON documents |
+  | Best fit | Users, billing, permissions | Logs, caches, real-time feeds |
+
+  ## 2. Recommendation
+  Start on PostgreSQL and add Redis/KV only for hot caching or rate limits."`;
+
+/**
+ * Short critical-constraints reminder placed at the VERY END of the prompt
+ * (edge-attention optimization: models weight the start and end most heavily).
+ */
+function buildEdgeConstraintsReminder({ hasSources = false, studyMode = false } = {}) {
+  const rules = [
+    "Answer directly in sentence 1 with zero filler openings.",
+    "Match depth to the question—never force headings/tables on simple queries.",
+    hasSources
+      ? "Attach [W#]/[S#] citations right beside the specific claims they support, and explicitly state what is unverified."
+      : "Never invent URLs, stats, citations, or unverified facts—say clearly if unsure.",
+    studyMode
+      ? "Study Mode active: keep to 3–4 digestible chunks and end with 1–2 active-recall questions without spoiling the answer."
+      : "For complex answers, organize cleanly and end with one concrete takeaway or next step.",
+  ];
+  return `FINAL CHECKLIST (CRITICAL CONSTRAINTS):\n${rules.map((r) => `- ${r}`).join("\n")}`;
+}
+
 /**
  * Builds the shared system guideline block tailored by product & response plan.
  */
@@ -153,14 +188,18 @@ function buildSharedResponseSystemGuide({
   const formatHint = plan
     ? `ADAPTIVE FORMAT PLAN: format=${plan.format} | depth=${plan.depth} | headings=${plan.allowHeadings ? "allowed_if_helpful" : "avoid"} | tables=${plan.allowTables ? "recommended_if_comparing" : "avoid_unless_needed"}`
     : "";
+  const reasoningHint =
+    plan && (plan.format === "coding" || plan.format === "calculation" || plan.format === "research")
+      ? "REASONING DISCIPLINE: Work through key constraints, edge cases, formulas, or evidence step by step before stating the final conclusion or code. Verify consistency and boundary conditions."
+      : "";
   const citationRule = hasSources
-    ? "CITATIONS: Reference only provided verified sources ([W#] / [S#] or URLs). Never invent links or publication dates."
+    ? "CITATIONS: Reference only provided verified sources ([W#] / [S#] or URLs) inline right next to the claims they support. Never invent links or publication dates."
     : "";
   const synthesisRule = hasMultiAgentFindings
     ? "MULTI-AGENT SYNTHESIS: Combine specialist findings into ONE cohesive, well-written response. Remove duplicates, highlight disagreements/uncertainty honestly, and never dump raw agent logs."
     : "";
 
-  return [voice, SHARED_WRITING_STANDARDS, formatHint, citationRule, synthesisRule]
+  return [voice, SHARED_WRITING_STANDARDS, FEW_SHOT_STYLE_EXAMPLES, formatHint, reasoningHint, citationRule, synthesisRule]
     .filter(Boolean)
     .join("\n\n");
 }
@@ -298,9 +337,11 @@ module.exports = {
   PRODUCTS,
   PRODUCT_VOICES,
   SHARED_WRITING_STANDARDS,
+  FEW_SHOT_STYLE_EXAMPLES,
   detectResponseFormat,
   planResponse,
   resolveOptimalTemperature,
+  buildEdgeConstraintsReminder,
   buildSharedResponseSystemGuide,
   buildMultiAgentSynthesisPrompt,
   evaluateResponseQuality,

@@ -410,6 +410,7 @@ function selectGeminiModelForQuery({
 async function geminiComplete({
   messages,
   json = false,
+  responseSchema = null,
   temperature = 0.4,
   maxTokens = 3000,
   model,
@@ -444,7 +445,8 @@ async function geminiComplete({
     generationConfig: {
       temperature: normalizeTemperature(temperature, 0.4),
       maxOutputTokens: Math.max(1, Math.min(32768, Number(maxTokens) || 3000)),
-      ...(json ? { responseMimeType: "application/json" } : {}),
+      ...(json || responseSchema ? { responseMimeType: "application/json" } : {}),
+      ...(responseSchema && typeof responseSchema === "object" ? { responseSchema } : {}),
     },
   };
 
@@ -545,6 +547,7 @@ async function geminiComplete({
         return geminiComplete({
           messages,
           json,
+          responseSchema,
           temperature,
           maxTokens,
           model: nextModel,
@@ -1087,6 +1090,8 @@ async function discoverGroqFallbackModel(apiKey, excludeModels = new Set(), sign
 async function groqComplete({
   messages,
   json = false,
+  responseSchema = null,
+  responseSchemaName = "structured_response",
   temperature = 0.6,
   maxTokens = 3000,
   model,
@@ -1148,7 +1153,19 @@ async function groqComplete({
         messages,
         temperature: normalizeTemperature(temperature, 0.6),
         max_tokens: Math.max(1, Math.min(8192, Number(maxTokens) || 3000)),
-        response_format: json && hasJsonWord && !_disableJsonFormat ? { type: "json_object" } : undefined,
+        response_format:
+          (json || responseSchema) && hasJsonWord && !_disableJsonFormat
+            ? responseSchema && typeof responseSchema === "object"
+              ? {
+                  type: "json_schema",
+                  json_schema: {
+                    name: responseSchemaName || "structured_response",
+                    schema: responseSchema,
+                    strict: false,
+                  },
+                }
+              : { type: "json_object" }
+            : undefined,
         ...(extraBody || {}),
       }),
     });
@@ -1202,8 +1219,8 @@ async function groqComplete({
     const status = resp.status;
     const failureCategory = classifyFailure(status, { message: safeError });
 
-    // Automatic resilience: If Groq rejects strict json_object formatting (400), retry without response_format and parse JSON via extractJson
-    if (status === 400 && json && !_disableJsonFormat && /json/i.test(safeError)) {
+    // Automatic resilience: If Groq rejects strict json_schema/json_object formatting (400), retry without response_format and parse JSON via extractJson
+    if (status === 400 && (json || responseSchema) && !_disableJsonFormat && /json|schema|response_format/i.test(safeError)) {
       logAiEvent("warn", "GROQ_JSON_FORMAT_RETRY", {
         ...diag,
         providerAttempted: "groq",
@@ -1213,6 +1230,7 @@ async function groqComplete({
       return groqComplete({
         messages,
         json,
+        responseSchema: null,
         temperature,
         maxTokens,
         model: targetModel,
@@ -1255,6 +1273,8 @@ async function groqComplete({
         return groqComplete({
           messages,
           json,
+          responseSchema,
+          responseSchemaName,
           temperature,
           maxTokens,
           model: fallbackTarget,

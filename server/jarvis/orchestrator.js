@@ -64,6 +64,7 @@ const {
   buildSharedResponseSystemGuide,
   evaluateResponseQuality,
   resolveOptimalTemperature,
+  buildEdgeConstraintsReminder,
 } = require("../response-intelligence");
 const { buildStudyModeBlock } = require("../ai/study-mode");
 
@@ -731,7 +732,9 @@ TOOL USAGE POLICY:
 - If the user asks to add milestones or update a plan without naming which one when multiple plans exist, you may call add_plan_milestones WITHOUT planName (providing your suggested milestones) so interactive plan selector buttons appear immediately, or name the top 2–3 relevant options concisely.
 - If the user asks to message someone and multiple friends match (ambiguous), call send_friend_message or search_friends and ask which candidate they mean—NEVER guess.
 - If a tool returns a permission error (status: denied), explain clearly that you cannot access it with current permissions.
-- After executing tools, ground your final answer strictly in verified tool outputs.`;
+- After executing tools, ground your final answer strictly in verified tool outputs.
+
+${buildEdgeConstraintsReminder({ hasSources: sourceRefs.length > 0, studyMode: studyMode === true })}`;
 
   // Clean history: drop failed error-boilerplate turns so transient outages never poison follow-ups
   const cleanHistory = history

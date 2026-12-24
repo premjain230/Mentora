@@ -14,7 +14,7 @@
 const { GEMINI_FAST_MODEL } = require("../_ai");
 const { aiComplete, generateRequestId } = require("./ai-service");
 const { clip, clipInline } = require("./common");
-const { PRODUCTS, buildSharedResponseSystemGuide } = require("../response-intelligence");
+const { PRODUCTS, buildSharedResponseSystemGuide, buildEdgeConstraintsReminder } = require("../response-intelligence");
 
 const VALID_INTENTS = new Set([
   "question",
@@ -518,6 +518,7 @@ An interactive ${analysis.studioBrief?.skillName || "Skill"} Studio is embedded 
     crossWorkspaceContext ? `RELEVANT CROSS-WORKSPACE KNOWLEDGE:\n${crossWorkspaceContext}` : "",
     attachmentContext ? `ATTACHED LIBRARY DOCUMENTS:\n${attachmentContext}` : "",
     webContext ? `LIVE WEB SEARCH RESULTS (cite exact URLs if used):\n${webContext}` : "",
+    buildEdgeConstraintsReminder({ hasSources: Boolean(webContext) }),
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -553,6 +554,16 @@ Set pass=true unless there is a real accuracy, grounding, completeness, or forma
         },
       ],
       json: true,
+      responseSchema: {
+        type: "object",
+        properties: {
+          pass: { type: "boolean" },
+          issue: { type: "string" },
+          improvedAnswer: { type: "string" },
+        },
+        required: ["pass", "issue", "improvedAnswer"],
+      },
+      responseSchemaName: "draft_review_result",
       temperature: 0,
       maxTokens: 2200,
       requestId: generateRequestId(),
