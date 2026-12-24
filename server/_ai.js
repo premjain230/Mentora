@@ -35,6 +35,13 @@ const GEMINI_DEFAULT_MODEL = "gemini-4-hydrogen";
 const GEMINI_CODING_MODEL = "gemini-4-helium";
 const GEMINI_FALLBACK_MODELS = [GEMINI_DEFAULT_MODEL, GEMINI_FAST_MODEL];
 
+function normalizeTemperature(value, fallback = 0.4) {
+  if (value === null || value === undefined || value === "") return fallback;
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(0, Math.min(2, num));
+}
+
 function shouldRetryGeminiWithFallbackModel(status) {
   return status === 404 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
 }
@@ -435,7 +442,7 @@ async function geminiComplete({
   const requestBody = {
     contents,
     generationConfig: {
-      temperature: Math.max(0, Math.min(2, Number(temperature) || 0.4)),
+      temperature: normalizeTemperature(temperature, 0.4),
       maxOutputTokens: Math.max(1, Math.min(32768, Number(maxTokens) || 3000)),
       ...(json ? { responseMimeType: "application/json" } : {}),
     },
@@ -740,7 +747,7 @@ async function geminiStream({
   const requestBody = {
     contents,
     generationConfig: {
-      temperature: Math.max(0, Math.min(2, Number(temperature) || 0.4)),
+      temperature: normalizeTemperature(temperature, 0.4),
       maxOutputTokens: Math.max(1, Math.min(32768, Number(maxTokens) || 3000)),
     },
   };
@@ -1139,7 +1146,7 @@ async function groqComplete({
       body: JSON.stringify({
         model: targetModel,
         messages,
-        temperature: Math.max(0, Math.min(2, Number(temperature) || 0.6)),
+        temperature: normalizeTemperature(temperature, 0.6),
         max_tokens: Math.max(1, Math.min(8192, Number(maxTokens) || 3000)),
         response_format: json && hasJsonWord && !_disableJsonFormat ? { type: "json_object" } : undefined,
         ...(extraBody || {}),
@@ -1503,7 +1510,7 @@ async function groqStream({
       body: JSON.stringify({
         model: targetModel,
         messages,
-        temperature: Math.max(0, Math.min(2, Number(temperature) || 0.65)),
+        temperature: normalizeTemperature(temperature, 0.65),
         max_tokens: Math.max(1, Math.min(8192, Number(maxTokens) || 2048)),
         stream: true,
         ...(extraBody || {}),
@@ -1868,7 +1875,7 @@ async function nvidiaComplete({
       body: JSON.stringify({
         model: targetModel,
         messages,
-        temperature: Math.max(0, Math.min(2, Number(temperature) || 0.6)),
+        temperature: normalizeTemperature(temperature, 0.6),
         max_tokens: Math.max(1, Math.min(8192, Number(maxTokens) || 3000)),
         response_format: json && hasJsonWord ? { type: "json_object" } : undefined,
         stream: false,
@@ -1995,7 +2002,7 @@ async function nvidiaStream({
       body: JSON.stringify({
         model: targetModel,
         messages,
-        temperature: Math.max(0, Math.min(2, Number(temperature) || 0.65)),
+        temperature: normalizeTemperature(temperature, 0.65),
         max_tokens: Math.max(1, Math.min(8192, Number(maxTokens) || 2048)),
         stream: true,
       }),

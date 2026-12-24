@@ -45,6 +45,7 @@ const {
   VALID_LEVELS,
 } = require("./prompt-engine");
 const { buildStudyModeBlock } = require("../ai/study-mode");
+const { resolveOptimalTemperature } = require("../response-intelligence");
 const {
   createAndGeneratePlanForChat,
   summarizePlanStateForAI,
@@ -997,6 +998,13 @@ async function handleChatPost(req, res, decoded, body) {
       String(question || "")
     );
     const effectiveMaxTokens = isBuildModeRequest ? 32768 : 3200;
+    const optimalTemperature = resolveOptimalTemperature({
+      format: analysis.answerFormat,
+      mode,
+      hasSources: webSources.length > 0,
+      studyMode,
+      buildWebsite: isBuildModeRequest,
+    });
 
     if (action === "send") {
       const metaOut = {};
@@ -1005,7 +1013,7 @@ async function handleChatPost(req, res, decoded, body) {
         rawReply = await callFineTunedModelOverride({
           modelId: runtimeConfig.activeModelOverride.modelId,
           messages,
-          temperature: mode === "brainstorm" ? 0.75 : 0.55,
+          temperature: optimalTemperature,
           maxTokens: effectiveMaxTokens,
           metaOut,
         });
@@ -1016,7 +1024,7 @@ async function handleChatPost(req, res, decoded, body) {
           model: selectedChatModel,
           provider: requestedUserProvider,
           allowFallback: true,
-          temperature: mode === "brainstorm" ? 0.75 : 0.55,
+          temperature: optimalTemperature,
           maxTokens: effectiveMaxTokens,
           metaOut,
           requestId,
@@ -1146,7 +1154,7 @@ async function handleChatPost(req, res, decoded, body) {
         model: selectedChatModel,
         provider: requestedUserProvider,
         allowFallback: true,
-        temperature: mode === "brainstorm" ? 0.75 : 0.55,
+        temperature: optimalTemperature,
         maxTokens: effectiveMaxTokens,
         requestId,
         apiRoute: "/api/workspace/chat:stream",

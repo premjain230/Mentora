@@ -63,6 +63,7 @@ const {
   planResponse,
   buildSharedResponseSystemGuide,
   evaluateResponseQuality,
+  resolveOptimalTemperature,
 } = require("../response-intelligence");
 const { buildStudyModeBlock } = require("../ai/study-mode");
 
@@ -929,6 +930,13 @@ TOOL USAGE POLICY:
     }
   }
 
+  const optimalTemperature = resolveOptimalTemperature({
+    format: responsePlan?.format,
+    hasSources: sourceRefs.length > 0,
+    studyMode: studyMode === true,
+    buildWebsite,
+  });
+
   // Direct synthesis or deterministic grounded summary if LLM loop failed after retrieving real data
   if (!finalReplyText && executedTools.length > 0) {
     if (!planningErrored) {
@@ -940,7 +948,7 @@ TOOL USAGE POLICY:
           ],
           model: jarvisModel,
           skipGemini: geminiUnavailableForTurn,
-          temperature: 0.3,
+          temperature: Math.min(0.3, optimalTemperature),
           maxTokens: 900,
           requestId,
         });

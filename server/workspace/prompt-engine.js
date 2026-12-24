@@ -534,14 +534,18 @@ async function reviewDraftAnswer({ question, draft, answerFormat }) {
       messages: [
         {
           role: "system",
-          content: `You are an AI Answer Quality Reviewer. Check the draft against the user's question and format (${answerFormat}).
+          content: `You are an AI Answer Quality & Grounding Reviewer (Chain-of-Verification).
+Check the draft against the user's question and format (${answerFormat}):
+1. Did it directly answer the core question?
+2. Are there contradictions, fabricated URLs/statistics, or unsupported factual claims?
+3. Is formatting clean, scannable, and free of filler openings?
 Return STRICT JSON:
 {
   "pass": boolean,
   "issue": "brief description if pass=false, else empty",
   "improvedAnswer": "full improved markdown answer ONLY if pass=false, else empty string"
 }
-Set pass=true unless there is a real flaw (unanswered core question, contradiction, or broken formatting).`,
+Set pass=true unless there is a real accuracy, grounding, completeness, or formatting flaw.`,
         },
         {
           role: "user",
@@ -549,7 +553,7 @@ Set pass=true unless there is a real flaw (unanswered core question, contradicti
         },
       ],
       json: true,
-      temperature: 0.15,
+      temperature: 0,
       maxTokens: 2200,
       requestId: generateRequestId(),
       apiRoute: "/api/workspace/chat:self-review",
