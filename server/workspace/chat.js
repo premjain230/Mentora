@@ -44,6 +44,7 @@ const {
   reviewDraftAnswer,
   VALID_LEVELS,
 } = require("./prompt-engine");
+const { buildStudyModeBlock } = require("../ai/study-mode");
 const {
   createAndGeneratePlanForChat,
   summarizePlanStateForAI,
@@ -463,6 +464,7 @@ async function handleChatPost(req, res, decoded, body) {
     }
 
     const mode = VALID_MODES.has(body.mode) ? body.mode : "general";
+    const studyMode = body.studyMode === true;
     const voiceMode = body.voiceMode === true;
     const useWebSearch =
       mode === "research" && body.useWebSearch !== false
@@ -478,7 +480,7 @@ async function handleChatPost(req, res, decoded, body) {
 
     const searchDecision = decideSearchStrategy({
       question,
-      mode,
+      mode: studyMode && mode === "general" ? "study" : mode,
       useWebSearch,
       hasAttachments: attachedIds.length > 0,
     });
@@ -910,7 +912,12 @@ async function handleChatPost(req, res, decoded, body) {
     const voiceBrevityBlock = voiceMode
       ? `\n\nVOICE SESSION BREVITY MODE:\n- Keep your reply concise, natural, and spoken-ready: typically 1 to 3 short sentences for normal questions.\n- Match depth to complexity only if the user explicitly asks a deep or multi-part question.\n- Avoid markdown tables, heavy formatting, or long bullet lists.`
       : "";
-    const systemContext = `${baseSystemContext}${directivesBlock}${voiceBrevityBlock}`;
+    const studyModeBlock = buildStudyModeBlock({
+      active: studyMode,
+      product: "chat",
+      isVoiceTurn: voiceMode,
+    });
+    const systemContext = `${baseSystemContext}${studyModeBlock}${directivesBlock}${voiceBrevityBlock}`;
 
     const messages = [
       { role: "system", content: systemContext },

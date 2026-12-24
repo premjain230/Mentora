@@ -175,6 +175,7 @@ export async function streamJarvisTurn(
     explicitTeamRequest?: boolean;
     buildWebsite?: boolean;
     autoPrompt?: boolean;
+    studyMode?: boolean;
     model?: string;
     provider?: string;
     signal?: AbortSignal;
@@ -210,6 +211,7 @@ export async function streamJarvisTurn(
       explicitTeamRequest: params.explicitTeamRequest === true,
       buildWebsite: params.buildWebsite === true,
       autoPrompt: params.autoPrompt === true,
+      studyMode: params.studyMode === true,
       model: params.model,
       provider: params.provider,
     }),

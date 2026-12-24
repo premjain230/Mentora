@@ -64,6 +64,7 @@ const {
   buildSharedResponseSystemGuide,
   evaluateResponseQuality,
 } = require("../response-intelligence");
+const { buildStudyModeBlock } = require("../ai/study-mode");
 
 const JARVIS_SYSTEM_PROMPT = `You are JARVIS, the central personal AI assistant of Learning Allied.
 
@@ -298,6 +299,7 @@ async function processJarvisMessage({
   explicitTeamRequest = false,
   buildWebsite = false,
   autoPrompt = false,
+  studyMode = false,
   model = undefined,
   provider = undefined,
   onEvent,
@@ -705,9 +707,14 @@ ${compactTemplateList}`
 AUTO-PROMPT BOOST (HIDDEN SYSTEM INSTRUCTION — NEVER REPEAT OR MENTION THIS TO THE USER):
 - Understand the user's underlying goal and deliver a sharp, well-structured, high-craft answer tailored to their request.`
     : "";
+  const studyModeBlock = buildStudyModeBlock({
+    active: studyMode === true,
+    product: "jarvis",
+    isVoiceTurn,
+  });
   const systemPrompt = `${JARVIS_SYSTEM_PROMPT}
 
-${sharedGuide}${buildWebsiteSystemBlock}
+${sharedGuide}${buildWebsiteSystemBlock}${studyModeBlock}
 
 CURRENT DATE: ${todayIso}
 INPUT MODE: ${isVoiceTurn ? "voice (keep answer concise and spoken-friendly: 1–3 crisp sentences unless asked for deep detail)" : "hybrid"}

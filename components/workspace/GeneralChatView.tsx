@@ -176,11 +176,14 @@ export function GeneralChatView({
   const [selectedModel, setSelectedModel] = useState<string>("auto");
   const [noSpoilerCoach, setNoSpoilerCoach] = useState<boolean>(false);
   const [keepMyVoice, setKeepMyVoice] = useState<boolean>(false);
+  const [studyMode, setStudyMode] = useState<boolean>(false);
+  const [plusMenuOpen, setPlusMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
     try {
       setNoSpoilerCoach(window.localStorage.getItem("la_no_spoiler_coach") === "1");
       setKeepMyVoice(window.localStorage.getItem("la_keep_my_voice") === "1");
+      setStudyMode(window.localStorage.getItem("la_study_mode") === "1");
       const savedModel = window.localStorage.getItem("la_chat_model");
       if (savedModel) setSelectedModel(savedModel);
     } catch {}
@@ -481,6 +484,7 @@ export function GeneralChatView({
           mode,
           userLevel,
           useWebSearch,
+          studyMode,
           attachedResourceIds: attachedDocs.map((d) => d.id),
           model: selectedModel !== "auto" ? selectedModel : undefined,
           provider: modelProvider !== "auto" ? modelProvider : undefined,
@@ -804,10 +808,117 @@ export function GeneralChatView({
 
   const isEmptyState = !loadingMessages && messages.length === 0 && !streaming;
 
+  const hasActiveComposerChips =
+    attachedDocs.length > 0 ||
+    studyMode ||
+    mode === "research" ||
+    noSpoilerCoach ||
+    keepMyVoice ||
+    redTeamMode ||
+    uglyDraftMode;
+
+  const toggleStudyMode = () => {
+    setStudyMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("la_study_mode", next ? "1" : "0");
+      } catch {}
+      return next;
+    });
+  };
+
   const renderComposer = (isHero: boolean) => (
-    <form onSubmit={handleSend} className="ws-chat-composer-form">
-      {attachedDocs.length > 0 ? (
+    <form onSubmit={handleSend} className="ws-chat-composer-form" style={{ position: "relative" }}>
+      {hasActiveComposerChips ? (
         <div className="ws-chat-attachments-row">
+          {studyMode ? (
+            <span className="ws-pill ws-pill-accent">
+              🧠 Study Mode
+              <button
+                type="button"
+                aria-label="Turn off Study Mode"
+                onClick={toggleStudyMode}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          ) : null}
+          {mode === "research" ? (
+            <span className="ws-pill ws-pill-accent">
+              Deep Research
+              <button
+                type="button"
+                aria-label="Turn off Deep Research"
+                onClick={() => setMode("general")}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          ) : null}
+          {noSpoilerCoach ? (
+            <span className="ws-pill ws-pill-accent">
+              No-Spoiler
+              <button
+                type="button"
+                aria-label="Turn off No-Spoiler Coach"
+                onClick={() => {
+                  setNoSpoilerCoach(false);
+                  try {
+                    window.localStorage.setItem("la_no_spoiler_coach", "0");
+                  } catch {}
+                }}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          ) : null}
+          {keepMyVoice ? (
+            <span className="ws-pill ws-pill-accent">
+              Keep Voice
+              <button
+                type="button"
+                aria-label="Turn off Keep My Voice"
+                onClick={() => {
+                  setKeepMyVoice(false);
+                  try {
+                    window.localStorage.setItem("la_keep_my_voice", "0");
+                  } catch {}
+                }}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          ) : null}
+          {redTeamMode ? (
+            <span className="ws-pill ws-pill-accent">
+              Red-Team
+              <button
+                type="button"
+                aria-label="Turn off Red-Team Mode"
+                onClick={() => setRedTeamMode(false)}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          ) : null}
+          {uglyDraftMode ? (
+            <span className="ws-pill ws-pill-accent">
+              Ugly Draft
+              <button
+                type="button"
+                aria-label="Turn off Ugly Draft Mode"
+                onClick={() => setUglyDraftMode(false)}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          ) : null}
           {attachedDocs.map((docItem) => (
             <span key={docItem.id} className="ws-pill ws-pill-accent">
               {docItem.title}
@@ -826,13 +937,273 @@ export function GeneralChatView({
         </div>
       ) : null}
 
+      {plusMenuOpen ? (
+        <>
+          <div
+            style={{ position: "fixed", inset: 0, zIndex: 40 }}
+            onClick={() => {
+              setPlusMenuOpen(false);
+              setToolkitOpen(false);
+            }}
+            aria-hidden="true"
+          />
+          <div
+            role="menu"
+            aria-label="Tools, modes, and attachments"
+            style={{
+              position: "absolute",
+              bottom: "calc(100% + 10px)",
+              left: 8,
+              width: 300,
+              maxHeight: "min(72vh, 520px)",
+              overflowY: "auto",
+              borderRadius: 14,
+              border: "1px solid var(--border-strong, var(--border))",
+              background: "var(--bg-elevated, #18181b)",
+              color: "var(--text-primary)",
+              boxShadow: "0 18px 44px rgba(0,0,0,0.34)",
+              padding: 6,
+              zIndex: 50,
+              display: "flex",
+              flexDirection: "column",
+              gap: 2,
+            }}
+          >
+            <div style={{ padding: "6px 10px 4px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.55 }}>
+              Add &amp; Search
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPlusMenuOpen(false);
+                void handleOpenPicker();
+              }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span>Attach from Library</span>
+              <span style={{ fontSize: 11, opacity: 0.6 }}>{attachedDocs.length > 0 ? `${attachedDocs.length} attached` : "Docs"}</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMode((prev) => {
+                  const next = prev === "research" ? "general" : "research";
+                  if (next === "research") setUseWebSearch(true);
+                  return next;
+                });
+                setPlusMenuOpen(false);
+              }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", borderRadius: 9, background: mode === "research" ? "rgba(99,102,241,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span>Deep Research</span>
+              <span style={{ fontSize: 11, fontWeight: 600, opacity: mode === "research" ? 1 : 0.55 }}>{mode === "research" ? "ON" : "Off"}</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() =>
+                setUseWebSearch((v) => (v === "auto" ? true : v === true ? false : "auto"))
+              }
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span>Web Search &amp; Photos</span>
+              <span style={{ fontSize: 11, fontWeight: 600, opacity: 0.72 }}>
+                {useWebSearch === "auto" ? "Smart Auto" : useWebSearch ? "Always On" : "Off"}
+              </span>
+            </button>
+
+            <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
+            <div style={{ padding: "4px 10px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.55 }}>
+              Study &amp; Thinking Modes
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                toggleStudyMode();
+                setPlusMenuOpen(false);
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: studyMode ? "rgba(16,185,129,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 600 }}>🧠 Study Mode (Neuroscience) {studyMode ? "· ON" : ""}</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Chunking, active recall, dual coding &amp; web photos</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setNoSpoilerCoach((prev) => {
+                  const next = !prev;
+                  try {
+                    window.localStorage.setItem("la_no_spoiler_coach", next ? "1" : "0");
+                  } catch {}
+                  return next;
+                });
+                setPlusMenuOpen(false);
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: noSpoilerCoach ? "rgba(99,102,241,0.12)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>No-Spoiler Coach {noSpoilerCoach ? "· ON" : ""}</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Socratic hints instead of full answers</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setKeepMyVoice((prev) => {
+                  const next = !prev;
+                  try {
+                    window.localStorage.setItem("la_keep_my_voice", next ? "1" : "0");
+                  } catch {}
+                  return next;
+                });
+                setPlusMenuOpen(false);
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: keepMyVoice ? "rgba(99,102,241,0.12)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Keep My Voice {keepMyVoice ? "· ON" : ""}</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Flag clarity gaps without rewriting your tone</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setRedTeamMode((v) => !v);
+                setPlusMenuOpen(false);
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: redTeamMode ? "rgba(244,63,94,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Red-Team My Idea {redTeamMode ? "· ON" : ""}</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Attack assumptions &amp; expose blind spots</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setUglyDraftMode((v) => !v);
+                setPlusMenuOpen(false);
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: uglyDraftMode ? "rgba(245,158,11,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Ugly First Draft {uglyDraftMode ? "· ON" : ""}</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Turn messy notes into a clean outline</span>
+            </button>
+
+            <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 10px" }}>
+              <span style={{ fontSize: 12, opacity: 0.72 }}>Depth</span>
+              <select
+                className="ws-chat-tool-btn"
+                aria-label="Explanation depth level"
+                value={userLevel}
+                onChange={(e) => void handleChangeLevel(e.target.value as "beginner" | "intermediate" | "advanced")}
+                style={{ cursor: "pointer", padding: "4px 8px", fontSize: 12 }}
+              >
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+
+            <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
+            <button
+              type="button"
+              onClick={() => setToolkitOpen((v) => !v)}
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 12.5, fontWeight: 600, cursor: "pointer", textAlign: "left" }}
+            >
+              <span>Clarity Toolkit</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>{toolkitOpen ? "Hide ▴" : "Show ▾"}</span>
+            </button>
+            {toolkitOpen ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 2, paddingLeft: 4 }}>
+                {[
+                  {
+                    label: "Before You Send It",
+                    desc: "Tone & risk check for emails/DMs",
+                    prompt:
+                      "Before I send this message, score how defensive, desperate, or unclear it sounds (1–10) and give me a calmer 2-sentence rewrite that keeps respect and leverage:\n\n",
+                  },
+                  {
+                    label: "2-Min Executive Mode",
+                    desc: "30s elevator pitch for busy people",
+                    prompt:
+                      "Turn this into a crisp 30-second verbal elevator pitch for a busy manager or investor (problem, core decision, why it matters, 1 ask):\n\n",
+                  },
+                  {
+                    label: "10-10-10 Pause Check",
+                    desc: "Cool-down for big decisions",
+                    prompt:
+                      "Help me run a 10-10-10 decision check (how I'll feel in 10 minutes, 10 days, 10 months) and whether this decision is reversible or irreversible:\n\n",
+                  },
+                  {
+                    label: "Failure → STAR Story",
+                    desc: "Turn a setback into interview gold",
+                    prompt:
+                      "Turn this rejection, bug postmortem, or failure into a confident, honest STAR interview story (Situation, Task, Action, Result + 1 lesson learned):\n\n",
+                  },
+                  {
+                    label: "Think Native → Ship English",
+                    desc: "Draft in any language, output crisp English",
+                    prompt:
+                      "I am writing my raw thoughts in my own language. Translate the intent into clear, natural, confident professional English without losing my personality:\n\n",
+                  },
+                  {
+                    label: "Global Role Readiness",
+                    desc: "Paste any job/scholarship for a gap map",
+                    prompt:
+                      "Compare my skills against this role/scholarship/accelerator requirement. Show a clear gap map and a focused 2-week prep plan:\n\n",
+                  },
+                  {
+                    label: "Build Studio (English → App)",
+                    desc: "Generate live app HTML/CSS/JS right here",
+                    prompt:
+                      "Build a single self-contained HTML/CSS/JS website/app in one ```html code block from this plain English description:\n\n",
+                  },
+                ].map((tool) => (
+                  <button
+                    key={tool.label}
+                    type="button"
+                    onClick={() => {
+                      setInput((prev) => (prev.trim() ? `${tool.prompt}${prev}` : tool.prompt));
+                      setToolkitOpen(false);
+                      setPlusMenuOpen(false);
+                      textareaRef.current?.focus();
+                    }}
+                    style={{
+                      textAlign: "left",
+                      padding: "7px 10px",
+                      borderRadius: 8,
+                      border: "none",
+                      background: "transparent",
+                      color: "inherit",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <div style={{ fontSize: 12.5, fontWeight: 600 }}>{tool.label}</div>
+                    <div style={{ fontSize: 11, opacity: 0.65 }}>{tool.desc}</div>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </>
+      ) : null}
+
       <div className={`ws-chat-composer-box ${isHero ? "is-hero" : ""}`}>
         <textarea
           ref={textareaRef}
           className="ws-chat-textarea"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={isHero ? "Type your request..." : "Ask a follow-up..."}
+          placeholder={
+            studyMode
+              ? "What do you want to master with neuroscience-backed Study Mode?"
+              : isHero
+              ? "Type your request..."
+              : "Ask a follow-up..."
+          }
           rows={1}
           disabled={streaming}
           onKeyDown={(e) => {
@@ -846,52 +1217,24 @@ export function GeneralChatView({
           <div className="ws-chat-composer-tools">
             <button
               type="button"
-              className={`la-chat-icon-btn ${attachedDocs.length > 0 ? "active" : ""}`}
-              aria-label="Attach from Knowledge Library"
-              title="Attach from Knowledge Library"
-              onClick={handleOpenPicker}
+              className={`la-chat-icon-btn ${plusMenuOpen ? "active" : ""}`}
+              aria-label="Open modes, tools, and attachments menu"
+              aria-expanded={plusMenuOpen}
+              title="Tools, modes & attachments (Ugly Draft, Red-Team, Deep Research, Library)"
+              onClick={() => setPlusMenuOpen((v) => !v)}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
               </svg>
-              {attachedDocs.length > 0 ? <span>{attachedDocs.length}</span> : null}
             </button>
             <button
               type="button"
-              className={`ws-chat-tool-btn ${mode === "research" ? "active" : ""}`}
-              aria-pressed={mode === "research"}
-              title="Toggle Deep Research mode (source-backed web & academic synthesis)"
-              onClick={() => {
-                setMode((prev) => {
-                  const next = prev === "research" ? "general" : "research";
-                  if (next === "research") setUseWebSearch(true);
-                  return next;
-                });
-              }}
+              className={`ws-chat-tool-btn ${studyMode ? "active" : ""}`}
+              aria-pressed={studyMode}
+              title="Study Mode: Neuroscience-based active recall, chunking, dual coding & web photos"
+              onClick={toggleStudyMode}
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-                <path d="M11 8v6M8 11h6" />
-              </svg>
-              <span>Deep Research</span>
-            </button>
-            <button
-              type="button"
-              className={`ws-chat-tool-btn ${useWebSearch !== false ? "active" : ""}`}
-              aria-pressed={useWebSearch !== false}
-              title="Cycle Web Access: Smart Auto -> Always On -> Off"
-              onClick={() =>
-                setUseWebSearch((v) => (v === "auto" ? true : v === true ? false : "auto"))
-              }
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
-              </svg>
-              <span>
-                {useWebSearch === "auto" ? "Smart Web" : useWebSearch ? "Always Web" : "Web Off"}
-              </span>
+              <span>🧠 {studyMode ? "Study ON" : "Study Mode"}</span>
             </button>
             <select
               className="ws-chat-tool-btn"
@@ -912,162 +1255,6 @@ export function GeneralChatView({
               <option value="gemini-4-hydrogen">Gemini Hydrogen</option>
               <option value="nemotron-3.5-super-vl-120b-a12b">Nemotron 3.5 Super</option>
               <option value="openai/gpt-oss-120b">OpenAI OSS 120B</option>
-            </select>
-            <button
-              type="button"
-              className={`ws-chat-tool-btn ${noSpoilerCoach ? "active" : ""}`}
-              aria-pressed={noSpoilerCoach}
-              title="No-Spoiler Coach: Get Socratic hints instead of full answers"
-              onClick={() => {
-                setNoSpoilerCoach((prev) => {
-                  const next = !prev;
-                  try {
-                    window.localStorage.setItem("la_no_spoiler_coach", next ? "1" : "0");
-                  } catch {}
-                  return next;
-                });
-              }}
-            >
-              <span>{noSpoilerCoach ? "No-Spoiler ON" : "No-Spoiler"}</span>
-            </button>
-            <button
-              type="button"
-              className={`ws-chat-tool-btn ${keepMyVoice ? "active" : ""}`}
-              aria-pressed={keepMyVoice}
-              title="Keep My Voice: Only flag clarity/logic gaps without rewriting your natural tone"
-              onClick={() => {
-                setKeepMyVoice((prev) => {
-                  const next = !prev;
-                  try {
-                    window.localStorage.setItem("la_keep_my_voice", next ? "1" : "0");
-                  } catch {}
-                  return next;
-                });
-              }}
-            >
-              <span>{keepMyVoice ? "Voice ON" : "Keep Voice"}</span>
-            </button>
-            <button
-              type="button"
-              className={`ws-chat-tool-btn ${redTeamMode ? "active" : ""}`}
-              aria-pressed={redTeamMode}
-              title="Red-Team My Idea: Attack assumptions & list 3 ways this fails in real life"
-              onClick={() => setRedTeamMode((v) => !v)}
-            >
-              <span>{redTeamMode ? "Red-Team ON" : "Red-Team"}</span>
-            </button>
-            <button
-              type="button"
-              className={`ws-chat-tool-btn ${uglyDraftMode ? "active" : ""}`}
-              aria-pressed={uglyDraftMode}
-              title="Ugly First Draft: Turn messy notes into a clean structure without judging grammar"
-              onClick={() => setUglyDraftMode((v) => !v)}
-            >
-              <span>{uglyDraftMode ? "Draft ON" : "Ugly Draft"}</span>
-            </button>
-            <div style={{ position: "relative" }}>
-              <button
-                type="button"
-                className={`ws-chat-tool-btn ${toolkitOpen ? "active" : ""}`}
-                aria-expanded={toolkitOpen}
-                title="Clarity Toolkit: Risky message check, 2-min pitch, 10-10-10 pause, STAR story"
-                onClick={() => setToolkitOpen((v) => !v)}
-              >
-                <span>Toolkit ▾</span>
-              </button>
-              {toolkitOpen ? (
-                <div
-                  className="ws-panel"
-                  style={{
-                    position: "absolute",
-                    bottom: "calc(100% + 8px)",
-                    left: 0,
-                    zIndex: 40,
-                    minWidth: 250,
-                    padding: 8,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 4,
-                    boxShadow: "0 16px 38px rgba(0,0,0,0.45)",
-                  }}
-                >
-                  {[
-                    {
-                      label: "Before You Send It",
-                      desc: "Tone & risk check for emails/DMs",
-                      prompt:
-                        "Before I send this message, score how defensive, desperate, or unclear it sounds (1–10) and give me a calmer 2-sentence rewrite that keeps respect and leverage:\n\n",
-                    },
-                    {
-                      label: "2-Min Executive Mode",
-                      desc: "30s elevator pitch for busy people",
-                      prompt:
-                        "Turn this into a crisp 30-second verbal elevator pitch for a busy manager or investor (problem, core decision, why it matters, 1 ask):\n\n",
-                    },
-                    {
-                      label: "10-10-10 Pause Check",
-                      desc: "Cool-down for big decisions",
-                      prompt:
-                        "Help me run a 10-10-10 decision check (how I'll feel in 10 minutes, 10 days, 10 months) and whether this decision is reversible or irreversible:\n\n",
-                    },
-                    {
-                      label: "Failure → STAR Story",
-                      desc: "Turn a setback into interview gold",
-                      prompt:
-                        "Turn this rejection, bug postmortem, or failure into a confident, honest STAR interview story (Situation, Task, Action, Result + 1 lesson learned):\n\n",
-                    },
-                    {
-                      label: "Think Native → Ship English",
-                      desc: "Draft in any language, output crisp English",
-                      prompt:
-                        "I am writing my raw thoughts in my own language. Translate the intent into clear, natural, confident professional English without losing my personality:\n\n",
-                    },
-                    {
-                      label: "Global Role Readiness",
-                      desc: "Paste any job/scholarship for a gap map",
-                      prompt:
-                        "Compare my skills against this role/scholarship/accelerator requirement. Show a clear gap map and a focused 2-week prep plan:\n\n",
-                    },
-                    {
-                      label: "Build Studio (English → App)",
-                      desc: "Generate live app HTML/CSS/JS right here",
-                      prompt:
-                        "Build a single self-contained HTML/CSS/JS website/app in one ```html code block from this plain English description:\n\n",
-                    },
-                  ].map((tool) => (
-                    <button
-                      key={tool.label}
-                      type="button"
-                      onClick={() => {
-                        setInput((prev) => (prev.trim() ? `${tool.prompt}${prev}` : tool.prompt));
-                        setToolkitOpen(false);
-                      }}
-                      style={{
-                        textAlign: "left",
-                        padding: "8px 10px",
-                        borderRadius: 8,
-                        border: "none",
-                        background: "transparent",
-                        color: "inherit",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <div style={{ fontSize: 12.5, fontWeight: 600 }}>{tool.label}</div>
-                      <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{tool.desc}</div>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-            <select
-              className="ws-chat-tool-btn"
-              aria-label="Explanation depth level"
-              value={userLevel}
-              onChange={(e) => void handleChangeLevel(e.target.value as "beginner" | "intermediate" | "advanced")}
-            >
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
             </select>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>

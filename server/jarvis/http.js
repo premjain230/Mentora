@@ -464,6 +464,7 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
         explicitTeamRequest: body?.explicitTeamRequest === true,
         buildWebsite: body?.buildWebsite === true,
         autoPrompt: body?.autoPrompt === true,
+        studyMode: body?.studyMode === true,
         model: typeof body?.model === "string" ? body.model : undefined,
         provider: typeof body?.provider === "string" ? body.provider : undefined,
       });
@@ -493,6 +494,7 @@ async function handleJarvisRoute(req, res, { route, sessionIdParam } = {}) {
           explicitTeamRequest: body?.explicitTeamRequest === true,
           buildWebsite: body?.buildWebsite === true,
           autoPrompt: body?.autoPrompt === true,
+          studyMode: body?.studyMode === true,
           model: typeof body?.model === "string" ? body.model : undefined,
           provider: typeof body?.provider === "string" ? body.provider : undefined,
           onEvent: (evt) => writeEvent(evt),

@@ -127,6 +127,7 @@ export async function streamWorkspaceChat(
     useWebSearch?: boolean | "auto";
     attachedResourceIds?: string[];
     voiceMode?: boolean;
+    studyMode?: boolean;
     model?: string;
     provider?: string;
   },

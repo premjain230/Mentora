@@ -233,12 +233,15 @@ function decideSearchStrategy({ question, mode = "general", useWebSearch = "auto
     };
   }
 
-  // Explicit search / verification / recency / entity-lookup triggers -> web_search
+  // Explicit search / verification / recency / entity-lookup / visual triggers -> web_search
   const needsLiveSearch =
     /\b(latest|recent|recently|today|yesterday|this\s+week|this\s+month|this\s+year|current|currently|now|up-?to-?date|breaking|news|announcement|released?|launch(?:ed)?|update[ds]?|version|price|pricing|stock|weather|score|standings|election|president|prime\s+minister|ceo|law|regulation|guideline|syllabus\s+changes?|exam\s+date|schedule|202[4-9]|203\d)\b/i.test(
       q
     ) ||
     /\b(who\s+(?:is|are|founded|created|owns?|runs?|leads?|built)|founder\s+of|ceo\s+of|owner\s+of|creator\s+of|headquarters\s+of|official\s+website)\b/i.test(
+      q
+    ) ||
+    /\b(photos?|pictures?|images?|visuals?|what\s+does\s+.+\s+look\s+like|show\s+me)\b/i.test(
       q
     ) ||
     /\b((?:do\s+(?:an?\s+)?)?(?:internet|web|online)\s+search|search\s+(?:the\s+)?(?:web|internet|online)|search\s+(?:for|about|on)\b|check\s+(?:online|the\s+web|the\s+internet)|look\s+up|google|find\s+online|browse\s+(?:the\s+)?(?:web|for)|verify|fact[- ]?check|is\s+it\s+true\s+that|real[- ]?time|live\s+data)\b/i.test(
@@ -247,6 +250,11 @@ function decideSearchStrategy({ question, mode = "general", useWebSearch = "auto
 
   if (needsLiveSearch) {
     return { strategy: "web_search", reason: "live_or_verification_needed", urls: [] };
+  }
+
+  // Study Mode: fetch verified web photos & references for substantive learning questions
+  if (mode === "study" && q.split(/\s+/).filter(Boolean).length >= 3 && !hasAttachments) {
+    return { strategy: "web_search", reason: "study_mode_visual_grounding", urls: [] };
   }
 
   // Uploaded document questions: answer from docs unless user asks for external verification/current info

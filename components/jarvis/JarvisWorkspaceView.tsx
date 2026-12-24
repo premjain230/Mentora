@@ -227,14 +227,26 @@ export function JarvisWorkspaceView({
   const [explicitTeamMode, setExplicitTeamMode] = useState(false);
   const [buildMode, setBuildMode] = useState(false);
   const [autoPromptMode, setAutoPromptMode] = useState(false);
+  const [studyMode, setStudyMode] = useState(false);
   const [selectedModel, setSelectedModel] = useState<string>("auto");
 
   useEffect(() => {
     try {
+      setStudyMode(window.localStorage.getItem("la_study_mode") === "1");
       const savedModel = window.localStorage.getItem("la_chat_model");
       if (savedModel) setSelectedModel(savedModel);
     } catch {}
   }, []);
+
+  const toggleStudyMode = () => {
+    setStudyMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("la_study_mode", next ? "1" : "0");
+      } catch {}
+      return next;
+    });
+  };
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewHtml, setPreviewHtml] = useState("");
   const [previewAppName, setPreviewAppName] = useState("Jarvis App");
@@ -537,6 +549,7 @@ export function JarvisWorkspaceView({
             explicitTeamRequest: useTeam,
             buildWebsite: useBuild,
             autoPrompt: useAutoPrompt,
+            studyMode,
             model: selectedModel !== "auto" ? selectedModel : undefined,
             provider: modelProvider !== "auto" ? modelProvider : undefined,
             idempotencyKey: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -658,7 +671,7 @@ export function JarvisWorkspaceView({
         }
       }
     },
-    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, autoPromptMode, selectedModel, attachedFiles]
+    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, autoPromptMode, studyMode, selectedModel, attachedFiles]
   );
 
   const startVoiceSession = async () => {
@@ -943,8 +956,21 @@ export function JarvisWorkspaceView({
         }}
       />
 
-      {(explicitTeamMode || buildMode || autoPromptMode || attachedFiles.length > 0) && (
+      {(studyMode || explicitTeamMode || buildMode || autoPromptMode || attachedFiles.length > 0) && (
         <div className="ws-chat-attachments-row">
+          {studyMode && (
+            <span className="ws-pill ws-pill-accent">
+              🧠 Study Mode
+              <button
+                type="button"
+                aria-label="Turn off Study Mode"
+                onClick={toggleStudyMode}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          )}
           {explicitTeamMode && (
             <span className="ws-pill ws-pill-accent">
               AI Agent Team
@@ -1113,6 +1139,19 @@ export function JarvisWorkspaceView({
               type="button"
               role="menuitem"
               onClick={() => {
+                toggleStudyMode();
+                setPlusMenuOpen(false);
+                composerInputRef.current?.focus();
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "9px 10px", borderRadius: 9, background: studyMode ? "rgba(16,185,129,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 600 }}>🧠 Study Mode (Neuroscience) {studyMode ? "· ON" : ""}</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Chunking, active recall, dual coding &amp; web photos</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
                 setAutoPromptMode((v) => !v);
                 setPlusMenuOpen(false);
                 composerInputRef.current?.focus();
@@ -1195,6 +1234,15 @@ export function JarvisWorkspaceView({
                 <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
               </svg>
               {attachedFiles.length > 0 ? <span>{attachedFiles.length}</span> : null}
+            </button>
+            <button
+              type="button"
+              className={`ws-chat-tool-btn ${studyMode ? "active" : ""}`}
+              aria-pressed={studyMode}
+              title="Study Mode: Neuroscience-based active recall, chunking, dual coding & web photos"
+              onClick={toggleStudyMode}
+            >
+              <span>🧠 {studyMode ? "Study ON" : "Study Mode"}</span>
             </button>
             <select
               className="ws-chat-tool-btn"
