@@ -21,6 +21,7 @@ import { VOICE_CATALOG, type GeminiVoiceName } from "@/components/voice/VoicePic
 import { MarkdownView } from "@/components/workspace/MarkdownView";
 import { JarvisInlineTeamPanel } from "@/components/jarvis/JarvisInlineTeamPanel";
 import { JarvisBuildPreviewPane } from "@/components/jarvis/JarvisBuildPreviewPane";
+import { JarvisTurboPanel } from "@/components/jarvis/JarvisTurboPanel";
 import {
   deriveAppNameFromPrompt,
   isWebsiteBuildIntent,
@@ -228,11 +229,15 @@ export function JarvisWorkspaceView({
   const [buildMode, setBuildMode] = useState(false);
   const [autoPromptMode, setAutoPromptMode] = useState(false);
   const [studyMode, setStudyMode] = useState(false);
+  const [turboMode, setTurboMode] = useState(false);
+  const [turboStatus, setTurboStatus] = useState<"inactive" | "active" | "paused" | "stopped">("inactive");
+  const [turboPanelOpen, setTurboPanelOpen] = useState(false);
   const [selectedModel, setSelectedModel] = useState<string>("auto");
 
   useEffect(() => {
     try {
       setStudyMode(window.localStorage.getItem("la_study_mode") === "1");
+      setTurboMode(window.localStorage.getItem("la_jarvis_turbo_mode") === "1");
       const savedModel = window.localStorage.getItem("la_chat_model");
       if (savedModel) setSelectedModel(savedModel);
     } catch {}
@@ -246,6 +251,33 @@ export function JarvisWorkspaceView({
       } catch {}
       return next;
     });
+  };
+
+  const toggleTurboMode = async () => {
+    const next = !turboMode;
+    setTurboMode(next);
+    try {
+      window.localStorage.setItem("la_jarvis_turbo_mode", next ? "1" : "0");
+    } catch {}
+    if (next) {
+      const tz =
+        typeof Intl !== "undefined"
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+          : "UTC";
+      jarvisFetch("/api/jarvis/turbo", {
+        method: "POST",
+        body: { action: "enable", timeZone: tz },
+      })
+        .then(() => setTurboStatus("active"))
+        .catch(() => {});
+    } else {
+      jarvisFetch("/api/jarvis/turbo", {
+        method: "POST",
+        body: { action: "pause" },
+      })
+        .then(() => setTurboStatus("paused"))
+        .catch(() => {});
+    }
   };
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewHtml, setPreviewHtml] = useState("");
@@ -550,6 +582,7 @@ export function JarvisWorkspaceView({
             buildWebsite: useBuild,
             autoPrompt: useAutoPrompt,
             studyMode,
+            turboMode,
             model: selectedModel !== "auto" ? selectedModel : undefined,
             provider: modelProvider !== "auto" ? modelProvider : undefined,
             idempotencyKey: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -671,7 +704,7 @@ export function JarvisWorkspaceView({
         }
       }
     },
-    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, autoPromptMode, studyMode, selectedModel, attachedFiles]
+    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, autoPromptMode, studyMode, turboMode, selectedModel, attachedFiles]
   );
 
   const startVoiceSession = async () => {
@@ -956,8 +989,28 @@ export function JarvisWorkspaceView({
         }}
       />
 
-      {(studyMode || explicitTeamMode || buildMode || autoPromptMode || attachedFiles.length > 0) && (
+      {(turboMode || studyMode || explicitTeamMode || buildMode || autoPromptMode || attachedFiles.length > 0) && (
         <div className="ws-chat-attachments-row">
+          {turboMode && (
+            <span className="ws-pill ws-pill-accent" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <button
+                type="button"
+                onClick={() => setTurboPanelOpen(true)}
+                title="Open Jarvis Turbo Mode panel (goals, approvals, permissions & activity)"
+                style={{ background: "none", border: "none", color: "inherit", padding: 0, cursor: "pointer", font: "inherit" }}
+              >
+                ⚡ Turbo {turboStatus === "active" ? "Active" : turboStatus === "paused" ? "Paused" : "ON"}
+              </button>
+              <button
+                type="button"
+                aria-label="Turn off Turbo Mode"
+                onClick={() => void toggleTurboMode()}
+                style={{ marginLeft: 4, fontWeight: 700 }}
+              >
+                ×
+              </button>
+            </span>
+          )}
           {studyMode && (
             <span className="ws-pill ws-pill-accent">
               🧠 Study Mode
@@ -1139,6 +1192,18 @@ export function JarvisWorkspaceView({
               type="button"
               role="menuitem"
               onClick={() => {
+                setPlusMenuOpen(false);
+                setTurboPanelOpen(true);
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "9px 10px", borderRadius: 9, background: turboMode ? "rgba(245,158,11,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 600 }}>⚡ Turbo Mode (Autonomous) {turboMode ? "· ON" : ""}</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Goals, daily planning, approvals &amp; activity log</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
                 toggleStudyMode();
                 setPlusMenuOpen(false);
                 composerInputRef.current?.focus();
@@ -1234,6 +1299,15 @@ export function JarvisWorkspaceView({
                 <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
               </svg>
               {attachedFiles.length > 0 ? <span>{attachedFiles.length}</span> : null}
+            </button>
+            <button
+              type="button"
+              className={`ws-chat-tool-btn ${turboMode ? "active" : ""}`}
+              aria-pressed={turboMode}
+              title="Turbo Mode: Give Jarvis ongoing goals for daily planning, prepared deliverables & approval-gated actions"
+              onClick={() => void toggleTurboMode()}
+            >
+              <span>⚡ {turboMode ? "Turbo ON" : "Turbo"}</span>
             </button>
             <button
               type="button"
@@ -1891,6 +1965,19 @@ export function JarvisWorkspaceView({
           </div>
         </div>
       )}
+
+      <JarvisTurboPanel
+        open={turboPanelOpen}
+        onClose={() => setTurboPanelOpen(false)}
+        onStatusChange={(nextStatus) => {
+          setTurboStatus(nextStatus);
+          const isActive = nextStatus === "active";
+          setTurboMode(isActive);
+          try {
+            window.localStorage.setItem("la_jarvis_turbo_mode", isActive ? "1" : "0");
+          } catch {}
+        }}
+      />
     </div>
   );
 }

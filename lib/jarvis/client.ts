@@ -176,6 +176,7 @@ export async function streamJarvisTurn(
     buildWebsite?: boolean;
     autoPrompt?: boolean;
     studyMode?: boolean;
+    turboMode?: boolean;
     model?: string;
     provider?: string;
     signal?: AbortSignal;
@@ -212,6 +213,7 @@ export async function streamJarvisTurn(
       buildWebsite: params.buildWebsite === true,
       autoPrompt: params.autoPrompt === true,
       studyMode: params.studyMode === true,
+      turboMode: params.turboMode === true,
       model: params.model,
       provider: params.provider,
     }),

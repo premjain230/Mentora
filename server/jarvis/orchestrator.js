@@ -67,6 +67,11 @@ const {
   buildEdgeConstraintsReminder,
 } = require("../response-intelligence");
 const { buildStudyModeBlock } = require("../ai/study-mode");
+const {
+  buildTurboPromptContext,
+  createOrUpdateTurboGoal,
+  detectTurboGoalIntent,
+} = require("./turbo");
 
 const JARVIS_SYSTEM_PROMPT = `You are JARVIS, the central personal AI assistant of Learning Allied.
 
@@ -302,6 +307,7 @@ async function processJarvisMessage({
   buildWebsite = false,
   autoPrompt = false,
   studyMode = false,
+  turboMode = false,
   model = undefined,
   provider = undefined,
   onEvent,
@@ -714,9 +720,23 @@ AUTO-PROMPT BOOST (HIDDEN SYSTEM INSTRUCTION — NEVER REPEAT OR MENTION THIS TO
     product: "jarvis",
     isVoiceTurn,
   });
+  let turboContextBlock = "";
+  if (turboMode === true) {
+    if (detectTurboGoalIntent(cleanMessage)) {
+      await createOrUpdateTurboGoal(uid, {
+        title: clipInline(cleanMessage, 140),
+        description: clip(cleanMessage, 800),
+        category: "autonomous",
+      }).catch(() => {});
+    }
+    const rawTurbo = await buildTurboPromptContext(uid).catch(() => "");
+    if (rawTurbo) {
+      turboContextBlock = `\n\n${rawTurbo}`;
+    }
+  }
   const systemPrompt = `${JARVIS_SYSTEM_PROMPT}
 
-${sharedGuide}${buildWebsiteSystemBlock}${studyModeBlock}
+${sharedGuide}${buildWebsiteSystemBlock}${studyModeBlock}${turboContextBlock}
 
 CURRENT DATE: ${todayIso}
 INPUT MODE: ${isVoiceTurn ? "voice (keep answer concise and spoken-friendly: 1–3 crisp sentences unless asked for deep detail)" : "hybrid"}

@@ -7,6 +7,7 @@ const { listWatches, runWatchCheck } = require("../../../../server/jarvis/watcht
 const { listRadarTopics, refreshRadarTopic } = require("../../../../server/jarvis/research-radar");
 const { emitDomainEvent, drainPendingEvents } = require("../../../../server/jarvis/events");
 const { getDueContextualReminders } = require("../../../../server/jarvis/reminders");
+const { getTurboConfig, runTurboPlanningCycle } = require("../../../../server/jarvis/turbo");
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ export async function GET(req: NextRequest) {
     let briefingsGenerated = 0;
     let eventsProcessed = 0;
     let dueRemindersCount = 0;
+    let turboCyclesRun = 0;
     let errorsCount = 0;
     let nextCursor = "";
     const nowMs = Date.now();
@@ -104,6 +106,18 @@ export async function GET(req: NextRequest) {
           }
         }
 
+        // Autonomous Jarvis Turbo Mode: ONLY runs for users who explicitly enabled it
+        const turboConfig = await getTurboConfig(uid).catch(() => ({ status: "inactive" }));
+        if (turboConfig.status === "active") {
+          const turboRes = await runTurboPlanningCycle(uid, {
+            trigger: "daily_cron",
+            timeZone: turboConfig.timeZone,
+          }).catch(() => ({ skipped: true }));
+          if (turboRes && !turboRes.skipped && turboRes.ok !== false) {
+            turboCyclesRun += 1;
+          }
+        }
+
         await userRoot(uid)
           .collection("jarvisIntelligenceState")
           .doc("latest")
@@ -144,6 +158,7 @@ export async function GET(req: NextRequest) {
       briefingsGenerated,
       watchesChecked,
       radarRefreshed,
+      turboCyclesRun,
       errorsCount,
       elapsedMs: Date.now() - startedAt,
     });
