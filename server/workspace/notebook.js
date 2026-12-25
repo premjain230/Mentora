@@ -51,6 +51,26 @@ const VALID_NODE_TYPES = new Set([
   "note",
 ]);
 
+const VALID_NODE_SHAPES = new Set([
+  "card",
+  "rounded",
+  "diamond",
+  "rectangle",
+  "note",
+  "code",
+]);
+
+const VALID_EDGE_STYLES = new Set(["solid", "dashed", "stepped"]);
+
+const VALID_PAPER_STYLES = new Set([
+  "clean",
+  "ruled",
+  "dotted",
+  "grid",
+  "dark",
+  "minimal",
+]);
+
 const PLAN_SIGNAL_REGEX =
   /\b(roadmap|timetable|schedule|study plan|week\s+\d|day\s+\d|phase\s+\d|milestone|deadline|goal|launch plan|business plan|project outline|sprint|action items?|todo|to-do|step\s+\d|deliverable|mvp)\b/i;
 
@@ -106,12 +126,14 @@ function sanitizeNodes(rawNodes) {
     const node = {
       id,
       type,
+      shape: VALID_NODE_SHAPES.has(raw?.shape) ? raw.shape : undefined,
       label: clipInline(raw?.label || "Concept", 120) || "Concept",
       detail: clip(raw?.detail || "", 800),
       x,
       y,
       color: raw?.color && /^#[0-9a-fA-F]{6}$/.test(String(raw.color)) ? String(raw.color) : null,
     };
+    if (!node.shape) delete node.shape;
     if (width !== null) node.width = width;
     if (height !== null) node.height = height;
     out.push(node);
@@ -131,11 +153,53 @@ function sanitizeEdges(rawEdges, nodeIds) {
     const pairKey = `${from}->${to}`;
     if (seen.has(pairKey)) continue;
     seen.add(pairKey);
-    out.push({
+    const edge = {
       id: isSafeId(raw?.id) ? String(raw.id) : newId("ed"),
       from,
       to,
       label: clipInline(raw?.label || "", 60),
+    };
+    if (VALID_EDGE_STYLES.has(raw?.style)) edge.style = raw.style;
+    out.push(edge);
+  }
+  return out;
+}
+
+function sanitizeConcepts(rawConcepts) {
+  if (!Array.isArray(rawConcepts)) return [];
+  const out = [];
+  for (const raw of rawConcepts.slice(0, 40)) {
+    if (!raw || typeof raw !== "object") continue;
+    out.push({
+      id: isSafeId(raw.id) ? String(raw.id) : newId("cpt"),
+      title: clipInline(raw.title || "Untitled Concept", 140),
+      color: raw.color && /^#[0-9a-fA-F]{6}$/.test(String(raw.color)) ? String(raw.color) : "#93C5FD",
+      definition: clip(raw.definition || "", 800),
+      explanation: clip(raw.explanation || "", 1500),
+      examples: clip(raw.examples || "", 1000),
+      related: cleanStringArray(raw.related, { maxItems: 12, maxLen: 80 }),
+      questions: clip(raw.questions || "", 800),
+      references: clip(raw.references || "", 800),
+      notes: clip(raw.notes || "", 1000),
+    });
+  }
+  return out;
+}
+
+function sanitizeLinkedItems(rawLinks) {
+  if (!Array.isArray(rawLinks)) return [];
+  const validKinds = new Set(["notebook", "concept", "flowchart", "plan", "course", "project"]);
+  const out = [];
+  for (const raw of rawLinks.slice(0, 40)) {
+    if (!raw || typeof raw !== "object") continue;
+    const kind = validKinds.has(raw.kind) ? raw.kind : "notebook";
+    const title = clipInline(raw.title || "", 140);
+    if (!title) continue;
+    out.push({
+      id: isSafeId(raw.id) ? String(raw.id) : newId("lnk"),
+      kind,
+      title,
+      href: raw.href && /^\/[a-zA-Z0-9_\-/?=&.%#]+$/.test(String(raw.href)) ? String(raw.href) : null,
     });
   }
   return out;
@@ -153,6 +217,8 @@ function serializeNotebook(docSnap, includeFull = false) {
   const content = typeof d.content === "string" ? d.content : "";
   const nodes = Array.isArray(d.nodes) ? d.nodes : [];
   const edges = Array.isArray(d.edges) ? d.edges : [];
+  const concepts = Array.isArray(d.concepts) ? d.concepts : [];
+  const linkedItems = Array.isArray(d.linkedItems) ? d.linkedItems : [];
   return {
     id: d.id || docSnap.id,
     uid: d.uid,
@@ -161,10 +227,17 @@ function serializeNotebook(docSnap, includeFull = false) {
     content: includeFull ? content : content.slice(0, 320),
     summary: d.summary || content.replace(/[#*_`>-]+/g, " ").trim().slice(0, 220),
     tags: Array.isArray(d.tags) ? d.tags : [],
+    folder: typeof d.folder === "string" && d.folder.trim() ? d.folder.trim() : "General",
+    favorite: d.favorite === true,
+    paperStyle: VALID_PAPER_STYLES.has(d.paperStyle) ? d.paperStyle : "clean",
+    serifFont: d.serifFont === true,
     nodeCount: nodes.length,
     edgeCount: edges.length,
+    conceptCount: concepts.length,
     nodes: includeFull ? nodes : undefined,
     edges: includeFull ? edges : undefined,
+    concepts: includeFull ? concepts : undefined,
+    linkedItems: includeFull ? linkedItems : undefined,
     viewport: includeFull ? d.viewport || { x: 0, y: 0, zoom: 1 } : undefined,
     planSuggestion: d.planSuggestion || null,
     linkedPlanId: d.linkedPlanId || null,
@@ -222,13 +295,19 @@ async function handleNotebookPost(req, res, decoded, body) {
     const doc = {
       id,
       uid,
-      schemaVersion: 1,
+      schemaVersion: 2,
       title,
       content,
       summary: clipInline(content.replace(/[#*_`>-]+/g, " ").trim().slice(0, 220), 260),
       tags: cleanStringArray(body?.tags, { maxItems: 10, maxLen: 40 }),
+      folder: clipInline(body?.folder || "General", 60) || "General",
+      favorite: body?.favorite === true,
+      paperStyle: VALID_PAPER_STYLES.has(body?.paperStyle) ? body.paperStyle : "clean",
+      serifFont: body?.serifFont === true,
       nodes,
       edges,
+      concepts: sanitizeConcepts(body?.concepts),
+      linkedItems: sanitizeLinkedItems(body?.linkedItems),
       viewport: sanitizeViewport(body?.viewport),
       planSuggestion,
       linkedPlanId: null,
@@ -286,6 +365,24 @@ async function handleNotebookPost(req, res, decoded, body) {
     if (Array.isArray(body?.tags)) {
       updates.tags = cleanStringArray(body.tags, { maxItems: 10, maxLen: 40 });
     }
+    if (typeof body?.folder === "string") {
+      updates.folder = clipInline(body.folder, 60) || "General";
+    }
+    if (typeof body?.favorite === "boolean") {
+      updates.favorite = body.favorite;
+    }
+    if (VALID_PAPER_STYLES.has(body?.paperStyle)) {
+      updates.paperStyle = body.paperStyle;
+    }
+    if (typeof body?.serifFont === "boolean") {
+      updates.serifFont = body.serifFont;
+    }
+    if (body?.concepts !== undefined) {
+      updates.concepts = sanitizeConcepts(body.concepts);
+    }
+    if (body?.linkedItems !== undefined) {
+      updates.linkedItems = sanitizeLinkedItems(body.linkedItems);
+    }
     if (typeof body?.archived === "boolean") {
       updates.archived = body.archived;
     }
@@ -293,6 +390,29 @@ async function handleNotebookPost(req, res, decoded, body) {
     await ref.update(updates);
     const fresh = await ref.get();
     return res.status(200).json({ notebook: serializeNotebook(fresh, true) });
+  }
+
+  if (action === "duplicate_notebook") {
+    const id = String(body?.id || "").trim();
+    if (!isSafeId(id)) return res.status(400).json({ error: "Invalid notebook id." });
+    const snap = await col.doc(id).get();
+    if (!snap.exists) return res.status(404).json({ error: "Notebook not found." });
+    const src = snap.data() || {};
+    const newDocId = newId("nb");
+    const copyTitle = clipInline(`${src.title || "Untitled Notebook"} (Copy)`, 180);
+    await col.doc(newDocId).set({
+      ...src,
+      id: newDocId,
+      uid,
+      title: copyTitle,
+      linkedPlanId: null,
+      linkedPlanTitle: null,
+      archived: false,
+      createdAt: serverTs(),
+      updatedAt: serverTs(),
+    });
+    const fresh = await col.doc(newDocId).get();
+    return res.status(201).json({ notebook: serializeNotebook(fresh, true) });
   }
 
   if (action === "delete_notebook") {
@@ -338,14 +458,20 @@ async function handleNotebookPost(req, res, decoded, body) {
       : "No specific selection — reason over the entire notebook.";
 
     const instructionsByMode = {
-      explain: "Explain the selected concept/text clearly with intuition and one concrete example.",
-      improve: "Improve the clarity, structure, and precision of the selected text (or notebook overview). Return crisp markdown ready to insert.",
-      expand: "Expand on the selected idea with deeper reasoning, edge cases, and practical next steps.",
+      explain: "Explain the selected concept/text clearly with strong intuition and one concrete example.",
+      simplify: "Rewrite this in crystal-clear, simple plain language that a smart beginner grasps immediately.",
+      improve: "Improve the clarity, structure, flow, and precision of the selected text (or notebook overview). Return crisp markdown ready to insert.",
+      expand: "Expand on the selected idea with deeper reasoning, edge cases, trade-offs, and practical next steps.",
+      mistakes: "Review the content carefully for factual errors, logical gaps, vague assumptions, or missing edge cases. List specific fixes.",
+      examples: "Provide 2-3 vivid, concrete real-world examples illustrating these ideas.",
+      questions: "Generate 5 thoughtful self-test / active-recall questions (from recall to deep application) based on this notebook.",
       summarize: "Summarize the key ideas, open questions, and decisions from this notebook in concise bullet points.",
       reorganize: "Propose a cleaner logical structure with sections and relationships tailored to this notebook's content.",
+      diagram_to_text: "Convert the diagram nodes and connections into a clear, structured narrative outline explaining the entire flow.",
+      relationships: "Analyze the concepts in the notebook and diagram. Highlight non-obvious connections, dependencies, and prerequisite chains (e.g. A → B → C).",
       generate_diagram: `Generate a structured concept map / flowchart based on this notebook as strict JSON:
-{"nodes":[{"id":"n1","type":"concept|process|decision|idea|milestone|note","label":"Short title","detail":"1 concise sentence","x":80,"y":80}],"edges":[{"from":"n1","to":"n2","label":"optional short verb"}]}
-Use 5-9 meaningful nodes positioned neatly in a grid/flow (x between 60 and 760, y between 60 and 420).`,
+{"nodes":[{"id":"n1","type":"concept|process|decision|idea|milestone|note","shape":"card|rounded|diamond|rectangle|note|code","label":"Short title","detail":"1 concise sentence","x":80,"y":80}],"edges":[{"from":"n1","to":"n2","label":"optional short verb","style":"solid|dashed"}]}
+Use 5-10 meaningful nodes positioned neatly in a clear top-down hierarchy or flow (x between 40 and 880, y between 40 and 520).`,
     };
 
     const taskInstruction = instructionsByMode[mode] || instructionsByMode.explain;
@@ -474,27 +600,42 @@ ${userPrompt ? `USER NOTE: ${userPrompt}` : ""}`;
     const planRef = userRoot(uid).collection("plans").doc(planId);
     const planTitle = clipInline(body?.planTitle || nb.title || "Notebook Plan", 180);
 
-    // Extract concrete tasks from checklist lines, numbered items, or milestone/process nodes
-    const rawLines = String(nb.content || "").split(/\r?\n/);
+    // Accept user-reviewed tasks from editable preview modal if provided
     const extractedTasks = [];
-    for (const line of rawLines) {
-      const m = line.match(/^\s*(?:[-*]\s*\[([ xX])\]|\d+\.)\s+(.+)$/);
-      if (m && m[2]?.trim()) {
+    if (Array.isArray(body?.tasks) && body.tasks.length > 0) {
+      for (const t of body.tasks.slice(0, 30)) {
+        const titleStr = clipInline(t?.title || "", 160);
+        if (!titleStr) continue;
         extractedTasks.push({
-          title: clipInline(m[2].trim(), 160),
-          completed: Boolean(m[1] && m[1].toLowerCase() === "x"),
+          title: titleStr,
+          detail: clipInline(t?.detail || "", 260),
+          completed: Boolean(t?.completed),
         });
       }
     }
-    const diagramNodes = Array.isArray(nb.nodes) ? nb.nodes : [];
-    for (const node of diagramNodes) {
-      if (["milestone", "process", "idea"].includes(node.type) && extractedTasks.length < 18) {
-        if (!extractedTasks.some((t) => t.title.toLowerCase() === String(node.label || "").toLowerCase())) {
+    if (extractedTasks.length === 0) {
+      const rawLines = String(nb.content || "").split(/\r?\n/);
+      for (const line of rawLines) {
+        const m = line.match(/^\s*(?:[-*]\s*\[([ xX])\]|\d+\.)\s+(.+)$/);
+        if (m && m[2]?.trim()) {
           extractedTasks.push({
-            title: clipInline(node.label, 160),
-            detail: clipInline(node.detail || "", 260),
-            completed: false,
+            title: clipInline(m[2].trim(), 160),
+            completed: Boolean(m[1] && m[1].toLowerCase() === "x"),
           });
+        }
+      }
+    }
+    const diagramNodes = Array.isArray(nb.nodes) ? nb.nodes : [];
+    if (!Array.isArray(body?.tasks) || body.tasks.length === 0) {
+      for (const node of diagramNodes) {
+        if (["milestone", "process", "idea"].includes(node.type) && extractedTasks.length < 18) {
+          if (!extractedTasks.some((t) => t.title.toLowerCase() === String(node.label || "").toLowerCase())) {
+            extractedTasks.push({
+              title: clipInline(node.label, 160),
+              detail: clipInline(node.detail || "", 260),
+              completed: false,
+            });
+          }
         }
       }
     }
@@ -505,6 +646,11 @@ ${userPrompt ? `USER NOTE: ${userPrompt}` : ""}`;
       });
     }
 
+    const objectiveText = clipInline(
+      body?.objective || nb.summary || `Structured plan converted from Notebook "${planTitle}"`,
+      300
+    );
+
     const completedCount = extractedTasks.filter((t) => t.completed).length;
     const progressPct = Math.round((completedCount / extractedTasks.length) * 100);
     const batch = db.batch();
@@ -514,7 +660,7 @@ ${userPrompt ? `USER NOTE: ${userPrompt}` : ""}`;
       uid,
       schemaVersion: 1,
       name: planTitle,
-      objective: clipInline(nb.summary || `Structured plan converted from Notebook "${planTitle}"`, 300),
+      objective: objectiveText,
       overview: clip(nb.content || "", 4000),
       description: clipInline(nb.summary || "", 500),
       planType,

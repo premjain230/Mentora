@@ -1,42 +1,51 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 /* Learning Allied — Unified Design System Tokens
-   Neutral pure black & obsidian surfaces, hairline borders, and restrained accents.
-   No navy, midnight blue, or blue-grey surfaces. */
+   Calm Apple/Linear clarity + Notion/Miro editorial craft.
+   Dark theme: deep obsidian-black & layered charcoal with restrained blue/cyan brand accents.
+   Light theme: warm alabaster paper surfaces with crisp neutral ink. */
 :root {
   color-scheme: dark;
 
-  /* ─── Surfaces (Dark theme: pure black & neutral obsidian) ───────────────── */
-  --bg-base: #000000;
-  --bg-base-veil: #000000;
-  --bg-base-soft: #060606;
-  --bg-overlay: rgba(0, 0, 0, 0.88);
-  --bg-sidebar: #050505;
-  --bg-sidebar-hover: #111111;
-  --bg-card: #0A0A0A;
-  --bg-card-hover: #121212;
-  --bg-elevated: #141414;
-  --bg-input: #0D0D0D;
-  --bg-input-hover: #151515;
-  --bg-hover: rgba(255, 255, 255, 0.055);
-  --bg-active: #1C1C1C;
+  /* ─── Surfaces (Dark theme: deep obsidian & layered charcoal) ─────────────── */
+  --bg-base: #09090B;
+  --bg-base-veil: #09090B;
+  --bg-base-soft: #0C0D10;
+  --bg-overlay: rgba(5, 6, 8, 0.84);
+  --bg-sidebar: #0D0E11;
+  --bg-sidebar-hover: #15171C;
+  --bg-card: #111216;
+  --bg-card-hover: #16181D;
+  --bg-elevated: #181A20;
+  --bg-input: #101115;
+  --bg-input-hover: #17191F;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: #1E2028;
 
-  /* ─── Borders (Dark theme: neutral translucent hairline) ─────────────────── */
-  --border: rgba(255, 255, 255, 0.09);
-  --border-subtle: rgba(255, 255, 255, 0.055);
+  /* ─── Borders (Dark theme: crisp neutral hairlines) ───────────────────────── */
+  --border: rgba(255, 255, 255, 0.085);
+  --border-subtle: rgba(255, 255, 255, 0.05);
   --border-strong: rgba(255, 255, 255, 0.14);
-  --border-hover: rgba(255, 255, 255, 0.24);
-  --border-active: #71717A;
+  --border-hover: rgba(255, 255, 255, 0.22);
+  --border-active: #3B82F6;
 
-  /* ─── Accent — neutral monochrome grey & charcoal ────────────────────────── */
-  --accent: #71717A;
-  --accent-strong: #A1A1AA;
-  --accent-soft: rgba(161, 161, 170, 0.14);
-  --accent-muted: rgba(161, 161, 170, 0.06);
-  --accent-cyan: #A1A1AA;
-  --accent-cyan-soft: rgba(161, 161, 170, 0.12);
-  --accent2: #A1A1AA;
-  --accent2-soft: #141414;
+  /* ─── Brand Accent — restrained Learning Allied blue & cyan ───────────────── */
+  --la-brand: #3B82F6;
+  --la-brand-hover: #60A5FA;
+  --la-brand-cyan: #22D3EE;
+  --la-brand-soft: rgba(59, 130, 246, 0.13);
+  --la-brand-cyan-soft: rgba(34, 211, 238, 0.11);
+  --la-brand-border: rgba(59, 130, 246, 0.32);
+
+  /* ─── Accent tokens ───────────────────────────────────────────────────────── */
+  --accent: #3B82F6;
+  --accent-strong: #60A5FA;
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --accent-muted: rgba(59, 130, 246, 0.06);
+  --accent-cyan: #22D3EE;
+  --accent-cyan-soft: rgba(34, 211, 238, 0.1);
+  --accent2: #94A3B8;
+  --accent2-soft: #15171C;
   --accent3: #F87171;
   --accent4: #FBBF24;
   --green: #34D399;
@@ -45,60 +54,61 @@
   --rose: #F87171;
 
   /* Accent aliases */
-  --accent-blue: #71717A;
-  --accent-blue-soft: rgba(161, 161, 170, 0.14);
+  --accent-blue: #3B82F6;
+  --accent-blue-soft: rgba(59, 130, 246, 0.12);
 
   /* ─── Button surfaces ─────────────────────────────────────────────────────── */
-  --pill-bg: #FFFFFF;
-  --pill-fg: #000000;
-  --pill-soft-bg: #141414;
-  --pill-soft-fg: #FAFAFA;
+  --pill-bg: #F4F4F5;
+  --pill-fg: #09090B;
+  --pill-soft-bg: #181A20;
+  --pill-soft-fg: #F4F4F5;
   /* Semantic aliases */
-  --btn-primary-bg: #FFFFFF;
-  --btn-primary-fg: #000000;
-  --btn-secondary-bg: #141414;
-  --btn-secondary-fg: #FAFAFA;
+  --btn-primary-bg: #F4F4F5;
+  --btn-primary-fg: #09090B;
+  --btn-secondary-bg: #181A20;
+  --btn-secondary-fg: #F4F4F5;
 
-  --glass: rgba(10, 10, 10, 0.88);
-  --glass-strong: rgba(5, 5, 5, 0.96);
-  --hero-gradient: linear-gradient(135deg, #0D0D0D 0%, #050505 100%);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --card-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.65);
-  --personality-bg: rgba(10, 10, 10, 0.88);
+  --glass: rgba(15, 16, 20, 0.86);
+  --glass-strong: rgba(10, 11, 14, 0.94);
+  --hero-gradient: linear-gradient(135deg, #111216 0%, #09090B 100%);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.42);
+  --card-shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.52);
+  --personality-bg: rgba(15, 16, 20, 0.86);
   --theme-icon: #FBBF24;
 
   /* ─── Legacy aliases ──────────────────────────────────────────────────────── */
-  --blue: #A1A1AA;
-  --violet: #A1A1AA;
+  --blue: #60A5FA;
+  --violet: #A78BFA;
   --spark: #FBBF24;
-  --line: #222222;
-  --surface: #0A0A0A;
+  --line: #23252D;
+  --surface: #111216;
 
   /* ─── Topbar ──────────────────────────────────────────────────────────────── */
-  --topbar-bg: rgba(0, 0, 0, 0.72);
+  --topbar-bg: rgba(9, 9, 11, 0.78);
   --topbar-border: var(--border);
 
-  /* ─── Navigation surfaces (Pure Black Obsidian Navigation) ────────────────── */
-  --nav-bg: #050505;
-  --nav-surface: #111111;
-  --nav-active: #1C1C1C;
+  /* ─── Navigation surfaces (Layered Obsidian Navigation) ───────────────────── */
+  --nav-bg: #0D0E11;
+  --nav-surface: #15171C;
+  --nav-active: #1E2028;
   --nav-border: rgba(255, 255, 255, 0.08);
-  --nav-muted: rgba(255, 255, 255, 0.44);
+  --nav-muted: rgba(255, 255, 255, 0.46);
   --nav-secondary: rgba(255, 255, 255, 0.68);
   --nav-active-ink: #FAFAFA;
 
-  /* ─── Text (Dark theme: crisp off-white & neutral slate) ──────────────────── */
-  --text-primary: #FAFAFA;
+  /* ─── Text (Dark theme: crisp off-white & cool neutral zinc) ──────────────── */
+  --text-primary: #F5F5F7;
   --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
-  --text-faint: #52525B;
-  --text-accent: #D4D4D8;
+  --text-muted: #787882;
+  --text-faint: #55555E;
+  --text-accent: #93C5FD;
 
   /* ─── Typography ──────────────────────────────────────────────────────────── */
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
   --font-main: 'Inter', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-serif: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   --font-size-body: 13.5px;
   --fs-xs: 11px;
   --fs-sm: 12.5px;
@@ -228,86 +238,94 @@
   --chat-sparkle-3: rgba(255, 255, 255, 0.2);
 }
 
-/* ─── Light theme: Clean Pure White with Indigo-Violet Accents ──────────────── */
+/* ─── Light theme: Warm Alabaster Paper Surfaces & Restrained Blue/Cyan Brand ─ */
 .light-mode {
   color-scheme: light;
 
-  /* ─── Surfaces (Crisp pure white & cool neutral grays) ───────────────────── */
-  --bg-base: #FFFFFF;
-  --bg-base-veil: #FFFFFF;
-  --bg-base-soft: #FAFAFC;
-  --bg-overlay: rgba(255, 255, 255, 0.90);
-  --bg-sidebar: #FAFAFC;
-  --bg-sidebar-hover: #F2F2F7;
+  /* ─── Surfaces (Warm paper-like alabaster & crisp white) ──────────────────── */
+  --bg-base: #F8F7F4;
+  --bg-base-veil: #F8F7F4;
+  --bg-base-soft: #F3F2EE;
+  --bg-overlay: rgba(248, 247, 244, 0.90);
+  --bg-sidebar: #F2F0EC;
+  --bg-sidebar-hover: #E8E6E0;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #FAFAFC;
-  --bg-elevated: #F5F5FA;
-  --bg-input: #F5F5FA;
-  --bg-input-hover: #EBEBF2;
-  --bg-hover: rgba(15, 23, 42, 0.045);
-  --bg-active: #EFEFF7;
+  --bg-card-hover: #FCFCFA;
+  --bg-elevated: #F2F1ED;
+  --bg-input: #F5F4F0;
+  --bg-input-hover: #ECEBE5;
+  --bg-hover: rgba(17, 19, 24, 0.045);
+  --bg-active: #E8E6E0;
 
-  /* ─── Borders (Neutral hairline borders) ──────────────────────────────────── */
-  --border: rgba(15, 23, 42, 0.09);
-  --border-subtle: rgba(15, 23, 42, 0.05);
-  --border-strong: rgba(15, 23, 42, 0.15);
-  --border-hover: rgba(24, 24, 27, 0.28);
-  --border-active: #3F3F46;
+  /* ─── Borders (Warm neutral hairlines) ────────────────────────────────────── */
+  --border: rgba(17, 19, 24, 0.09);
+  --border-subtle: rgba(17, 19, 24, 0.055);
+  --border-strong: rgba(17, 19, 24, 0.15);
+  --border-hover: rgba(17, 19, 24, 0.25);
+  --border-active: #2563EB;
 
-  /* ─── Accent — Neutral Charcoal & Grey ──────────────────────────────────── */
-  --accent: #3F3F46;
-  --accent-strong: #18181B;
-  --accent-soft: rgba(24, 24, 27, 0.08);
-  --accent-muted: rgba(24, 24, 27, 0.04);
-  --accent-cyan: #71717A;
-  --accent-cyan-soft: rgba(113, 113, 122, 0.10);
-  --accent2: #52525B;
-  --accent2-soft: #F4F4F5;
-  --green: #16A34A;
-  --green-soft: rgba(22, 163, 74, 0.10);
-  --amber: #D97706;
+  /* ─── Brand Accent — restrained blue & cyan ───────────────────────────────── */
+  --la-brand: #2563EB;
+  --la-brand-hover: #1D4ED8;
+  --la-brand-cyan: #0891B2;
+  --la-brand-soft: rgba(37, 99, 235, 0.09);
+  --la-brand-cyan-soft: rgba(8, 145, 178, 0.09);
+  --la-brand-border: rgba(37, 99, 235, 0.26);
+
+  /* ─── Accent tokens ───────────────────────────────────────────────────────── */
+  --accent: #2563EB;
+  --accent-strong: #1D4ED8;
+  --accent-soft: rgba(37, 99, 235, 0.085);
+  --accent-muted: rgba(37, 99, 235, 0.04);
+  --accent-cyan: #0891B2;
+  --accent-cyan-soft: rgba(8, 145, 178, 0.09);
+  --accent2: #475569;
+  --accent2-soft: #F1F0EC;
+  --green: #15803D;
+  --green-soft: rgba(21, 128, 61, 0.10);
+  --amber: #B45309;
   --rose: #DC2626;
 
-  --accent-blue: #3F3F46;
-  --accent-blue-soft: rgba(24, 24, 27, 0.08);
-  --theme-icon: #D97706;
+  --accent-blue: #2563EB;
+  --accent-blue-soft: rgba(37, 99, 235, 0.085);
+  --theme-icon: #B45309;
 
-  /* ─── Button surfaces (Deep obsidian pill CTAs) ───────────────────────────── */
-  --pill-bg: #09090D;
+  /* ─── Button surfaces (Deep ink pill CTAs) ────────────────────────────────── */
+  --pill-bg: #111318;
   --pill-fg: #FFFFFF;
-  --pill-soft-bg: #F4F4F8;
-  --pill-soft-fg: #09090D;
-  --btn-primary-bg: #09090D;
+  --pill-soft-bg: #ECEBE5;
+  --pill-soft-fg: #111318;
+  --btn-primary-bg: #111318;
   --btn-primary-fg: #FFFFFF;
   --btn-secondary-bg: #FFFFFF;
-  --btn-secondary-fg: #09090D;
+  --btn-secondary-fg: #111318;
 
-  --hero-gradient: linear-gradient(135deg, #FAFAFC 0%, #F2F2F9 100%);
+  --hero-gradient: linear-gradient(135deg, #FCFCFA 0%, #F2F0EC 100%);
 
   /* ─── Legacy aliases ──────────────────────────────────────────────────────── */
-  --blue: #52525B;
-  --violet: #71717A;
+  --blue: #2563EB;
+  --violet: #6D28D9;
   --surface: #FFFFFF;
 
   /* ─── Topbar ──────────────────────────────────────────────────────────────── */
-  --topbar-bg: rgba(255, 255, 255, 0.84);
+  --topbar-bg: rgba(248, 247, 244, 0.86);
   --topbar-border: var(--border);
 
-  /* ─── Navigation surfaces (Light theme) ───────────────────────────────────── */
-  --nav-bg: #FAFAFC;
-  --nav-surface: #F2F2F7;
-  --nav-active: #EAEAF4;
-  --nav-border: rgba(15, 23, 42, 0.08);
-  --nav-muted: #71717A;
-  --nav-secondary: #52525B;
-  --nav-active-ink: #09090D;
+  /* ─── Navigation surfaces (Warm light theme) ──────────────────────────────── */
+  --nav-bg: #F2F0EC;
+  --nav-surface: #E9E7E1;
+  --nav-active: #E0DDD6;
+  --nav-border: rgba(17, 19, 24, 0.08);
+  --nav-muted: #6B6D76;
+  --nav-secondary: #4B4E57;
+  --nav-active-ink: #111318;
 
-  /* ─── Text (Neutral high-contrast ink) ────────────────────────────────────── */
-  --text-primary: #09090D;
-  --text-secondary: #52525B;
-  --text-muted: #71717A;
-  --text-faint: #A1A1AA;
-  --text-accent: #27272A;
+  /* ─── Text (Crisp ink contrast on warm paper) ─────────────────────────────── */
+  --text-primary: #111318;
+  --text-secondary: #4B4E57;
+  --text-muted: #6E707A;
+  --text-faint: #989AA3;
+  --text-accent: #1D4ED8;
 
   --glass: rgba(255, 255, 255, 0.9);
   --glass-strong: rgba(250, 250, 250, 0.98);

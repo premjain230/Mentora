@@ -30,7 +30,7 @@ const SOURCE_LABELS: Record<ReferenceSourceType, string> = {
   research: "Research Workspace",
   chat: "General AI Chat",
   library: "Knowledge Library",
-  skills: "Skills Hub",
+  skills: "Courses",
   arena: "Arena",
 };
 

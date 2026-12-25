@@ -81,7 +81,8 @@ export function PublicFooter({
             <div>
               <h4 className="footer-col-title">Account &amp; Workspace</h4>
               <ul className="footer-links">
-                <li><a href={`${mainOrigin}/skills`}>Practical Skills &amp; Code Lab ↗</a></li>
+                <li><a href={`${mainOrigin}/course`}>Courses &amp; Code Studio ↗</a></li>
+                <li><a href={`${mainOrigin}/notebook`}>Visual Thinking Notebook ↗</a></li>
                 <li><a href={mainOrigin}>Main AI Workspace ↗</a></li>
                 <li><CrossOriginLink product="main" path="/login">Student Log in</CrossOriginLink></li>
                 <li><CrossOriginLink product="main" path="/signup">Create free account</CrossOriginLink></li>
@@ -128,14 +129,13 @@ export function PublicFooter({
           </div>
 
           <div>
-            <h4 className="footer-col-title">Skills &amp; Workspace</h4>
+            <h4 className="footer-col-title">Courses &amp; Workspace</h4>
             <ul className="footer-links">
-              <li><CrossOriginLink product="main" path="/skills">Skills Hub (All 11 Tracks)</CrossOriginLink></li>
-              <li><CrossOriginLink product="main" path="/skills/programming">Programming &amp; Code Studio</CrossOriginLink></li>
-              <li><CrossOriginLink product="main" path="/skills/programming/python">Learn Python Interactively</CrossOriginLink></li>
-              <li><CrossOriginLink product="main" path="/skills/programming/web-development">HTML, CSS &amp; JavaScript</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/notebook">Visual Thinking Notebook</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/course">Software Development Courses</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/course/studio">Interactive Code Studio</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/plan">Structured Plans</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/research">Project Research</CrossOriginLink></li>
-              <li><CrossOriginLink product="main" path="/planning">Structured Planning</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/jarvis-ai">JARVIS AI Assistant</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/how-it-works">AI Chat &amp; Workspace</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/library">Knowledge Library</CrossOriginLink></li>

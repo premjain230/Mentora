@@ -42,7 +42,10 @@
 .sky-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  max-width: 100%;
   padding: 6px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.85);
@@ -52,6 +55,7 @@
   color: #1e293b;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
   margin-bottom: 22px;
+  line-height: 1.35;
 }
 
 .sky-title {
@@ -176,15 +180,18 @@
   min-height: 290px;
 }
 
+@media (max-width: 1120px) {
+  .sky-float-bubble {
+    display: none !important;
+  }
+}
+
 @media (max-width: 720px) {
   .sky-browser-body {
     grid-template-columns: 1fr;
   }
   .sky-browser-side {
     display: none;
-  }
-  .sky-float-bubble {
-    display: none !important;
   }
 }
 

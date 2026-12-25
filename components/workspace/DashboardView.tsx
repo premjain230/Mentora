@@ -42,6 +42,15 @@ interface DashboardData {
   recentPlans: PlanningProject[];
   recentChats: WorkspaceChat[];
   recentLibrary: LibraryResource[];
+  recentNotebooks?: Array<{
+    id: string;
+    title: string;
+    summary: string;
+    paperStyle: string;
+    nodeCount: number;
+    linkedPlanId: string | null;
+    updatedAt: string | null;
+  }>;
   recentActivity: WorkspaceActivityItem[];
   recentSkillProjects?: Array<{
     id: string;
@@ -318,7 +327,7 @@ export function DashboardView() {
             [
               { id: "overview", label: "Overview" },
               { id: "workspaces", label: "Workspaces" },
-              { id: "plans", label: "Plans & Skills" },
+              { id: "plans", label: "Plans & Courses" },
               { id: "activity", label: "Activity" },
             ] as { id: DashTab; label: string }[]
           ).map((tab) => (
@@ -372,7 +381,7 @@ export function DashboardView() {
                 [
                   { id: "overview", label: "Overview" },
                   { id: "workspaces", label: "Workspaces" },
-                  { id: "plans", label: "Plans & Skills" },
+                  { id: "plans", label: "Plans & Courses" },
                   { id: "activity", label: "Activity" },
                 ] as { id: DashTab; label: string }[]
               ).map((tab) => (
@@ -551,11 +560,11 @@ export function DashboardView() {
                             <span>Plans</span>
                           </div>
                         </Link>
-                        <Link href="/skills" className="la-mini-stat">
+                        <Link href="/course" className="la-mini-stat">
                           <IconLayers size={14} />
                           <div>
-                            <strong>{data.recentStudios?.length ?? 0}</strong>
-                            <span>Studios</span>
+                            <strong>{data.skillsSummary?.completedLessonsCount ?? 0}</strong>
+                            <span>Chapters</span>
                           </div>
                         </Link>
                       </div>
@@ -604,6 +613,75 @@ export function DashboardView() {
                     </div>
                   </section>
                 </div>
+              )}
+
+              {/* ── Recent Notebook Pages ── */}
+              {(activeTab === "overview" || activeTab === "workspaces") && (
+                <section className="ws-panel la-bento-card" aria-label="Recent Notebook Pages">
+                  <div className="la-card-head">
+                    <div>
+                      <h2 className="la-card-title">Recent Notebook Pages</h2>
+                      <p className="la-card-caption">Your paper sheets, concept cards, and visual flowcharts</p>
+                    </div>
+                    <Link href="/notebook" className="la-pill-link">
+                      Open Notebook <IconArrowUpRight size={12} />
+                    </Link>
+                  </div>
+                  {(data.recentNotebooks || []).length > 0 ? (
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+                        gap: 12,
+                      }}
+                    >
+                      {(data.recentNotebooks || []).map((nb) => (
+                        <Link
+                          key={nb.id}
+                          href={`/notebook?id=${nb.id}`}
+                          className="ws-panel-interactive"
+                          style={{
+                            padding: "14px 16px",
+                            borderRadius: 12,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 6,
+                          }}
+                        >
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                            <span className="ws-pill" style={{ fontSize: 10, textTransform: "capitalize" }}>
+                              {nb.paperStyle} paper
+                            </span>
+                            <span style={{ fontSize: 11, color: "var(--text-faint)" }}>
+                              {formatRelativeDate(nb.updatedAt)}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {nb.title}
+                          </div>
+                          {nb.summary ? (
+                            <div style={{ fontSize: 12, color: "var(--text-muted)", lineHeight: 1.45, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                              {nb.summary}
+                            </div>
+                          ) : null}
+                          <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: "auto", paddingTop: 4 }}>
+                            {nb.nodeCount} diagram nodes{nb.linkedPlanId ? " · Linked Plan" : ""}
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState
+                      title="No notebook pages yet"
+                      description="Open your Notebook to write on paper sheets, build concept cards, and sketch flowcharts."
+                      action={
+                        <Link href="/notebook" className="ws-btn ws-btn-primary ws-btn-sm">
+                          Create First Page →
+                        </Link>
+                      }
+                    />
+                  )}
+                </section>
               )}
 
               {/* ── ROW 2: Live Practice + Quick Ask | Distribution Bubbles | Recent Work ── */}
@@ -735,11 +813,11 @@ export function DashboardView() {
                             library={data.recentLibrary.length}
                           />
                           <div className="la-topology-links">
-                            <Link href="/chat" className="ws-btn ws-btn-sm">
-                              AI Chat
+                            <Link href="/notebook" className="ws-btn ws-btn-sm">
+                              Notebook
                             </Link>
-                            <Link href="/skills" className="ws-btn ws-btn-sm">
-                              Code Studio
+                            <Link href="/course" className="ws-btn ws-btn-sm">
+                              Courses
                             </Link>
                             <Link href="/library" className="ws-btn ws-btn-sm">
                               Library

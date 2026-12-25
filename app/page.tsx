@@ -4,6 +4,7 @@ import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "../lib/seo";
 import { CrossOriginLink } from "../components/CrossOriginLink";
 import { PublicNavbar } from "../components/PublicNavbar";
 import { PublicFooter } from "../components/PublicFooter";
+import { LandingChristmasTree } from "../components/SeasonalAtmosphere";
 import "@/css/landing-sky.css";
 
 export const metadata = constructMetadata({
@@ -143,8 +144,8 @@ export default function HomePage() {
 
           <div className="sky-wrap">
             <div className="sky-pill">
-              <span>Winter Edition</span>
-              <span>·</span>
+              <span style={{ whiteSpace: "nowrap" }}>Winter Edition</span>
+              <span aria-hidden="true">·</span>
               <span>Notebook, Courses, Practice &amp; Focus — all connected</span>
             </div>
 
@@ -197,12 +198,12 @@ export default function HomePage() {
                     <h2 style={{ margin: "0 0 8px", fontSize: 26, fontWeight: 800, letterSpacing: "-0.02em" }}>
                       From idea to real capability
                     </h2>
-                    <div className="sky-muted-copy" style={{ display: "flex", gap: 8, fontSize: 12, marginBottom: 16 }}>
-                      <span>Software Development</span>
-                      <span>·</span>
-                      <span>Visual Notebook</span>
-                      <span>·</span>
-                      <span>Verified Proof of Work</span>
+                    <div className="sky-muted-copy" style={{ display: "flex", flexWrap: "wrap", gap: "4px 8px", fontSize: 12, marginBottom: 16 }}>
+                      <span style={{ whiteSpace: "nowrap" }}>Software Development</span>
+                      <span aria-hidden="true">·</span>
+                      <span style={{ whiteSpace: "nowrap" }}>Visual Notebook</span>
+                      <span aria-hidden="true">·</span>
+                      <span style={{ whiteSpace: "nowrap" }}>Verified Proof of Work</span>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13.5 }}>
                       <div>Map concepts in Notebook and convert outlines to /plan</div>
@@ -235,6 +236,9 @@ export default function HomePage() {
                 <Link href="/crucible" className="sky-dock-item" title="Live Practice">Pr</Link>
                 <Link href="/collab" className="sky-dock-item" title="Shared Spaces">Co</Link>
               </div>
+
+              {/* Seasonal architectural tree (feature-flagged via SEASONAL_CONFIG) */}
+              <LandingChristmasTree />
             </div>
           </div>
         </section>

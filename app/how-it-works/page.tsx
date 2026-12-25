@@ -68,10 +68,10 @@ const WORKSPACE_SYSTEMS = [
   },
   {
     num: "06",
-    title: "Interactive Skills Hub & Code Studios",
-    subtitle: "11 Skill Tracks with Live Browser Execution",
-    desc: "Practice real-world skills across Programming (HTML, CSS, JavaScript, Python, SQL), AI & ML, Data Science, Cybersecurity, Prompt Engineering, No-Code & Automation, UI/UX, and Design—complete with in-browser code studios, an AI Mentor, and project portfolios.",
-    tags: ["11 Skill Tracks", "Live Code Execution", "AI Coding Mentor"],
+    title: "Structured Courses & Live Code Studio",
+    subtitle: "Interactive Software Development Paths",
+    desc: "Learn Python, AI, HTML, CSS, JavaScript, React, and Java with prior-knowledge onboarding, interactive Code Studio, real-world assignments, and transparent certificates linked to your Proof of Work.",
+    tags: ["Software Courses", "Live Code Execution", "AI Coding Mentor"],
   },
 ];
 
@@ -93,8 +93,8 @@ const WORKFLOW_STEPS = [
   },
   {
     step: "4",
-    title: "Rehearse, build skills, and collaborate",
-    desc: "Step into Live Practice to rehearse pitches or interviews before the real meeting, sharpen technical execution in the Skills Code Studios, or invite collaborators into a shared workspace.",
+    title: "Rehearse, learn deeply, and collaborate",
+    desc: "Step into Live Practice to rehearse pitches or interviews before the real meeting, sharpen technical execution in Courses and Code Studio, or invite collaborators into a shared workspace.",
   },
 ];
 
@@ -118,7 +118,7 @@ export default function HowItWorksPage() {
             <p className="ui-lede page-hero-lede">
               Instead of scattering prompts across disconnected tabs, Learning Allied connects
               Research, Planning, Chat, Knowledge Library, Live Practice, Mental Models, and
-              Skills into one unified workflow.
+              Courses into one unified workflow.
             </p>
             <div className="page-hero-actions">
               <Link href="/signup" className="btn btn-primary btn-lg">
@@ -234,15 +234,15 @@ export default function HowItWorksPage() {
                 Ready to unify your research, planning, and skill building?
               </h2>
               <p className="seo-cta-text">
-                Create a free workspace account with no credit card required and explore Research,
-                Planning, Live Practice, Mental Models, and Skills.
+                Create a free workspace account with no credit card required and explore Notebook,
+                Planning, Live Practice, Mental Models, and Software Development Courses.
               </p>
               <div className="seo-cta-buttons">
                 <Link href="/signup" className="btn btn-primary btn-lg">
                   Create Free Workspace
                 </Link>
-                <Link href="/skills" className="btn btn-secondary btn-lg">
-                  Explore Skills Hub
+                <Link href="/course" className="btn btn-secondary btn-lg">
+                  Explore Courses
                 </Link>
               </div>
             </div>

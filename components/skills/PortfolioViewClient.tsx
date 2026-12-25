@@ -199,13 +199,13 @@ export function PortfolioViewClient() {
               </svg>
               <span className="ws-btn-label">Copy Summary</span>
             </button>
-            <Link href="/skills" className="ws-btn ws-btn-sm" aria-label="Skills Hub" title="Skills Hub">
+            <Link href="/course" className="ws-btn ws-btn-sm" aria-label="Courses" title="Courses">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="m15 18-6-6 6-6" />
               </svg>
-              <span className="ws-btn-label">Skills Hub</span>
+              <span className="ws-btn-label">Courses</span>
             </Link>
-            <Link href="/skills/studio" className="ws-btn ws-btn-primary ws-btn-sm" aria-label="Code Studio" title="Code Studio">
+            <Link href="/course/studio" className="ws-btn ws-btn-primary ws-btn-sm" aria-label="Code Studio" title="Code Studio">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
               </svg>

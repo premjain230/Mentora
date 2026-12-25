@@ -168,7 +168,8 @@ export default function JarvisAiPage() {
               <h2 style={{ fontSize: "1.25rem", marginBottom: "12px" }}>Explore Connected Learning Allied Tools</h2>
               <ul style={{ display: "flex", gap: "16px", flexWrap: "wrap", listStyle: "none", padding: 0, margin: 0 }}>
                 <li><Link href="/how-it-works">How Learning Allied Works</Link></li>
-                <li><Link href="/skills">Interactive Skills Hub</Link></li>
+                <li><Link href="/notebook">Visual Thinking Notebook</Link></li>
+                <li><Link href="/course">Courses &amp; Code Studio</Link></li>
                 <li><Link href="/blog">Study Guides &amp; Blog</Link></li>
                 <li><a href="https://study.learningallied.world">Learning Allied Study</a></li>
               </ul>

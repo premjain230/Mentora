@@ -954,24 +954,7 @@ export function GeneralChatView({
           <div
             role="menu"
             aria-label="Tools, modes, and attachments"
-            style={{
-              position: "absolute",
-              bottom: "calc(100% + 10px)",
-              left: 8,
-              width: 300,
-              maxHeight: "min(72vh, 520px)",
-              overflowY: "auto",
-              borderRadius: 14,
-              border: "1px solid var(--border-strong, var(--border))",
-              background: "var(--bg-elevated, #18181b)",
-              color: "var(--text-primary)",
-              boxShadow: "0 18px 44px rgba(0,0,0,0.34)",
-              padding: 6,
-              zIndex: 50,
-              display: "flex",
-              flexDirection: "column",
-              gap: 2,
-            }}
+            className="la-plus-popover"
           >
             <div style={{ padding: "6px 10px 4px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.55 }}>
               Add &amp; Search

@@ -19,6 +19,7 @@ async function handleDashboardGet(req, res, decoded) {
     plansSnap,
     chatsSnap,
     librarySnap,
+    notebooksSnap,
     activitySnap,
     skillProjectsSnap,
     skillProgressSnap,
@@ -32,6 +33,7 @@ async function handleDashboardGet(req, res, decoded) {
     root.collection("planningProjects").orderBy("updatedAt", "desc").limit(8).get(),
     root.collection("workspaceChats").orderBy("updatedAt", "desc").limit(8).get(),
     root.collection("libraryResources").orderBy("updatedAt", "desc").limit(8).get(),
+    root.collection("notebooks").orderBy("updatedAt", "desc").limit(6).get().catch(() => ({ docs: [] })),
     root.collection("workspaceActivity").orderBy("createdAt", "desc").limit(12).get(),
     root.collection("skillProjects").orderBy("updatedAt", "desc").limit(6).get().catch(() => ({ docs: [] })),
     root.collection("skillProgress").get().catch(() => ({ docs: [] })),
@@ -61,6 +63,23 @@ async function handleDashboardGet(req, res, decoded) {
     .map((d) => serializeResource(d, false))
     .filter((r) => !r.archived)
     .slice(0, 6);
+
+  const recentNotebooks = (notebooksSnap?.docs || [])
+    .map((d) => {
+      const data = d.data() || {};
+      return {
+        id: data.id || d.id,
+        title: data.title || "Untitled Notebook",
+        summary: data.summary || String(data.content || "").replace(/[#*_`>-]+/g, " ").trim().slice(0, 140),
+        paperStyle: data.paperStyle || "clean",
+        nodeCount: Array.isArray(data.nodes) ? data.nodes.length : 0,
+        linkedPlanId: data.linkedPlanId || null,
+        archived: data.archived === true,
+        updatedAt: toIso(data.updatedAt),
+      };
+    })
+    .filter((n) => !n.archived)
+    .slice(0, 4);
 
   const recentActivity = activitySnap.docs.map((d) => {
     const data = d.data();
@@ -103,6 +122,7 @@ async function handleDashboardGet(req, res, decoded) {
     recentPlans,
     recentChats,
     recentLibrary,
+    recentNotebooks,
     recentActivity,
     recentSkillProjects,
     recentStudios,

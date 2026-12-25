@@ -15,6 +15,7 @@
 @import "../css/skills.css";
 @import "../css/jarvis.css";
 @import "../css/voice-session-ui.css";
+@import "../css/notebook-studio.css";
 
 /* Public & marketing theme tokens (--la-*) and Next.js layout utilities */
 :root {
@@ -1117,23 +1118,37 @@ html, body {
 
 /* ── Theme Isolation Guards (Independent Dark & Light Surfaces) ── */
 :root {
-  --nb-canvas-bg: #08080a;
-  --nb-dot: rgba(255, 255, 255, 0.08);
-  --nb-node-bg: #121216;
-  --nb-node-border: rgba(255, 255, 255, 0.14);
-  --nb-edge: rgba(255, 255, 255, 0.34);
+  --nb-canvas-bg: #111216;
+  --nb-dot: rgba(255, 255, 255, 0.085);
+  --nb-grid-line: rgba(255, 255, 255, 0.045);
+  --nb-desk-bg: #0A0B0E;
+  --nb-paper-bg: #14151A;
+  --nb-paper-border: rgba(255, 255, 255, 0.08);
+  --nb-paper-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 22px 54px -22px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.36);
+  --nb-paper-rule: rgba(255, 255, 255, 0.065);
+  --nb-paper-margin: rgba(244, 63, 94, 0.22);
+  --nb-node-bg: #171920;
+  --nb-node-border: rgba(255, 255, 255, 0.12);
+  --nb-edge: rgba(226, 232, 240, 0.38);
   --chart-track: rgba(255, 255, 255, 0.08);
-  --seasonal-snow-color: rgba(255, 255, 255, 0.92);
+  --seasonal-snow-color: rgba(255, 255, 255, 0.88);
 }
 
 html.light-mode {
-  --nb-canvas-bg: #f7f7f9;
-  --nb-dot: rgba(15, 23, 42, 0.12);
-  --nb-node-bg: #ffffff;
-  --nb-node-border: rgba(15, 23, 42, 0.14);
-  --nb-edge: rgba(15, 23, 42, 0.36);
-  --chart-track: rgba(15, 23, 42, 0.08);
-  --seasonal-snow-color: rgba(148, 163, 184, 0.72);
+  --nb-canvas-bg: #F4F2ED;
+  --nb-dot: rgba(17, 19, 24, 0.12);
+  --nb-grid-line: rgba(17, 19, 24, 0.055);
+  --nb-desk-bg: #ECEAE3;
+  --nb-paper-bg: #FFFEFB;
+  --nb-paper-border: rgba(17, 19, 24, 0.085);
+  --nb-paper-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 52px -28px rgba(17, 19, 24, 0.22), 0 6px 16px -6px rgba(17, 19, 24, 0.09);
+  --nb-paper-rule: rgba(37, 99, 235, 0.105);
+  --nb-paper-margin: rgba(220, 38, 38, 0.22);
+  --nb-node-bg: #FFFFFF;
+  --nb-node-border: rgba(17, 19, 24, 0.11);
+  --nb-edge: rgba(30, 41, 59, 0.38);
+  --chart-track: rgba(17, 19, 24, 0.08);
+  --seasonal-snow-color: rgba(148, 163, 184, 0.64);
 }
 
 /* Guarantee form controls respect the active theme independently */
@@ -1149,6 +1164,42 @@ html:not(.light-mode) input,
 html:not(.light-mode) textarea,
 html:not(.light-mode) select {
   color-scheme: dark;
+}
+
+/* ── Polished Chat Plus Menu Popover ── */
+.la-plus-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 8px;
+  width: min(312px, calc(100vw - 32px));
+  max-height: min(72vh, 520px);
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--glass-strong, var(--bg-card));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--text-primary);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+  padding: 6px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: la-popover-in 0.14s var(--ease-out, ease);
+}
+
+.la-plus-popover button[role="menuitem"] {
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.la-plus-popover button[role="menuitem"]:hover {
+  background: var(--bg-hover) !important;
+}
+
+@keyframes la-popover-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* ── Subtle Seasonal Winter / Christmas Layer (Easy to disable via SEASONAL_CONFIG) ── */
@@ -1218,8 +1269,49 @@ html:not(.light-mode) select {
   }
 }
 
+.la-hero-tree {
+  position: absolute;
+  right: -56px;
+  bottom: 18px;
+  width: 144px;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 16px 26px rgba(15, 23, 42, 0.18));
+}
+
+.la-tree-light {
+  animation: la-twinkle 3.4s ease-in-out infinite;
+}
+
+.la-tree-light-b {
+  animation-delay: 1.7s;
+}
+
+@keyframes la-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (max-width: 1180px) {
+  .la-hero-tree {
+    right: 8px;
+    bottom: -24px;
+    width: 108px;
+    opacity: 0.92;
+  }
+}
+
+@media (max-width: 720px) {
+  .la-hero-tree {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .la-snow-layer {
     display: none !important;
+  }
+  .la-tree-light {
+    animation: none !important;
   }
 }

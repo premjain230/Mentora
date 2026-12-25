@@ -53,6 +53,70 @@ export function ChristmasTreeIcon({ size = 20 }: { size?: number }) {
   );
 }
 
+/**
+ * Tasteful architectural Christmas tree for the landing page hero corner.
+ * Respects SEASONAL_CONFIG.enabled and prefers-reduced-motion automatically.
+ */
+export function LandingChristmasTree({ className = "" }: { className?: string }) {
+  if (!SEASONAL_CONFIG.enabled) return null;
+  return (
+    <div className={`la-hero-tree ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="90" cy="216" rx="54" ry="8" fill="rgba(15, 23, 42, 0.14)" />
+        {/* Warm glow halo behind star */}
+        <circle cx="90" cy="22" r="20" fill="url(#laTreeStarGlow)" />
+        {/* Trunk */}
+        <rect x="78" y="182" width="24" height="32" rx="4" fill="#6B4C35" />
+        {/* Minimal gifts */}
+        <rect x="40" y="196" width="26" height="20" rx="3" fill="#B93838" />
+        <rect x="51" y="196" width="4" height="20" fill="#E6C27A" />
+        <rect x="112" y="199" width="28" height="17" rx="3" fill="#1F4F66" />
+        <rect x="124" y="199" width="4" height="17" fill="#E8E4DC" />
+        {/* Layered geometric pine tiers */}
+        <path d="M90 120L24 188H156L90 120Z" fill="#174736" />
+        <path d="M90 120L156 188H90V120Z" fill="#123A2C" />
+        <path d="M90 78L38 142H142L90 78Z" fill="#1E5B45" />
+        <path d="M90 78L142 142H90V78Z" fill="#184C39" />
+        <path d="M90 34L52 96H128L90 34Z" fill="#256E53" />
+        <path d="M90 34L128 96H90V34Z" fill="#1E5D46" />
+        {/* Delicate garland drapes */}
+        <path d="M64 82Q90 96 116 82" stroke="rgba(246, 224, 158, 0.72)" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        <path d="M50 126Q90 144 130 126" stroke="rgba(246, 224, 158, 0.65)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+        <path d="M36 168Q90 190 144 168" stroke="rgba(246, 224, 158, 0.58)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+        {/* Subtle snow dusting */}
+        <path d="M77 56Q90 48 103 56" stroke="rgba(255,255,255,0.68)" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M62 114Q74 106 84 114" stroke="rgba(255,255,255,0.52)" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M104 156Q118 149 130 156" stroke="rgba(255,255,255,0.46)" strokeWidth="2.4" strokeLinecap="round" />
+        {/* Restrained warm ornaments */}
+        <circle cx="80" cy="72" r="4" fill="#E8C574" className="la-tree-light" />
+        <circle cx="102" cy="84" r="3.6" fill="#C94A4A" />
+        <circle cx="68" cy="122" r="4.2" fill="#E8E4DC" />
+        <circle cx="96" cy="116" r="4" fill="#E8C574" className="la-tree-light la-tree-light-b" />
+        <circle cx="116" cy="130" r="3.6" fill="#C94A4A" />
+        <circle cx="56" cy="164" r="4.4" fill="#C94A4A" />
+        <circle cx="86" cy="160" r="4.2" fill="#E8E4DC" />
+        <circle cx="122" cy="168" r="4.4" fill="#E8C574" className="la-tree-light" />
+        <circle cx="72" cy="176" r="3.4" fill="#E8C574" className="la-tree-light la-tree-light-b" />
+        <circle cx="108" cy="178" r="3.4" fill="#E8E4DC" />
+        {/* Star topper */}
+        <path
+          d="M90 8L93.4 17.5L103.5 18L95.6 24.3L98.3 34L90 28.4L81.7 34L84.4 24.3L76.5 18L86.6 17.5L90 8Z"
+          fill="#E8C15D"
+          stroke="#FFF4CC"
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+        />
+        <defs>
+          <radialGradient id="laTreeStarGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(90 22) rotate(90) scale(20)">
+            <stop stopColor="#F5D376" stopOpacity="0.58" />
+            <stop offset="1" stopColor="#F5D376" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+      </svg>
+    </div>
+  );
+}
+
 export function SeasonalAtmosphere() {
   const [mounted, setMounted] = useState(false);
   const [enabled, setEnabled] = useState(true);

@@ -224,11 +224,12 @@ export function CourseHubClient() {
               return (
                 <div
                   key={path.id}
+                  className="ws-panel-interactive"
                   style={{
                     display: "flex",
                     flexDirection: "column",
                     gap: 12,
-                    padding: 18,
+                    padding: 20,
                     borderRadius: 16,
                     border: "1px solid var(--border-strong)",
                     background: "var(--bg-card)",

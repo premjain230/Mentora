@@ -4,242 +4,290 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { workspaceRequest } from "@/lib/workspace/client";
-import { WorkspaceTopbar, ErrorBanner } from "./UiPrimitives";
+import { ErrorBanner } from "./UiPrimitives";
 import { MarkdownView } from "./MarkdownView";
+import { NotebookCanvas } from "./notebook/NotebookCanvas";
+import {
+  ConceptCardEditor,
+  ConvertToPlanModal,
+  LinkKnowledgeModal,
+  VersionHistoryModal,
+  type PlanTaskDraft,
+} from "./notebook/NotebookModals";
+import {
+  AI_MODE_OPTIONS,
+  NOTEBOOK_TEMPLATES,
+  PAPER_STYLES,
+  SLASH_COMMANDS,
+  makeNbId,
+  type ConceptCard,
+  type LinkedKnowledgeItem,
+  type NotebookAiMode,
+  type NotebookEdge,
+  type NotebookNode,
+  type NotebookPlanSuggestion,
+  type NotebookRecord,
+  type NotebookTemplate,
+  type NotebookVersionSnapshot,
+  type PaperStyle,
+  type SlashCommandItem,
+} from "./notebook/types";
 
-export type NotebookNodeType = "concept" | "process" | "decision" | "idea" | "milestone" | "note";
+export type { NotebookNode, NotebookEdge, NotebookRecord, NotebookPlanSuggestion };
 
-export interface NotebookNode {
-  id: string;
-  type: NotebookNodeType;
-  label: string;
-  detail: string;
-  x: number;
-  y: number;
-  width?: number | null;
-  height?: number | null;
-  color?: string | null;
-}
+type LibFilter = "all" | "recent" | "favorites" | "archived" | "templates";
+type ViewMode = "write" | "split" | "canvas";
 
-export interface NotebookEdge {
-  id: string;
-  from: string;
-  to: string;
-  label?: string;
-}
-
-export interface NotebookPlanSuggestion {
-  detected: boolean;
-  reason: string;
-  suggestedType: string;
-  items: string[];
-}
-
-export interface NotebookRecord {
-  id: string;
-  title: string;
+interface HistoryEntry {
   content: string;
-  summary: string;
-  tags: string[];
-  nodes?: NotebookNode[];
-  edges?: NotebookEdge[];
-  viewport?: { x: number; y: number; zoom: number };
-  nodeCount?: number;
-  edgeCount?: number;
-  planSuggestion: NotebookPlanSuggestion | null;
-  linkedPlanId: string | null;
-  linkedPlanTitle: string | null;
-  updatedAt: string | null;
-}
-
-const NODE_TYPE_META: Record<NotebookNodeType, { label: string; border: string; badge: string }> = {
-  concept: { label: "Concept", border: "#6366f1", badge: "C" },
-  process: { label: "Process", border: "#0ea5e9", badge: "P" },
-  decision: { label: "Decision", border: "#f59e0b", badge: "D" },
-  idea: { label: "Idea", border: "#10b981", badge: "I" },
-  milestone: { label: "Milestone", border: "#ec4899", badge: "M" },
-  note: { label: "Note", border: "#71717a", badge: "N" },
-};
-
-const NODE_WIDTH = 176;
-const NODE_HEIGHT = 76;
-
-function makeId(prefix: string): string {
-  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  nodes: NotebookNode[];
+  edges: NotebookEdge[];
+  concepts: ConceptCard[];
 }
 
 export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
   const searchParams = useSearchParams();
   const initialId = compact ? "" : searchParams?.get("id") || "";
 
+  // Library & Tabs
   const [list, setList] = useState<NotebookRecord[]>([]);
+  const [openTabs, setOpenTabs] = useState<Array<{ id: string; title: string }>>([]);
   const [activeId, setActiveId] = useState<string>(initialId);
+  const [libOpen, setLibOpen] = useState<boolean>(!compact);
+  const [libFilter, setLibFilter] = useState<LibFilter>("all");
+  const [searchQ, setSearchQ] = useState("");
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState("");
+
+  // Active Document State
   const [title, setTitle] = useState("Untitled Notebook");
   const [content, setContent] = useState("");
+  const [folder, setFolder] = useState("General");
+  const [favorite, setFavorite] = useState(false);
+  const [archived, setArchived] = useState(false);
+  const [paperStyle, setPaperStyle] = useState<PaperStyle>("clean");
+  const [serifFont, setSerifFont] = useState(false);
   const [nodes, setNodes] = useState<NotebookNode[]>([]);
   const [edges, setEdges] = useState<NotebookEdge[]>([]);
+  const [concepts, setConcepts] = useState<ConceptCard[]>([]);
+  const [linkedItems, setLinkedItems] = useState<LinkedKnowledgeItem[]>([]);
   const [viewport, setViewport] = useState({ x: 0, y: 0, zoom: 1 });
   const [planSuggestion, setPlanSuggestion] = useState<NotebookPlanSuggestion | null>(null);
   const [linkedPlanId, setLinkedPlanId] = useState<string | null>(null);
   const [linkedPlanTitle, setLinkedPlanTitle] = useState<string | null>(null);
 
+  // UI & Workspace Preferences
   const [loading, setLoading] = useState(true);
   const [savingState, setSavingState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState("");
-  const [viewMode, setViewMode] = useState<"split" | "write" | "canvas">("split");
+  const [notice, setNotice] = useState("");
+  const [viewMode, setViewMode] = useState<ViewMode>(compact ? "write" : "write");
+  const [paperPreview, setPaperPreview] = useState(false);
+  const [paperMenuOpen, setPaperMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [splitPct, setSplitPct] = useState(52);
+  const [sidebarWidth, setSidebarWidth] = useState(248);
+  const [aiWidth, setAiWidth] = useState(320);
 
+  // Selection, Slash Commands, Undo/Redo
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const [connectFromId, setConnectFromId] = useState<string | null>(null);
   const [selectedText, setSelectedText] = useState("");
+  const [selRange, setSelRange] = useState<{ start: number; end: number } | null>(null);
+  const [selToolbarPos, setSelToolbarPos] = useState<{ x: number; y: number } | null>(null);
+  const [slashOpen, setSlashOpen] = useState(false);
+  const [slashQuery, setSlashQuery] = useState("");
+  const [slashIdx, setSlashIdx] = useState(0);
+  const [historyPast, setHistoryPast] = useState<HistoryEntry[]>([]);
+  const [historyFuture, setHistoryFuture] = useState<HistoryEntry[]>([]);
 
-  // User-adjustable layout & editor size preferences (persisted in localStorage)
-  const [splitPct, setSplitPct] = useState(50);
-  const [editorHeight, setEditorHeight] = useState<number | null>(null); // null = fill pane
-  const [editorFontSize, setEditorFontSize] = useState(14.5);
-  const [sidebarWidth, setSidebarWidth] = useState(220);
-  const [aiDrawerWidth, setAiDrawerWidth] = useState(300);
+  // Modals
+  const [planModalOpen, setPlanModalOpen] = useState(false);
+  const [converting, setConverting] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [versions, setVersions] = useState<NotebookVersionSnapshot[]>([]);
+  const [linkModalOpen, setLinkModalOpen] = useState(false);
 
+  // AI Panel State (NEVER auto-overwrites writing!)
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiMode, setAiMode] = useState<NotebookAiMode>("explain");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiProposal, setAiProposal] = useState("");
+  const [aiDiagramProposal, setAiDiagramProposal] = useState<{ nodes: NotebookNode[]; edges: NotebookEdge[] } | null>(null);
+  const [aiMeta, setAiMeta] = useState<{ model?: string | null; provider?: string | null; usageSource?: string } | null>(null);
+
+  // Refs
+  const saveTimerRef = useRef<number | null>(null);
+  const dirtyRef = useRef(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  const stateRef = useRef({
+    activeId,
+    title,
+    content,
+    folder,
+    favorite,
+    archived,
+    paperStyle,
+    serifFont,
+    nodes,
+    edges,
+    concepts,
+    linkedItems,
+    viewport,
+  });
+  stateRef.current = {
+    activeId,
+    title,
+    content,
+    folder,
+    favorite,
+    archived,
+    paperStyle,
+    serifFont,
+    nodes,
+    edges,
+    concepts,
+    linkedItems,
+    viewport,
+  };
+
+  // Persist layout prefs + collapse sidebar by default on narrow viewports
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.innerWidth <= 900) setLibOpen(false);
     try {
-      const raw = window.localStorage.getItem("la-nb-layout-prefs-v1");
-      if (!raw) return;
-      const p = JSON.parse(raw);
-      if (Number.isFinite(Number(p.splitPct))) setSplitPct(Math.max(20, Math.min(80, Number(p.splitPct))));
-      if (Number.isFinite(Number(p.editorHeight))) setEditorHeight(Math.max(120, Math.min(1200, Number(p.editorHeight))));
-      if (Number.isFinite(Number(p.editorFontSize))) setEditorFontSize(Math.max(12, Math.min(22, Number(p.editorFontSize))));
-      if (Number.isFinite(Number(p.sidebarWidth))) setSidebarWidth(Math.max(150, Math.min(360, Number(p.sidebarWidth))));
-      if (Number.isFinite(Number(p.aiDrawerWidth))) setAiDrawerWidth(Math.max(220, Math.min(480, Number(p.aiDrawerWidth))));
+      const raw = window.localStorage.getItem("la-nb-studio-prefs-v2");
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (Number.isFinite(Number(p.splitPct))) setSplitPct(Math.max(28, Math.min(72, Number(p.splitPct))));
+        if (Number.isFinite(Number(p.sidebarWidth))) setSidebarWidth(Math.max(190, Math.min(360, Number(p.sidebarWidth))));
+        if (Number.isFinite(Number(p.aiWidth))) setAiWidth(Math.max(260, Math.min(460, Number(p.aiWidth))));
+      }
     } catch {}
   }, []);
 
   useEffect(() => {
     try {
       window.localStorage.setItem(
-        "la-nb-layout-prefs-v1",
-        JSON.stringify({ splitPct, editorHeight, editorFontSize, sidebarWidth, aiDrawerWidth })
+        "la-nb-studio-prefs-v2",
+        JSON.stringify({ splitPct, sidebarWidth, aiWidth })
       );
     } catch {}
-  }, [splitPct, editorHeight, editorFontSize, sidebarWidth, aiDrawerWidth]);
+  }, [splitPct, sidebarWidth, aiWidth]);
 
-  // AI drawer state
-  const [aiOpen, setAiOpen] = useState(false);
-  const [aiMode, setAiMode] = useState<"explain" | "improve" | "expand" | "summarize" | "reorganize" | "generate_diagram">("explain");
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [aiBusy, setAiBusy] = useState(false);
-  const [aiResult, setAiResult] = useState("");
-  const [aiMeta, setAiMeta] = useState<{ model?: string | null; provider?: string | null; usageSource?: string } | null>(null);
+  // Warn on unsaved changes before closing tab
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (dirtyRef.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, []);
 
-  // Convert-to-plan dialog
-  const [converting, setConverting] = useState(false);
-  const [convertNotice, setConvertNotice] = useState("");
+  // Auto-grow paper textarea cleanly
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el || paperPreview) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.max(360, el.scrollHeight + 24)}px`;
+  }, [content, paperPreview, viewMode, paperStyle]);
 
-  // Dragging refs
-  const dragRef = useRef<{
-    kind: "node" | "node-resize" | "pan";
-    nodeId?: string;
-    startClientX: number;
-    startClientY: number;
-    origX: number;
-    origY: number;
-  } | null>(null);
-  const gridRef = useRef<HTMLDivElement | null>(null);
-  const saveTimerRef = useRef<number | null>(null);
-  const dirtyRef = useRef(false);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
-  const selectedNode = useMemo(
-    () => nodes.find((n) => n.id === selectedNodeId) || null,
-    [nodes, selectedNodeId]
-  );
-
-  const loadNotebook = useCallback(async (id: string) => {
-    setError("");
+  // Load local version snapshots per notebook
+  useEffect(() => {
+    if (!activeId || typeof window === "undefined") return;
     try {
-      const res = await workspaceRequest<{ notebook: NotebookRecord }>("notebook", {
-        query: { id },
-      });
-      const nb = res.notebook;
+      const raw = window.localStorage.getItem(`la-nb-versions-${activeId}`);
+      setVersions(raw ? JSON.parse(raw) : []);
+    } catch {
+      setVersions([]);
+    }
+  }, [activeId]);
+
+  const showNotice = (msg: string) => {
+    setNotice(msg);
+    window.setTimeout(() => setNotice((prev) => (prev === msg ? "" : prev)), 4000);
+  };
+
+  const pushHistory = useCallback(() => {
+    const cur = stateRef.current;
+    setHistoryPast((prev) => [
+      ...prev.slice(-24),
+      {
+        content: cur.content,
+        nodes: JSON.parse(JSON.stringify(cur.nodes)),
+        edges: JSON.parse(JSON.stringify(cur.edges)),
+        concepts: JSON.parse(JSON.stringify(cur.concepts)),
+      },
+    ]);
+    setHistoryFuture([]);
+  }, []);
+
+  const registerTab = useCallback((nbId: string, nbTitle: string) => {
+    setOpenTabs((prev) => {
+      if (prev.some((t) => t.id === nbId)) {
+        return prev.map((t) => (t.id === nbId ? { ...t, title: nbTitle } : t));
+      }
+      return [...prev.slice(-7), { id: nbId, title: nbTitle }];
+    });
+  }, []);
+
+  const hydrateRecord = useCallback(
+    (nb: NotebookRecord) => {
       setActiveId(nb.id);
       setTitle(nb.title || "Untitled Notebook");
       setContent(nb.content || "");
+      setFolder(nb.folder || "General");
+      setFavorite(Boolean(nb.favorite));
+      setArchived(Boolean(nb.archived));
+      setPaperStyle(nb.paperStyle || "clean");
+      setSerifFont(Boolean(nb.serifFont));
       setNodes(Array.isArray(nb.nodes) ? nb.nodes : []);
       setEdges(Array.isArray(nb.edges) ? nb.edges : []);
+      setConcepts(Array.isArray(nb.concepts) ? nb.concepts : []);
+      setLinkedItems(Array.isArray(nb.linkedItems) ? nb.linkedItems : []);
       setViewport(nb.viewport || { x: 0, y: 0, zoom: 1 });
       setPlanSuggestion(nb.planSuggestion || null);
       setLinkedPlanId(nb.linkedPlanId || null);
       setLinkedPlanTitle(nb.linkedPlanTitle || null);
       setSelectedNodeId(null);
-      setConnectFromId(null);
+      setHistoryPast([]);
+      setHistoryFuture([]);
+      setAiProposal("");
+      setAiDiagramProposal(null);
       dirtyRef.current = false;
       setSavingState("saved");
-    } catch (err: any) {
-      setError(err?.message || "Failed to load notebook.");
-    }
-  }, []);
+      registerTab(nb.id, nb.title || "Untitled Notebook");
+    },
+    [registerTab]
+  );
 
-  const createNotebook = useCallback(async (seedTitle = "Untitled Notebook") => {
-    setError("");
-    try {
-      const res = await workspaceRequest<{ notebook: NotebookRecord }>("notebook", {
-        method: "POST",
-        body: {
-          action: "create_notebook",
-          title: seedTitle,
-          content: "",
-          nodes: [
-            { id: makeId("nd"), type: "concept", label: "Core Idea", detail: "Start connecting thoughts here.", x: 120, y: 120 },
-          ],
-          edges: [],
-        },
-      });
-      const nb = res.notebook;
-      setList((prev) => [nb, ...prev.filter((item) => item.id !== nb.id)]);
-      setActiveId(nb.id);
-      setTitle(nb.title);
-      setContent(nb.content);
-      setNodes(nb.nodes || []);
-      setEdges(nb.edges || []);
-      setViewport(nb.viewport || { x: 0, y: 0, zoom: 1 });
-      setPlanSuggestion(nb.planSuggestion || null);
-      setLinkedPlanId(null);
-      setLinkedPlanTitle(null);
-      dirtyRef.current = false;
-      setSavingState("saved");
-    } catch (err: any) {
-      setError(err?.message || "Could not create notebook.");
-    }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      setLoading(true);
+  const loadNotebook = useCallback(
+    async (id: string) => {
+      setError("");
       try {
-        const res = await workspaceRequest<{ notebooks: NotebookRecord[] }>("notebook", {
-          query: { limit: 30 },
+        const res = await workspaceRequest<{ notebook: NotebookRecord }>("notebook", {
+          query: { id },
         });
-        if (!active) return;
-        const items = res.notebooks || [];
-        setList(items);
-        const targetId = initialId || items[0]?.id || "";
-        if (targetId) {
-          await loadNotebook(targetId);
-        } else {
-          await createNotebook("My Thinking Notebook");
+        hydrateRecord(res.notebook);
+        if (typeof window !== "undefined" && window.innerWidth <= 900) {
+          setLibOpen(false);
         }
       } catch (err: any) {
-        if (active) setError(err?.message || "Failed to initialize Notebook.");
-      } finally {
-        if (active) setLoading(false);
+        setError(err?.message || "Failed to load notebook.");
       }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [initialId, loadNotebook, createNotebook]);
+    },
+    [hydrateRecord]
+  );
 
   const flushSave = useCallback(async () => {
-    if (!activeId || !dirtyRef.current) return;
+    const s = stateRef.current;
+    if (!s.activeId || !dirtyRef.current) return;
     dirtyRef.current = false;
     setSavingState("saving");
     try {
@@ -247,12 +295,19 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
         method: "POST",
         body: {
           action: "save_notebook",
-          id: activeId,
-          title,
-          content,
-          nodes,
-          edges,
-          viewport,
+          id: s.activeId,
+          title: s.title,
+          content: s.content,
+          folder: s.folder,
+          favorite: s.favorite,
+          archived: s.archived,
+          paperStyle: s.paperStyle,
+          serifFont: s.serifFont,
+          nodes: s.nodes,
+          edges: s.edges,
+          concepts: s.concepts,
+          linkedItems: s.linkedItems,
+          viewport: s.viewport,
         },
       });
       const updated = res.notebook;
@@ -260,25 +315,42 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
       setLinkedPlanId(updated.linkedPlanId || null);
       setLinkedPlanTitle(updated.linkedPlanTitle || null);
       setList((prev) =>
-        prev.map((item) => (item.id === updated.id ? { ...item, title: updated.title, summary: updated.summary, updatedAt: updated.updatedAt } : item))
+        prev.map((item) =>
+          item.id === updated.id
+            ? {
+                ...item,
+                title: updated.title,
+                summary: updated.summary,
+                folder: updated.folder,
+                favorite: updated.favorite,
+                archived: updated.archived,
+                paperStyle: updated.paperStyle,
+                nodeCount: updated.nodeCount,
+                updatedAt: updated.updatedAt,
+              }
+            : item
+        )
+      );
+      setOpenTabs((prev) =>
+        prev.map((t) => (t.id === updated.id ? { ...t, title: updated.title } : t))
       );
       setSavingState("saved");
     } catch (err: any) {
       dirtyRef.current = true;
       setSavingState("error");
-      setError(err?.message || "Autosave failed.");
+      setError(err?.message || "Autosave failed. Your changes remain open in this tab.");
     }
-  }, [activeId, title, content, nodes, edges, viewport]);
+  }, []);
 
   const scheduleSave = useCallback(() => {
-    if (!activeId) return;
+    if (!stateRef.current.activeId) return;
     dirtyRef.current = true;
     setSavingState("saving");
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => {
       void flushSave();
-    }, 850);
-  }, [activeId, flushSave]);
+    }, 800);
+  }, [flushSave]);
 
   useEffect(() => {
     return () => {
@@ -286,167 +358,527 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
     };
   }, []);
 
-  const addNode = (type: NotebookNodeType) => {
-    const idx = nodes.length;
-    const x = Math.round(90 + (idx % 3) * 205);
-    const y = Math.round(90 + Math.floor(idx / 3) * 115);
-    const newNode: NotebookNode = {
-      id: makeId("nd"),
-      type,
-      label: `New ${NODE_TYPE_META[type].label}`,
-      detail: "",
-      x,
-      y,
+  const createNotebook = useCallback(
+    async (opts?: {
+      title?: string;
+      folder?: string;
+      paperStyle?: PaperStyle;
+      content?: string;
+      nodes?: NotebookNode[];
+      edges?: NotebookEdge[];
+      concepts?: ConceptCard[];
+    }) => {
+      setError("");
+      try {
+        if (dirtyRef.current) await flushSave();
+        const res = await workspaceRequest<{ notebook: NotebookRecord }>("notebook", {
+          method: "POST",
+          body: {
+            action: "create_notebook",
+            title: opts?.title || "Untitled Page",
+            folder: opts?.folder || (libFilter === "all" || libFilter === "recent" ? "General" : folder),
+            paperStyle: opts?.paperStyle || "clean",
+            content: opts?.content || "",
+            nodes: opts?.nodes || [
+              {
+                id: makeNbId("nd"),
+                type: "concept",
+                shape: "card",
+                label: "Core Idea",
+                detail: "Connect thoughts, processes, or decisions here.",
+                x: 240,
+                y: 80,
+                color: "#8AB4F8",
+              },
+            ],
+            edges: opts?.edges || [],
+            concepts: opts?.concepts || [],
+          },
+        });
+        const nb = res.notebook;
+        setList((prev) => [nb, ...prev.filter((item) => item.id !== nb.id)]);
+        hydrateRecord(nb);
+        if (opts?.nodes?.length && viewMode === "write" && !opts?.content) {
+          setViewMode("split");
+        }
+      } catch (err: any) {
+        setError(err?.message || "Could not create notebook page.");
+      }
+    },
+    [flushSave, folder, hydrateRecord, libFilter, viewMode]
+  );
+
+  const createFromTemplate = async (tpl: NotebookTemplate) => {
+    await createNotebook({
+      title: tpl.name,
+      folder: tpl.folder,
+      paperStyle: tpl.paperStyle,
+      content: tpl.content,
+      nodes: tpl.nodes.map((n) => ({ ...n, id: makeNbId("nd") })),
+      edges: [],
+      concepts: tpl.concepts.map((c) => ({ ...c, id: makeNbId("cpt") })),
+    });
+    if (tpl.id === "tpl_system_flow") setViewMode("canvas");
+    showNotice(`Created from template "${tpl.name}".`);
+  };
+
+  // Initial fetch (includes archived so Archived filter works cleanly)
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      setLoading(true);
+      try {
+        const res = await workspaceRequest<{ notebooks: NotebookRecord[] }>("notebook", {
+          query: { limit: 60, archived: "true" },
+        });
+        if (!active) return;
+        const items = res.notebooks || [];
+        setList(items);
+        const nonArchived = items.filter((n) => !n.archived);
+        const targetId = initialId || nonArchived[0]?.id || items[0]?.id || "";
+        if (targetId) {
+          await loadNotebook(targetId);
+        } else {
+          await createNotebook({
+            title: "My Thinking Notebook",
+            paperStyle: "ruled",
+            content:
+              "## Welcome to Your Notebook\nThis is your quiet space to think, write, map concepts, and turn ideas into action.\n\n- Type `/` anywhere to insert headings, checklists, tables, code, math, concept cards, or flowcharts.\n- Switch to **Split** or **Canvas** at the top to connect visual diagrams.\n- Select any text to format it or ask **Notebook AI** to explain, simplify, or turn it into a plan.",
+          });
+        }
+      } catch (err: any) {
+        if (active) setError(err?.message || "Failed to initialize Notebook Studio.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
     };
-    setNodes((prev) => [...prev, newNode]);
-    setSelectedNodeId(newNode.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialId]);
+
+  const handleUndo = useCallback(() => {
+    if (historyPast.length === 0) return;
+    const prev = historyPast[historyPast.length - 1];
+    const cur = stateRef.current;
+    setHistoryPast((p) => p.slice(0, -1));
+    setHistoryFuture((f) => [
+      { content: cur.content, nodes: cur.nodes, edges: cur.edges, concepts: cur.concepts },
+      ...f.slice(0, 24),
+    ]);
+    setContent(prev.content);
+    setNodes(prev.nodes);
+    setEdges(prev.edges);
+    setConcepts(prev.concepts);
     scheduleSave();
-  };
+  }, [historyPast, scheduleSave]);
 
-  const updateSelectedNode = (patch: Partial<NotebookNode>) => {
-    if (!selectedNodeId) return;
-    setNodes((prev) => prev.map((n) => (n.id === selectedNodeId ? { ...n, ...patch } : n)));
+  const handleRedo = useCallback(() => {
+    if (historyFuture.length === 0) return;
+    const next = historyFuture[0];
+    const cur = stateRef.current;
+    setHistoryFuture((f) => f.slice(1));
+    setHistoryPast((p) => [
+      ...p.slice(-24),
+      { content: cur.content, nodes: cur.nodes, edges: cur.edges, concepts: cur.concepts },
+    ]);
+    setContent(next.content);
+    setNodes(next.nodes);
+    setEdges(next.edges);
+    setConcepts(next.concepts);
     scheduleSave();
-  };
+  }, [historyFuture, scheduleSave]);
 
-  const deleteSelectedNode = () => {
-    if (!selectedNodeId) return;
-    const target = selectedNodeId;
-    setNodes((prev) => prev.filter((n) => n.id !== target));
-    setEdges((prev) => prev.filter((e) => e.from !== target && e.to !== target));
-    setSelectedNodeId(null);
-    if (connectFromId === target) setConnectFromId(null);
-    scheduleSave();
-  };
-
-  const handleNodePointerDown = (e: React.PointerEvent, node: NotebookNode) => {
-    e.stopPropagation();
-    if (connectFromId && connectFromId !== node.id) {
-      const from = connectFromId;
-      const to = node.id;
-      setEdges((prev) => {
-        if (prev.some((ed) => ed.from === from && ed.to === to)) return prev;
-        return [...prev, { id: makeId("ed"), from, to, label: "" }];
-      });
-      setConnectFromId(null);
-      scheduleSave();
-      return;
-    }
-    setSelectedNodeId(node.id);
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-    dragRef.current = {
-      kind: "node",
-      nodeId: node.id,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      origX: node.x,
-      origY: node.y,
-    };
-  };
-
-  const handleCanvasPointerDown = (e: React.PointerEvent) => {
-    if (e.target !== e.currentTarget && !(e.target as HTMLElement).dataset?.canvasBg) return;
-    setSelectedNodeId(null);
-    dragRef.current = {
-      kind: "pan",
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      origX: viewport.x,
-      origY: viewport.y,
-    };
-  };
-
-  const handleNodeResizePointerDown = (e: React.PointerEvent, node: NotebookNode) => {
-    e.stopPropagation();
-    e.preventDefault();
-    setSelectedNodeId(node.id);
-    const parent = (e.currentTarget as HTMLElement).parentElement;
-    parent?.setPointerCapture?.(e.pointerId);
-    dragRef.current = {
-      kind: "node-resize",
-      nodeId: node.id,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      origX: node.width || NODE_WIDTH,
-      origY: node.height || NODE_HEIGHT,
-    };
-  };
-
-  const startPaneResize = (kind: "split" | "sidebar" | "ai", e: React.PointerEvent) => {
-    e.preventDefault();
-    const startX = e.clientX;
-    const origSidebar = sidebarWidth;
-    const origAi = aiDrawerWidth;
-    const gridRect = gridRef.current?.getBoundingClientRect();
-
-    const onMove = (ev: PointerEvent) => {
-      if (kind === "split" && gridRect && gridRect.width > 0) {
-        const pct = ((ev.clientX - gridRect.left) / gridRect.width) * 100;
-        setSplitPct(Math.max(20, Math.min(80, Math.round(pct * 10) / 10)));
-      } else if (kind === "sidebar") {
-        setSidebarWidth(Math.max(150, Math.min(360, Math.round(origSidebar + (ev.clientX - startX)))));
-      } else if (kind === "ai") {
-        setAiDrawerWidth(Math.max(220, Math.min(480, Math.round(origAi - (ev.clientX - startX)))));
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (!mod) return;
+      if (e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        dirtyRef.current = true;
+        void flushSave();
+      } else if (e.key.toLowerCase() === "z" && !e.shiftKey && document.activeElement !== textareaRef.current) {
+        e.preventDefault();
+        handleUndo();
+      } else if (e.key.toLowerCase() === "z" && e.shiftKey && document.activeElement !== textareaRef.current) {
+        e.preventDefault();
+        handleRedo();
+      } else if (e.key.toLowerCase() === "b" && document.activeElement === textareaRef.current) {
+        e.preventDefault();
+        applyFormat("**", "**");
+      } else if (e.key.toLowerCase() === "i" && document.activeElement === textareaRef.current) {
+        e.preventDefault();
+        applyFormat("*", "*");
+      } else if (e.key.toLowerCase() === "u" && document.activeElement === textareaRef.current) {
+        e.preventDefault();
+        applyFormat("<u>", "</u>");
       }
     };
-    const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      document.body.style.cursor = "";
-    };
-    document.body.style.cursor = "col-resize";
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-  };
-
-  const handleCanvasPointerMove = (e: React.PointerEvent) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    const dx = (e.clientX - drag.startClientX) / (drag.kind === "pan" ? 1 : viewport.zoom);
-    const dy = (e.clientY - drag.startClientY) / (drag.kind === "pan" ? 1 : viewport.zoom);
-    if (drag.kind === "node" && drag.nodeId) {
-      const nextX = Math.max(-1200, Math.min(1800, Math.round(drag.origX + dx)));
-      const nextY = Math.max(-800, Math.min(1200, Math.round(drag.origY + dy)));
-      setNodes((prev) => prev.map((n) => (n.id === drag.nodeId ? { ...n, x: nextX, y: nextY } : n)));
-    } else if (drag.kind === "node-resize" && drag.nodeId) {
-      const nextW = Math.max(120, Math.min(460, Math.round(drag.origX + dx)));
-      const nextH = Math.max(60, Math.min(320, Math.round(drag.origY + dy)));
-      setNodes((prev) => prev.map((n) => (n.id === drag.nodeId ? { ...n, width: nextW, height: nextH } : n)));
-    } else if (drag.kind === "pan") {
-      setViewport((prev) => ({ ...prev, x: Math.round(drag.origX + dx), y: Math.round(drag.origY + dy) }));
-    }
-  };
-
-  const handleCanvasPointerUp = () => {
-    if (dragRef.current) {
-      dragRef.current = null;
-      scheduleSave();
-    }
-  };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const applyFormat = (prefix: string, suffix = "") => {
     const el = textareaRef.current;
     if (!el) return;
+    pushHistory();
     const start = el.selectionStart;
     const end = el.selectionEnd;
     const selected = content.slice(start, end) || "text";
     const next = content.slice(0, start) + prefix + selected + suffix + content.slice(end);
     setContent(next);
+    setSelToolbarPos(null);
     scheduleSave();
+    window.requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
+    });
   };
 
-  const captureSelection = () => {
+  const addConceptCard = (seed?: Partial<ConceptCard>) => {
+    pushHistory();
+    const card: ConceptCard = {
+      id: makeNbId("cpt"),
+      title: seed?.title || "New Concept",
+      color: seed?.color || "#8AB4F8",
+      definition: seed?.definition || "",
+      explanation: seed?.explanation || "",
+      examples: seed?.examples || "",
+      related: seed?.related || [],
+      questions: seed?.questions || "",
+      references: seed?.references || "",
+      notes: seed?.notes || "",
+    };
+    setConcepts((prev) => [...prev, card]);
+    scheduleSave();
+    showNotice(`Added concept card "${card.title}".`);
+  };
+
+  const runSlashCommand = (cmd: SlashCommandItem) => {
+    const el = textareaRef.current;
+    setSlashOpen(false);
+    setSlashQuery("");
+    if (cmd.special === "concept") {
+      if (el) {
+        const before = content.slice(0, el.selectionStart).replace(/\/[^\s/]*$/, "");
+        setContent(before + content.slice(el.selectionStart));
+      }
+      addConceptCard();
+      return;
+    }
+    if (cmd.special === "flowchart") {
+      if (el) {
+        const before = content.slice(0, el.selectionStart).replace(/\/[^\s/]*$/, "");
+        setContent(before + content.slice(el.selectionStart));
+      }
+      setViewMode((m) => (m === "write" ? "split" : m));
+      scheduleSave();
+      return;
+    }
+    if (cmd.special === "mindmap") {
+      if (el) {
+        const before = content.slice(0, el.selectionStart).replace(/\/[^\s/]*$/, "");
+        setContent(before + content.slice(el.selectionStart));
+      }
+      pushHistory();
+      const rootId = makeNbId("nd");
+      const b1 = makeNbId("nd");
+      const b2 = makeNbId("nd");
+      setNodes((prev) => [
+        ...prev,
+        { id: rootId, type: "concept", shape: "card", label: title || "Main Topic", detail: "Central theme", x: 240, y: 40, color: "#F28B82" },
+        { id: b1, type: "idea", shape: "card", label: "Key Idea A", detail: "Double-click to edit", x: 80, y: 185, color: "#FDE293" },
+        { id: b2, type: "idea", shape: "card", label: "Key Idea B", detail: "Double-click to edit", x: 390, y: 185, color: "#8AB4F8" },
+      ]);
+      setEdges((prev) => [
+        ...prev,
+        { id: makeNbId("ed"), from: rootId, to: b1, style: "solid" },
+        { id: makeNbId("ed"), from: rootId, to: b2, style: "solid" },
+      ]);
+      setViewMode("split");
+      scheduleSave();
+      return;
+    }
+    if (el) {
+      pushHistory();
+      const pos = el.selectionStart;
+      const before = content.slice(0, pos).replace(/\/[^\s/]*$/, "");
+      const insert = cmd.insertText ?? "";
+      const next = before + insert + content.slice(pos);
+      setContent(next);
+      scheduleSave();
+      window.requestAnimationFrame(() => {
+        el.focus();
+        const cursor = before.length + insert.length;
+        el.setSelectionRange(cursor, cursor);
+      });
+    }
+  };
+
+  const filteredSlash = useMemo(() => {
+    const q = slashQuery.trim().toLowerCase();
+    if (!q) return SLASH_COMMANDS;
+    return SLASH_COMMANDS.filter(
+      (c) =>
+        c.cmd.toLowerCase().includes(q) ||
+        c.label.toLowerCase().includes(q) ||
+        c.desc.toLowerCase().includes(q)
+    );
+  }, [slashQuery]);
+
+  const handleEditorChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const val = e.target.value;
+    setContent(val);
+    scheduleSave();
+
+    const pos = e.target.selectionStart;
+    const beforeCursor = val.slice(0, pos);
+    const match = beforeCursor.match(/(?:^|\s)\/([a-zA-Z0-9]*)$/);
+    if (match) {
+      setSlashQuery(match[1] || "");
+      setSlashOpen(true);
+      setSlashIdx(0);
+    } else {
+      setSlashOpen(false);
+    }
+  };
+
+  const captureTextSelection = (e?: React.MouseEvent) => {
     const el = textareaRef.current;
     if (!el) return;
-    const sel = content.slice(el.selectionStart, el.selectionEnd).trim();
-    if (sel) setSelectedText(sel);
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const sel = content.slice(start, end).trim();
+    if (sel.length > 0 && end > start) {
+      setSelectedText(sel);
+      setSelRange({ start, end });
+      if (e) {
+        const top = Math.max(56, e.clientY - 46);
+        const left = Math.max(16, Math.min(window.innerWidth - 310, e.clientX - 110));
+        setSelToolbarPos({ x: left, y: top });
+      }
+    } else {
+      setSelToolbarPos(null);
+    }
   };
 
-  const runAiAssist = async () => {
+  // Library actions
+  const handleToggleFavorite = async (nb: NotebookRecord) => {
+    const nextFav = !nb.favorite;
+    setList((prev) => prev.map((item) => (item.id === nb.id ? { ...item, favorite: nextFav } : item)));
+    if (nb.id === activeId) setFavorite(nextFav);
+    try {
+      await workspaceRequest("notebook", {
+        method: "POST",
+        body: { action: "save_notebook", id: nb.id, favorite: nextFav },
+      });
+    } catch {}
+  };
+
+  const handleDuplicateNotebook = async (id: string) => {
+    try {
+      if (id === activeId && dirtyRef.current) await flushSave();
+      const res = await workspaceRequest<{ notebook: NotebookRecord }>("notebook", {
+        method: "POST",
+        body: { action: "duplicate_notebook", id },
+      });
+      setList((prev) => [res.notebook, ...prev]);
+      hydrateRecord(res.notebook);
+      showNotice(`Duplicated "${res.notebook.title}".`);
+    } catch (err: any) {
+      setError(err?.message || "Could not duplicate notebook.");
+    }
+  };
+
+  const handleToggleArchive = async (nb: NotebookRecord) => {
+    const nextArch = !nb.archived;
+    setList((prev) => prev.map((item) => (item.id === nb.id ? { ...item, archived: nextArch } : item)));
+    if (nb.id === activeId) setArchived(nextArch);
+    try {
+      await workspaceRequest("notebook", {
+        method: "POST",
+        body: { action: "save_notebook", id: nb.id, archived: nextArch },
+      });
+      showNotice(nextArch ? "Moved to Archived." : "Restored from Archive.");
+    } catch (err: any) {
+      setError(err?.message || "Could not update archive status.");
+    }
+  };
+
+  const handleMoveFolder = async (nb: NotebookRecord) => {
+    const nextFolder = window.prompt("Move to folder:", nb.folder || "General");
+    if (!nextFolder || !nextFolder.trim()) return;
+    const trimmed = nextFolder.trim();
+    setList((prev) => prev.map((item) => (item.id === nb.id ? { ...item, folder: trimmed } : item)));
+    if (nb.id === activeId) setFolder(trimmed);
+    try {
+      await workspaceRequest("notebook", {
+        method: "POST",
+        body: { action: "save_notebook", id: nb.id, folder: trimmed },
+      });
+    } catch {}
+  };
+
+  const handleCommitRename = async (id: string) => {
+    const trimmed = renameDraft.trim();
+    setRenamingId(null);
+    if (!trimmed) return;
+    setList((prev) => prev.map((item) => (item.id === id ? { ...item, title: trimmed } : item)));
+    setOpenTabs((prev) => prev.map((t) => (t.id === id ? { ...t, title: trimmed } : t)));
+    if (id === activeId) setTitle(trimmed);
+    try {
+      await workspaceRequest("notebook", {
+        method: "POST",
+        body: { action: "save_notebook", id, title: trimmed },
+      });
+    } catch {}
+  };
+
+  const handleDeleteNotebook = async (targetId = activeId) => {
+    if (!targetId) return;
+    if (!window.confirm("Permanently delete this notebook page? You can also archive it instead.")) return;
+    try {
+      await workspaceRequest("notebook", {
+        method: "POST",
+        body: { action: "delete_notebook", id: targetId },
+      });
+      const remaining = list.filter((item) => item.id !== targetId);
+      setList(remaining);
+      setOpenTabs((prev) => prev.filter((t) => t.id !== targetId));
+      if (targetId === activeId) {
+        const next = remaining.find((n) => !n.archived) || remaining[0];
+        if (next) await loadNotebook(next.id);
+        else await createNotebook({ title: "Untitled Page" });
+      }
+      showNotice("Notebook deleted.");
+    } catch (err: any) {
+      setError(err?.message || "Could not delete notebook.");
+    }
+  };
+
+  // Version Snapshot helpers
+  const saveSnapshot = () => {
+    if (!activeId) return;
+    const snap: NotebookVersionSnapshot = {
+      id: makeNbId("ver"),
+      savedAt: new Date().toISOString(),
+      title,
+      content,
+      nodes,
+      edges,
+      concepts,
+    };
+    const next = [snap, ...versions].slice(0, 15);
+    setVersions(next);
+    try {
+      window.localStorage.setItem(`la-nb-versions-${activeId}`, JSON.stringify(next));
+    } catch {}
+    showNotice("Version snapshot saved.");
+  };
+
+  // Export & Import
+  const exportMarkdown = () => {
+    const md = `# ${title}\n\n${content}`;
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${title.replace(/[^a-z0-9\-_]+/gi, "_").slice(0, 50) || "notebook"}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportJson = () => {
+    const payload = JSON.stringify({ title, folder, paperStyle, content, nodes, edges, concepts, linkedItems }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${title.replace(/[^a-z0-9\-_]+/gi, "_").slice(0, 50) || "notebook"}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportDiagramSvg = () => {
+    if (nodes.length === 0) {
+      showNotice("Add nodes to export a diagram.");
+      return;
+    }
+    const maxX = Math.max(...nodes.map((n) => n.x + (n.width || 192)), 600) + 60;
+    const maxY = Math.max(...nodes.map((n) => n.y + (n.height || 92)), 360) + 60;
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const edgeSvg = edges
+      .map((e) => {
+        const f = nodes.find((n) => n.id === e.from);
+        const t = nodes.find((n) => n.id === e.to);
+        if (!f || !t) return "";
+        const x1 = f.x + (f.width || 192) / 2;
+        const y1 = f.y + (f.height || 88);
+        const x2 = t.x + (t.width || 192) / 2;
+        const y2 = t.y;
+        return `<path d="M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}" fill="none" stroke="#64748b" stroke-width="2" />`;
+      })
+      .join("");
+    const nodeSvg = nodes
+      .map((n) => {
+        const w = n.width || 192;
+        const h = n.height || 88;
+        const fill = n.color || "#8AB4F8";
+        return `<g transform="translate(${n.x},${n.y})"><rect width="${w}" height="${h}" rx="10" fill="#181a20" stroke="#3f4350" /><rect width="${w}" height="28" rx="10" fill="${fill}" /><text x="12" y="19" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#111">${esc(n.label)}</text><text x="12" y="50" font-family="Inter,sans-serif" font-size="11" fill="#d4d4d8">${esc((n.detail || "").slice(0, 42))}</text></g>`;
+      })
+      .join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${maxX}" height="${maxY}" viewBox="0 0 ${maxX} ${maxY}"><rect width="100%" height="100%" fill="#0f1014"/>${edgeSvg}${nodeSvg}</svg>`;
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${title.replace(/[^a-z0-9\-_]+/gi, "_").slice(0, 40) || "diagram"}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (file.name.endsWith(".json")) {
+        const parsed = JSON.parse(text);
+        pushHistory();
+        if (parsed.title) setTitle(String(parsed.title));
+        if (typeof parsed.content === "string") setContent(parsed.content);
+        if (Array.isArray(parsed.nodes)) setNodes(parsed.nodes);
+        if (Array.isArray(parsed.edges)) setEdges(parsed.edges);
+        if (Array.isArray(parsed.concepts)) setConcepts(parsed.concepts);
+        scheduleSave();
+        showNotice(`Imported "${file.name}".`);
+      } else {
+        pushHistory();
+        setContent((prev) => `${prev.trim()}\n\n${text}`.trim());
+        scheduleSave();
+        showNotice(`Imported markdown from "${file.name}".`);
+      }
+    } catch {
+      setError("Could not import that file. Use .md, .txt, or .json.");
+    }
+  };
+
+  // AI Assist (proposal-first: never overwrites writing silently)
+  const selectedNode = useMemo(
+    () => nodes.find((n) => n.id === selectedNodeId) || null,
+    [nodes, selectedNodeId]
+  );
+
+  const runAiAssist = async (overrideMode?: NotebookAiMode) => {
+    const modeToRun = overrideMode || aiMode;
     if (!activeId || aiBusy) return;
     if (dirtyRef.current) await flushSave();
     setAiBusy(true);
-    setAiResult("");
+    setAiProposal("");
+    setAiDiagramProposal(null);
     setAiMeta(null);
     setError("");
     try {
@@ -462,19 +894,16 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
         body: {
           action: "ai_assist",
           id: activeId,
-          mode: aiMode,
+          mode: modeToRun,
           selectedText,
           selectedNode,
           prompt: aiPrompt,
         },
       });
       if (res.diagram && res.diagram.nodes?.length) {
-        setNodes((prev) => [...prev, ...res.diagram!.nodes]);
-        setEdges((prev) => [...prev, ...res.diagram!.edges]);
-        setAiResult(`Added ${res.diagram.nodes.length} nodes and ${res.diagram.edges.length} connections to your canvas.`);
-        scheduleSave();
+        setAiDiagramProposal(res.diagram);
       } else {
-        setAiResult(res.text || "No response generated.");
+        setAiProposal(res.text || "No response generated.");
       }
       setAiMeta({ model: res.model, provider: res.provider, usageSource: res.usageSource });
       window.dispatchEvent(new CustomEvent("la:credits-updated"));
@@ -485,11 +914,16 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const handleConvertToPlan = async () => {
+  // Editable Plan Conversion
+  const handleConfirmPlanConvert = async (payload: {
+    planTitle: string;
+    planType: string;
+    objective: string;
+    tasks: PlanTaskDraft[];
+  }) => {
     if (!activeId || converting) return;
     if (dirtyRef.current) await flushSave();
     setConverting(true);
-    setConvertNotice("");
     setError("");
     try {
       const res = await workspaceRequest<{
@@ -502,17 +936,20 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
         body: {
           action: "convert_to_plan",
           id: activeId,
-          planTitle: title,
-          planType: planSuggestion?.suggestedType || "project_plan",
+          planTitle: payload.planTitle,
+          planType: payload.planType,
+          objective: payload.objective,
+          tasks: payload.tasks,
         },
       });
       setLinkedPlanId(res.planId);
       setLinkedPlanTitle(res.planTitle);
       setPlanSuggestion(null);
-      setConvertNotice(
+      setPlanModalOpen(false);
+      showNotice(
         res.alreadyLinked
-          ? `Already synced with plan "${res.planTitle}".`
-          : `Converted into plan "${res.planTitle}" (${res.taskCount || 1} tasks).`
+          ? `Already linked to plan "${res.planTitle}".`
+          : `Saved plan "${res.planTitle}" (${res.taskCount || payload.tasks.length} tasks) to /plan.`
       );
     } catch (err: any) {
       setError(err?.message || "Could not convert notebook to plan.");
@@ -521,127 +958,561 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const handleDeleteNotebook = async () => {
-    if (!activeId) return;
-    try {
-      await workspaceRequest("notebook", { method: "POST", body: { action: "delete_notebook", id: activeId } });
-      const remaining = list.filter((item) => item.id !== activeId);
-      setList(remaining);
-      if (remaining[0]) {
-        await loadNotebook(remaining[0].id);
-      } else {
-        await createNotebook("Untitled Notebook");
+  // Pane Resizer
+  const startResize = (kind: "sidebar" | "split" | "ai", e: React.PointerEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const origSide = sidebarWidth;
+    const origAi = aiWidth;
+    const stageRect = stageRef.current?.getBoundingClientRect();
+
+    const onMove = (ev: PointerEvent) => {
+      if (kind === "sidebar") {
+        setSidebarWidth(Math.max(190, Math.min(360, Math.round(origSide + (ev.clientX - startX)))));
+      } else if (kind === "ai") {
+        setAiWidth(Math.max(250, Math.min(480, Math.round(origAi - (ev.clientX - startX)))));
+      } else if (kind === "split" && stageRect && stageRect.width > 0) {
+        const pct = ((ev.clientX - stageRect.left) / stageRect.width) * 100;
+        setSplitPct(Math.max(28, Math.min(72, Math.round(pct * 10) / 10)));
       }
-    } catch (err: any) {
-      setError(err?.message || "Could not delete notebook.");
-    }
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      document.body.style.cursor = "";
+    };
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
   };
 
-  const saveLabel =
-    savingState === "saving"
-      ? "Saving…"
-      : savingState === "saved"
-      ? "Saved"
-      : savingState === "error"
-      ? "Save error"
-      : "Ready";
+  // Filtered library grouped by folder
+  const groupedLibrary = useMemo(() => {
+    const q = searchQ.trim().toLowerCase();
+    const filtered = list.filter((nb) => {
+      if (libFilter === "archived" ? !nb.archived : nb.archived) return false;
+      if (libFilter === "favorites" && !nb.favorite) return false;
+      if (q && !`${nb.title} ${nb.summary} ${nb.folder || ""}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const ordered =
+      libFilter === "recent" ? filtered.slice(0, 10) : filtered;
+    const groups = new Map<string, NotebookRecord[]>();
+    ordered.forEach((nb) => {
+      const f = nb.folder || "General";
+      if (!groups.has(f)) groups.set(f, []);
+      groups.get(f)!.push(nb);
+    });
+    return Array.from(groups.entries());
+  }, [list, libFilter, searchQ]);
+
+  const wordCount = useMemo(() => {
+    const trimmed = content.trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }, [content]);
+
+  const readMinutes = Math.max(1, Math.ceil(wordCount / 220));
+  const currentPaperMeta = PAPER_STYLES.find((p) => p.id === paperStyle) || PAPER_STYLES[0];
+
+  const closeTab = (tabId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setOpenTabs((prev) => {
+      const next = prev.filter((t) => t.id !== tabId);
+      if (tabId === activeId && next.length > 0) {
+        void flushSave().then(() => loadNotebook(next[next.length - 1].id));
+      }
+      return next;
+    });
+  };
 
   return (
-    <div className={compact ? "" : "ws-shell"} style={compact ? { display: "flex", flexDirection: "column", height: "100%", minHeight: 520 } : undefined}>
-      {!compact ? (
-        <WorkspaceTopbar
-          breadcrumbs={[
-            { label: "Workspace", href: "/home" },
-            { label: "Notebook" },
-          ]}
-          actions={
-            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{saveLabel}</span>
-              <button
-                type="button"
-                className="ws-btn ws-btn-sm"
-                onClick={() => void createNotebook("Untitled Notebook")}
-              >
-                + New
-              </button>
-              <button
-                type="button"
-                className="ws-btn ws-btn-sm"
-                onClick={() => setAiOpen((v) => !v)}
-              >
-                {aiOpen ? "Hide AI" : "Notebook AI"}
-              </button>
-              <button
-                type="button"
-                className="ws-btn ws-btn-primary ws-btn-sm"
-                onClick={() => void handleConvertToPlan()}
-                disabled={converting || !activeId}
-              >
-                {linkedPlanId ? "Open Linked Plan" : converting ? "Converting…" : "Convert to Plan"}
-              </button>
-            </div>
-          }
-        />
-      ) : null}
+    <div className={`nbs-root ${compact ? "is-compact" : ""}`}>
+      <input
+        ref={importInputRef}
+        type="file"
+        accept=".md,.txt,.json"
+        style={{ display: "none" }}
+        onChange={(e) => void handleImportFile(e)}
+      />
 
-      <div style={{ display: "flex", flex: 1, minHeight: 0, overflow: "hidden" }}>
-        {/* Left Notebook list (desktop only when not compact) */}
-        {!compact ? (
-          <aside className="nb-sidebar" style={{ width: sidebarWidth }}>
-            <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                Notebooks
-              </span>
-              <button type="button" className="ws-btn ws-btn-sm" onClick={() => void createNotebook("Untitled Notebook")}>
-                New
-              </button>
-            </div>
-            <div style={{ overflowY: "auto", flex: 1, padding: 8 }}>
-              {list.map((nb) => (
-                <button
-                  key={nb.id}
-                  type="button"
-                  onClick={() => {
-                    void flushSave().then(() => loadNotebook(nb.id));
-                  }}
-                  className={`nb-list-item ${nb.id === activeId ? "is-active" : ""}`}
+      {/* ── Top Tab Studio Chrome ─────────────────────────────────────────── */}
+      <header className="nbs-topbar">
+        <button
+          type="button"
+          className={`nbs-icon-btn ${libOpen ? "is-active" : ""}`}
+          onClick={() => setLibOpen((v) => !v)}
+          title={libOpen ? "Hide Library" : "Show Library"}
+          aria-label="Toggle notebook library sidebar"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <line x1="9" y1="4" x2="9" y2="20" />
+          </svg>
+        </button>
+
+        <div className="nbs-tabs-strip" role="tablist" aria-label="Open notebook tabs">
+          {openTabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={t.id === activeId}
+              className={`nbs-tab ${t.id === activeId ? "is-active" : ""}`}
+              onClick={() => {
+                if (t.id !== activeId) {
+                  void flushSave().then(() => loadNotebook(t.id));
+                }
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ flexShrink: 0, opacity: 0.7 }}>
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6" />
+              </svg>
+              <span className="nbs-tab-title">{t.title || "Untitled"}</span>
+              {openTabs.length > 1 ? (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className="nbs-tab-close"
+                  aria-label={`Close ${t.title}`}
+                  onClick={(e) => closeTab(t.id, e)}
                 >
-                  <div style={{ fontSize: 13, fontWeight: 600, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {nb.title}
+                  ×
+                </span>
+              ) : null}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="nbs-icon-btn"
+            title="New Notebook Page"
+            aria-label="Create new page"
+            onClick={() => void createNotebook({ title: "Untitled Page" })}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="nbs-topbar-right">
+          <span className={`nbs-save-pill is-${savingState}`} aria-live="polite">
+            <span className="nbs-save-dot" />
+            {savingState === "saving"
+              ? "Saving…"
+              : savingState === "saved"
+              ? "Saved"
+              : savingState === "error"
+              ? "Retry needed"
+              : "Ready"}
+          </span>
+
+          <div className="nbs-segmented" role="group" aria-label="Workspace view mode">
+            {(["write", "split", "canvas"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                className={`nbs-seg-btn ${viewMode === m ? "is-active" : ""}`}
+                onClick={() => setViewMode(m)}
+              >
+                {m === "write" ? "Paper" : m === "split" ? "Split" : "Canvas"}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className={`nbs-icon-btn ${aiOpen ? "is-active" : ""}`}
+            onClick={() => setAiOpen((v) => !v)}
+            title="Notebook AI Assistant"
+            aria-label="Toggle Notebook AI"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+            </svg>
+          </button>
+
+          {linkedPlanId ? (
+            <Link href={`/plan/${linkedPlanId}`} className="ws-btn ws-btn-sm nbs-desktop-only">
+              Open Plan →
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="ws-btn ws-btn-primary ws-btn-sm nbs-desktop-only"
+              onClick={() => setPlanModalOpen(true)}
+              disabled={!activeId}
+            >
+              Convert to Plan
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Mobile drawer backdrop */}
+      <div
+        className={`nbs-backdrop ${(libOpen || aiOpen) ? "is-open" : ""}`}
+        onClick={() => {
+          if (typeof window !== "undefined" && window.innerWidth <= 900) {
+            setLibOpen(false);
+            setAiOpen(false);
+          }
+        }}
+      />
+
+      {/* ── Main 3-Pane Body ──────────────────────────────────────────────── */}
+      <div className="nbs-body">
+        {/* Left Library Sidebar */}
+        {libOpen ? (
+          <>
+            <aside className="nbs-library" style={{ width: sidebarWidth }} aria-label="Notebook Library">
+              <div className="nbs-lib-head">
+                <div className="nbs-lib-title-row">
+                  <span className="nbs-lib-heading">Library</span>
+                  <div style={{ display: "flex", gap: 4 }}>
+                    <button
+                      type="button"
+                      className="nbs-tool-btn"
+                      onClick={() => void createNotebook({ title: "Untitled Page" })}
+                      title="New Page"
+                    >
+                      + Page
+                    </button>
                   </div>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2, textAlign: "left" }}>
-                    {nb.nodeCount ?? 0} nodes{nb.linkedPlanId ? " · Linked Plan" : ""}
+                </div>
+                <div className="nbs-search-wrap">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                  </svg>
+                  <input
+                    className="nbs-search-input"
+                    value={searchQ}
+                    onChange={(e) => setSearchQ(e.target.value)}
+                    placeholder="Search pages & folders…"
+                    aria-label="Search notebooks"
+                  />
+                </div>
+              </div>
+
+              <div className="nbs-lib-filters">
+                {(
+                  [
+                    ["all", "All"],
+                    ["recent", "Recent"],
+                    ["favorites", "Favorites"],
+                    ["archived", "Archived"],
+                    ["templates", "Templates"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`nbs-filter-chip ${libFilter === id ? "is-active" : ""}`}
+                    onClick={() => setLibFilter(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="nbs-lib-scroll">
+                {libFilter === "templates" ? (
+                  <div>
+                    {NOTEBOOK_TEMPLATES.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        className="nbs-tpl-card"
+                        onClick={() => void createFromTemplate(tpl)}
+                      >
+                        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>{tpl.name}</div>
+                        <div style={{ fontSize: 11.5, color: "var(--text-muted)", lineHeight: 1.4 }}>{tpl.desc}</div>
+                        <div style={{ fontSize: 10.5, color: "var(--text-accent)", fontWeight: 600, marginTop: 2 }}>
+                          {tpl.folder} · {tpl.paperStyle} paper
+                        </div>
+                      </button>
+                    ))}
                   </div>
+                ) : groupedLibrary.length === 0 ? (
+                  <div style={{ padding: 16, fontSize: 12.5, color: "var(--text-muted)", textAlign: "center" }}>
+                    {libFilter === "favorites"
+                      ? "Star any page to keep it here."
+                      : libFilter === "archived"
+                      ? "No archived pages."
+                      : "No matching pages found."}
+                  </div>
+                ) : (
+                  groupedLibrary.map(([folderName, items]) => (
+                    <div key={folderName} className="nbs-folder-group">
+                      <div className="nbs-folder-label">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />
+                        </svg>
+                        <span>{folderName}</span>
+                      </div>
+                      {items.map((nb) => (
+                        <div
+                          key={nb.id}
+                          role="button"
+                          tabIndex={0}
+                          className={`nbs-nb-item ${nb.id === activeId ? "is-active" : ""}`}
+                          onClick={() => {
+                            if (nb.id !== activeId && renamingId !== nb.id) {
+                              void flushSave().then(() => loadNotebook(nb.id));
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && renamingId !== nb.id) {
+                              void flushSave().then(() => loadNotebook(nb.id));
+                            }
+                          }}
+                        >
+                          <div className="nbs-nb-item-body">
+                            {renamingId === nb.id ? (
+                              <input
+                                autoFocus
+                                value={renameDraft}
+                                onChange={(e) => setRenameDraft(e.target.value)}
+                                onBlur={() => void handleCommitRename(nb.id)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") void handleCommitRename(nb.id);
+                                  if (e.key === "Escape") setRenamingId(null);
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                                className="nbs-concept-input"
+                                style={{ height: 24, fontSize: 12.5 }}
+                              />
+                            ) : (
+                              <>
+                                <div className="nbs-nb-item-title">
+                                  {nb.favorite ? "★ " : ""}
+                                  {nb.title}
+                                </div>
+                                <div className="nbs-nb-item-meta">
+                                  <span>{nb.nodeCount ?? 0} nodes</span>
+                                  {nb.linkedPlanId ? <span>· Plan</span> : null}
+                                </div>
+                              </>
+                            )}
+                          </div>
+                          <div className="nbs-nb-actions" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              className="nbs-tab-close"
+                              title={nb.favorite ? "Remove favorite" : "Favorite"}
+                              onClick={() => void handleToggleFavorite(nb)}
+                            >
+                              {nb.favorite ? "★" : "☆"}
+                            </button>
+                            <button
+                              type="button"
+                              className="nbs-tab-close"
+                              title="Rename"
+                              onClick={() => {
+                                setRenamingId(nb.id);
+                                setRenameDraft(nb.title);
+                              }}
+                            >
+                              ✎
+                            </button>
+                            <button
+                              type="button"
+                              className="nbs-tab-close"
+                              title="Duplicate"
+                              onClick={() => void handleDuplicateNotebook(nb.id)}
+                            >
+                              ⧉
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="nbs-lib-footer">
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    const f = window.prompt("New notebook folder name:", "Study Notes");
+                    if (f && f.trim()) {
+                      void createNotebook({ title: `Untitled in ${f.trim()}`, folder: f.trim() });
+                    }
+                  }}
+                >
+                  + Folder
                 </button>
-              ))}
+                <button
+                  type="button"
+                  className="ws-btn ws-btn-sm"
+                  onClick={() => importInputRef.current?.click()}
+                  title="Import Markdown or JSON"
+                >
+                  Import
+                </button>
+              </div>
+            </aside>
+            <div className="nbs-splitter" onPointerDown={(e) => startResize("sidebar", e)} />
+          </>
+        ) : null}
+
+        {/* Centre Workspace */}
+        <section className="nbs-centre">
+          {/* Paper Controls & Formatting Subbar */}
+          <div className="nbs-subbar">
+            <div className="nbs-subbar-group">
+              {viewMode !== "canvas" ? (
+                <>
+                  <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("## ")} title="Heading">H2</button>
+                  <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("**", "**")} title="Bold (Ctrl+B)"><strong>B</strong></button>
+                  <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("*", "*")} title="Italic (Ctrl+I)"><em>I</em></button>
+                  <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("<u>", "</u>")} title="Underline (Ctrl+U)"><u>U</u></button>
+                  <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("- [ ] ")} title="Checklist">☐</button>
+                  <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("`", "`")} title="Inline Code">&lt;/&gt;</button>
+                  <button type="button" className="nbs-tool-btn" onClick={() => addConceptCard()} title="Insert Concept Card">◈ Concept</button>
+                  <span className="nbs-sep" />
+                  <button
+                    type="button"
+                    className={`nbs-tool-btn ${paperPreview ? "is-active" : ""}`}
+                    onClick={() => setPaperPreview((v) => !v)}
+                  >
+                    {paperPreview ? "Edit" : "Preview"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`nbs-tool-btn ${serifFont ? "is-active" : ""}`}
+                    onClick={() => {
+                      setSerifFont((v) => !v);
+                      scheduleSave();
+                    }}
+                    title="Toggle Editorial Serif Typography"
+                  >
+                    {serifFont ? "Serif" : "Sans"}
+                  </button>
+                </>
+              ) : (
+                <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                  {nodes.length} nodes · {edges.length} connections · Double-click any node to edit
+                </span>
+              )}
             </div>
-          </aside>
-        ) : null}
 
-        {!compact ? (
-          <div
-            className="nb-resizer-v nb-desktop-only"
-            role="separator"
-            aria-orientation="vertical"
-            aria-label="Resize notebooks sidebar"
-            title="Drag to resize sidebar (double-click to reset)"
-            onPointerDown={(e) => startPaneResize("sidebar", e)}
-            onDoubleClick={() => setSidebarWidth(220)}
-          />
-        ) : null}
+            <div className="nbs-subbar-group">
+              {/* Paper Style Selector */}
+              {viewMode !== "canvas" ? (
+                <div style={{ position: "relative" }}>
+                  <button
+                    type="button"
+                    className={`nbs-tool-btn ${paperMenuOpen ? "is-active" : ""}`}
+                    onClick={() => { setPaperMenuOpen((v) => !v); setMoreMenuOpen(false); }}
+                    aria-expanded={paperMenuOpen}
+                  >
+                    <span>Paper: {currentPaperMeta.label} ▾</span>
+                  </button>
+                  {paperMenuOpen ? (
+                    <div className="nbs-popover" role="menu">
+                      {PAPER_STYLES.map((ps) => (
+                        <button
+                          key={ps.id}
+                          type="button"
+                          role="menuitem"
+                          className={`nbs-popover-item ${paperStyle === ps.id ? "is-active" : ""}`}
+                          onClick={() => {
+                            setPaperStyle(ps.id);
+                            setPaperMenuOpen(false);
+                            scheduleSave();
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontWeight: 600 }}>{ps.label}</div>
+                            <div style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 400 }}>{ps.desc}</div>
+                          </div>
+                          {paperStyle === ps.id ? <span>✓</span> : null}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
 
-        {/* Main Workspace */}
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, overflow: "hidden" }}>
-          {error ? <div style={{ padding: "10px 14px 0" }}><ErrorBanner message={error} /></div> : null}
+              <button type="button" className="nbs-tool-btn" disabled={historyPast.length === 0} onClick={handleUndo} title="Undo">↩</button>
+              <button type="button" className="nbs-tool-btn" disabled={historyFuture.length === 0} onClick={handleRedo} title="Redo">↪</button>
 
-          {convertNotice ? (
+              <div style={{ position: "relative" }}>
+                <button
+                  type="button"
+                  className="nbs-tool-btn"
+                  onClick={() => { setMoreMenuOpen((v) => !v); setPaperMenuOpen(false); }}
+                  aria-label="More page options"
+                >
+                  •••
+                </button>
+                {moreMenuOpen ? (
+                  <div className="nbs-popover" role="menu">
+                    <button type="button" className="nbs-popover-item" onClick={() => { setMoreMenuOpen(false); setHistoryOpen(true); }}>
+                      Version History
+                    </button>
+                    <button type="button" className="nbs-popover-item" onClick={() => { setMoreMenuOpen(false); setLinkModalOpen(true); }}>
+                      Connect Item…
+                    </button>
+                    <button type="button" className="nbs-popover-item" onClick={() => { setMoreMenuOpen(false); exportMarkdown(); }}>
+                      Export Markdown (.md)
+                    </button>
+                    <button type="button" className="nbs-popover-item" onClick={() => { setMoreMenuOpen(false); exportJson(); }}>
+                      Export Backup (.json)
+                    </button>
+                    <button type="button" className="nbs-popover-item" onClick={() => { setMoreMenuOpen(false); exportDiagramSvg(); }}>
+                      Export Diagram (.svg)
+                    </button>
+                    <button type="button" className="nbs-popover-item" onClick={() => { setMoreMenuOpen(false); setPlanModalOpen(true); }}>
+                      Convert to Plan…
+                    </button>
+                    <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
+                    {(() => {
+                      const activeRec = list.find((n) => n.id === activeId);
+                      if (!activeRec) return null;
+                      return (
+                        <>
+                          <button type="button" className="nbs-popover-item" onClick={() => { setMoreMenuOpen(false); void handleMoveFolder(activeRec); }}>
+                            Move to Folder…
+                          </button>
+                          <button type="button" className="nbs-popover-item" onClick={() => { setMoreMenuOpen(false); void handleDuplicateNotebook(activeRec.id); }}>
+                            Duplicate Page
+                          </button>
+                          <button type="button" className="nbs-popover-item" onClick={() => { setMoreMenuOpen(false); void handleToggleArchive(activeRec); }}>
+                            {archived ? "Restore from Archive" : "Archive Page"}
+                          </button>
+                          <button type="button" className="nbs-popover-item" style={{ color: "var(--rose)" }} onClick={() => { setMoreMenuOpen(false); void handleDeleteNotebook(activeRec.id); }}>
+                            Delete Page
+                          </button>
+                        </>
+                      );
+                    })()}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </div>
+
+          {/* Alerts / Notices / Plan Detection */}
+          {error ? (
+            <div style={{ padding: "8px 16px 0" }}>
+              <ErrorBanner message={error} onRetry={() => setError("")} />
+            </div>
+          ) : null}
+
+          {notice ? (
             <div
               style={{
-                margin: "10px 14px 0",
-                padding: "9px 14px",
-                borderRadius: 10,
-                border: "1px solid var(--green, #10b981)",
-                background: "var(--green-soft, rgba(16,185,129,0.1))",
+                margin: "8px 16px 0",
+                padding: "8px 14px",
+                borderRadius: 9,
+                border: "1px solid var(--green)",
+                background: "var(--green-soft)",
                 fontSize: 12.5,
                 display: "flex",
                 justifyContent: "space-between",
@@ -649,7 +1520,7 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
                 gap: 10,
               }}
             >
-              <span>{convertNotice}</span>
+              <span>{notice}</span>
               {linkedPlanId ? (
                 <Link href={`/plan/${linkedPlanId}`} style={{ fontWeight: 600, color: "var(--text-primary)", textDecoration: "underline" }}>
                   Open Plan →
@@ -661,723 +1532,546 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
           {planSuggestion?.detected && !linkedPlanId ? (
             <div
               style={{
-                margin: "10px 14px 0",
-                padding: "10px 14px",
-                borderRadius: 10,
-                border: "1px solid var(--border-strong)",
-                background: "var(--bg-elevated)",
+                margin: "8px 16px 0",
+                padding: "8px 14px",
+                borderRadius: 9,
+                border: "1px solid var(--la-brand-border)",
+                background: "var(--la-brand-soft)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                gap: 12,
+                gap: 10,
                 flexWrap: "wrap",
+                fontSize: 12.5,
               }}
             >
-              <div style={{ fontSize: 12.5 }}>
-                <strong>Plan detected:</strong> {planSuggestion.reason}{" "}
-                <span style={{ color: "var(--text-muted)" }}>
-                  Turn it into a tracked plan inside /plan without losing this notebook.
-                </span>
-              </div>
-              <button
-                type="button"
-                className="ws-btn ws-btn-primary ws-btn-sm"
-                onClick={() => void handleConvertToPlan()}
-                disabled={converting}
-              >
-                {converting ? "Converting…" : "Convert to Plan"}
+              <span>
+                <strong>Plan detected:</strong> {planSuggestion.reason}
+              </span>
+              <button type="button" className="ws-btn ws-btn-primary ws-btn-sm" onClick={() => setPlanModalOpen(true)}>
+                Preview &amp; Convert →
               </button>
             </div>
           ) : null}
 
-          {/* Title + Mode bar */}
-          <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value);
-                scheduleSave();
-              }}
-              aria-label="Notebook title"
-              placeholder="Untitled Notebook"
-              style={{
-                flex: "1 1 200px",
-                minWidth: 0,
-                background: "transparent",
-                border: "none",
-                outline: "none",
-                fontSize: "1.15rem",
-                fontWeight: 600,
-                color: "var(--text-primary)",
-              }}
-            />
-
-            <div style={{ display: "inline-flex", border: "1px solid var(--border)", borderRadius: 999, padding: 2, background: "var(--bg-elevated)" }}>
-              {(["write", "split", "canvas"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setViewMode(m)}
-                  style={{
-                    border: "none",
-                    borderRadius: 999,
-                    padding: "4px 11px",
-                    fontSize: 12,
-                    fontWeight: 500,
-                    cursor: "pointer",
-                    background: viewMode === m ? "var(--btn-primary-bg)" : "transparent",
-                    color: viewMode === m ? "var(--btn-primary-fg)" : "var(--text-secondary)",
+          {/* Main Stage Grid */}
+          {loading ? (
+            <div style={{ padding: 36, display: "flex", justifyContent: "center" }}>
+              <div className="nbs-paper-sheet nbs-paper-clean" style={{ opacity: 0.7 }}>
+                <div className="skeleton" style={{ height: 34, width: "52%", borderRadius: 8, marginBottom: 20 }} />
+                <div className="skeleton" style={{ height: 14, width: "92%", borderRadius: 6, marginBottom: 12 }} />
+                <div className="skeleton" style={{ height: 14, width: "86%", borderRadius: 6, marginBottom: 12 }} />
+                <div className="skeleton" style={{ height: 14, width: "74%", borderRadius: 6 }} />
+              </div>
+            </div>
+          ) : (
+            <div ref={stageRef} className={`nbs-stage-grid ${viewMode === "split" ? "is-split" : ""}`}>
+              {/* Realistic Paper Sheet Surface */}
+              {viewMode !== "canvas" ? (
+                <div
+                  className={`nbs-desk ${paperStyle === "minimal" ? "is-minimal" : ""}`}
+                  style={viewMode === "split" ? { flex: `0 0 ${splitPct}%` } : undefined}
+                  onClick={() => {
+                    setPaperMenuOpen(false);
+                    setMoreMenuOpen(false);
                   }}
                 >
-                  {m === "write" ? "Write" : m === "canvas" ? "Canvas" : "Split"}
-                </button>
-              ))}
-            </div>
+                  <article className={`nbs-paper-sheet nbs-paper-${paperStyle}`}>
+                    <div className="nbs-paper-meta">
+                      <div className="nbs-paper-badges">
+                        <span className="nbs-meta-tag">{folder}</span>
+                        <span className="nbs-meta-tag">{currentPaperMeta.label}</span>
+                        {favorite ? <span className="nbs-meta-tag">★ Favorite</span> : null}
+                        {archived ? <span className="nbs-meta-tag">Archived</span> : null}
+                      </div>
+                      <span>
+                        {wordCount} words · {readMinutes} min read
+                      </span>
+                    </div>
 
-            {compact ? (
-              <button type="button" className="ws-btn ws-btn-sm" onClick={() => setAiOpen((v) => !v)}>
-                AI
-              </button>
-            ) : null}
-
-            {linkedPlanId ? (
-              <Link href={`/plan/${linkedPlanId}`} className="ws-btn ws-btn-sm">
-                Plan: {linkedPlanTitle || "Open"} →
-              </Link>
-            ) : null}
-
-            {!compact ? (
-              <button type="button" className="ws-btn ws-btn-sm" onClick={() => void handleDeleteNotebook()} title="Delete notebook">
-                Delete
-              </button>
-            ) : null}
-          </div>
-
-          {loading ? (
-            <div style={{ padding: 28, color: "var(--text-muted)", fontSize: 13.5 }}>Loading notebook workspace…</div>
-          ) : (
-            <div
-              ref={gridRef}
-              className={`nb-grid nb-mode-${viewMode}`}
-              style={
-                viewMode === "split"
-                  ? { gridTemplateColumns: `minmax(180px, ${splitPct}%) 6px minmax(200px, 1fr)` }
-                  : undefined
-              }
-            >
-              {/* Rich-Text / Markdown Editor */}
-              {viewMode !== "canvas" ? (
-                <div className="nb-editor-pane">
-                  <div className="nb-toolbar">
-                    <button type="button" className="nb-tool-btn" onClick={() => applyFormat("## ")} title="Heading">H2</button>
-                    <button type="button" className="nb-tool-btn" onClick={() => applyFormat("**", "**")} title="Bold"><strong>B</strong></button>
-                    <button type="button" className="nb-tool-btn" onClick={() => applyFormat("*", "*")} title="Italic"><em>I</em></button>
-                    <button type="button" className="nb-tool-btn" onClick={() => applyFormat("- [ ] ")} title="Checklist">☐ Task</button>
-                    <button type="button" className="nb-tool-btn" onClick={() => applyFormat("> ")} title="Quote">❝</button>
-                    <button type="button" className="nb-tool-btn" onClick={() => applyFormat("`", "`")} title="Code">&lt;/&gt;</button>
-                    <span className="nb-divider" />
-                    <button
-                      type="button"
-                      className="nb-tool-btn"
-                      title="Smaller text"
-                      aria-label="Decrease text size"
-                      onClick={() => setEditorFontSize((s) => Math.max(12, Number((s - 1).toFixed(1))))}
-                    >
-                      A−
-                    </button>
-                    <button
-                      type="button"
-                      className="nb-tool-btn"
-                      title="Larger text"
-                      aria-label="Increase text size"
-                      onClick={() => setEditorFontSize((s) => Math.min(22, Number((s + 1).toFixed(1))))}
-                    >
-                      A+
-                    </button>
-                    <button
-                      type="button"
-                      className="nb-tool-btn"
-                      title="Compact text area height"
-                      onClick={() => setEditorHeight(160)}
-                      style={editorHeight === 160 ? { background: "var(--btn-primary-bg)", color: "var(--btn-primary-fg)" } : undefined}
-                    >
-                      S
-                    </button>
-                    <button
-                      type="button"
-                      className="nb-tool-btn"
-                      title="Medium text area height"
-                      onClick={() => setEditorHeight(320)}
-                      style={editorHeight === 320 ? { background: "var(--btn-primary-bg)", color: "var(--btn-primary-fg)" } : undefined}
-                    >
-                      M
-                    </button>
-                    <button
-                      type="button"
-                      className="nb-tool-btn"
-                      title="Fill pane height"
-                      onClick={() => setEditorHeight(null)}
-                      style={editorHeight === null ? { background: "var(--btn-primary-bg)", color: "var(--btn-primary-fg)" } : undefined}
-                    >
-                      Full
-                    </button>
-                    <span style={{ flex: 1 }} />
-                    <button
-                      type="button"
-                      className="nb-tool-btn"
-                      onClick={() => {
-                        captureSelection();
-                        setAiOpen(true);
-                      }}
-                    >
-                      Ask AI
-                    </button>
-                  </div>
-                  <div style={{ flex: 1, minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column" }}>
-                    <textarea
-                      ref={textareaRef}
-                      value={content}
+                    <input
+                      className={`nbs-doc-title ${serifFont ? "is-serif" : ""}`}
+                      value={title}
                       onChange={(e) => {
-                        setContent(e.target.value);
+                        setTitle(e.target.value);
                         scheduleSave();
                       }}
-                      onMouseUp={(e) => {
-                        captureSelection();
-                        const h = Math.round((e.currentTarget as HTMLTextAreaElement).offsetHeight);
-                        if (editorHeight !== null && Math.abs(h - editorHeight) > 8) {
-                          setEditorHeight(Math.max(120, Math.min(1200, h)));
-                        }
-                      }}
-                      onKeyUp={captureSelection}
-                      placeholder="Write freely, outline a project, sketch a study timetable, or select text to ask AI to explain, expand, summarize, or turn into a diagram…"
-                      className="nb-textarea"
-                      style={{
-                        fontSize: editorFontSize,
-                        ...(editorHeight !== null
-                          ? { height: editorHeight, flex: "0 0 auto" }
-                          : { flex: 1 }),
-                      }}
+                      placeholder="Untitled page…"
+                      aria-label="Page title"
                     />
-                  </div>
+
+                    <div className="nbs-doc-subtitle-row">
+                      <span>Type <kbd style={{ padding: "1px 5px", borderRadius: 4, border: "1px solid var(--border)", fontSize: 11 }}>/</kbd> for commands</span>
+                      <span>·</span>
+                      <span>Select text to format or ask AI</span>
+                      {linkedPlanId ? (
+                        <>
+                          <span>·</span>
+                          <Link href={`/plan/${linkedPlanId}`} style={{ color: "var(--text-accent)", textDecoration: "none", fontWeight: 600 }}>
+                            Linked Plan: {linkedPlanTitle || "Open"} →
+                          </Link>
+                        </>
+                      ) : null}
+                    </div>
+
+                    <div style={{ position: "relative" }}>
+                      {paperPreview ? (
+                        <div className={`nbs-doc-preview ${serifFont ? "is-serif" : ""}`}>
+                          <MarkdownView content={content || "*Nothing written yet — switch to Edit to start writing.*"} />
+                        </div>
+                      ) : (
+                        <textarea
+                          ref={textareaRef}
+                          className={`nbs-doc-textarea ${serifFont ? "is-serif" : ""}`}
+                          value={content}
+                          onChange={handleEditorChange}
+                          onMouseUp={(e) => captureTextSelection(e)}
+                          onKeyUp={() => captureTextSelection()}
+                          onKeyDown={(e) => {
+                            if (slashOpen && filteredSlash.length > 0) {
+                              if (e.key === "ArrowDown") {
+                                e.preventDefault();
+                                setSlashIdx((i) => (i + 1) % filteredSlash.length);
+                              } else if (e.key === "ArrowUp") {
+                                e.preventDefault();
+                                setSlashIdx((i) => (i - 1 + filteredSlash.length) % filteredSlash.length);
+                              } else if (e.key === "Enter") {
+                                e.preventDefault();
+                                runSlashCommand(filteredSlash[slashIdx]);
+                              } else if (e.key === "Escape") {
+                                setSlashOpen(false);
+                              }
+                            }
+                          }}
+                          placeholder="Start writing your thoughts, study notes, or project blueprint… Type / to insert headings, tables, checklists, code, math, concept cards, or flowcharts."
+                        />
+                      )}
+
+                      {/* Slash Command Popover */}
+                      {slashOpen && filteredSlash.length > 0 ? (
+                        <div className="nbs-slash-menu" role="listbox" style={{ top: 44, left: 0 }}>
+                          <div className="nbs-slash-head">Insert Block</div>
+                          {filteredSlash.map((cmd, idx) => (
+                            <button
+                              key={cmd.id}
+                              type="button"
+                              role="option"
+                              aria-selected={idx === slashIdx}
+                              className={`nbs-slash-item ${idx === slashIdx ? "is-active" : ""}`}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                runSlashCommand(cmd);
+                              }}
+                            >
+                              <span className="nbs-slash-icon">{cmd.icon}</span>
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontSize: 12.5, fontWeight: 600 }}>{cmd.label}</div>
+                                <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{cmd.desc}</div>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {/* Concept Builder Cards */}
+                    {concepts.length > 0 ? (
+                      <div className="nbs-concepts-section">
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                          <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-muted)" }}>
+                            Concept Cards ({concepts.length})
+                          </span>
+                          <button type="button" className="nbs-tool-btn" onClick={() => addConceptCard()}>
+                            + Add Concept
+                          </button>
+                        </div>
+                        {concepts.map((card) => (
+                          <ConceptCardEditor
+                            key={card.id}
+                            card={card}
+                            onChange={(patch) => {
+                              setConcepts((prev) => prev.map((c) => (c.id === card.id ? { ...c, ...patch } : c)));
+                              scheduleSave();
+                            }}
+                            onRemove={() => {
+                              pushHistory();
+                              setConcepts((prev) => prev.filter((c) => c.id !== card.id));
+                              scheduleSave();
+                            }}
+                            onAddToCanvas={(c) => {
+                              pushHistory();
+                              setNodes((prev) => [
+                                ...prev,
+                                {
+                                  id: makeNbId("nd"),
+                                  type: "concept",
+                                  shape: "card",
+                                  label: c.title,
+                                  detail: c.definition || c.explanation || "Linked concept",
+                                  x: 120 + (prev.length % 3) * 220,
+                                  y: 80 + Math.floor(prev.length / 3) * 130,
+                                  color: c.color,
+                                },
+                              ]);
+                              setViewMode("split");
+                              scheduleSave();
+                            }}
+                          />
+                        ))}
+                      </div>
+                    ) : null}
+
+                    {/* Visual Knowledge Connections Bar */}
+                    <div className="nbs-links-bar">
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                        <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "var(--text-muted)" }}>
+                          Connected Knowledge ({linkedItems.length + (linkedPlanId ? 1 : 0)})
+                        </span>
+                        <button type="button" className="nbs-tool-btn" onClick={() => setLinkModalOpen(true)}>
+                          + Connect
+                        </button>
+                      </div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                        {linkedPlanId ? (
+                          <Link href={`/plan/${linkedPlanId}`} className="nbs-link-chip">
+                            <span style={{ color: "var(--text-accent)", fontWeight: 700 }}>PLAN</span>
+                            <span>{linkedPlanTitle || "Linked Plan"} →</span>
+                          </Link>
+                        ) : null}
+                        {nodes.length > 0 ? (
+                          <button
+                            type="button"
+                            className="nbs-link-chip"
+                            style={{ cursor: "pointer" }}
+                            onClick={() => setViewMode("canvas")}
+                          >
+                            <span style={{ color: "#10B981", fontWeight: 700 }}>DIAGRAM</span>
+                            <span>{nodes.length} nodes · {edges.length} links</span>
+                          </button>
+                        ) : null}
+                        {linkedItems.map((item) =>
+                          item.href ? (
+                            <Link key={item.id} href={item.href} className="nbs-link-chip">
+                              <span style={{ textTransform: "uppercase", fontSize: 10, fontWeight: 700, opacity: 0.7 }}>{item.kind}</span>
+                              <span>{item.title}</span>
+                            </Link>
+                          ) : (
+                            <span key={item.id} className="nbs-link-chip">
+                              <span style={{ textTransform: "uppercase", fontSize: 10, fontWeight: 700, opacity: 0.7 }}>{item.kind}</span>
+                              <span>{item.title}</span>
+                              <button
+                                type="button"
+                                style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--text-muted)", padding: 0 }}
+                                onClick={() => {
+                                  setLinkedItems((prev) => prev.filter((l) => l.id !== item.id));
+                                  scheduleSave();
+                                }}
+                              >
+                                ×
+                              </button>
+                            </span>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  </article>
                 </div>
               ) : null}
 
               {viewMode === "split" ? (
-                <div
-                  className="nb-resizer-v nb-desktop-only"
-                  role="separator"
-                  aria-orientation="vertical"
-                  aria-label="Resize editor and canvas"
-                  title="Drag to resize editor / canvas (double-click to reset)"
-                  onPointerDown={(e) => startPaneResize("split", e)}
-                  onDoubleClick={() => setSplitPct(50)}
-                />
+                <div className="nbs-splitter" onPointerDown={(e) => startResize("split", e)} />
               ) : null}
 
-              {/* Interactive Visual Diagram Canvas */}
+              {/* Spatial Flowchart & Mind Map Canvas */}
               {viewMode !== "write" ? (
-                <div className="nb-canvas-pane">
-                  <div className="nb-toolbar" style={{ flexWrap: "wrap" }}>
-                    {(Object.keys(NODE_TYPE_META) as NotebookNodeType[]).map((type) => (
-                      <button key={type} type="button" className="nb-tool-btn" onClick={() => addNode(type)}>
-                        + {NODE_TYPE_META[type].label}
-                      </button>
-                    ))}
-                    <span style={{ flex: 1 }} />
-                    <button
-                      type="button"
-                      className="nb-tool-btn"
-                      onClick={() => setViewport((v) => ({ ...v, zoom: Math.max(0.5, Number((v.zoom - 0.1).toFixed(2))) }))}
-                      aria-label="Zoom out"
-                    >
-                      −
-                    </button>
-                    <span style={{ fontSize: 11, color: "var(--text-muted)", minWidth: 36, textAlign: "center" }}>
-                      {Math.round(viewport.zoom * 100)}%
-                    </span>
-                    <button
-                      type="button"
-                      className="nb-tool-btn"
-                      onClick={() => setViewport((v) => ({ ...v, zoom: Math.min(1.8, Number((v.zoom + 0.1).toFixed(2))) }))}
-                      aria-label="Zoom in"
-                    >
-                      +
-                    </button>
-                    <button
-                      type="button"
-                      className="nb-tool-btn"
-                      onClick={() => setViewport({ x: 0, y: 0, zoom: 1 })}
-                    >
-                      Reset
-                    </button>
+                <NotebookCanvas
+                  nodes={nodes}
+                  edges={edges}
+                  viewport={viewport}
+                  selectedNodeId={selectedNodeId}
+                  onSelectNode={setSelectedNodeId}
+                  onChangeNodes={(next) => {
+                    setNodes(next);
+                    scheduleSave();
+                  }}
+                  onChangeEdges={(next) => {
+                    setEdges(next);
+                    scheduleSave();
+                  }}
+                  onChangeViewport={(next) => {
+                    setViewport(next);
+                    scheduleSave();
+                  }}
+                  onCommitHistory={pushHistory}
+                  onUndo={handleUndo}
+                  onRedo={handleRedo}
+                  canUndo={historyPast.length > 0}
+                  canRedo={historyFuture.length > 0}
+                  onAskAiForNode={(node) => {
+                    setSelectedNodeId(node.id);
+                    setAiMode("explain");
+                    setAiOpen(true);
+                  }}
+                  onExportSvg={exportDiagramSvg}
+                />
+              ) : null}
+            </div>
+          )}
+        </section>
+
+        {/* Right Contextual AI Assistant */}
+        {aiOpen ? (
+          <>
+            <div className="nbs-splitter" onPointerDown={(e) => startResize("ai", e)} />
+            <aside className="nbs-ai-panel" style={{ width: aiWidth }} aria-label="Notebook AI Assistant">
+              <div className="nbs-ai-head">
+                <div>
+                  <div style={{ fontSize: 13.5, fontWeight: 700 }}>Notebook AI</div>
+                  <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                    Context: {selectedNode ? `Node "${selectedNode.label}"` : selectedText ? "Selected excerpt" : "Full page + diagram"}
                   </div>
+                </div>
+                <button type="button" className="nbs-icon-btn" onClick={() => setAiOpen(false)} aria-label="Close AI assistant">
+                  ×
+                </button>
+              </div>
 
-                  {connectFromId ? (
-                    <div style={{ padding: "6px 12px", fontSize: 12, background: "var(--accent-soft)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between" }}>
-                      <span>Click another node to create a connector.</span>
-                      <button type="button" className="nb-tool-btn" onClick={() => setConnectFromId(null)}>Cancel</button>
-                    </div>
-                  ) : null}
+              <div className="nbs-ai-body">
+                <div className="nbs-ai-chip-grid">
+                  {AI_MODE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`nbs-ai-chip ${aiMode === opt.id ? "is-active" : ""}`}
+                      onClick={() => setAiMode(opt.id)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
 
-                  <div
-                    className="nb-canvas-surface"
-                    data-canvas-bg="1"
-                    onPointerDown={handleCanvasPointerDown}
-                    onPointerMove={handleCanvasPointerMove}
-                    onPointerUp={handleCanvasPointerUp}
+                <textarea
+                  className="ws-textarea"
+                  rows={3}
+                  style={{ fontSize: 12.5, minHeight: 72 }}
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  placeholder="Optional instruction (e.g. 'Create a flowchart explaining how web app login works')…"
+                />
+
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button
+                    type="button"
+                    className="ws-btn ws-btn-primary ws-btn-sm"
+                    style={{ flex: 1 }}
+                    disabled={aiBusy || !activeId}
+                    onClick={() => void runAiAssist()}
                   >
-                    <div
-                      data-canvas-bg="1"
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
-                        transformOrigin: "0 0",
-                      }}
-                    >
-                      {/* Connectors */}
-                      <svg
-                        width="2200"
-                        height="1400"
-                        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none", overflow: "visible" }}
-                      >
-                        <defs>
-                          <marker id="nb-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                            <path d="M0,0 L8,4 L0,8 Z" fill="var(--nb-edge)" />
-                          </marker>
-                        </defs>
-                        {edges.map((edge) => {
-                          const from = nodes.find((n) => n.id === edge.from);
-                          const to = nodes.find((n) => n.id === edge.to);
-                          if (!from || !to) return null;
-                          const fw = from.width || NODE_WIDTH;
-                          const fh = from.height || NODE_HEIGHT;
-                          const tw = to.width || NODE_WIDTH;
-                          const th = to.height || NODE_HEIGHT;
-                          const x1 = from.x + fw / 2;
-                          const y1 = from.y + fh / 2;
-                          const x2 = to.x + tw / 2;
-                          const y2 = to.y + th / 2;
-                          const mx = (x1 + x2) / 2;
-                          const my = (y1 + y2) / 2;
-                          return (
-                            <g key={edge.id}>
-                              <path
-                                d={`M ${x1} ${y1} Q ${mx} ${y1}, ${x2} ${y2}`}
-                                fill="none"
-                                stroke="var(--nb-edge)"
-                                strokeWidth="1.8"
-                                markerEnd="url(#nb-arrow)"
-                              />
-                              {edge.label ? (
-                                <text
-                                  x={mx}
-                                  y={my - 4}
-                                  fontSize="11"
-                                  fill="var(--text-secondary)"
-                                  textAnchor="middle"
-                                >
-                                  {edge.label}
-                                </text>
-                              ) : null}
-                            </g>
-                          );
-                        })}
-                      </svg>
+                    {aiBusy ? "Thinking…" : "Run with Context"}
+                  </button>
+                  <button
+                    type="button"
+                    className="ws-btn ws-btn-sm"
+                    onClick={() => setPlanModalOpen(true)}
+                  >
+                    To Plan
+                  </button>
+                </div>
 
-                      {/* Nodes */}
-                      {nodes.map((node) => {
-                        const meta = NODE_TYPE_META[node.type] || NODE_TYPE_META.concept;
-                        const isSelected = node.id === selectedNodeId;
-                        const isConnectSource = node.id === connectFromId;
-                        return (
-                          <div
-                            key={node.id}
-                            role="button"
-                            tabIndex={0}
-                            onPointerDown={(e) => handleNodePointerDown(e, node)}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedNodeId(node.id);
-                            }}
-                            style={{
-                              position: "absolute",
-                              left: node.x,
-                              top: node.y,
-                              width: node.width || NODE_WIDTH,
-                              minHeight: node.height || NODE_HEIGHT,
-                              height: node.height || undefined,
-                              padding: "9px 11px",
-                              borderRadius: 12,
-                              background: "var(--nb-node-bg)",
-                              border: `1.5px solid ${isConnectSource ? "#10b981" : isSelected ? meta.border : "var(--nb-node-border)"}`,
-                              boxShadow: isSelected ? `0 0 0 2px ${meta.border}33` : "var(--shadow-sm)",
-                              cursor: "grab",
-                              userSelect: "none",
-                              touchAction: "none",
-                              overflow: "hidden",
-                            }}
-                          >
-                            <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
-                              <span
-                                style={{
-                                  width: 18,
-                                  height: 18,
-                                  borderRadius: 6,
-                                  background: meta.border,
-                                  color: "#fff",
-                                  fontSize: 10,
-                                  fontWeight: 700,
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {meta.badge}
-                              </span>
-                              <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                {node.label}
-                              </span>
-                            </div>
-                            {node.detail ? (
-                              <div style={{ fontSize: 11.2, color: "var(--text-secondary)", lineHeight: 1.35, overflow: "hidden" }}>
-                                {node.detail}
-                              </div>
-                            ) : null}
-                            {isSelected ? (
-                              <div
-                                role="presentation"
-                                title="Drag to resize node"
-                                onPointerDown={(e) => handleNodeResizePointerDown(e, node)}
-                                style={{
-                                  position: "absolute",
-                                  right: 3,
-                                  bottom: 3,
-                                  width: 12,
-                                  height: 12,
-                                  cursor: "nwse-resize",
-                                  borderRight: `2px solid ${meta.border}`,
-                                  borderBottom: `2px solid ${meta.border}`,
-                                  borderBottomRightRadius: 4,
-                                  opacity: 0.85,
-                                }}
-                              />
-                            ) : null}
-                          </div>
-                        );
-                      })}
+                {/* Text Proposal (User explicitly accepts, edits, or rejects) */}
+                {aiProposal ? (
+                  <div className="nbs-proposal-card">
+                    <div className="nbs-proposal-head">
+                      <span>Proposed Change</span>
+                      <span style={{ fontSize: 10.5, opacity: 0.8 }}>Review before inserting</span>
                     </div>
-                  </div>
-
-                  {/* Selected Node Inspector */}
-                  {selectedNode ? (
-                    <div className="nb-inspector">
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                        <select
-                          value={selectedNode.type}
-                          onChange={(e) => updateSelectedNode({ type: e.target.value as NotebookNodeType })}
-                          className="ws-select"
-                          style={{ width: "auto", padding: "5px 8px", fontSize: 12 }}
-                        >
-                          {(Object.keys(NODE_TYPE_META) as NotebookNodeType[]).map((t) => (
-                            <option key={t} value={t}>{NODE_TYPE_META[t].label}</option>
-                          ))}
-                        </select>
-                        <input
-                          className="ws-input"
-                          style={{ flex: "1 1 140px", padding: "5px 8px", fontSize: 12.5 }}
-                          value={selectedNode.label}
-                          onChange={(e) => updateSelectedNode({ label: e.target.value })}
-                          placeholder="Node label"
-                        />
-                        <button
-                          type="button"
-                          className="ws-btn ws-btn-sm"
-                          onClick={() => setConnectFromId(selectedNode.id)}
-                        >
-                          Connect →
-                        </button>
+                    <div className="nbs-proposal-body">
+                      <textarea
+                        className="nbs-concept-textarea"
+                        style={{ minHeight: 140, fontSize: 12.5, marginBottom: 8 }}
+                        value={aiProposal}
+                        onChange={(e) => setAiProposal(e.target.value)}
+                        aria-label="Edit AI proposal"
+                      />
+                      {aiMeta ? (
+                        <div style={{ fontSize: 10.5, color: "var(--text-faint)" }}>
+                          {[aiMeta.provider, aiMeta.model].filter(Boolean).join(" · ")} · {aiMeta.usageSource === "actual" ? "Actual tokens" : "Estimated"}
+                        </div>
+                      ) : null}
+                    </div>
+                    <div className="nbs-proposal-actions">
+                      <button
+                        type="button"
+                        className="ws-btn ws-btn-primary ws-btn-sm"
+                        onClick={() => {
+                          pushHistory();
+                          setContent((prev) => `${prev.trim()}\n\n${aiProposal}`.trim());
+                          setAiProposal("");
+                          scheduleSave();
+                          showNotice("Appended AI suggestion to your page.");
+                        }}
+                      >
+                        Append
+                      </button>
+                      {selRange ? (
                         <button
                           type="button"
                           className="ws-btn ws-btn-sm"
                           onClick={() => {
-                            setAiOpen(true);
-                            setAiMode("explain");
+                            pushHistory();
+                            setContent((prev) => prev.slice(0, selRange.start) + aiProposal + prev.slice(selRange.end));
+                            setAiProposal("");
+                            setSelRange(null);
+                            scheduleSave();
+                            showNotice("Replaced selected text.");
                           }}
                         >
-                          Explain
+                          Replace Selection
                         </button>
-                        <button
-                          type="button"
-                          className="ws-btn ws-btn-sm"
-                          onClick={deleteSelectedNode}
-                        >
-                          Remove
-                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="ws-btn ws-btn-sm"
+                        onClick={() => {
+                          addConceptCard({
+                            title: selectedNode?.label || title || "AI Concept",
+                            explanation: aiProposal.slice(0, 1200),
+                          });
+                          setAiProposal("");
+                        }}
+                      >
+                        As Concept
+                      </button>
+                      <button type="button" className="ws-btn ws-btn-sm" onClick={() => setAiProposal("")}>
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* Diagram Proposal (Editable flowchart preview!) */}
+                {aiDiagramProposal ? (
+                  <div className="nbs-proposal-card">
+                    <div className="nbs-proposal-head">
+                      <span>Proposed Flowchart</span>
+                      <span>{aiDiagramProposal.nodes.length} nodes</span>
+                    </div>
+                    <div className="nbs-proposal-body">
+                      <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: 8 }}>
+                        {aiDiagramProposal.nodes.slice(0, 8).map((n) => (
+                          <div key={n.id} style={{ fontSize: 12, padding: "4px 8px", borderRadius: 6, background: "var(--bg-input)", border: "1px solid var(--border)" }}>
+                            <strong>{n.label}</strong>
+                            {n.detail ? <span style={{ color: "var(--text-muted)" }}> — {n.detail}</span> : null}
+                          </div>
+                        ))}
                       </div>
-                      <input
-                        className="ws-input"
-                        style={{ marginTop: 6, padding: "5px 8px", fontSize: 12 }}
-                        value={selectedNode.detail}
-                        onChange={(e) => updateSelectedNode({ detail: e.target.value })}
-                        placeholder="Optional detail or explanation…"
-                      />
                     </div>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          )}
-        </div>
-
-        {/* Context-Aware Notebook AI Drawer */}
-        {aiOpen ? (
-          <>
-            <div
-              className="nb-resizer-v nb-desktop-only"
-              role="separator"
-              aria-orientation="vertical"
-              aria-label="Resize Notebook AI drawer"
-              title="Drag to resize AI panel (double-click to reset)"
-              onPointerDown={(e) => startPaneResize("ai", e)}
-              onDoubleClick={() => setAiDrawerWidth(300)}
-            />
-            <aside className="nb-ai-drawer" style={{ width: aiDrawerWidth }}>
-            <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <strong style={{ fontSize: 13 }}>Notebook AI</strong>
-              <button type="button" className="nb-tool-btn" onClick={() => setAiOpen(false)}>Close</button>
-            </div>
-            <div style={{ padding: 12, display: "flex", flexDirection: "column", gap: 10, overflowY: "auto", flex: 1 }}>
-              <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-                Context: {selectedNode ? `Node "${selectedNode.label}"` : selectedText ? "Selected text excerpt" : "Entire notebook"}
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {(
-                  [
-                    ["explain", "Explain"],
-                    ["improve", "Improve"],
-                    ["expand", "Expand"],
-                    ["summarize", "Summarize"],
-                    ["reorganize", "Reorganize"],
-                    ["generate_diagram", "Create Diagram"],
-                  ] as const
-                ).map(([m, label]) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setAiMode(m)}
-                    className="nb-tool-btn"
-                    style={{
-                      background: aiMode === m ? "var(--btn-primary-bg)" : undefined,
-                      color: aiMode === m ? "var(--btn-primary-fg)" : undefined,
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <textarea
-                value={aiPrompt}
-                onChange={(e) => setAiPrompt(e.target.value)}
-                rows={3}
-                placeholder="Optional instruction (e.g. 'focus on beginner clarity')…"
-                className="ws-textarea"
-                style={{ fontSize: 12.5, minHeight: 70 }}
-              />
-              <button
-                type="button"
-                className="ws-btn ws-btn-primary ws-btn-sm"
-                onClick={() => void runAiAssist()}
-                disabled={aiBusy}
-              >
-                {aiBusy ? "Thinking…" : "Run with Notebook Context"}
-              </button>
-
-              {aiResult ? (
-                <div style={{ border: "1px solid var(--border)", borderRadius: 10, padding: 10, background: "var(--bg-card)", fontSize: 12.5 }}>
-                  <MarkdownView content={aiResult} />
-                  {aiMode !== "generate_diagram" ? (
-                    <button
-                      type="button"
-                      className="ws-btn ws-btn-sm"
-                      style={{ marginTop: 8 }}
-                      onClick={() => {
-                        setContent((prev) => `${prev.trim()}\n\n${aiResult}`.trim());
-                        scheduleSave();
-                      }}
-                    >
-                      Insert into Notebook
-                    </button>
-                  ) : null}
-                  {aiMeta ? (
-                    <div style={{ fontSize: 10.5, color: "var(--text-muted)", marginTop: 6 }}>
-                      {[aiMeta.provider, aiMeta.model].filter(Boolean).join(" · ")} · {aiMeta.usageSource === "actual" ? "Actual tokens" : "Estimated tokens"}
+                    <div className="nbs-proposal-actions">
+                      <button
+                        type="button"
+                        className="ws-btn ws-btn-primary ws-btn-sm"
+                        onClick={() => {
+                          pushHistory();
+                          setNodes((prev) => [...prev, ...aiDiagramProposal.nodes]);
+                          setEdges((prev) => [...prev, ...aiDiagramProposal.edges]);
+                          setAiDiagramProposal(null);
+                          setViewMode((m) => (m === "write" ? "split" : m));
+                          scheduleSave();
+                          showNotice("Inserted editable flowchart onto canvas.");
+                        }}
+                      >
+                        Add to Canvas
+                      </button>
+                      <button type="button" className="ws-btn ws-btn-sm" onClick={() => setAiDiagramProposal(null)}>
+                        Reject
+                      </button>
                     </div>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          </aside>
+                  </div>
+                ) : null}
+              </div>
+            </aside>
           </>
         ) : null}
       </div>
 
-      <style jsx>{`
-        .nb-sidebar {
-          width: 220px;
-          border-right: 1px solid var(--border);
-          background: var(--bg-sidebar);
-          display: flex;
-          flex-direction: column;
-          flex-shrink: 0;
-        }
-        .nb-list-item {
-          width: 100%;
-          padding: 9px 10px;
-          border-radius: 9px;
-          border: 1px solid transparent;
-          background: transparent;
-          color: var(--text-primary);
-          cursor: pointer;
-          margin-bottom: 4px;
-        }
-        .nb-list-item:hover {
-          background: var(--bg-hover);
-        }
-        .nb-list-item.is-active {
-          background: var(--bg-active);
-          border-color: var(--border-strong);
-        }
-        .nb-grid {
-          flex: 1;
-          min-height: 0;
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          overflow: hidden;
-        }
-        .nb-mode-write,
-        .nb-mode-canvas {
-          grid-template-columns: 1fr;
-        }
-        .nb-editor-pane {
-          display: flex;
-          flex-direction: column;
-          min-height: 0;
-          border-right: 1px solid var(--border);
-          background: var(--bg-base);
-        }
-        .nb-canvas-pane {
-          display: flex;
-          flex-direction: column;
-          min-height: 0;
-          background: var(--nb-canvas-bg);
-        }
-        .nb-toolbar {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 12px;
-          border-bottom: 1px solid var(--border);
-          background: var(--bg-elevated);
-          overflow-x: auto;
-        }
-        .nb-tool-btn {
-          padding: 4px 8px;
-          border-radius: 7px;
-          border: 1px solid var(--border);
-          background: var(--bg-card);
-          color: var(--text-primary);
-          font-size: 11.5px;
-          font-weight: 500;
-          cursor: pointer;
-          white-space: nowrap;
-        }
-        .nb-tool-btn:hover {
-          border-color: var(--border-hover);
-        }
-        .nb-textarea {
-          width: 100%;
-          min-height: 120px;
-          resize: vertical;
-          border: none;
-          border-bottom: 1px solid var(--border-subtle);
-          outline: none;
-          padding: 16px 20px;
-          background: var(--bg-base);
-          color: var(--text-primary);
-          font-family: var(--font-sans);
-          font-size: 14.5px;
-          line-height: 1.65;
-          box-sizing: border-box;
-        }
-        .nb-divider {
-          width: 1px;
-          height: 16px;
-          background: var(--border-strong);
-          margin: 0 2px;
-          flex-shrink: 0;
-        }
-        .nb-resizer-v {
-          width: 6px;
-          cursor: col-resize;
-          background: transparent;
-          border-left: 1px solid var(--border);
-          flex-shrink: 0;
-          transition: background 0.14s ease;
-          touch-action: none;
-        }
-        .nb-resizer-v:hover {
-          background: var(--accent-soft, rgba(99, 102, 241, 0.22));
-        }
-        .nb-canvas-surface {
-          position: relative;
-          flex: 1;
-          min-height: 300px;
-          overflow: hidden;
-          background-color: var(--nb-canvas-bg);
-          background-image: radial-gradient(var(--nb-dot) 1.2px, transparent 1.2px);
-          background-size: 22px 22px;
-          cursor: grab;
-        }
-        .nb-inspector {
-          padding: 10px 12px;
-          border-top: 1px solid var(--border);
-          background: var(--bg-elevated);
-        }
-        .nb-ai-drawer {
-          width: 300px;
-          border-left: 1px solid var(--border);
-          background: var(--bg-sidebar);
-          display: flex;
-          flex-direction: column;
-          flex-shrink: 0;
-        }
-        @media (max-width: 960px) {
-          .nb-sidebar,
-          .nb-desktop-only {
-            display: none !important;
-          }
-          .nb-grid {
-            grid-template-columns: 1fr !important;
-            overflow-y: auto;
-          }
-          .nb-editor-pane {
-            border-right: none;
-            border-bottom: 1px solid var(--border);
-          }
-          .nb-ai-drawer {
-            position: fixed;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            width: min(92vw, 340px);
-            z-index: 60;
-            box-shadow: var(--shadow-lg);
-          }
-        }
-      `}</style>
+      {/* Floating Text Selection Toolbar */}
+      {selToolbarPos && selectedText ? (
+        <div
+          className="nbs-sel-toolbar"
+          style={{ top: selToolbarPos.y, left: selToolbarPos.x }}
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("**", "**")}><strong>B</strong></button>
+          <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("*", "*")}><em>I</em></button>
+          <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("<u>", "</u>")}><u>U</u></button>
+          <button type="button" className="nbs-tool-btn" onClick={() => applyFormat("`", "`")}>&lt;/&gt;</button>
+          <span className="nbs-sep" />
+          <button
+            type="button"
+            className="nbs-tool-btn is-active"
+            onClick={() => {
+              setSelToolbarPos(null);
+              setAiMode("explain");
+              setAiOpen(true);
+            }}
+          >
+            Ask AI
+          </button>
+          <button
+            type="button"
+            className="nbs-tool-btn"
+            onClick={() => {
+              addConceptCard({ title: selectedText.slice(0, 48), definition: selectedText });
+              setSelToolbarPos(null);
+            }}
+          >
+            Concept
+          </button>
+        </div>
+      ) : null}
+
+      {/* Editable Convert-to-Plan Modal */}
+      <ConvertToPlanModal
+        open={planModalOpen}
+        title={title}
+        content={content}
+        nodes={nodes}
+        suggestedType={planSuggestion?.suggestedType || "project_plan"}
+        busy={converting}
+        onClose={() => setPlanModalOpen(false)}
+        onConfirm={(p) => void handleConfirmPlanConvert(p)}
+      />
+
+      {/* Version History Modal */}
+      <VersionHistoryModal
+        open={historyOpen}
+        versions={versions}
+        onClose={() => setHistoryOpen(false)}
+        onSaveSnapshot={saveSnapshot}
+        onRestore={(v) => {
+          pushHistory();
+          setTitle(v.title);
+          setContent(v.content);
+          setNodes(v.nodes);
+          setEdges(v.edges);
+          setConcepts(v.concepts || []);
+          setHistoryOpen(false);
+          scheduleSave();
+          showNotice("Restored version snapshot.");
+        }}
+      />
+
+      {/* Visual Knowledge Connections Modal */}
+      <LinkKnowledgeModal
+        open={linkModalOpen}
+        notebooks={list}
+        onClose={() => setLinkModalOpen(false)}
+        onAddLink={(item) => {
+          setLinkedItems((prev) => [...prev, item]);
+          scheduleSave();
+          showNotice(`Connected "${item.title}".`);
+        }}
+      />
     </div>
   );
 }
