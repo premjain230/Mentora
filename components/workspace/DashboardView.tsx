@@ -22,6 +22,7 @@ import {
   formatRelativeDate,
 } from "./UiPrimitives";
 import { FocusLauncher } from "./FocusLauncher";
+import { StudyTrackerPanel } from "./StudyTrackerPanel";
 import {
   DistributionBubbleChart,
   IconArrowUpRight,
@@ -508,6 +509,9 @@ export function DashboardView() {
                       </Link>
                     </div>
                   </section>
+
+                  {/* Real Study Tracking, Plan Sync & Mastery & Practice */}
+                  <StudyTrackerPanel />
 
                   {/* Card 2: Studio & Plan Velocity (Vertical Hatched Bar Chart) */}
                   <section className="ws-panel la-bento-card" aria-label="Plan and Skill Velocity">

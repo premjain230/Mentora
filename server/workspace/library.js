@@ -15,8 +15,8 @@ const {
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per resource
 const MAX_TEXT_CHARS = 350_000; // Safe within Firestore 1 MB document ceiling
-const QUOTA_FREE_BYTES = 100 * 1024 * 1024; // 100 MB
-const QUOTA_PRO_BYTES = 500 * 1024 * 1024; // 500 MB
+const QUOTA_FREE_BYTES = 10 * 1024 * 1024; // 10 MB Free Library storage allowance
+const QUOTA_PRO_BYTES = 50 * 1024 * 1024; // 50 MB Pro Library storage allowance
 
 const ALLOWED_RESOURCE_TYPES = new Set([
   "research_document",
@@ -235,32 +235,68 @@ async function handleLibraryPost(req, res, decoded, body) {
       });
     }
 
-    const quota = await computeQuota(uid, decoded);
-    if (quota.usedBytes + sizeBytes > quota.limitBytes) {
-      return res.status(413).json({
-        error: `Library storage limit reached (${Math.round(quota.limitBytes / (1024 * 1024))} MB). Delete unused files or upgrade to Pro.`,
-      });
-    }
+    const entitlement = await getVerifiedEntitlement(uid, decoded).catch(() => ({ plan: "free" }));
+    const limitBytes = entitlement?.plan === "pro" ? QUOTA_PRO_BYTES : QUOTA_FREE_BYTES;
 
     let storagePath = body.storagePath ? clipInline(body.storagePath, 400) : null;
     if (storagePath && !storagePath.startsWith(`users/${uid}/library/`)) {
       return res.status(403).json({ error: "Invalid storage path ownership." });
     }
 
-    const resource = await upsertLibraryLink(uid, {
-      title,
-      resourceType: body.resourceType || "uploaded_file",
-      mimeType,
-      fileName: body.fileName || null,
-      sizeBytes,
-      storagePath,
-      externalUrl: body.externalUrl || null,
-      textContent: body.textContent || "",
-      summary: body.summary || "",
-      tags: body.tags || [],
-      folder: body.folder || "General",
-      originWorkspace: "library",
-    });
+    // Transactional quota check prevents concurrent uploads from exceeding 10 MB Free / 50 MB Pro
+    const db = userRoot(uid).firestore;
+    const textContent = clip(body.textContent || "", MAX_TEXT_CHARS);
+    const id = newId("lib");
+    const docRef = col.doc(id);
+
+    try {
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(col.select("sizeBytes"));
+        let usedBytes = 0;
+        snap.forEach((d) => {
+          const raw = Number(d.data()?.sizeBytes) || 0;
+          if (raw > 0) usedBytes += raw;
+        });
+        if (usedBytes + sizeBytes > limitBytes) {
+          const err = new Error(
+            `Library storage limit reached (${Math.round(limitBytes / (1024 * 1024))} MB). Delete unused files or upgrade to Pro.`
+          );
+          err.status = 413;
+          throw err;
+        }
+        tx.set(docRef, {
+          id,
+          uid,
+          schemaVersion: 1,
+          title,
+          resourceType: ALLOWED_RESOURCE_TYPES.has(body.resourceType) ? body.resourceType : "uploaded_file",
+          mimeType,
+          fileName: body.fileName ? clipInline(body.fileName, 200) : null,
+          sizeBytes,
+          storagePath,
+          externalUrl: safeHttpsUrl(body.externalUrl),
+          textContent,
+          summary: clipInline(body.summary || textContent.slice(0, 260), 320),
+          tags: cleanStringArray(body.tags, { maxItems: 12, maxLen: 48 }),
+          folder: clipInline(body.folder || "General", 80) || "General",
+          originWorkspace: "library",
+          originEntityId: null,
+          linkedProjectRefs: [],
+          visibility: "private",
+          archived: false,
+          createdAt: serverTs(),
+          updatedAt: serverTs(),
+        });
+      });
+    } catch (txErr) {
+      if (txErr?.status === 413) {
+        return res.status(413).json({ error: txErr.message });
+      }
+      throw txErr;
+    }
+
+    const fresh = await docRef.get();
+    const resource = serializeResource(fresh, true);
 
     await recordActivity(uid, {
       workspace: "library",
@@ -286,7 +322,19 @@ async function handleLibraryPost(req, res, decoded, body) {
       updates.title = clipInline(body.title, 300);
     }
     if (typeof body.textContent === "string") {
-      updates.textContent = clip(body.textContent, MAX_TEXT_CHARS);
+      const nextText = clip(body.textContent, MAX_TEXT_CHARS);
+      const oldBytes = Number(snap.data()?.sizeBytes) || Buffer.byteLength(String(snap.data()?.textContent || ""), "utf8");
+      const newBytes = snap.data()?.storagePath ? oldBytes : Buffer.byteLength(nextText, "utf8");
+      if (newBytes > oldBytes) {
+        const quota = await computeQuota(uid, decoded);
+        if (quota.usedBytes - oldBytes + newBytes > quota.limitBytes) {
+          return res.status(413).json({
+            error: `Library storage limit reached (${Math.round(quota.limitBytes / (1024 * 1024))} MB). Delete unused files or upgrade to Pro.`,
+          });
+        }
+      }
+      updates.textContent = nextText;
+      if (!snap.data()?.storagePath) updates.sizeBytes = newBytes;
       if (!body.summary) updates.summary = clipInline(updates.textContent.slice(0, 260), 320);
     }
     if (typeof body.summary === "string") {

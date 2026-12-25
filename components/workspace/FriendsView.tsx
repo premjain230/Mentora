@@ -303,12 +303,12 @@ export function FriendsView() {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", flex: 1, minWidth: 240 }}>
-              <span className="ws-pill ws-pill-accent">Skill Swap</span>
+              <span className="ws-pill ws-pill-accent">Study Match</span>
               <input
                 type="text"
                 className="ws-input"
-                style={{ width: 150, padding: "5px 9px", fontSize: 12.5 }}
-                placeholder="I can teach..."
+                style={{ flex: "1 1 130px", minWidth: 110, padding: "6px 10px", fontSize: 12.5 }}
+                placeholder="I can teach…"
                 value={swapTeach}
                 onChange={(e) => {
                   setSwapTeach(e.target.value);
@@ -321,8 +321,8 @@ export function FriendsView() {
               <input
                 type="text"
                 className="ws-input"
-                style={{ width: 150, padding: "5px 9px", fontSize: 12.5 }}
-                placeholder="Want to learn..."
+                style={{ flex: "1 1 130px", minWidth: 110, padding: "6px 10px", fontSize: 12.5 }}
+                placeholder="Want to learn…"
                 value={swapLearn}
                 onChange={(e) => {
                   setSwapLearn(e.target.value);
@@ -332,7 +332,7 @@ export function FriendsView() {
                 }}
               />
               {swapLearn.trim() && data?.friends?.length ? (
-                <span style={{ fontSize: 12, color: "#34d399", fontWeight: 600 }}>
+                <span style={{ fontSize: 12, color: "var(--green, #10b981)", fontWeight: 600 }}>
                   {(() => {
                     const q = swapLearn.trim().toLowerCase();
                     const match = data.friends.find((f) =>

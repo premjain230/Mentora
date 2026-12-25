@@ -42,7 +42,7 @@ export function LibraryView() {
   const [resources, setResources] = useState<LibraryResource[]>([]);
   const [quota, setQuota] = useState<{ usedBytes: number; limitBytes: number; plan: string }>({
     usedBytes: 0,
-    limitBytes: 100 * 1024 * 1024,
+    limitBytes: 10 * 1024 * 1024,
     plan: "free",
   });
   const [loading, setLoading] = useState(true);
@@ -343,15 +343,31 @@ export function LibraryView() {
               </p>
             </div>
 
-            <div className="ws-panel" style={{ padding: "10px 14px", flex: "1 1 200px", minWidth: 0 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 5 }}>
-                <span style={{ color: "var(--text-muted)" }}>Storage ({quota.plan})</span>
+            <div className="ws-panel" style={{ padding: "10px 14px", flex: "1 1 220px", minWidth: 0 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 5, gap: 8 }}>
+                <span style={{ color: "var(--text-muted)" }}>Storage ({quota.plan === "pro" ? "Pro" : "Free"})</span>
                 <strong>
                   {formatBytes(quota.usedBytes)} / {formatBytes(quota.limitBytes)}
                 </strong>
               </div>
               <div className="ws-progress-track">
-                <div className="ws-progress-fill" style={{ width: `${quotaPct}%` }} />
+                <div
+                  className="ws-progress-fill"
+                  style={{
+                    width: `${quotaPct}%`,
+                    background: quotaPct >= 90 ? "var(--rose, #ef4444)" : undefined,
+                  }}
+                />
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-muted)", marginTop: 6, gap: 8 }}>
+                <span>{formatBytes(Math.max(0, quota.limitBytes - quota.usedBytes))} remaining</span>
+                {quota.plan !== "pro" ? (
+                  <Link href="/subscription" style={{ color: "var(--text-primary)", textDecoration: "underline" }}>
+                    Upgrade for 50 MB
+                  </Link>
+                ) : (
+                  <span>50 MB Pro allowance</span>
+                )}
               </div>
             </div>
           </div>

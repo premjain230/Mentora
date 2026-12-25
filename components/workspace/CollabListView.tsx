@@ -153,11 +153,11 @@ export function CollabListView() {
             type="button"
             className="ws-btn ws-btn-sm ws-btn-primary"
             onClick={openCreateModal}
-            aria-label={`Create ${wsName.trim() || "Workspace"}`}
-            title={`Create ${wsName.trim() || "Workspace"}`}
+            aria-label="Create Workspace"
+            title="Create Workspace"
           >
             <IconFolderPlus size={14} />
-            <span className="ws-btn-label">Create {wsName.trim() || "Workspace"}</span>
+            <span className="ws-btn-label">New Space</span>
           </button>
         }
       />
@@ -166,9 +166,9 @@ export function CollabListView() {
         <div className="ws-container">
           <div className="ws-page-head">
             <div>
-              <h1 className="ws-h1">Collaborative Learning Spaces</h1>
+              <h1 className="ws-h1">Shared Learning Spaces</h1>
               <p className="ws-subtitle">
-                Dedicated shared dashboards where you and your friends collaborate on goals, resources, and a shared AI tutor.
+                Dedicated workspaces where you and your friends collaborate on shared goals, resources, plans, and AI tutoring.
               </p>
             </div>
           </div>

@@ -15,16 +15,24 @@ export interface UserPlanData extends EntitlementData {
   [key: string]: any;
 }
 
+import { PLAN_CONFIG } from "./plan-config";
+
 export const FREE_LIMITS = {
-  chat: 20,
-  analysis: 20,
-  planner: 30, // minutes
+  chat: PLAN_CONFIG.free.dailyChatGuide,
+  analysis: PLAN_CONFIG.free.dailyAnalysisGuide,
+  planner: PLAN_CONFIG.free.dailyPlannerMinutes,
+  storageBytes: PLAN_CONFIG.free.libraryStorageBytes,
+  monthlyCreditsUsd: PLAN_CONFIG.free.monthlyCreditsUsd,
+  monthlyTokenLimit: PLAN_CONFIG.free.monthlyTokenLimit,
 };
 
 export const PRO_LIMITS = {
-  chat: Infinity,
-  analysis: Infinity,
-  planner: Infinity,
+  chat: PLAN_CONFIG.pro.dailyChatGuide,
+  analysis: PLAN_CONFIG.pro.dailyAnalysisGuide,
+  planner: PLAN_CONFIG.pro.dailyPlannerMinutes,
+  storageBytes: PLAN_CONFIG.pro.libraryStorageBytes,
+  monthlyCreditsUsd: PLAN_CONFIG.pro.monthlyCreditsUsd,
+  monthlyTokenLimit: PLAN_CONFIG.pro.monthlyTokenLimit,
 };
 
 export { resolveEntitlement, resolveIsPro };

@@ -364,3 +364,184 @@
   transform: translateY(-2px);
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
 }
+
+/* ── Independent Dark Mode for Landing Page (pure obsidian & crisp ink) ── */
+html:not(.light-mode) .sky-page {
+  background: #000000;
+  color: #fafafa;
+}
+
+html:not(.light-mode) .sky-hero {
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 24%, rgba(56, 139, 253, 0.14) 0%, rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, #07090e 0%, #030406 60%, #000000 100%);
+}
+
+html:not(.light-mode) .sky-cloud path {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+
+html:not(.light-mode) .sky-pill {
+  background: rgba(20, 20, 24, 0.88);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e4e4e7;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+html:not(.light-mode) .sky-title {
+  color: #ffffff;
+}
+
+html:not(.light-mode) .sky-sub,
+html:not(.light-mode) .sky-caption {
+  color: #a1a1aa;
+}
+
+html:not(.light-mode) .sky-btn-primary {
+  background: #fafafa;
+  color: #09090b;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+html:not(.light-mode) .sky-btn-secondary {
+  background: #141418;
+  color: #fafafa;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+html:not(.light-mode) .sky-browser {
+  background: #0a0a0d;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+}
+
+html:not(.light-mode) .sky-browser-bar {
+  background: #111115;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+html:not(.light-mode) .sky-url {
+  background: #18181c;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #a1a1aa;
+}
+
+html:not(.light-mode) .sky-browser-side {
+  background: #0e0e12;
+  border-right-color: rgba(255, 255, 255, 0.08);
+  color: #a1a1aa;
+}
+
+html:not(.light-mode) .sky-side-item.is-active {
+  background: #1a1a20;
+  color: #fafafa;
+  box-shadow: none;
+}
+
+html:not(.light-mode) .sky-browser-main {
+  background: linear-gradient(135deg, #0a0a0d 0%, #101016 100%);
+  color: #fafafa;
+}
+
+html:not(.light-mode) .sky-float-bubble {
+  background: #121216;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e4e4e7;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+html:not(.light-mode) .sky-dock {
+  background: rgba(18, 18, 22, 0.92);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html:not(.light-mode) .sky-dock-item {
+  background: #1c1c22;
+  color: #fafafa;
+}
+
+html:not(.light-mode) .sky-dock-item.is-main {
+  background: #fafafa;
+  color: #09090b;
+}
+
+html:not(.light-mode) .sky-strip {
+  background: #050507;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+html:not(.light-mode) .sky-strip-label {
+  color: #71717a;
+}
+
+html:not(.light-mode) .sky-strip-logos {
+  color: #d4d4d8;
+}
+
+html:not(.light-mode) .sky-shift {
+  background: linear-gradient(180deg, #0b1120 0%, #090d16 60%, #05070b 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html:not(.light-mode) .sky-section {
+  background: #000000;
+  color: #fafafa;
+}
+
+html:not(.light-mode) .sky-section-alt {
+  background: #060608;
+  border-top-color: rgba(255, 255, 255, 0.08);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+html:not(.light-mode) .sky-card {
+  background: #0c0c10;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #fafafa;
+  box-shadow: none;
+}
+
+html:not(.light-mode) .sky-card:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: #121216;
+}
+
+.sky-surface-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.sky-muted-copy {
+  color: #475569;
+}
+
+.sky-badge-soft {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.sky-accent-text {
+  color: #2563eb;
+}
+
+html:not(.light-mode) .sky-surface-card {
+  background: #0c0c10;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #fafafa;
+}
+
+html:not(.light-mode) .sky-muted-copy {
+  color: #a1a1aa;
+}
+
+html:not(.light-mode) .sky-badge-soft {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
+}
+
+html:not(.light-mode) .sky-accent-text {
+  color: #93c5fd;
+}

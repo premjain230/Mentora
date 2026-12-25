@@ -23,12 +23,16 @@ function isActivePath(pathname: string | null, href: string): boolean {
 
 function isImmersiveMobileWorkspace(pathname: string | null): boolean {
   if (!pathname) return false;
-  if (pathname === "/skills/studio" || pathname.startsWith("/skills/studio/")) {
+  if (
+    pathname === "/skills/studio" ||
+    pathname.startsWith("/skills/studio/") ||
+    pathname === "/course/studio" ||
+    pathname.startsWith("/course/studio/")
+  ) {
     return true;
   }
   if (pathname.startsWith("/skills/")) {
     const parts = pathname.split("/").filter(Boolean);
-    // /skills/[category]/[path]/[lesson] (4 segments)
     if (parts.length >= 4) return true;
   }
   return false;
@@ -286,7 +290,8 @@ export function AppSidebar() {
   const isMainTabActive = !inStudyContext
     ? isActivePath(pathname, "/home") ||
       isActivePath(pathname, "/chat") ||
-      isActivePath(pathname, "/skills") ||
+      isActivePath(pathname, "/course") ||
+      isActivePath(pathname, "/notebook") ||
       isActivePath(pathname, "/crucible")
     : isStudyDashboardActive ||
       isStudyTutorActive ||
@@ -463,9 +468,23 @@ export function AppSidebar() {
               </Link>
 
               <Link
-                href="/skills"
-                data-nav="skills"
-                className={`nav-item ${isActivePath(pathname, "/skills") ? "active" : ""}`}
+                href="/notebook"
+                data-nav="notebook"
+                className={`nav-item ${isActivePath(pathname, "/notebook") ? "active" : ""}`}
+              >
+                <span className="nav-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6M8 13h8M8 17h5" />
+                  </svg>
+                </span>
+                <span className="nav-text">Notebook</span>
+              </Link>
+
+              <Link
+                href="/course"
+                data-nav="course"
+                className={`nav-item ${isActivePath(pathname, "/course") || isActivePath(pathname, "/skills") ? "active" : ""}`}
               >
                 <span className="nav-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -474,8 +493,7 @@ export function AppSidebar() {
                     <path d="m14 4-4 16" />
                   </svg>
                 </span>
-                <span className="nav-text">Skills</span>
-                <span className="nav-badge">Lab</span>
+                <span className="nav-text">Courses</span>
               </Link>
 
               <Link
@@ -717,14 +735,14 @@ export function AppSidebar() {
                 <span>Main Platform</span>
               </div>
 
-              <a href={getWorkspaceUrl("/skills", host)} className="nav-item">
+              <a href={getWorkspaceUrl("/course", host)} className="nav-item">
                 <span className="nav-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m8 7-5 5 5 5" />
                     <path d="m16 7 5 5-5 5" />
                   </svg>
                 </span>
-                <span className="nav-text">Practical Skills ↗</span>
+                <span className="nav-text">Courses ↗</span>
               </a>
 
               <a href={workspaceHomeHref} className="nav-item">

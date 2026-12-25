@@ -127,12 +127,17 @@ async function getOrGrantDailyCredits(uid, decoded) {
   const remainingTokens = Math.max(0, totalMonthlyTokens - state.tokensUsed - reservedTokens);
   const monthlyRemainingUsd = tokensToDollars(remainingTokens);
   const totalRemainingUsd = Number((monthlyRemainingUsd + state.prepaidCreditsUsd).toFixed(4));
+  const nextMonthDate = new Date();
+  nextMonthDate.setUTCMonth(nextMonthDate.getUTCMonth() + 1, 1);
+  nextMonthDate.setUTCHours(0, 0, 0, 0);
+  const storageLimitBytes = plan === "pro" ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
 
   return {
     plan,
     planLabel: grant.label,
     period: "monthly",
     date: month,
+    resetAt: nextMonthDate.toISOString(),
     grantedToday: state.grantedThisMonth || state.signupBonusJustGranted,
     signupBonusJustGranted: state.signupBonusJustGranted,
     signupBonusUsd: NEW_SIGNUP_BONUS_USD,
@@ -148,6 +153,8 @@ async function getOrGrantDailyCredits(uid, decoded) {
     prepaidCreditsUsd: state.prepaidCreditsUsd,
     remainingCreditsUsd: totalRemainingUsd,
     totalRemainingUsd,
+    storageLimitBytes,
+    storageLimitMb: Math.round(storageLimitBytes / (1024 * 1024)),
     pctRemaining: totalMonthlyTokens > 0 ? Math.round((remainingTokens / totalMonthlyTokens) * 100) : 0,
   };
 }
@@ -488,10 +495,28 @@ async function reserveCredits(
  * Atomically settles a prior reservation with exact (or estimated) token usage.
  * Idempotent: settling the same requestId twice is a no-op.
  */
-async function settleCredits(uid, decoded, { requestId, actualTokens = 0, source = "ai" } = {}) {
+async function settleCredits(
+  uid,
+  decoded,
+  {
+    requestId,
+    actualTokens = 0,
+    inputTokens = null,
+    outputTokens = null,
+    model = null,
+    provider = null,
+    usageSource = "estimated",
+    requestStatus = "succeeded",
+    source = "ai",
+  } = {}
+) {
   const safeReqId = requestId && /^[a-zA-Z0-9_-]{4,80}$/.test(String(requestId)) ? String(requestId) : null;
   if (!uid || !safeReqId) return { settled: false, reason: "missing_id" };
-  const cleanTokens = Math.max(0, Math.round(Number(actualTokens) || 0));
+  const cleanInput = inputTokens != null && Number.isFinite(Number(inputTokens)) ? Math.max(0, Math.round(Number(inputTokens))) : null;
+  const cleanOutput = outputTokens != null && Number.isFinite(Number(outputTokens)) ? Math.max(0, Math.round(Number(outputTokens))) : null;
+  const derivedTotal = cleanInput != null && cleanOutput != null ? cleanInput + cleanOutput : 0;
+  const cleanTokens = Math.max(0, Math.round(Number(actualTokens) || derivedTotal));
+  const safeUsageSource = usageSource === "actual" || usageSource === "provider" ? "actual" : "estimated";
 
   const entitlement = await getVerifiedEntitlement(uid, decoded);
   const plan = entitlement.plan === "pro" ? "pro" : "free";
@@ -549,7 +574,14 @@ async function settleCredits(uid, decoded, { requestId, actualTokens = 0, source
     tx.update(ledgerRef, {
       type: "debit",
       status: "recorded",
+      requestStatus: String(requestStatus || "succeeded").slice(0, 24),
       source: String(source || entry.source || "ai").slice(0, 40),
+      model: model ? String(model).slice(0, 80) : null,
+      provider: provider ? String(provider).slice(0, 40) : null,
+      usageSource: safeUsageSource,
+      inputTokens: cleanInput,
+      outputTokens: cleanOutput,
+      totalTokens: cleanTokens,
       tokens: cleanTokens,
       usdDelta: -tokensToDollars(cleanTokens),
       deductedPrepaidUsd,

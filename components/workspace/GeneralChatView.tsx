@@ -16,6 +16,8 @@ import { AdaptiveAnswerView } from "./AdaptiveAnswerView";
 import { EmbeddedPlanCard } from "./EmbeddedPlanCard";
 import { EmbeddedSkillStudio } from "./EmbeddedSkillStudio";
 import { AiVoiceOverlay } from "./AiVoiceOverlay";
+import { FocusModeOverlay } from "@/components/ai/FocusModeOverlay";
+import { IntegratedToolsDrawer, type IntegratedToolId } from "@/components/ai/IntegratedToolsDrawer";
 import { createUnlockedAudioContext, speakText, stopSpeaking } from "@/lib/voice/speech";
 import {
   ConfirmDialog,
@@ -178,6 +180,8 @@ export function GeneralChatView({
   const [keepMyVoice, setKeepMyVoice] = useState<boolean>(false);
   const [studyMode, setStudyMode] = useState<boolean>(false);
   const [plusMenuOpen, setPlusMenuOpen] = useState<boolean>(false);
+  const [focusModeOpen, setFocusModeOpen] = useState<boolean>(false);
+  const [drawerTool, setDrawerTool] = useState<IntegratedToolId>(null);
 
   useEffect(() => {
     try {
@@ -1092,6 +1096,59 @@ export function GeneralChatView({
             </button>
 
             <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
+            <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-muted)", padding: "4px 10px 2px" }}>
+              Integrated Tools
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPlusMenuOpen(false);
+                setDrawerTool("notebook");
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Notebook</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Write, map concepts &amp; convert plans</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPlusMenuOpen(false);
+                setFocusModeOpen(true);
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Focus Mode</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Single-objective timer &amp; focused AI</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPlusMenuOpen(false);
+                setDrawerTool("mental-model");
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Mental Model Builder</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Visualize concepts &amp; connections</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPlusMenuOpen(false);
+                setDrawerTool("live-practice");
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Live Practice</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Interactive Crucible challenges</span>
+            </button>
+
+            <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 10px" }}>
               <span style={{ fontSize: 12, opacity: 0.72 }}>Depth</span>
               <select
@@ -1932,6 +1989,20 @@ export function GeneralChatView({
           void loadChats();
           return reply;
         }}
+      />
+
+      <FocusModeOverlay
+        open={focusModeOpen}
+        sourceLabel="AI Chat"
+        onClose={() => setFocusModeOpen(false)}
+        onSendFocusedPrompt={(prompt) => {
+          void handleSend(undefined, prompt);
+        }}
+      />
+
+      <IntegratedToolsDrawer
+        tool={drawerTool}
+        onClose={() => setDrawerTool(null)}
       />
     </div>
   );

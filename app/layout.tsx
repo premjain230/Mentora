@@ -13,6 +13,7 @@ import {
 } from "@/lib/seo";
 import { getRequestHostFromHeaders, isStudyHost } from "@/lib/workspace/host";
 import { AuthProvider } from "@/components/AuthContext";
+import { SeasonalAtmosphere } from "@/components/SeasonalAtmosphere";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -227,6 +228,7 @@ export default function RootLayout({
       </head>
       <body>
         <AuthProvider>{children}</AuthProvider>
+        <SeasonalAtmosphere />
         <Analytics />
         <SpeedInsights />
       </body>

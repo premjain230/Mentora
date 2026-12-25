@@ -78,6 +78,21 @@ function buildDegradedGetPayload(domain, decoded) {
   if (domain === "action-digest") return { ...base, digests: [] };
   if (domain === "messages") return { ...base, threads: [], messages: [], unreadCount: 0 };
   if (domain === "collab") return { ...base, rooms: [], invites: [] };
+  if (domain === "notebook") return { ...base, notebooks: [] };
+  if (domain === "study-tracking") {
+    return {
+      ...base,
+      totalSeconds: 0,
+      totalHours: 0,
+      byAreaSeconds: { course: 0, practice: 0, plan: 0, notebook: 0, focus: 0, chat: 0 },
+      activeSession: null,
+      recentSessions: [],
+      plans: { activePlans: [], completedTasks: 0, pendingTasks: 0, overdueTasks: 0, upcomingMilestones: [] },
+    };
+  }
+  if (domain === "course-progress") {
+    return { ...base, onboarding: null, courses: {}, certificates: [] };
+  }
   return base;
 }
 const { handleDashboardGet } = require("./dashboard");
@@ -94,6 +109,9 @@ const { handleSocialGet, handleSocialPost } = require("./social");
 const { handleMessagesGet, handleMessagesPost } = require("./messages");
 const { handleCollabGet, handleCollabPost } = require("./collab");
 const { handleContinuityGet, handleContinuityPost } = require("./continuity");
+const { handleNotebookGet, handleNotebookPost } = require("./notebook");
+const { handleStudyTrackingGet, handleStudyTrackingPost } = require("./study-tracking");
+const { handleCourseProgressGet, handleCourseProgressPost } = require("./course-progress");
 
 const VALID_DOMAINS = new Set([
   "dashboard",
@@ -110,6 +128,9 @@ const VALID_DOMAINS = new Set([
   "messages",
   "collab",
   "continuity",
+  "notebook",
+  "study-tracking",
+  "course-progress",
 ]);
 
 module.exports = async function workspaceHandler(req, res) {
@@ -146,6 +167,9 @@ module.exports = async function workspaceHandler(req, res) {
         if (domain === "messages") return await withTimeout(handleMessagesGet(req, res, decoded), 12000);
         if (domain === "collab") return await withTimeout(handleCollabGet(req, res, decoded), 12000);
         if (domain === "continuity") return await withTimeout(handleContinuityGet(req, res, decoded), 12000);
+        if (domain === "notebook") return await withTimeout(handleNotebookGet(req, res, decoded), 12000);
+        if (domain === "study-tracking") return await withTimeout(handleStudyTrackingGet(req, res, decoded), 12000);
+        if (domain === "course-progress") return await withTimeout(handleCourseProgressGet(req, res, decoded), 12000);
       } catch (err) {
         if (isQuotaError(err)) {
           console.warn(`[workspace:${domain}] degraded due to quota/timeout:`, err?.code || err?.message);
@@ -197,6 +221,9 @@ module.exports = async function workspaceHandler(req, res) {
       if (domain === "messages") return await withTimeout(handleMessagesPost(req, res, decoded, body), timeoutMs);
       if (domain === "collab") return await withTimeout(handleCollabPost(req, res, decoded, body), timeoutMs);
       if (domain === "continuity") return await withTimeout(handleContinuityPost(req, res, decoded, body), timeoutMs);
+      if (domain === "notebook") return await withTimeout(handleNotebookPost(req, res, decoded, body), 45000);
+      if (domain === "study-tracking") return await withTimeout(handleStudyTrackingPost(req, res, decoded, body), timeoutMs);
+      if (domain === "course-progress") return await withTimeout(handleCourseProgressPost(req, res, decoded, body), timeoutMs);
       return res.status(405).json({ error: "Method not allowed for this domain." });
     }
 

@@ -7,85 +7,85 @@ import { PublicFooter } from "../components/PublicFooter";
 import "@/css/landing-sky.css";
 
 export const metadata = constructMetadata({
-  title: "Learning Allied — Universal AI Workspace to Think, Build & Prove",
+  title: "Learning Allied — Learn, Think, Practice & Build Real Capabilities",
   description:
-    "One universal AI workspace uniting Deep Research, Planning, AI Chat & Jarvis, Live Practice, Proof-of-Work resumes, Shared War Rooms, and Build Studio (/build).",
+    "A connected learning and productivity ecosystem uniting Creative Notebook, structured Software Development Courses, Mental Model Builder, Live Practice, AI Chat & Jarvis, Plans, and Proof of Work.",
   path: "/",
 });
 
 const FEATURES = [
   {
-    tag: "Build Studio · /build",
-    title: "Code in English (or Any Language)",
-    desc: "Describe your app in Hindi, Spanish, English, or any language — compile into real, editable HTML/CSS/JS with live preview and GitHub deploy.",
-    href: "/chat?mode=jarvis&build=1",
-    cta: "Build in Jarvis AI →",
+    tag: "Creative Thinking · /notebook",
+    title: "Think Visually in Your Notebook",
+    desc: "Write notes, map concepts, connect flowcharts, and collaborate with context-aware AI. Turn outlines into tracked plans with one click.",
+    href: "/notebook",
+    cta: "Open Notebook →",
   },
   {
-    tag: "Verified Career Proof",
-    title: "Proof-of-Work Resume & QR",
-    desc: "Replace generic PDFs with a live verified link & QR code showing shipped projects, Defended Live badges, and Crucible scores.",
-    href: "/signup",
-    cta: "Claim your @handle →",
+    tag: "Software Development · /course",
+    title: "Structured Interactive Courses",
+    desc: "Learn Python, AI, HTML, CSS, JavaScript, React, and Java with prior-knowledge onboarding, interactive Code Studio, and real-world assignments.",
+    href: "/course",
+    cta: "Explore Courses →",
   },
   {
-    tag: "Live Practice · /crucible",
-    title: "Rehearse High-Stakes Moments",
-    desc: "Bug-hunt interviews, salary negotiations, investor pitches, awkward conversations, and bad-call replays with honest AI scoring.",
-    href: "/crucible",
-    cta: "Start Live Practice →",
-  },
-  {
-    tag: "Daily Momentum · /home",
-    title: "Focus Launcher & Skill Decay",
-    desc: "Pick 10m/25m/60m and energy level to launch one high-leverage micro-step — with Big Day readiness tapers and Skill Decay refreshers.",
+    tag: "Mastery & Practice · /home",
+    title: "Study Tracking, Mental Models & Practice",
+    desc: "Track genuine study hours across courses, plans, and practice — paired with Mental Model Builder and Crucible live simulations.",
     href: "/home",
     cta: "Open Dashboard →",
   },
   {
-    tag: "AI Research & Chat",
-    title: "Source Receipts & Clarity Toolkit",
-    desc: "No-Spoiler Coach, Keep My Voice, Red-Team Mode, 3-Takeaway Noise Filter, Evidence Strength Meter, and Before-You-Send tone checks.",
+    tag: "AI Thinking Partner · /chat & /jarvis",
+    title: "Integrated AI Chat, Jarvis & Focus Mode",
+    desc: "One distraction-free conversation space with integrated Notebook, Focus Mode timers, Mental Models, and source-grounded web research.",
     href: "/chat",
     cta: "Open AI Chat →",
   },
   {
-    tag: "Shared War Rooms · /collab",
-    title: "Async Team Collaboration",
-    desc: "Shared research, plans, Decision Journals, 25m silent focus timers, weekly blocker pulses, and 1-click Mentor Handoff Packets.",
+    tag: "Verified Capabilities · /profile",
+    title: "Proof of Work & Transparent Certificates",
+    desc: "Showcase real completed projects, assignments, and course certificates that clearly distinguish completed chapters from prior knowledge.",
+    href: "/signup",
+    cta: "Create your account →",
+  },
+  {
+    tag: "Collaboration · /collab & /friends",
+    title: "Friends & Shared Learning Spaces",
+    desc: "Work alongside peers in shared spaces with plans, notes, messages, and honest activity tracking.",
     href: "/collab",
-    cta: "Open War Rooms →",
+    cta: "Open Shared Spaces →",
   },
 ];
 
 const INTEGRATIONS = [
-  "Build Studio",
-  "GitHub Repos",
-  "Custom Domains",
-  "AI Chat",
-  "Jarvis Mode",
-  "Live Practice",
-  "Proof of Work",
+  "Notebook Canvas",
+  "Courses",
+  "Code Studio",
   "Mental Models",
-  "Shared War Rooms",
+  "Live Practice",
+  "AI Chat & Jarvis",
+  "Focus Mode",
+  "Proof of Work",
+  "Shared Spaces",
 ];
 
 const FAQ_ITEMS = [
   {
-    q: "How does Build Studio (/build) work?",
-    a: "Write your website or app idea in plain English — or any language you think fastest in. Build Studio compiles it into real, editable HTML, CSS, and JavaScript with live desktop/mobile preview, custom domain preview (like learningallied.world/you-appname), and 1-click GitHub deploy instructions.",
+    q: "What makes Learning Allied different from a standalone chatbot?",
+    a: "Learning Allied connects thinking, structured learning, practice, and execution in one place — your Notebook links directly to Plans, Courses feed Proof of Work certificates, and AI Chat and Jarvis include Focus Mode, Notebook, Mental Models, and Live Practice.",
   },
   {
-    q: "Can I still write real code and connect my own GitHub repo?",
-    a: "Yes. Toggle between 'English / Any Language' and 'Real HTML/CSS/JS' anytime, attach your GitHub repository URL and custom domain, and export clean index.html + push commands.",
+    q: "How do Courses handle what I already know?",
+    a: "When you enter Software Development for the first time, we ask what you already know. Experienced learners aren't forced to repeat beginner chapters — skipped chapters are transparently labeled as prior knowledge rather than completed coursework.",
   },
   {
-    q: "Does English-to-Code work inside AI Chat and Jarvis too?",
-    a: "Yes. Both /chat (via Toolkit) and /jarvis include the Build Studio extension so you can turn any idea into a live app right from your conversation.",
+    q: "Are Free and Pro limits transparent?",
+    a: "Yes. Free includes $3.00/month in AI credits (300,000 tokens) and 10 MB Library storage. Pro includes $30.00/month in AI credits (3,000,000 tokens) and 50 MB Library storage. Pro is not unlimited — every allowance is enforced server-side.",
   },
   {
     q: "Is Learning Allied free to start?",
-    a: "Yes. You can try Build Studio immediately without signing up, or create a free account to unlock AI compilation, Proof-of-Work resumes, Research, Planning, and Live Practice.",
+    a: "Yes. Create a free account to start using Notebook, Courses, Study Tracking, AI Chat, Mental Model Builder, and Live Practice immediately.",
   },
 ];
 
@@ -143,33 +143,34 @@ export default function HomePage() {
 
           <div className="sky-wrap">
             <div className="sky-pill">
-              <span>✨ New feature:</span>
-              <span>Build Studio (/build) — code apps in plain English or any language</span>
+              <span>Winter Edition</span>
+              <span>·</span>
+              <span>Notebook, Courses, Practice &amp; Focus — all connected</span>
             </div>
 
             <h1 id="hero-heading" className="sky-title">
-              Think bigger.
+              Learn deeply.
               <br />
-              Ship faster.
+              Think clearly.
             </h1>
 
             <p className="sky-sub">
-              One universal AI workspace to research with real sources, plan smarter, rehearse
-              high-stakes moments, prove your skills globally — and build apps in plain English
-              with <strong>Build Studio</strong>.
+              Learning Allied brings together a visual thinking Notebook, structured Software Development
+              Courses, Mental Model Builder, Live Practice, study tracking, and context-aware AI — so
+              knowledge turns into real capabilities.
             </p>
 
             <div className="sky-ctas">
               <Link href="/signup" className="sky-btn-primary">
-                <span>Start Free Workspace →</span>
+                <span>Start Free →</span>
               </Link>
-              <Link href="/chat?mode=jarvis&build=1" className="sky-btn-secondary">
-                <span>Try Build in Jarvis</span>
+              <Link href="/course" className="sky-btn-secondary">
+                <span>Explore Courses</span>
               </Link>
             </div>
 
             <div className="sky-caption">
-              Free to start · Research, Planning, AI Chat, Jarvis, Live Practice &amp; Build Studio in one place
+              Free plan includes $3.00/mo AI credits &amp; 10 MB Library storage · Clear, transparent quotas
             </div>
 
             {/* Floating Browser Preview Mockup */}
@@ -183,54 +184,56 @@ export default function HomePage() {
                 </div>
                 <div className="sky-browser-body">
                   <div className="sky-browser-side">
-                    <div className="sky-side-item is-active">🏠 Home &amp; Focus</div>
-                    <div className="sky-side-item">💬 AI Chat &amp; Jarvis</div>
-                    <div className="sky-side-item">✨ Build Studio</div>
-                    <div className="sky-side-item">🎯 Live Practice</div>
-                    <div className="sky-side-item">✓ Proof of Work</div>
+                    <div className="sky-side-item is-active">Home &amp; Tracking</div>
+                    <div className="sky-side-item">Notebook</div>
+                    <div className="sky-side-item">Courses</div>
+                    <div className="sky-side-item">Live Practice</div>
+                    <div className="sky-side-item">AI Chat &amp; Jarvis</div>
                   </div>
                   <div className="sky-browser-main">
-                    <div style={{ display: "inline-block", fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "#dbeafe", color: "#1d4ed8", marginBottom: 10 }}>
-                      Universal AI Workspace · Everything Connected
+                    <div className="sky-badge-soft" style={{ display: "inline-block", fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 999, marginBottom: 10 }}>
+                      Connected Learning Ecosystem
                     </div>
-                    <h2 style={{ margin: "0 0 8px", fontSize: 26, fontWeight: 800, letterSpacing: "-0.02em", color: "#0f172a" }}>
-                      Today&apos;s high-leverage focus
+                    <h2 style={{ margin: "0 0 8px", fontSize: 26, fontWeight: 800, letterSpacing: "-0.02em" }}>
+                      From idea to real capability
                     </h2>
-                    <div style={{ display: "flex", gap: 8, fontSize: 12, color: "#475569", marginBottom: 16 }}>
-                      <span>Momentum: <strong style={{ color: "#2563eb" }}>86% (14d)</strong></span>
+                    <div className="sky-muted-copy" style={{ display: "flex", gap: 8, fontSize: 12, marginBottom: 16 }}>
+                      <span>Software Development</span>
                       <span>·</span>
-                      <span>Live Proof: <strong>Verified + QR</strong></span>
+                      <span>Visual Notebook</span>
+                      <span>·</span>
+                      <span>Verified Proof of Work</span>
                     </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13.5, color: "#1e293b" }}>
-                      <div>☑ Deep Research cited with live source receipts</div>
-                      <div>☑ Build Studio app shipped in plain English + GitHub</div>
-                      <div>☑ Live interview rehearsed with real-time scoring</div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13.5 }}>
+                      <div>Map concepts in Notebook and convert outlines to /plan</div>
+                      <div>Learn Python, AI, HTML, CSS, JavaScript, React &amp; Java</div>
+                      <div>Track real study sessions alongside Focus Mode &amp; Live Practice</div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Floating "You asked → Done" Bubble */}
+              {/* Floating Ecosystem Note */}
               <div className="sky-float-bubble">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: "#0f172a" }}>One workspace</span>
-                  <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 999, background: "#dbeafe", color: "#1d4ed8" }}>
-                    Connected
+                  <span style={{ fontSize: 11, fontWeight: 700 }}>One connected workspace</span>
+                  <span className="sky-badge-soft" style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 999 }}>
+                    Synced
                   </span>
                 </div>
-                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: "#475569" }}>
-                  Research a topic, build a roadmap, rehearse your pitch, or launch an app in{" "}
-                  <strong>/build</strong> — without switching tabs.
+                <p className="sky-muted-copy" style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>
+                  Think in <strong>/notebook</strong>, learn in <strong>/course</strong>, and track
+                  real progress from <strong>/home</strong> — all connected with AI Chat and Jarvis.
                 </p>
               </div>
 
               {/* App Dock */}
               <div className="sky-dock" aria-label="Quick app shortcuts">
-                <Link href="/chat?mode=jarvis&build=1" className="sky-dock-item is-main" title="Build in Jarvis AI">✦</Link>
-                <Link href="/chat" className="sky-dock-item" title="AI Chat">💬</Link>
-                <Link href="/jarvis" className="sky-dock-item" title="Jarvis">⚡</Link>
-                <Link href="/crucible" className="sky-dock-item" title="Live Practice">🎯</Link>
-                <Link href="/collab" className="sky-dock-item" title="War Rooms">🤝</Link>
+                <Link href="/notebook" className="sky-dock-item is-main" title="Notebook">Nb</Link>
+                <Link href="/course" className="sky-dock-item" title="Courses">&lt;/&gt;</Link>
+                <Link href="/chat" className="sky-dock-item" title="AI Chat">AI</Link>
+                <Link href="/crucible" className="sky-dock-item" title="Live Practice">Pr</Link>
+                <Link href="/collab" className="sky-dock-item" title="Shared Spaces">Co</Link>
               </div>
             </div>
           </div>
@@ -257,9 +260,9 @@ export default function HomePage() {
             <p className="sky-shift-headline">
               Most tools trap you in isolated tabs. Learning Allied brings everything together.{" "}
               <span className="sky-shift-muted">
-                Research with real sources, build realistic plans, rehearse tough conversations,
-                ship apps in plain English with Build Studio, and share verified Proof of Work — all
-                under one roof.
+                Capture ideas in your Notebook, build lasting mastery through structured Courses,
+                rehearse real scenarios in Live Practice, track honest study progress, and share
+                verified Proof of Work — all under one roof.
               </span>
             </p>
           </div>
@@ -269,15 +272,15 @@ export default function HomePage() {
         <section id="workspace" className="sky-section">
           <div className="sky-wrap">
             <div style={{ maxWidth: 680 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#2563eb", marginBottom: 8 }}>
+              <div className="sky-accent-text" style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
                 Everything Inside One Account
               </div>
               <h2 style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 800, letterSpacing: "-0.03em", margin: "0 0 12px" }}>
-                Built to solve real human problems, not just chat.
+                Built for real learning, clear thinking, and steady progress.
               </h2>
-              <p style={{ fontSize: 16, color: "#475569", lineHeight: 1.6, margin: 0 }}>
-                From building your first app in plain English to rehearsing salary negotiations and
-                defending your projects live with a verified QR resume.
+              <p className="sky-muted-copy" style={{ fontSize: 16, lineHeight: 1.6, margin: 0 }}>
+                From sketching mental models and finishing Software Development assignments to
+                collaborating with friends and tracking transparent AI usage.
               </p>
             </div>
 
@@ -285,17 +288,17 @@ export default function HomePage() {
               {FEATURES.map((f) => (
                 <Link key={f.title} href={f.href} className="sky-card">
                   <div>
-                    <div style={{ fontSize: 11.5, fontWeight: 700, color: "#2563eb", marginBottom: 8 }}>
+                    <div className="sky-accent-text" style={{ fontSize: 11.5, fontWeight: 700, marginBottom: 8 }}>
                       {f.tag}
                     </div>
-                    <h3 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 8px", color: "#0f172a" }}>
+                    <h3 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 8px" }}>
                       {f.title}
                     </h3>
-                    <p style={{ fontSize: 14, color: "#475569", lineHeight: 1.6, margin: 0 }}>
+                    <p className="sky-muted-copy" style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}>
                       {f.desc}
                     </p>
                   </div>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: "#2563eb", marginTop: 8 }}>
+                  <div className="sky-accent-text" style={{ fontSize: 13.5, fontWeight: 700, marginTop: 8 }}>
                     {f.cta}
                   </div>
                 </Link>
@@ -308,9 +311,8 @@ export default function HomePage() {
         <section id="faq" className="sky-section sky-section-alt">
           <div className="sky-wrap">
             <div
+              className="sky-surface-card"
               style={{
-                background: "#ffffff",
-                border: "1px solid #e2e8f0",
                 borderRadius: 20,
                 padding: "24px 28px",
                 display: "flex",
@@ -322,13 +324,13 @@ export default function HomePage() {
               }}
             >
               <div style={{ maxWidth: 620 }}>
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: "#2563eb", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
+                <div className="sky-accent-text" style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
                   Dedicated Student Platform
                 </div>
                 <h3 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 800 }}>
                   Looking for Learning Allied Study?
                 </h3>
-                <p style={{ margin: 0, fontSize: 14.5, color: "#475569", lineHeight: 1.55 }}>
+                <p className="sky-muted-copy" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55 }}>
                   Students preparing for school boards and competitive exams can access Learning Hub,
                   Concept Mastery Arena, Socratic AI Tutor, and Spaced Review at{" "}
                   <strong>study.learningallied.world</strong>.
@@ -347,17 +349,16 @@ export default function HomePage() {
                 {FAQ_ITEMS.map((item) => (
                   <details
                     key={item.q}
+                    className="sky-surface-card"
                     style={{
-                      background: "#ffffff",
-                      border: "1px solid #e2e8f0",
                       borderRadius: 14,
                       padding: "14px 18px",
                     }}
                   >
-                    <summary style={{ fontWeight: 700, fontSize: 15, cursor: "pointer", color: "#0f172a" }}>
+                    <summary style={{ fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
                       {item.q}
                     </summary>
-                    <p style={{ margin: "10px 0 0", fontSize: 14, color: "#475569", lineHeight: 1.6 }}>
+                    <p className="sky-muted-copy" style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.6 }}>
                       {item.a}
                     </p>
                   </details>
@@ -371,18 +372,18 @@ export default function HomePage() {
         <section className="sky-section" style={{ textAlign: "center" }}>
           <div className="sky-wrap" style={{ maxWidth: 680 }}>
             <h2 style={{ fontSize: "clamp(30px, 4.5vw, 48px)", fontWeight: 800, letterSpacing: "-0.03em", margin: "0 0 12px" }}>
-              Bring your research, plans &amp; builds into one workspace.
+              Turn ideas and study time into lasting capabilities.
             </h2>
-            <p style={{ fontSize: 16, color: "#475569", margin: "0 0 26px" }}>
-              Start free with AI Chat, Jarvis, Deep Research, Live Practice, Proof-of-Work resumes,
-              and Build Studio.
+            <p className="sky-muted-copy" style={{ fontSize: 16, margin: "0 0 26px" }}>
+              Start free with Notebook, Software Development Courses, Study Tracking, AI Chat,
+              Jarvis, Focus Mode, and Live Practice.
             </p>
             <div className="sky-ctas">
               <Link href="/signup" className="sky-btn-primary">
                 <span>Create Free Account →</span>
               </Link>
-              <Link href="/chat?mode=jarvis&build=1" className="sky-btn-secondary">
-                <span>Build in Jarvis AI</span>
+              <Link href="/course" className="sky-btn-secondary">
+                <span>Browse Courses</span>
               </Link>
             </div>
           </div>

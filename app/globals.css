@@ -1114,3 +1114,112 @@ html, body {
     padding: 10px 10px;
   }
 }
+
+/* ── Theme Isolation Guards (Independent Dark & Light Surfaces) ── */
+:root {
+  --nb-canvas-bg: #08080a;
+  --nb-dot: rgba(255, 255, 255, 0.08);
+  --nb-node-bg: #121216;
+  --nb-node-border: rgba(255, 255, 255, 0.14);
+  --nb-edge: rgba(255, 255, 255, 0.34);
+  --chart-track: rgba(255, 255, 255, 0.08);
+  --seasonal-snow-color: rgba(255, 255, 255, 0.92);
+}
+
+html.light-mode {
+  --nb-canvas-bg: #f7f7f9;
+  --nb-dot: rgba(15, 23, 42, 0.12);
+  --nb-node-bg: #ffffff;
+  --nb-node-border: rgba(15, 23, 42, 0.14);
+  --nb-edge: rgba(15, 23, 42, 0.36);
+  --chart-track: rgba(15, 23, 42, 0.08);
+  --seasonal-snow-color: rgba(148, 163, 184, 0.72);
+}
+
+/* Guarantee form controls respect the active theme independently */
+input, textarea, select {
+  color: var(--text-primary);
+}
+html.light-mode input,
+html.light-mode textarea,
+html.light-mode select {
+  color-scheme: light;
+}
+html:not(.light-mode) input,
+html:not(.light-mode) textarea,
+html:not(.light-mode) select {
+  color-scheme: dark;
+}
+
+/* ── Subtle Seasonal Winter / Christmas Layer (Easy to disable via SEASONAL_CONFIG) ── */
+.la-snow-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.la-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: var(--seasonal-snow-color);
+  will-change: transform;
+  animation-name: la-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes la-snow-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  100% {
+    transform: translate3d(var(--la-snow-drift, 16px), calc(100vh + 20px), 0);
+  }
+}
+
+.la-seasonal-toggle {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+  background: var(--bg-elevated, rgba(20, 20, 22, 0.85));
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0.72;
+  transition: opacity 0.16s ease, border-color 0.16s ease;
+}
+
+.la-seasonal-toggle:hover {
+  opacity: 1;
+  border-color: var(--border-hover);
+}
+
+@media (max-width: 880px) {
+  .la-seasonal-toggle {
+    bottom: 72px;
+    right: 10px;
+    padding: 5px 8px;
+  }
+  .la-seasonal-toggle-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .la-snow-layer {
+    display: none !important;
+  }
+}

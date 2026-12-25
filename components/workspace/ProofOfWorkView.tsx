@@ -299,19 +299,18 @@ export function ProofOfWorkView({ username }: { username: string }) {
           <article
             style={{
               borderRadius: 22,
-              border: "1px solid rgba(255,255,255,0.1)",
-              background: "rgba(255,255,255,0.03)",
+              border: "1px solid var(--border-strong)",
+              background: "var(--bg-card)",
               overflow: "hidden",
-              boxShadow: "0 24px 60px rgba(0,0,0,0.35)",
+              boxShadow: "var(--shadow-lg)",
             }}
           >
             {/* Header Banner */}
             <header
               style={{
                 padding: "32px 28px 26px",
-                background:
-                  "linear-gradient(135deg, rgba(59,130,246,0.18), rgba(16,185,129,0.1), rgba(0,0,0,0))",
-                borderBottom: "1px solid rgba(255,255,255,0.08)",
+                background: "var(--bg-elevated)",
+                borderBottom: "1px solid var(--border)",
                 display: "flex",
                 alignItems: "center",
                 gap: 20,
@@ -374,10 +373,10 @@ export function ProofOfWorkView({ username }: { username: string }) {
                     ✓ Verified Activity
                   </span>
                 </div>
-                <p style={{ margin: "6px 0 0", fontSize: 15, color: "#d4d4d8" }}>
+                <p style={{ margin: "6px 0 0", fontSize: 15, color: "var(--text-secondary)" }}>
                   {proof.headline || proof.occupationRole || "Independent Learner & Builder"}
                 </p>
-                <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 10, fontSize: 12.5, color: "#a1a1aa" }}>
+                <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 10, fontSize: 12.5, color: "var(--text-muted)" }}>
                   {proof.memberSince ? <span>Member since {formatDate(proof.memberSince)}</span> : null}
                   {proof.socialLinks.github ? (
                     <a href={proof.socialLinks.github} target="_blank" rel="noopener noreferrer" style={{ color: "#93c5fd" }}>
@@ -412,91 +411,100 @@ export function ProofOfWorkView({ username }: { username: string }) {
                   gap: 12,
                 }}
               >
-                <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <div style={{ padding: 16, borderRadius: 14, background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
                   <div style={{ fontSize: 24, fontWeight: 800 }}>
                     {proof.stats.highestScore !== null ? `${proof.stats.highestScore}/100` : "—"}
                   </div>
-                  <div style={{ fontSize: 12, color: "#a1a1aa", marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
                     Best Live Practice Score
                   </div>
                   {proof.stats.bestCategoryLabel ? (
-                    <div style={{ fontSize: 11, color: "#60a5fa", marginTop: 4 }}>
+                    <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 4 }}>
                       {proof.stats.bestCategoryLabel}
                     </div>
                   ) : null}
                 </div>
-                <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <div style={{ padding: 16, borderRadius: 14, background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
                   <div style={{ fontSize: 24, fontWeight: 800 }}>{proof.stats.projectsCount}</div>
-                  <div style={{ fontSize: 12, color: "#a1a1aa", marginTop: 2 }}>Code Studio Projects</div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>Completed Projects</div>
                 </div>
-                <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <div style={{ padding: 16, borderRadius: 14, background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
                   <div style={{ fontSize: 24, fontWeight: 800 }}>{proof.stats.longestStreak}d</div>
-                  <div style={{ fontSize: 12, color: "#a1a1aa", marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
                     Longest Streak ({proof.stats.currentStreak}d active)
                   </div>
                 </div>
-                <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <div style={{ padding: 16, borderRadius: 14, background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
                   <div style={{ fontSize: 24, fontWeight: 800 }}>{proof.stats.completedSimulationsCount}</div>
-                  <div style={{ fontSize: 12, color: "#a1a1aa", marginTop: 2 }}>Live Simulations Completed</div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>Live Simulations Completed</div>
                 </div>
-                <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <div style={{ padding: 16, borderRadius: 14, background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
                   <div style={{ fontSize: 24, fontWeight: 800 }}>{proof.stats.masteredConceptsCount}</div>
-                  <div style={{ fontSize: 12, color: "#a1a1aa", marginTop: 2 }}>Concepts Mastered</div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>Concepts Mastered</div>
                 </div>
               </section>
 
               {/* Bio */}
               {proof.bio ? (
                 <section>
-                  <h2 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#a1a1aa" }}>
+                  <h2 style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)" }}>
                     Summary
                   </h2>
-                  <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.65, color: "#e4e4e7" }}>{proof.bio}</p>
+                  <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.65, color: "var(--text-primary)" }}>{proof.bio}</p>
                 </section>
               ) : null}
 
-              {/* Skills & Competencies */}
+              {/* Demonstrated Capabilities */}
               {proof.skills.length > 0 ? (
                 <section>
-                  <h2 style={{ margin: "0 0 10px", fontSize: 15, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#a1a1aa" }}>
-                    Skills Being Developed
+                  <h2 style={{ margin: "0 0 10px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)" }}>
+                    Demonstrated Capabilities
                   </h2>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    {orderedSkills.map((skill) => (
+                    {orderedSkills.map((cap) => (
                       <span
-                        key={skill}
+                        key={cap}
                         style={{
                           padding: "6px 12px",
                           borderRadius: 999,
                           fontSize: 13,
-                          fontWeight: 600,
-                          background: "rgba(59,130,246,0.14)",
-                          border: "1px solid rgba(59,130,246,0.3)",
-                          color: "#bfdbfe",
+                          fontWeight: 500,
+                          background: "var(--bg-elevated)",
+                          border: "1px solid var(--border-strong)",
+                          color: "var(--text-primary)",
                         }}
                       >
-                        {skill}
+                        {cap}
                       </span>
                     ))}
                   </div>
                 </section>
               ) : null}
 
-              {/* Verified Skill Studios Progress */}
+              {/* Course Progress & Certificates */}
               {proof.studios.length > 0 ? (
                 <section>
-                  <h2 style={{ margin: "0 0 10px", fontSize: 15, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#a1a1aa" }}>
-                    Active Skill Tracks
-                  </h2>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+                    <h2 style={{ margin: 0, fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)" }}>
+                      Courses &amp; Certificates
+                    </h2>
+                    <Link
+                      href="/course"
+                      className="proof-no-print"
+                      style={{ fontSize: 12, color: "var(--text-primary)", textDecoration: "underline", fontWeight: 500 }}
+                    >
+                      Open Courses →
+                    </Link>
+                  </div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
                     {proof.studios.map((st) => (
-                      <div key={st.id} style={{ padding: 14, borderRadius: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                      <div key={st.id} style={{ padding: 14, borderRadius: 12, background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, fontWeight: 600, marginBottom: 8 }}>
                           <span>{st.skillName}</span>
-                          <span style={{ color: "#34d399" }}>{st.masteryPct}%</span>
+                          <span style={{ color: "var(--green, #10b981)" }}>{st.masteryPct}%</span>
                         </div>
-                        <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-                          <div style={{ width: `${st.masteryPct}%`, height: "100%", background: "linear-gradient(90deg,#3b82f6,#10b981)" }} />
+                        <div style={{ height: 6, borderRadius: 999, background: "var(--chart-track)", overflow: "hidden" }}>
+                          <div style={{ width: `${st.masteryPct}%`, height: "100%", background: "var(--green, #10b981)" }} />
                         </div>
                       </div>
                     ))}
@@ -504,24 +512,24 @@ export function ProofOfWorkView({ username }: { username: string }) {
                 </section>
               ) : null}
 
-              {/* Demonstrated Projects */}
+              {/* Completed Course Projects & Assignments */}
               {proof.projects.length > 0 ? (
                 <section>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-                    <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#a1a1aa" }}>
-                      Built Projects (Code Studio)
+                    <h2 style={{ margin: 0, fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)" }}>
+                      Completed Projects &amp; Assignments
                     </h2>
                     <Link
                       href="/crucible?category=technical_interview"
                       className="proof-no-print"
-                      style={{ fontSize: 12, color: "#60a5fa", textDecoration: "none", fontWeight: 600 }}
+                      style={{ fontSize: 12, color: "var(--text-primary)", textDecoration: "underline", fontWeight: 500 }}
                     >
                       Defend a project live →
                     </Link>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
                     {orderedProjects.map((p) => (
-                      <div key={p.id} style={{ padding: 14, borderRadius: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                      <div key={p.id} style={{ padding: 14, borderRadius: 12, background: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                           <div style={{ fontWeight: 700, fontSize: 14 }}>{p.title}</div>
                           {p.defendedLive ? (
@@ -531,9 +539,9 @@ export function ProofOfWorkView({ username }: { username: string }) {
                                 fontWeight: 700,
                                 padding: "2px 7px",
                                 borderRadius: 999,
-                                background: "rgba(16,185,129,0.16)",
-                                color: "#34d399",
-                                border: "1px solid rgba(16,185,129,0.32)",
+                                background: "var(--green-soft)",
+                                color: "var(--green, #10b981)",
+                                border: "1px solid var(--green, #10b981)",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -541,7 +549,7 @@ export function ProofOfWorkView({ username }: { username: string }) {
                             </span>
                           ) : null}
                         </div>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontSize: 12, color: "#a1a1aa" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontSize: 12, color: "var(--text-muted)" }}>
                           <span style={{ textTransform: "uppercase", letterSpacing: "0.04em" }}>{p.runtimeType}</span>
                           <span>{formatDate(p.updatedAt)}</span>
                         </div>
@@ -554,14 +562,14 @@ export function ProofOfWorkView({ username }: { username: string }) {
               {/* Verified Achievements */}
               {proof.achievements.length > 0 ? (
                 <section>
-                  <h2 style={{ margin: "0 0 10px", fontSize: 15, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#a1a1aa" }}>
+                  <h2 style={{ margin: "0 0 10px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)" }}>
                     Verified Proof Badges
                   </h2>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
                     {proof.achievements.map((a) => (
-                      <div key={a.id} style={{ padding: 14, borderRadius: 12, background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.25)" }}>
-                        <div style={{ fontWeight: 700, fontSize: 14, color: "#6ee7b7" }}>✓ {a.title}</div>
-                        <div style={{ fontSize: 12.5, color: "#d1fae5", marginTop: 4 }}>{a.detail}</div>
+                      <div key={a.id} style={{ padding: 14, borderRadius: 12, background: "var(--green-soft)", border: "1px solid var(--green, #10b981)" }}>
+                        <div style={{ fontWeight: 700, fontSize: 14, color: "var(--text-primary)" }}>✓ {a.title}</div>
+                        <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>{a.detail}</div>
                       </div>
                     ))}
                   </div>
@@ -573,16 +581,16 @@ export function ProofOfWorkView({ username }: { username: string }) {
                 style={{
                   padding: 18,
                   borderRadius: 14,
-                  background: "rgba(59,130,246,0.07)",
-                  border: "1px solid rgba(59,130,246,0.25)",
+                  background: "var(--bg-elevated)",
+                  border: "1px solid var(--border-strong)",
                 }}
               >
-                <h2 style={{ margin: "0 0 8px", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#93c5fd" }}>
+                <h2 style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)" }}>
                   Evidence Vault (Verified Growth Receipts)
                 </h2>
-                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.75, color: "#e4e4e7" }}>
+                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.75, color: "var(--text-primary)" }}>
                   <li>
-                    Shipped <strong>{proof.stats.projectsCount}</strong> hands-on project{proof.stats.projectsCount === 1 ? "" : "s"} in Code Studio.
+                    Completed <strong>{proof.stats.projectsCount}</strong> hands-on project{proof.stats.projectsCount === 1 ? "" : "s"}.
                   </li>
                   <li>
                     Completed <strong>{proof.stats.completedSimulationsCount}</strong> live AI simulation{proof.stats.completedSimulationsCount === 1 ? "" : "s"}
@@ -597,10 +605,10 @@ export function ProofOfWorkView({ username }: { username: string }) {
               {/* Learning Goals */}
               {proof.learningGoals.length > 0 ? (
                 <section>
-                  <h2 style={{ margin: "0 0 10px", fontSize: 15, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#a1a1aa" }}>
+                  <h2 style={{ margin: "0 0 10px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)" }}>
                     Current Goals
                   </h2>
-                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, lineHeight: 1.7, color: "#e4e4e7" }}>
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, lineHeight: 1.7, color: "var(--text-primary)" }}>
                     {proof.learningGoals.map((g) => (
                       <li key={g}>{g}</li>
                     ))}
@@ -610,7 +618,7 @@ export function ProofOfWorkView({ username }: { username: string }) {
 
               <footer
                 style={{
-                  borderTop: "1px solid rgba(255,255,255,0.08)",
+                  borderTop: "1px solid var(--border)",
                   paddingTop: 18,
                   display: "flex",
                   justifyContent: "space-between",
@@ -618,7 +626,7 @@ export function ProofOfWorkView({ username }: { username: string }) {
                   flexWrap: "wrap",
                   gap: 14,
                   fontSize: 12,
-                  color: "#71717a",
+                  color: "var(--text-muted)",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -637,10 +645,11 @@ export function ProofOfWorkView({ username }: { username: string }) {
                       borderRadius: 8,
                       background: "#fff",
                       padding: 4,
+                      border: "1px solid var(--border)",
                     }}
                   />
                   <div>
-                    <div style={{ color: "#e4e4e7", fontWeight: 600, fontSize: 12.5 }}>
+                    <div style={{ color: "var(--text-primary)", fontWeight: 600, fontSize: 12.5 }}>
                       Scan to verify live Proof of Work
                     </div>
                     <div>Drop this QR onto your resume, slide deck, or portfolio.</div>

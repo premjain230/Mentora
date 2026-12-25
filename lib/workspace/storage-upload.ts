@@ -4,6 +4,8 @@ import { getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage";
 import { initFirebase } from "@/lib/firebase";
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const FREE_LIBRARY_QUOTA_BYTES = 10 * 1024 * 1024;
+export const PRO_LIBRARY_QUOTA_BYTES = 50 * 1024 * 1024;
 
 const EXT_TO_MIME: Record<string, string> = {
   txt: "text/plain",

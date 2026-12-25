@@ -4,12 +4,31 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { initFirebase } from "@/lib/firebase";
+import { PLAN_CONFIG, formatBytesCompact } from "@/lib/plan-config";
+import { workspaceRequest } from "@/lib/workspace/client";
+
+interface LedgerItem {
+  id: string;
+  status?: string;
+  requestStatus?: string;
+  source?: string;
+  model?: string | null;
+  provider?: string | null;
+  usageSource?: "actual" | "estimated";
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  totalTokens?: number | null;
+  tokens?: number;
+  usdDelta?: number;
+  createdAt?: string;
+  settledAt?: string;
+}
 
 interface CreditsData {
   plan: "free" | "pro";
   planLabel: string;
   date: string;
-  grantedToday: boolean;
+  resetAt?: string;
   dailyCreditsUsd: number;
   monthlyCreditsUsd?: number;
   dailyTokenLimit: number;
@@ -21,12 +40,23 @@ interface CreditsData {
   monthlyRemainingUsd?: number;
   totalRemainingUsd?: number;
   prepaidCreditsUsd: number;
+  storageLimitBytes?: number;
+  storageLimitMb?: number;
   pctRemaining: number;
+  history?: LedgerItem[];
   fallback?: string;
+}
+
+interface StorageQuota {
+  usedBytes: number;
+  limitBytes: number;
+  plan: string;
+  count?: number;
 }
 
 export default function UsageCreditsPage() {
   const [data, setData] = useState<CreditsData | null>(null);
+  const [storage, setStorage] = useState<StorageQuota | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [promoCode, setPromoCode] = useState("");
@@ -41,17 +71,22 @@ export default function UsageCreditsPage() {
       const user = userOverride !== undefined ? userOverride : auth?.currentUser;
       if (!user) {
         setData(null);
+        setStorage(null);
         setLoading(false);
         return;
       }
       const token = await user.getIdToken();
-      const res = await fetch("/api/credits", {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      const json = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(json?.error || "Could not load credits.");
+      const [creditsRes, libRes] = await Promise.all([
+        fetch("/api/credits?history=1&limit=30", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        }),
+        workspaceRequest<{ quota?: StorageQuota }>("library", { query: { limit: 1 } }).catch(() => null),
+      ]);
+      const json = await creditsRes.json().catch(() => null);
+      if (!creditsRes.ok) throw new Error(json?.error || "Could not load credits.");
       setData(json as CreditsData);
+      if (libRes?.quota) setStorage(libRes.quota);
     } catch (err: any) {
       setError(err?.message || "Failed to load credits.");
     } finally {
@@ -123,32 +158,40 @@ export default function UsageCreditsPage() {
     }
   };
 
+  const activeTier = data?.plan === "pro" ? PLAN_CONFIG.pro : PLAN_CONFIG.free;
   const remainingUsd = data
     ? Number(data.monthlyRemainingUsd ?? data.remainingCreditsUsd ?? 0).toFixed(2)
     : "0.00";
-  const dailyUsd = data
-    ? Number(data.monthlyCreditsUsd ?? data.dailyCreditsUsd ?? 3.0).toFixed(2)
-    : "3.00";
+  const monthlyUsd = data
+    ? Number(data.monthlyCreditsUsd ?? data.dailyCreditsUsd ?? activeTier.monthlyCreditsUsd).toFixed(2)
+    : activeTier.monthlyCreditsUsd.toFixed(2);
   const prepaidUsd = data ? Number(data.prepaidCreditsUsd ?? 0).toFixed(2) : "0.00";
-  const tokenLimit = data ? Number(data.monthlyTokenLimit ?? data.dailyTokenLimit ?? 300_000) : 300_000;
+  const tokenLimit = data
+    ? Number(data.monthlyTokenLimit ?? data.dailyTokenLimit ?? activeTier.monthlyTokenLimit)
+    : activeTier.monthlyTokenLimit;
   const pctRemaining = data ? Math.max(0, Math.min(100, Number(data.pctRemaining) || 0)) : 0;
+
+  const storageLimitBytes = storage?.limitBytes ?? data?.storageLimitBytes ?? activeTier.libraryStorageBytes;
+  const storageUsedBytes = storage?.usedBytes ?? 0;
+  const storageRemainingBytes = Math.max(0, storageLimitBytes - storageUsedBytes);
+  const storagePctUsed = storageLimitBytes > 0 ? Math.min(100, Math.round((storageUsedBytes / storageLimitBytes) * 100)) : 0;
+  const history = Array.isArray(data?.history) ? data!.history : [];
 
   return (
     <div
       style={{
-        maxWidth: 900,
+        maxWidth: 940,
         margin: "0 auto",
-        padding: "36px 24px 72px",
+        padding: "36px 20px 72px",
         color: "var(--text-primary)",
       }}
     >
-      {/* Header */}
-      <div style={{ marginBottom: 32 }}>
+      <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontSize: "1.65rem", fontWeight: 600, margin: 0, letterSpacing: "-0.02em" }}>
-          Credits
+          Usage &amp; Credits
         </h1>
-        <p style={{ fontSize: "0.92rem", opacity: 0.65, marginTop: 6, marginBottom: 0 }}>
-          Manage your monthly free credits, $3.00 signup bonus, and prepaid balance.
+        <p style={{ fontSize: "0.92rem", color: "var(--text-secondary)", marginTop: 6, marginBottom: 0 }}>
+          Real token consumption, monthly credit allowances, Library storage, and plan limits for your account.
         </p>
       </div>
 
@@ -168,24 +211,26 @@ export default function UsageCreditsPage() {
       )}
 
       {loading ? (
-        <div style={{ fontSize: "0.9rem", opacity: 0.6 }}>Loading your credits…</div>
+        <div style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>Loading your usage…</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column" }}>
-          {/* Row 1: Free daily credits */}
+          {/* Monthly AI Credits */}
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "minmax(220px, 1fr) minmax(260px, 1.35fr)",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
               gap: 24,
-              padding: "28px 0",
+              padding: "26px 0",
               borderTop: "1px solid var(--border)",
               alignItems: "center",
             }}
           >
             <div>
-              <div style={{ fontSize: "0.98rem", fontWeight: 600 }}>Monthly free credits</div>
-              <p style={{ fontSize: "0.84rem", opacity: 0.62, margin: "6px 0 0", lineHeight: 1.5 }}>
-                Learning Allied grants you {data?.plan === "pro" ? "$30.00" : "$3.00"} in fresh AI credits every month across Jarvis and chat.
+              <div style={{ fontSize: "0.98rem", fontWeight: 600 }}>
+                Monthly AI credits ({activeTier.label})
+              </div>
+              <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", margin: "6px 0 0", lineHeight: 1.5 }}>
+                Your {activeTier.label} includes ${activeTier.monthlyCreditsUsd.toFixed(2)} ({activeTier.monthlyTokenLimit.toLocaleString()} tokens/month) across AI Chat, Jarvis, Notebook AI, Course AI, Web Research, and Voice.
               </p>
             </div>
             <div>
@@ -199,12 +244,12 @@ export default function UsageCreditsPage() {
                 }}
               >
                 <strong style={{ fontWeight: 600 }}>${remainingUsd} remaining</strong>
-                <span style={{ opacity: 0.55 }}>${dailyUsd} / month</span>
+                <span style={{ color: "var(--text-muted)" }}>${monthlyUsd} / month</span>
               </div>
               <div
                 style={{
-                  height: 16,
-                  borderRadius: 6,
+                  height: 12,
+                  borderRadius: 999,
                   background: "var(--bg-active)",
                   border: "1px solid var(--border-subtle)",
                   overflow: "hidden",
@@ -215,34 +260,101 @@ export default function UsageCreditsPage() {
                     height: "100%",
                     width: `${pctRemaining}%`,
                     background: "var(--la-ok, #10b981)",
-                    borderRadius: 6,
+                    borderRadius: 999,
                     transition: "width 280ms ease",
                   }}
                 />
               </div>
-              <div style={{ fontSize: "0.8rem", opacity: 0.58, marginTop: 8 }}>
-                {data
-                  ? `${Number(data.tokensUsed || 0).toLocaleString()} of ${tokenLimit.toLocaleString()} tokens used this month · Resets 1st of month (UTC)`
-                  : "Resets 1st of month (UTC)"}
+              <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: 8 }}>
+                {Number(data?.tokensUsed || 0).toLocaleString()} of {tokenLimit.toLocaleString()} tokens used · {activeTier.resetPeriodLabel}
               </div>
             </div>
           </div>
 
-          {/* Row 2: Prepaid credits */}
+          {/* Library Storage Quota */}
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "minmax(220px, 1fr) minmax(260px, 1.35fr)",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
               gap: 24,
-              padding: "28px 0",
+              padding: "26px 0",
+              borderTop: "1px solid var(--border)",
+              alignItems: "center",
+            }}
+          >
+            <div>
+              <div style={{ fontSize: "0.98rem", fontWeight: 600 }}>Library storage</div>
+              <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", margin: "6px 0 0", lineHeight: 1.5 }}>
+                Free accounts include {PLAN_CONFIG.free.libraryStorageMb} MB. Pro accounts include {PLAN_CONFIG.pro.libraryStorageMb} MB. Enforced on the server during upload and editing.
+              </p>
+            </div>
+            <div>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "baseline",
+                  marginBottom: 10,
+                  fontSize: "0.94rem",
+                }}
+              >
+                <strong style={{ fontWeight: 600 }}>
+                  {formatBytesCompact(storageUsedBytes)} used
+                </strong>
+                <span style={{ color: "var(--text-muted)" }}>
+                  {formatBytesCompact(storageRemainingBytes)} remaining of {Math.round(storageLimitBytes / (1024 * 1024))} MB
+                </span>
+              </div>
+              <div
+                style={{
+                  height: 12,
+                  borderRadius: 999,
+                  background: "var(--bg-active)",
+                  border: "1px solid var(--border-subtle)",
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    height: "100%",
+                    width: `${storagePctUsed}%`,
+                    background: storagePctUsed >= 90 ? "var(--rose, #ef4444)" : "var(--text-primary)",
+                    borderRadius: 999,
+                    transition: "width 280ms ease",
+                  }}
+                />
+              </div>
+              <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: 8 }}>
+                <Link href="/library" style={{ color: "var(--text-primary)", textDecoration: "underline" }}>
+                  Manage Library files
+                </Link>
+                {data?.plan !== "pro" ? (
+                  <>
+                    {" · "}
+                    <Link href="/subscription" style={{ color: "var(--text-primary)", textDecoration: "underline" }}>
+                      Upgrade to Pro for {PLAN_CONFIG.pro.libraryStorageMb} MB
+                    </Link>
+                  </>
+                ) : null}
+              </div>
+            </div>
+          </div>
+
+          {/* Bonus & prepaid credits */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gap: 24,
+              padding: "26px 0",
               borderTop: "1px solid var(--border)",
               alignItems: "center",
             }}
           >
             <div>
               <div style={{ fontSize: "0.98rem", fontWeight: 600 }}>Bonus &amp; prepaid credits</div>
-              <p style={{ fontSize: "0.84rem", opacity: 0.62, margin: "6px 0 0", lineHeight: 1.5 }}>
-                Includes your $3.00 new-signup bonus. Upgrade to Pro for $30.00/month in credits and priority reasoning models.
+              <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", margin: "6px 0 0", lineHeight: 1.5 }}>
+                Includes your $3.00 one-time signup bonus. Pro includes ${PLAN_CONFIG.pro.monthlyCreditsUsd.toFixed(2)}/month ({PLAN_CONFIG.pro.monthlyTokenLimit.toLocaleString()} tokens) — it is not unlimited.
               </p>
             </div>
             <div
@@ -259,7 +371,7 @@ export default function UsageCreditsPage() {
               }}
             >
               <div>
-                <div style={{ fontSize: "0.8rem", opacity: 0.6 }}>Remaining balance:</div>
+                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Bonus balance</div>
                 <div style={{ fontSize: "1.1rem", fontWeight: 600, marginTop: 2 }}>${prepaidUsd}</div>
               </div>
               <Link
@@ -269,33 +381,81 @@ export default function UsageCreditsPage() {
                   alignItems: "center",
                   padding: "9px 18px",
                   borderRadius: 999,
-                  background: "var(--text-primary)",
-                  color: "var(--bg-base)",
+                  background: "var(--btn-primary-bg)",
+                  color: "var(--btn-primary-fg)",
                   fontSize: "0.86rem",
                   fontWeight: 500,
                   textDecoration: "none",
                 }}
               >
-                {data?.plan === "pro" ? "Manage Pro" : "Upgrade to Pro"}
+                {data?.plan === "pro" ? "Manage Pro" : "View Plans"}
               </Link>
             </div>
           </div>
 
-          {/* Row 3: Promo code */}
+          {/* Real Plan Allowances Table */}
+          <div style={{ padding: "26px 0", borderTop: "1px solid var(--border)" }}>
+            <div style={{ fontSize: "0.98rem", fontWeight: 600, marginBottom: 4 }}>
+              Actual Free vs Pro Limits
+            </div>
+            <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", margin: "0 0 14px" }}>
+              Generated directly from our server quota configuration. Neither plan is advertised as unlimited.
+            </p>
+            <div style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: 12 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.86rem" }}>
+                <thead>
+                  <tr style={{ background: "var(--bg-elevated)", textAlign: "left" }}>
+                    <th style={{ padding: "10px 14px", borderBottom: "1px solid var(--border)" }}>Resource</th>
+                    <th style={{ padding: "10px 14px", borderBottom: "1px solid var(--border)" }}>Free</th>
+                    <th style={{ padding: "10px 14px", borderBottom: "1px solid var(--border)" }}>Pro</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>Monthly AI Credits</td>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>${PLAN_CONFIG.free.monthlyCreditsUsd.toFixed(2)} ({PLAN_CONFIG.free.monthlyTokenLimit.toLocaleString()} tokens)</td>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>${PLAN_CONFIG.pro.monthlyCreditsUsd.toFixed(2)} ({PLAN_CONFIG.pro.monthlyTokenLimit.toLocaleString()} tokens)</td>
+                  </tr>
+                  <tr>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>Daily Guided AI Chat / Analysis</td>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>{PLAN_CONFIG.free.dailyChatGuide}/day</td>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>{PLAN_CONFIG.pro.dailyChatGuide}/day (fair-use)</td>
+                  </tr>
+                  <tr>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>Study Planner Allowance</td>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>{PLAN_CONFIG.free.dailyPlannerMinutes} min/day</td>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>{PLAN_CONFIG.pro.dailyPlannerMinutes} min/day</td>
+                  </tr>
+                  <tr>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>Library File Storage</td>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>{PLAN_CONFIG.free.libraryStorageMb} MB</td>
+                    <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-subtle)" }}>{PLAN_CONFIG.pro.libraryStorageMb} MB</td>
+                  </tr>
+                  <tr>
+                    <td style={{ padding: "10px 14px" }}>Course Access</td>
+                    <td style={{ padding: "10px 14px" }}>{PLAN_CONFIG.free.courseAccess}</td>
+                    <td style={{ padding: "10px 14px" }}>{PLAN_CONFIG.pro.courseAccess}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Promo code */}
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "minmax(220px, 1fr) minmax(260px, 1.35fr)",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
               gap: 24,
-              padding: "28px 0",
+              padding: "26px 0",
               borderTop: "1px solid var(--border)",
               alignItems: "center",
             }}
           >
             <div>
               <div style={{ fontSize: "0.98rem", fontWeight: 600 }}>Promo code</div>
-              <p style={{ fontSize: "0.84rem", opacity: 0.62, margin: "6px 0 0", lineHeight: 1.5 }}>
-                You can enter a promo code to redeem bonus free credits.
+              <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", margin: "6px 0 0", lineHeight: 1.5 }}>
+                Enter a verified promo code to add bonus credits to your account.
               </p>
             </div>
             <form
@@ -334,8 +494,8 @@ export default function UsageCreditsPage() {
                     padding: "9px 18px",
                     borderRadius: 999,
                     border: "none",
-                    background: "var(--text-primary)",
-                    color: "var(--bg-base)",
+                    background: "var(--btn-primary-bg)",
+                    color: "var(--btn-primary-fg)",
                     fontSize: "0.86rem",
                     fontWeight: 500,
                     cursor: applyingPromo ? "wait" : "pointer",
@@ -350,7 +510,7 @@ export default function UsageCreditsPage() {
                   style={{
                     marginTop: 8,
                     fontSize: "0.8rem",
-                    color: promoStatus.type === "ok" ? "#10b981" : "#ef4444",
+                    color: promoStatus.type === "ok" ? "var(--green, #10b981)" : "var(--rose, #ef4444)",
                   }}
                 >
                   {promoStatus.msg}
@@ -359,52 +519,74 @@ export default function UsageCreditsPage() {
             </form>
           </div>
 
-          {/* Stack Replaced Value Tracker */}
-          <div
-            style={{
-              padding: "24px 0 0",
-              borderTop: "1px solid var(--border)",
-            }}
-          >
+          {/* Real Token Usage Ledger */}
+          <div style={{ padding: "26px 0 0", borderTop: "1px solid var(--border)" }}>
             <div style={{ fontSize: "0.98rem", fontWeight: 600, marginBottom: 4 }}>
-              Tools consolidated in one balance
+              Recent AI Token Ledger
             </div>
-            <p style={{ fontSize: "0.84rem", opacity: 0.65, margin: "0 0 14px", lineHeight: 1.5 }}>
-              Instead of paying separately for 4–5 subscriptions, your single Learning Allied account covers:
+            <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", margin: "0 0 14px" }}>
+              Provider-reported token counts are labeled &ldquo;Actual&rdquo;. When a provider omits usage metadata, the entry is clearly labeled &ldquo;Estimated&rdquo;. Failed requests are released or refunded automatically.
             </p>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
-                gap: 10,
-              }}
-            >
-              {[
-                { tool: "AI Chat & Web Research", replaces: "Generic chatbot (~$20/mo)", href: "/chat" },
-                { tool: "Live Practice & Interviews", replaces: "Mock interview apps (~$29/mo)", href: "/crucible" },
-                { tool: "Plans, Library & War Rooms", replaces: "Notes + AI add-on (~$18/mo)", href: "/planning" },
-                { tool: "Code Studio & Proof Resume", replaces: "Sandbox + portfolio host (~$15/mo)", href: "/skills/studio" },
-              ].map((item) => (
-                <Link
-                  key={item.tool}
-                  href={item.href}
-                  style={{
-                    display: "block",
-                    padding: "12px 14px",
-                    borderRadius: 12,
-                    border: "1px solid var(--border-strong)",
-                    background: "var(--bg-card)",
-                    color: "inherit",
-                    textDecoration: "none",
-                  }}
-                >
-                  <div style={{ fontSize: "0.86rem", fontWeight: 600 }}>{item.tool}</div>
-                  <div style={{ fontSize: "0.76rem", opacity: 0.62, marginTop: 4 }}>
-                    Replaces {item.replaces}
-                  </div>
-                </Link>
-              ))}
-            </div>
+            {history.length === 0 ? (
+              <div
+                style={{
+                  padding: "20px",
+                  borderRadius: 12,
+                  border: "1px solid var(--border)",
+                  background: "var(--bg-card)",
+                  fontSize: "0.86rem",
+                  color: "var(--text-muted)",
+                }}
+              >
+                No recorded AI usage entries yet this period.
+              </div>
+            ) : (
+              <div style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: 12 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem" }}>
+                  <thead>
+                    <tr style={{ background: "var(--bg-elevated)", textAlign: "left" }}>
+                      <th style={{ padding: "9px 12px", borderBottom: "1px solid var(--border)" }}>Feature</th>
+                      <th style={{ padding: "9px 12px", borderBottom: "1px solid var(--border)" }}>Provider / Model</th>
+                      <th style={{ padding: "9px 12px", borderBottom: "1px solid var(--border)" }}>Tokens (In / Out / Total)</th>
+                      <th style={{ padding: "9px 12px", borderBottom: "1px solid var(--border)" }}>Source</th>
+                      <th style={{ padding: "9px 12px", borderBottom: "1px solid var(--border)" }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.map((item) => {
+                      const total = item.totalTokens ?? item.tokens ?? 0;
+                      const inTok = item.inputTokens != null ? item.inputTokens.toLocaleString() : "—";
+                      const outTok = item.outputTokens != null ? item.outputTokens.toLocaleString() : "—";
+                      return (
+                        <tr key={item.id}>
+                          <td style={{ padding: "9px 12px", borderBottom: "1px solid var(--border-subtle)" }}>
+                            {item.source || "ai"}
+                          </td>
+                          <td style={{ padding: "9px 12px", borderBottom: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}>
+                            {[item.provider, item.model].filter(Boolean).join(" · ") || "—"}
+                          </td>
+                          <td style={{ padding: "9px 12px", borderBottom: "1px solid var(--border-subtle)" }}>
+                            {inTok} / {outTok} / <strong>{Number(total).toLocaleString()}</strong>
+                          </td>
+                          <td style={{ padding: "9px 12px", borderBottom: "1px solid var(--border-subtle)" }}>
+                            {item.usageSource === "actual" ? "Actual" : "Estimated"}
+                          </td>
+                          <td style={{ padding: "9px 12px", borderBottom: "1px solid var(--border-subtle)" }}>
+                            {item.status === "refunded"
+                              ? "Refunded"
+                              : item.status === "released"
+                              ? "Released"
+                              : item.status === "reserved"
+                              ? "In progress"
+                              : "Settled"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       )}

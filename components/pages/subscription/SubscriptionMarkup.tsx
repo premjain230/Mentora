@@ -1,6 +1,8 @@
+import { PLAN_CONFIG } from "@/lib/plan-config";
+
 /**
  * Subscription shell (usage, plans, Pro request flow, FAQ).
- * vanilla/subscription.js hydrates it from usage/{uid} and the user document.
+ * Quotas are derived from lib/plan-config.ts so Free & Pro match backend enforcement.
  */
 export function SubscriptionMarkup() {
   return (
@@ -43,7 +45,7 @@ export function SubscriptionMarkup() {
                   </svg>
                 </div>
                 <span className="unlimited-pill" id="chatUnlimited" hidden>
-                  ∞ Unlimited
+                  Pro: {PLAN_CONFIG.pro.dailyChatGuide}/day
                 </span>
                 <span className="usage-fraction" id="chatFraction">
                   <span className="used" id="chatUsed">
@@ -70,7 +72,7 @@ export function SubscriptionMarkup() {
                   </svg>
                 </div>
                 <span className="unlimited-pill" id="analysisUnlimited" hidden>
-                  ∞ Unlimited
+                  Pro: {PLAN_CONFIG.pro.dailyAnalysisGuide}/day
                 </span>
                 <span className="usage-fraction" id="analysisFraction">
                   <span className="used used-violet" id="analysisUsed">
@@ -97,7 +99,7 @@ export function SubscriptionMarkup() {
                   </svg>
                 </div>
                 <span className="unlimited-pill" id="plannerUnlimited" hidden>
-                  ∞ Unlimited
+                  Pro: {PLAN_CONFIG.pro.dailyPlannerMinutes}m/day
                 </span>
                 <span className="usage-fraction" id="plannerFraction">
                   <span className="used used-coral" id="plannerUsed">
@@ -168,8 +170,8 @@ export function SubscriptionMarkup() {
                     </svg>
                   </span>
                   <span className="feat-text">
-                    <strong>Community access</strong>
-                    <span>Join learners worldwide across 15 countries</span>
+                    <strong>${PLAN_CONFIG.free.monthlyCreditsUsd.toFixed(2)} AI credits/month + {PLAN_CONFIG.free.libraryStorageMb} MB storage</strong>
+                    <span>{PLAN_CONFIG.free.monthlyTokenLimit.toLocaleString()} tokens/month · Resets 1st of month (UTC)</span>
                   </span>
                 </li>
               </ul>
@@ -200,8 +202,8 @@ export function SubscriptionMarkup() {
                     </svg>
                   </span>
                   <span className="feat-text">
-                    <strong>Unlimited AI Chats</strong>
-                    <span>No daily restrictions</span>
+                    <strong>${PLAN_CONFIG.pro.monthlyCreditsUsd.toFixed(2)} AI credits/month</strong>
+                    <span>{PLAN_CONFIG.pro.monthlyTokenLimit.toLocaleString()} tokens/month · Up to {PLAN_CONFIG.pro.dailyChatGuide} chats/day</span>
                   </span>
                 </li>
                 <li className="plan-feature">
@@ -211,8 +213,8 @@ export function SubscriptionMarkup() {
                     </svg>
                   </span>
                   <span className="feat-text">
-                    <strong>Unlimited AI Analyses</strong>
-                    <span>Deep-dive any quiz anytime</span>
+                    <strong>{PLAN_CONFIG.pro.libraryStorageMb} MB Library file storage</strong>
+                    <span>5× Free allowance ({PLAN_CONFIG.free.libraryStorageMb} MB on Free)</span>
                   </span>
                 </li>
                 <li className="plan-feature">
@@ -222,8 +224,8 @@ export function SubscriptionMarkup() {
                     </svg>
                   </span>
                   <span className="feat-text">
-                    <strong>Unlimited Study Planner</strong>
-                    <span>Build plans without limits</span>
+                    <strong>{PLAN_CONFIG.pro.dailyPlannerMinutes} min/day Study Planner</strong>
+                    <span>Higher allowance for structured planning</span>
                   </span>
                 </li>
                 <li className="plan-feature">
@@ -378,10 +380,8 @@ export function SubscriptionMarkup() {
                 </svg>
               </button>
               <div className="faq-a">
-                Yes — Learning Allied Pro is completely free during our Global Early
-                Access period. No credit card, no payment of any kind. We&apos;re
-                giving early supporters unlimited access as a thank-you for
-                helping us grow.
+                Yes — Learning Allied Pro is currently free during our Early
+                Access period, with clear monthly allowances (${PLAN_CONFIG.pro.monthlyCreditsUsd.toFixed(2)} AI credits / {PLAN_CONFIG.pro.monthlyTokenLimit.toLocaleString()} tokens per month and {PLAN_CONFIG.pro.libraryStorageMb} MB Library storage). Pro is not unlimited so service remains reliable for every learner.
               </div>
             </div>
             <div className="faq-item">

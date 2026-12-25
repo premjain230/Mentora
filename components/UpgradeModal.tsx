@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "./AuthContext";
 
+import { PLAN_CONFIG } from "@/lib/plan-config";
+
 export function UpgradeModal() {
   const { isPro } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
@@ -15,10 +17,10 @@ export function UpgradeModal() {
     name: string;
     pct: number;
   }>({
-    title: "Daily chat limit reached",
-    sub: "You've used all 20 free AI chats today. Upgrade to Learning Allied Pro for unlimited conversations.",
-    used: 20,
-    limit: 20,
+    title: "Daily allowance reached",
+    sub: `You've used your ${PLAN_CONFIG.free.dailyChatGuide} guided free AI chats today. Upgrade to Pro for $${PLAN_CONFIG.pro.monthlyCreditsUsd.toFixed(2)}/month in AI credits (${PLAN_CONFIG.pro.dailyChatGuide} chats/day fair-use).`,
+    used: PLAN_CONFIG.free.dailyChatGuide,
+    limit: PLAN_CONFIG.free.dailyChatGuide,
     name: "AI Chats",
     pct: 100,
   });
@@ -40,18 +42,18 @@ export function UpgradeModal() {
       const labels: Record<string, { name: string; title: string; sub: string }> = {
         chat: {
           name: "AI Chats",
-          title: "Daily chat limit reached",
-          sub: "You've used all 20 free AI chats today. Upgrade to Learning Allied Pro for unlimited conversations.",
+          title: "Daily chat allowance reached",
+          sub: `You've used your ${PLAN_CONFIG.free.dailyChatGuide} free AI chats today. Upgrade to Pro for $${PLAN_CONFIG.pro.monthlyCreditsUsd.toFixed(2)}/month in AI credits (up to ${PLAN_CONFIG.pro.dailyChatGuide}/day fair-use).`,
         },
         analysis: {
           name: "AI Analyses",
-          title: "Daily analysis limit reached",
-          sub: "You've used all 20 free AI analyses today. Upgrade for unlimited quiz analysis.",
+          title: "Daily analysis allowance reached",
+          sub: `You've used your ${PLAN_CONFIG.free.dailyAnalysisGuide} free AI analyses today. Upgrade to Pro for higher monthly credits and up to ${PLAN_CONFIG.pro.dailyAnalysisGuide} analyses/day.`,
         },
         planner: {
           name: "Planner Time",
-          title: "Daily planner limit reached",
-          sub: "You've used your 30 minutes of free Study Planner time today. Upgrade for unlimited planning.",
+          title: "Daily planner allowance reached",
+          sub: `You've used your ${PLAN_CONFIG.free.dailyPlannerMinutes} minutes of free Study Planner time today. Upgrade to Pro for ${PLAN_CONFIG.pro.dailyPlannerMinutes} min/day.`,
         },
       };
 
@@ -60,7 +62,7 @@ export function UpgradeModal() {
         title: info.title,
         sub: info.sub,
         used,
-        limit: limit === Infinity ? "∞" : limit,
+        limit: Number.isFinite(limit) ? limit : PLAN_CONFIG.pro.dailyChatGuide,
         name: info.name,
         pct,
       });
@@ -137,15 +139,15 @@ export function UpgradeModal() {
         <div className="aum-features">
           <div className="aum-feature-item">
             <span className="aum-check">✓</span>
-            <span>Unlimited AI Socratic tutor chats without daily caps</span>
+            <span>${PLAN_CONFIG.pro.monthlyCreditsUsd.toFixed(2)}/month AI credits ({PLAN_CONFIG.pro.monthlyTokenLimit.toLocaleString()} tokens)</span>
           </div>
           <div className="aum-feature-item">
             <span className="aum-check">✓</span>
-            <span>Deep adaptive analysis and step-by-step problem solver</span>
+            <span>{PLAN_CONFIG.pro.libraryStorageMb} MB Library file storage (vs {PLAN_CONFIG.free.libraryStorageMb} MB on Free)</span>
           </div>
           <div className="aum-feature-item">
             <span className="aum-check">✓</span>
-            <span>Full syllabus coverage across JEE, NEET, CBSE, AP, GCSE, A-Levels &amp; Global Curricula</span>
+            <span>Full Software Development courses, certificates &amp; priority reasoning models</span>
           </div>
         </div>
 
@@ -155,9 +157,9 @@ export function UpgradeModal() {
             className="aum-cta-btn"
             onClick={() => setIsOpen(false)}
           >
-            Upgrade to Pro — Unlimited Access
+            View Pro Plan &amp; Quotas
           </Link>
-          <p className="aum-cancel-note">Cancel anytime. Instant activation.</p>
+          <p className="aum-cancel-note">Clear monthly limits · Cancel anytime.</p>
         </div>
       </div>
 

@@ -22,6 +22,8 @@ import { MarkdownView } from "@/components/workspace/MarkdownView";
 import { JarvisInlineTeamPanel } from "@/components/jarvis/JarvisInlineTeamPanel";
 import { JarvisBuildPreviewPane } from "@/components/jarvis/JarvisBuildPreviewPane";
 import { JarvisTurboPanel } from "@/components/jarvis/JarvisTurboPanel";
+import { FocusModeOverlay } from "@/components/ai/FocusModeOverlay";
+import { IntegratedToolsDrawer, type IntegratedToolId } from "@/components/ai/IntegratedToolsDrawer";
 import {
   deriveAppNameFromPrompt,
   isWebsiteBuildIntent,
@@ -225,6 +227,8 @@ export function JarvisWorkspaceView({
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const [feedbackGiven, setFeedbackGiven] = useState<Record<string, "helpful" | "not_helpful">>({});
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
+  const [focusModeOpen, setFocusModeOpen] = useState(false);
+  const [drawerTool, setDrawerTool] = useState<IntegratedToolId>(null);
   const [explicitTeamMode, setExplicitTeamMode] = useState(false);
   const [buildMode, setBuildMode] = useState(false);
   const [autoPromptMode, setAutoPromptMode] = useState(false);
@@ -1228,6 +1232,59 @@ export function JarvisWorkspaceView({
               <span style={{ fontWeight: 600 }}>✨ Auto-Prompt {autoPromptMode ? "(ON)" : ""}</span>
               <span style={{ fontSize: 11, opacity: 0.65 }}>Add hidden design &amp; 3D quality rules automatically</span>
             </button>
+
+            <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
+            <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-muted)", padding: "4px 10px 2px" }}>
+              Integrated Tools
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPlusMenuOpen(false);
+                setDrawerTool("notebook");
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Notebook</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Write, map concepts &amp; convert plans</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPlusMenuOpen(false);
+                setFocusModeOpen(true);
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Focus Mode</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Single-objective timer &amp; focused AI</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPlusMenuOpen(false);
+                setDrawerTool("mental-model");
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Mental Model Builder</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Visualize concepts &amp; connections</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPlusMenuOpen(false);
+                setDrawerTool("live-practice");
+              }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontWeight: 500 }}>Live Practice</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Interactive Crucible challenges</span>
+            </button>
           </div>
         </>
       )}
@@ -1979,6 +2036,20 @@ export function JarvisWorkspaceView({
             window.localStorage.setItem("la_jarvis_turbo_mode", isActive ? "1" : "0");
           } catch {}
         }}
+      />
+
+      <FocusModeOverlay
+        open={focusModeOpen}
+        sourceLabel="Jarvis"
+        onClose={() => setFocusModeOpen(false)}
+        onSendFocusedPrompt={(prompt) => {
+          void sendTextTurn(prompt);
+        }}
+      />
+
+      <IntegratedToolsDrawer
+        tool={drawerTool}
+        onClose={() => setDrawerTool(null)}
       />
     </div>
   );
