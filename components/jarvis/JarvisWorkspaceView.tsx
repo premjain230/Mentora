@@ -468,6 +468,7 @@ export function JarvisWorkspaceView({
   useEffect(() => {
     if (searchParams?.get("build") === "1") {
       setBuildMode(true);
+      setPreviewOpen(true);
     }
   }, [searchParams]);
 
@@ -1180,13 +1181,14 @@ export function JarvisWorkspaceView({
               role="menuitem"
               onClick={() => {
                 setBuildMode(true);
+                setPreviewOpen(true);
                 setPlusMenuOpen(false);
                 composerInputRef.current?.focus();
               }}
               style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "9px 10px", borderRadius: 9, background: buildMode ? "rgba(168,85,247,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
             >
               <span style={{ fontWeight: 600 }}>✦ Build Website / App</span>
-              <span style={{ fontSize: 11, opacity: 0.65 }}>Create live HTML/CSS/JS with preview &amp; publish</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>Open Canvas to build, edit, preview &amp; publish</span>
             </button>
             <button
               type="button"
