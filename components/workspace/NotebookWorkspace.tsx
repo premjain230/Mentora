@@ -16,6 +16,8 @@ export interface NotebookNode {
   detail: string;
   x: number;
   y: number;
+  width?: number | null;
+  height?: number | null;
   color?: string | null;
 }
 
@@ -90,6 +92,35 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
   const [connectFromId, setConnectFromId] = useState<string | null>(null);
   const [selectedText, setSelectedText] = useState("");
 
+  // User-adjustable layout & editor size preferences (persisted in localStorage)
+  const [splitPct, setSplitPct] = useState(50);
+  const [editorHeight, setEditorHeight] = useState<number | null>(null); // null = fill pane
+  const [editorFontSize, setEditorFontSize] = useState(14.5);
+  const [sidebarWidth, setSidebarWidth] = useState(220);
+  const [aiDrawerWidth, setAiDrawerWidth] = useState(300);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("la-nb-layout-prefs-v1");
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (Number.isFinite(Number(p.splitPct))) setSplitPct(Math.max(20, Math.min(80, Number(p.splitPct))));
+      if (Number.isFinite(Number(p.editorHeight))) setEditorHeight(Math.max(120, Math.min(1200, Number(p.editorHeight))));
+      if (Number.isFinite(Number(p.editorFontSize))) setEditorFontSize(Math.max(12, Math.min(22, Number(p.editorFontSize))));
+      if (Number.isFinite(Number(p.sidebarWidth))) setSidebarWidth(Math.max(150, Math.min(360, Number(p.sidebarWidth))));
+      if (Number.isFinite(Number(p.aiDrawerWidth))) setAiDrawerWidth(Math.max(220, Math.min(480, Number(p.aiDrawerWidth))));
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        "la-nb-layout-prefs-v1",
+        JSON.stringify({ splitPct, editorHeight, editorFontSize, sidebarWidth, aiDrawerWidth })
+      );
+    } catch {}
+  }, [splitPct, editorHeight, editorFontSize, sidebarWidth, aiDrawerWidth]);
+
   // AI drawer state
   const [aiOpen, setAiOpen] = useState(false);
   const [aiMode, setAiMode] = useState<"explain" | "improve" | "expand" | "summarize" | "reorganize" | "generate_diagram">("explain");
@@ -104,13 +135,14 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
 
   // Dragging refs
   const dragRef = useRef<{
-    kind: "node" | "pan";
+    kind: "node" | "node-resize" | "pan";
     nodeId?: string;
     startClientX: number;
     startClientY: number;
     origX: number;
     origY: number;
   } | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
   const saveTimerRef = useRef<number | null>(null);
   const dirtyRef = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -324,15 +356,62 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
     };
   };
 
+  const handleNodeResizePointerDown = (e: React.PointerEvent, node: NotebookNode) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setSelectedNodeId(node.id);
+    const parent = (e.currentTarget as HTMLElement).parentElement;
+    parent?.setPointerCapture?.(e.pointerId);
+    dragRef.current = {
+      kind: "node-resize",
+      nodeId: node.id,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      origX: node.width || NODE_WIDTH,
+      origY: node.height || NODE_HEIGHT,
+    };
+  };
+
+  const startPaneResize = (kind: "split" | "sidebar" | "ai", e: React.PointerEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const origSidebar = sidebarWidth;
+    const origAi = aiDrawerWidth;
+    const gridRect = gridRef.current?.getBoundingClientRect();
+
+    const onMove = (ev: PointerEvent) => {
+      if (kind === "split" && gridRect && gridRect.width > 0) {
+        const pct = ((ev.clientX - gridRect.left) / gridRect.width) * 100;
+        setSplitPct(Math.max(20, Math.min(80, Math.round(pct * 10) / 10)));
+      } else if (kind === "sidebar") {
+        setSidebarWidth(Math.max(150, Math.min(360, Math.round(origSidebar + (ev.clientX - startX)))));
+      } else if (kind === "ai") {
+        setAiDrawerWidth(Math.max(220, Math.min(480, Math.round(origAi - (ev.clientX - startX)))));
+      }
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      document.body.style.cursor = "";
+    };
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
   const handleCanvasPointerMove = (e: React.PointerEvent) => {
     const drag = dragRef.current;
     if (!drag) return;
-    const dx = (e.clientX - drag.startClientX) / (drag.kind === "node" ? viewport.zoom : 1);
-    const dy = (e.clientY - drag.startClientY) / (drag.kind === "node" ? viewport.zoom : 1);
+    const dx = (e.clientX - drag.startClientX) / (drag.kind === "pan" ? 1 : viewport.zoom);
+    const dy = (e.clientY - drag.startClientY) / (drag.kind === "pan" ? 1 : viewport.zoom);
     if (drag.kind === "node" && drag.nodeId) {
       const nextX = Math.max(-1200, Math.min(1800, Math.round(drag.origX + dx)));
       const nextY = Math.max(-800, Math.min(1200, Math.round(drag.origY + dy)));
       setNodes((prev) => prev.map((n) => (n.id === drag.nodeId ? { ...n, x: nextX, y: nextY } : n)));
+    } else if (drag.kind === "node-resize" && drag.nodeId) {
+      const nextW = Math.max(120, Math.min(460, Math.round(drag.origX + dx)));
+      const nextH = Math.max(60, Math.min(320, Math.round(drag.origY + dy)));
+      setNodes((prev) => prev.map((n) => (n.id === drag.nodeId ? { ...n, width: nextW, height: nextH } : n)));
     } else if (drag.kind === "pan") {
       setViewport((prev) => ({ ...prev, x: Math.round(drag.origX + dx), y: Math.round(drag.origY + dy) }));
     }
@@ -508,7 +587,7 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
       <div style={{ display: "flex", flex: 1, minHeight: 0, overflow: "hidden" }}>
         {/* Left Notebook list (desktop only when not compact) */}
         {!compact ? (
-          <aside className="nb-sidebar">
+          <aside className="nb-sidebar" style={{ width: sidebarWidth }}>
             <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                 Notebooks
@@ -537,6 +616,18 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
               ))}
             </div>
           </aside>
+        ) : null}
+
+        {!compact ? (
+          <div
+            className="nb-resizer-v nb-desktop-only"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize notebooks sidebar"
+            title="Drag to resize sidebar (double-click to reset)"
+            onPointerDown={(e) => startPaneResize("sidebar", e)}
+            onDoubleClick={() => setSidebarWidth(220)}
+          />
         ) : null}
 
         {/* Main Workspace */}
@@ -666,7 +757,15 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
           {loading ? (
             <div style={{ padding: 28, color: "var(--text-muted)", fontSize: 13.5 }}>Loading notebook workspace…</div>
           ) : (
-            <div className={`nb-grid nb-mode-${viewMode}`}>
+            <div
+              ref={gridRef}
+              className={`nb-grid nb-mode-${viewMode}`}
+              style={
+                viewMode === "split"
+                  ? { gridTemplateColumns: `minmax(180px, ${splitPct}%) 6px minmax(200px, 1fr)` }
+                  : undefined
+              }
+            >
               {/* Rich-Text / Markdown Editor */}
               {viewMode !== "canvas" ? (
                 <div className="nb-editor-pane">
@@ -677,6 +776,52 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
                     <button type="button" className="nb-tool-btn" onClick={() => applyFormat("- [ ] ")} title="Checklist">☐ Task</button>
                     <button type="button" className="nb-tool-btn" onClick={() => applyFormat("> ")} title="Quote">❝</button>
                     <button type="button" className="nb-tool-btn" onClick={() => applyFormat("`", "`")} title="Code">&lt;/&gt;</button>
+                    <span className="nb-divider" />
+                    <button
+                      type="button"
+                      className="nb-tool-btn"
+                      title="Smaller text"
+                      aria-label="Decrease text size"
+                      onClick={() => setEditorFontSize((s) => Math.max(12, Number((s - 1).toFixed(1))))}
+                    >
+                      A−
+                    </button>
+                    <button
+                      type="button"
+                      className="nb-tool-btn"
+                      title="Larger text"
+                      aria-label="Increase text size"
+                      onClick={() => setEditorFontSize((s) => Math.min(22, Number((s + 1).toFixed(1))))}
+                    >
+                      A+
+                    </button>
+                    <button
+                      type="button"
+                      className="nb-tool-btn"
+                      title="Compact text area height"
+                      onClick={() => setEditorHeight(160)}
+                      style={editorHeight === 160 ? { background: "var(--btn-primary-bg)", color: "var(--btn-primary-fg)" } : undefined}
+                    >
+                      S
+                    </button>
+                    <button
+                      type="button"
+                      className="nb-tool-btn"
+                      title="Medium text area height"
+                      onClick={() => setEditorHeight(320)}
+                      style={editorHeight === 320 ? { background: "var(--btn-primary-bg)", color: "var(--btn-primary-fg)" } : undefined}
+                    >
+                      M
+                    </button>
+                    <button
+                      type="button"
+                      className="nb-tool-btn"
+                      title="Fill pane height"
+                      onClick={() => setEditorHeight(null)}
+                      style={editorHeight === null ? { background: "var(--btn-primary-bg)", color: "var(--btn-primary-fg)" } : undefined}
+                    >
+                      Full
+                    </button>
                     <span style={{ flex: 1 }} />
                     <button
                       type="button"
@@ -689,19 +834,45 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
                       Ask AI
                     </button>
                   </div>
-                  <textarea
-                    ref={textareaRef}
-                    value={content}
-                    onChange={(e) => {
-                      setContent(e.target.value);
-                      scheduleSave();
-                    }}
-                    onMouseUp={captureSelection}
-                    onKeyUp={captureSelection}
-                    placeholder="Write freely, outline a project, sketch a study timetable, or select text to ask AI to explain, expand, summarize, or turn into a diagram…"
-                    className="nb-textarea"
-                  />
+                  <div style={{ flex: 1, minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column" }}>
+                    <textarea
+                      ref={textareaRef}
+                      value={content}
+                      onChange={(e) => {
+                        setContent(e.target.value);
+                        scheduleSave();
+                      }}
+                      onMouseUp={(e) => {
+                        captureSelection();
+                        const h = Math.round((e.currentTarget as HTMLTextAreaElement).offsetHeight);
+                        if (editorHeight !== null && Math.abs(h - editorHeight) > 8) {
+                          setEditorHeight(Math.max(120, Math.min(1200, h)));
+                        }
+                      }}
+                      onKeyUp={captureSelection}
+                      placeholder="Write freely, outline a project, sketch a study timetable, or select text to ask AI to explain, expand, summarize, or turn into a diagram…"
+                      className="nb-textarea"
+                      style={{
+                        fontSize: editorFontSize,
+                        ...(editorHeight !== null
+                          ? { height: editorHeight, flex: "0 0 auto" }
+                          : { flex: 1 }),
+                      }}
+                    />
+                  </div>
                 </div>
+              ) : null}
+
+              {viewMode === "split" ? (
+                <div
+                  className="nb-resizer-v nb-desktop-only"
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label="Resize editor and canvas"
+                  title="Drag to resize editor / canvas (double-click to reset)"
+                  onPointerDown={(e) => startPaneResize("split", e)}
+                  onDoubleClick={() => setSplitPct(50)}
+                />
               ) : null}
 
               {/* Interactive Visual Diagram Canvas */}
@@ -780,10 +951,14 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
                           const from = nodes.find((n) => n.id === edge.from);
                           const to = nodes.find((n) => n.id === edge.to);
                           if (!from || !to) return null;
-                          const x1 = from.x + NODE_WIDTH / 2;
-                          const y1 = from.y + NODE_HEIGHT / 2;
-                          const x2 = to.x + NODE_WIDTH / 2;
-                          const y2 = to.y + NODE_HEIGHT / 2;
+                          const fw = from.width || NODE_WIDTH;
+                          const fh = from.height || NODE_HEIGHT;
+                          const tw = to.width || NODE_WIDTH;
+                          const th = to.height || NODE_HEIGHT;
+                          const x1 = from.x + fw / 2;
+                          const y1 = from.y + fh / 2;
+                          const x2 = to.x + tw / 2;
+                          const y2 = to.y + th / 2;
                           const mx = (x1 + x2) / 2;
                           const my = (y1 + y2) / 2;
                           return (
@@ -830,8 +1005,9 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
                               position: "absolute",
                               left: node.x,
                               top: node.y,
-                              width: NODE_WIDTH,
-                              minHeight: NODE_HEIGHT,
+                              width: node.width || NODE_WIDTH,
+                              minHeight: node.height || NODE_HEIGHT,
+                              height: node.height || undefined,
                               padding: "9px 11px",
                               borderRadius: 12,
                               background: "var(--nb-node-bg)",
@@ -840,6 +1016,7 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
                               cursor: "grab",
                               userSelect: "none",
                               touchAction: "none",
+                              overflow: "hidden",
                             }}
                           >
                             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
@@ -865,9 +1042,28 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
                               </span>
                             </div>
                             {node.detail ? (
-                              <div style={{ fontSize: 11.2, color: "var(--text-secondary)", lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                              <div style={{ fontSize: 11.2, color: "var(--text-secondary)", lineHeight: 1.35, overflow: "hidden" }}>
                                 {node.detail}
                               </div>
+                            ) : null}
+                            {isSelected ? (
+                              <div
+                                role="presentation"
+                                title="Drag to resize node"
+                                onPointerDown={(e) => handleNodeResizePointerDown(e, node)}
+                                style={{
+                                  position: "absolute",
+                                  right: 3,
+                                  bottom: 3,
+                                  width: 12,
+                                  height: 12,
+                                  cursor: "nwse-resize",
+                                  borderRight: `2px solid ${meta.border}`,
+                                  borderBottom: `2px solid ${meta.border}`,
+                                  borderBottomRightRadius: 4,
+                                  opacity: 0.85,
+                                }}
+                              />
                             ) : null}
                           </div>
                         );
@@ -938,7 +1134,17 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
 
         {/* Context-Aware Notebook AI Drawer */}
         {aiOpen ? (
-          <aside className="nb-ai-drawer">
+          <>
+            <div
+              className="nb-resizer-v nb-desktop-only"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize Notebook AI drawer"
+              title="Drag to resize AI panel (double-click to reset)"
+              onPointerDown={(e) => startPaneResize("ai", e)}
+              onDoubleClick={() => setAiDrawerWidth(300)}
+            />
+            <aside className="nb-ai-drawer" style={{ width: aiDrawerWidth }}>
             <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <strong style={{ fontSize: 13 }}>Notebook AI</strong>
               <button type="button" className="nb-tool-btn" onClick={() => setAiOpen(false)}>Close</button>
@@ -1014,6 +1220,7 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
               ) : null}
             </div>
           </aside>
+          </>
         ) : null}
       </div>
 
@@ -1091,18 +1298,38 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
           border-color: var(--border-hover);
         }
         .nb-textarea {
-          flex: 1;
           width: 100%;
-          min-height: 280px;
-          resize: none;
+          min-height: 120px;
+          resize: vertical;
           border: none;
+          border-bottom: 1px solid var(--border-subtle);
           outline: none;
-          padding: 18px 20px;
+          padding: 16px 20px;
           background: var(--bg-base);
           color: var(--text-primary);
           font-family: var(--font-sans);
           font-size: 14.5px;
           line-height: 1.65;
+          box-sizing: border-box;
+        }
+        .nb-divider {
+          width: 1px;
+          height: 16px;
+          background: var(--border-strong);
+          margin: 0 2px;
+          flex-shrink: 0;
+        }
+        .nb-resizer-v {
+          width: 6px;
+          cursor: col-resize;
+          background: transparent;
+          border-left: 1px solid var(--border);
+          flex-shrink: 0;
+          transition: background 0.14s ease;
+          touch-action: none;
+        }
+        .nb-resizer-v:hover {
+          background: var(--accent-soft, rgba(99, 102, 241, 0.22));
         }
         .nb-canvas-surface {
           position: relative;
@@ -1128,11 +1355,12 @@ export function NotebookWorkspace({ compact = false }: { compact?: boolean }) {
           flex-shrink: 0;
         }
         @media (max-width: 960px) {
-          .nb-sidebar {
-            display: none;
+          .nb-sidebar,
+          .nb-desktop-only {
+            display: none !important;
           }
           .nb-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: 1fr !important;
             overflow-y: auto;
           }
           .nb-editor-pane {

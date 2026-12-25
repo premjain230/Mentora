@@ -101,7 +101,9 @@ function sanitizeNodes(rawNodes) {
     const type = VALID_NODE_TYPES.has(raw?.type) ? raw.type : "concept";
     const x = Number.isFinite(Number(raw?.x)) ? Math.max(-2400, Math.min(2400, Math.round(Number(raw.x)))) : 80;
     const y = Number.isFinite(Number(raw?.y)) ? Math.max(-2400, Math.min(2400, Math.round(Number(raw.y)))) : 80;
-    out.push({
+    const width = Number.isFinite(Number(raw?.width)) ? Math.max(120, Math.min(460, Math.round(Number(raw.width)))) : null;
+    const height = Number.isFinite(Number(raw?.height)) ? Math.max(60, Math.min(320, Math.round(Number(raw.height)))) : null;
+    const node = {
       id,
       type,
       label: clipInline(raw?.label || "Concept", 120) || "Concept",
@@ -109,7 +111,10 @@ function sanitizeNodes(rawNodes) {
       x,
       y,
       color: raw?.color && /^#[0-9a-fA-F]{6}$/.test(String(raw.color)) ? String(raw.color) : null,
-    });
+    };
+    if (width !== null) node.width = width;
+    if (height !== null) node.height = height;
+    out.push(node);
   }
   return out;
 }
