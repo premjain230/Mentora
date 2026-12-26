@@ -152,7 +152,7 @@ export const SHARED_JSONLD_GRAPH = {
       caption: "Learning Allied Logo",
     },
     description:
-      "Learning Allied is a universal AI learning, research, and productivity workspace connecting project-based Research, Planning, General AI Chat, and Knowledge Library — alongside Learning Allied Study for students.",
+      "Learning Allied is a connected learning and building platform bringing together a visual thinking Notebook, structured Courses, Build Studio, Live Practice, Mental Model Builder, and context-aware AI.",
     founder: { "@id": `${SITE_URL}/founder#person` },
     foundingDate: "2024",
     areaServed: ["Worldwide"],
@@ -184,15 +184,15 @@ export const SHARED_JSONLD_GRAPH = {
     alternateName: ["LearningAllied", "learningallied.world"],
     url: `${SITE_URL}/`,
     description:
-      "Universal AI workspace for project-based Research, structured Planning, General AI Chat, and Knowledge Management.",
+      "Connected learning and building workspace bringing together a visual thinking Notebook, structured Courses, Build Studio, Live Practice, and context-aware AI.",
     inLanguage: "en",
     publisher: { "@id": `${SITE_URL}/#organization` },
   },
   softwareApplication: {
     "@type": "SoftwareApplication",
     "@id": `${SITE_URL}/#application`,
-    name: "Learning Allied Universal AI Workspace",
-    applicationCategory: "ProductivityApplication",
+    name: "Learning Allied",
+    applicationCategory: "EducationalApplication",
     operatingSystem: "Web",
     url: `${SITE_URL}/`,
     publisher: { "@id": `${SITE_URL}/#organization` },
@@ -202,7 +202,7 @@ export const SHARED_JSONLD_GRAPH = {
       priceCurrency: "USD",
     },
     featureList:
-      "Project-based Deep Research with verified citations and retrieval memory, Structured Planning across Roadmaps and Schedules, General AI Chat with document analysis, Central Knowledge Library synced across workspaces",
+      "Visual Thinking Notebook, Structured Interactive Courses with prior-knowledge onboarding, Plain-English Build Studio with live preview, Context-aware AI Chat and Jarvis with Turbo/Auto/Request Review modes, Mental Model Builder, Crucible Live Practice simulations, Proof of Work certificates",
   },
 };
 

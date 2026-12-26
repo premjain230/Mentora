@@ -99,6 +99,9 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: [
           "/",
+          "/course",
+          "/course/",
+          "/pricing",
           "/jarvis-ai",
           "/skills",
           "/skills/",
@@ -166,6 +169,9 @@ export default function robots(): MetadataRoute.Robots {
         ],
         allow: [
           "/",
+          "/course",
+          "/course/",
+          "/pricing",
           "/jarvis-ai",
           "/skills",
           "/skills/",

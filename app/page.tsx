@@ -1,72 +1,124 @@
 import React from "react";
 import Link from "next/link";
 import { constructMetadata, SITE_URL, SHARED_JSONLD_GRAPH } from "../lib/seo";
-import { CrossOriginLink } from "../components/CrossOriginLink";
 import { PublicNavbar } from "../components/PublicNavbar";
 import { PublicFooter } from "../components/PublicFooter";
-import { LandingChristmasTree } from "../components/SeasonalAtmosphere";
+import {
+  HeroInteractiveStage,
+  CapabilityLoopSection,
+} from "../components/landing/LandingShowcase";
 import "@/css/landing-sky.css";
 
 export const metadata = constructMetadata({
-  title: "Learning Allied — Learn, Think, Practice & Build Real Capabilities",
+  title: "Learning Allied — Learn, Build, Practice & Turn Knowledge into Capabilities",
   description:
-    "A connected learning and productivity ecosystem uniting Creative Notebook, structured Software Development Courses, Mental Model Builder, Live Practice, AI Chat & Jarvis, Plans, and Proof of Work.",
+    "Learning Allied brings together a visual thinking Notebook, structured Courses, Build Studio, Mental Model Builder, Live Practice, and context-aware AI — so knowledge turns into real capabilities.",
   path: "/",
 });
 
 const FEATURES = [
   {
-    tag: "Creative Thinking · /notebook",
+    tag: "Visual Thinking · /notebook",
     title: "Think Visually in Your Notebook",
-    desc: "Write notes, map concepts, connect flowcharts, and collaborate with context-aware AI. Turn outlines into tracked plans with one click.",
+    desc: "Write notes, map concepts, connect flowcharts, and collaborate with context-aware AI. Turn any outline into a tracked plan with one click.",
     href: "/notebook",
     cta: "Open Notebook →",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        <path d="M8 7h8M8 11h6" />
+      </svg>
+    ),
   },
   {
-    tag: "Software Development · /course",
-    title: "Structured Interactive Courses",
-    desc: "Learn Python, AI, HTML, CSS, JavaScript, React, and Java with prior-knowledge onboarding, interactive Code Studio, and real-world assignments.",
+    tag: "Expanding Catalog · /course",
+    title: "Courses Built for Real Mastery",
+    desc: "Interactive courses with prior-knowledge onboarding, hands-on Code Studio, and real assignments — starting with Python, AI, and Web, with more courses added continuously.",
     href: "/course",
     cta: "Explore Courses →",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5-10-5Z" />
+        <path d="M6 12v5c3 3 9 3 12 0v-5" />
+      </svg>
+    ),
   },
   {
-    tag: "Mastery & Practice · /home",
-    title: "Study Tracking, Mental Models & Practice",
-    desc: "Track genuine study hours across courses, plans, and practice — paired with Mental Model Builder and Crucible live simulations.",
-    href: "/home",
-    cta: "Open Dashboard →",
+    tag: "Build Studio · /build",
+    title: "Build Real Apps in Plain English",
+    desc: "Turn ideas into live HTML/CSS/JS websites and apps inside Jarvis with instant live preview, iterative editing, and one-click export.",
+    href: "/chat?mode=jarvis&build=1",
+    cta: "Open Build Studio →",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
+        <line x1="14" y1="4" x2="10" y2="20" />
+      </svg>
+    ),
   },
   {
-    tag: "AI Thinking Partner · /chat & /jarvis",
-    title: "Integrated AI Chat, Jarvis & Focus Mode",
-    desc: "One distraction-free conversation space with integrated Notebook, Focus Mode timers, Mental Models, and source-grounded web research.",
+    tag: "AI Partner · /chat & /jarvis",
+    title: "Context-Aware AI Chat & Jarvis",
+    desc: "Switch between Turbo, Auto, and Request Review modes, pick Gemini, NVIDIA, or OpenAI models, and activate Study Mode, Focus Mode, or Deep Research anytime.",
     href: "/chat",
     cta: "Open AI Chat →",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
+        <path d="M19 3v4M21 5h-4" />
+      </svg>
+    ),
   },
   {
-    tag: "Verified Capabilities · /profile",
-    title: "Proof of Work & Transparent Certificates",
-    desc: "Showcase real completed projects, assignments, and course certificates that clearly distinguish completed chapters from prior knowledge.",
-    href: "/signup",
-    cta: "Create your account →",
+    tag: "Practice & Models · /crucible",
+    title: "Mental Models & Live Practice",
+    desc: "Rehearse job interviews, technical rounds, pitches, vivas, and negotiations in Crucible — or trigger them naturally right inside Chat and Jarvis.",
+    href: "/crucible",
+    cta: "Start Live Practice →",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+        <line x1="12" y1="19" x2="12" y2="22" />
+      </svg>
+    ),
   },
   {
-    tag: "Collaboration · /collab & /friends",
-    title: "Friends & Shared Learning Spaces",
-    desc: "Work alongside peers in shared spaces with plans, notes, messages, and honest activity tracking.",
+    tag: "Proof & Peers · /profile & /collab",
+    title: "Proof of Work & Shared Spaces",
+    desc: "Track honest study hours, earn transparent certificates that separate prior knowledge from completed chapters, and build alongside friends in shared spaces.",
     href: "/collab",
-    cta: "Open Shared Spaces →",
+    cta: "Explore Shared Spaces →",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    ),
   },
 ];
 
+const COURSE_PILLS = [
+  "Python",
+  "Artificial Intelligence",
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "React",
+  "Java",
+];
+
 const INTEGRATIONS = [
-  "Notebook Canvas",
+  "Visual Notebook",
   "Courses",
-  "Code Studio",
+  "Build Studio",
   "Mental Models",
   "Live Practice",
   "AI Chat & Jarvis",
-  "Focus Mode",
+  "Study Mode",
   "Proof of Work",
   "Shared Spaces",
 ];
@@ -74,19 +126,23 @@ const INTEGRATIONS = [
 const FAQ_ITEMS = [
   {
     q: "What makes Learning Allied different from a standalone chatbot?",
-    a: "Learning Allied connects thinking, structured learning, practice, and execution in one place — your Notebook links directly to Plans, Courses feed Proof of Work certificates, and AI Chat and Jarvis include Focus Mode, Notebook, Mental Models, and Live Practice.",
+    a: "Learning Allied connects thinking, learning, practicing, and building in one place — your Notebook links directly to Plans, Courses feed Proof of Work certificates, Jarvis builds live previewable apps, and Live Practice lets you rehearse real scenarios.",
+  },
+  {
+    q: "What courses are available, and are more coming?",
+    a: "Yes. You can learn Python, Artificial Intelligence, HTML, CSS, JavaScript, React, and Java right now — with prior-knowledge onboarding so experienced learners skip what they already know. More courses are continuously being added across domains.",
   },
   {
     q: "How do Courses handle what I already know?",
-    a: "When you enter Software Development for the first time, we ask what you already know. Experienced learners aren't forced to repeat beginner chapters — skipped chapters are transparently labeled as prior knowledge rather than completed coursework.",
+    a: "When you enter a course track for the first time, we ask what you already know. You aren't forced to repeat beginner chapters — skipped chapters are transparently labeled as prior knowledge rather than completed coursework.",
   },
   {
     q: "Are Free and Pro limits transparent?",
-    a: "Yes. Free includes $3.00/month in AI credits (300,000 tokens) and 10 MB Library storage. Pro includes $30.00/month in AI credits (3,000,000 tokens) and 50 MB Library storage. Pro is not unlimited — every allowance is enforced server-side.",
+    a: "Yes. Free includes $3.00/month in AI credits (300,000 tokens) and 10 MB Library storage. Pro includes $30.00/month in AI credits (3,000,000 tokens) and 50 MB Library storage. Every allowance is enforced server-side.",
   },
   {
     q: "Is Learning Allied free to start?",
-    a: "Yes. Create a free account to start using Notebook, Courses, Study Tracking, AI Chat, Mental Model Builder, and Live Practice immediately.",
+    a: "Yes. Create a free account to start using Notebook, Courses, Build Studio, Study Tracking, AI Chat & Jarvis, Mental Models, and Live Practice immediately.",
   },
 ];
 
@@ -122,9 +178,8 @@ export default function HomePage() {
       <PublicNavbar variant="main" />
 
       <main id="main" className="sky-page">
-        {/* ── AIRY SKY-BLUE HERO (Inspired by clean natural-language design) ─── */}
+        {/* ── HERO: Learn, Build, Think ─── */}
         <section className="sky-hero" aria-labelledby="hero-heading">
-          {/* Subtle dashed cloud silhouettes */}
           <svg className="sky-cloud sky-cloud-left" viewBox="0 0 220 90" fill="none" aria-hidden="true">
             <path
               d="M35 72h150c18 0 30-11 30-26 0-14-10-25-24-26C184 8 171 2 156 2c-15 0-28 8-34 20-5-3-11-5-18-5-17 0-31 12-34 28C57 46 46 57 46 70"
@@ -144,21 +199,19 @@ export default function HomePage() {
 
           <div className="sky-wrap">
             <div className="sky-pill">
-              <span style={{ whiteSpace: "nowrap" }}>Winter Edition</span>
-              <span aria-hidden="true">·</span>
-              <span>Notebook, Courses, Practice &amp; Focus — all connected</span>
+              <span className="la-live-dot" aria-hidden="true" />
+              <span>Learn, Build &amp; Think — all inside one connected workspace</span>
             </div>
 
             <h1 id="hero-heading" className="sky-title">
               Learn deeply.
               <br />
-              Think clearly.
+              Build fearlessly.
             </h1>
 
             <p className="sky-sub">
-              Learning Allied brings together a visual thinking Notebook, structured Software Development
-              Courses, Mental Model Builder, Live Practice, study tracking, and context-aware AI — so
-              knowledge turns into real capabilities.
+              Learning Allied brings together a visual thinking Notebook, structured courses, and
+              context-aware AI — so knowledge turns into real capabilities.
             </p>
 
             <div className="sky-ctas">
@@ -171,83 +224,19 @@ export default function HomePage() {
             </div>
 
             <div className="sky-caption">
-              Free plan includes $3.00/mo AI credits &amp; 10 MB Library storage · Clear, transparent quotas
+              Free plan includes $3.00/mo AI credits &amp; 10 MB Library storage · No credit card required
             </div>
 
-            {/* Floating Browser Preview Mockup */}
-            <div className="sky-mock-stage">
-              <div className="sky-browser">
-                <div className="sky-browser-bar">
-                  <span className="sky-dot" style={{ background: "#ef4444" }} />
-                  <span className="sky-dot" style={{ background: "#f59e0b" }} />
-                  <span className="sky-dot" style={{ background: "#10b981" }} />
-                  <span className="sky-url">learningallied.world/home</span>
-                </div>
-                <div className="sky-browser-body">
-                  <div className="sky-browser-side">
-                    <div className="sky-side-item is-active">Home &amp; Tracking</div>
-                    <div className="sky-side-item">Notebook</div>
-                    <div className="sky-side-item">Courses</div>
-                    <div className="sky-side-item">Live Practice</div>
-                    <div className="sky-side-item">AI Chat &amp; Jarvis</div>
-                  </div>
-                  <div className="sky-browser-main">
-                    <div className="sky-badge-soft" style={{ display: "inline-block", fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 999, marginBottom: 10 }}>
-                      Connected Learning Ecosystem
-                    </div>
-                    <h2 style={{ margin: "0 0 8px", fontSize: 26, fontWeight: 800, letterSpacing: "-0.02em" }}>
-                      From idea to real capability
-                    </h2>
-                    <div className="sky-muted-copy" style={{ display: "flex", flexWrap: "wrap", gap: "4px 8px", fontSize: 12, marginBottom: 16 }}>
-                      <span style={{ whiteSpace: "nowrap" }}>Software Development</span>
-                      <span aria-hidden="true">·</span>
-                      <span style={{ whiteSpace: "nowrap" }}>Visual Notebook</span>
-                      <span aria-hidden="true">·</span>
-                      <span style={{ whiteSpace: "nowrap" }}>Verified Proof of Work</span>
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13.5 }}>
-                      <div>Map concepts in Notebook and convert outlines to /plan</div>
-                      <div>Learn Python, AI, HTML, CSS, JavaScript, React &amp; Java</div>
-                      <div>Track real study sessions alongside Focus Mode &amp; Live Practice</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating Ecosystem Note */}
-              <div className="sky-float-bubble">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700 }}>One connected workspace</span>
-                  <span className="sky-badge-soft" style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 999 }}>
-                    Synced
-                  </span>
-                </div>
-                <p className="sky-muted-copy" style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>
-                  Think in <strong>/notebook</strong>, learn in <strong>/course</strong>, and track
-                  real progress from <strong>/home</strong> — all connected with AI Chat and Jarvis.
-                </p>
-              </div>
-
-              {/* App Dock */}
-              <div className="sky-dock" aria-label="Quick app shortcuts">
-                <Link href="/notebook" className="sky-dock-item is-main" title="Notebook">Nb</Link>
-                <Link href="/course" className="sky-dock-item" title="Courses">&lt;/&gt;</Link>
-                <Link href="/chat" className="sky-dock-item" title="AI Chat">AI</Link>
-                <Link href="/crucible" className="sky-dock-item" title="Live Practice">Pr</Link>
-                <Link href="/collab" className="sky-dock-item" title="Shared Spaces">Co</Link>
-              </div>
-
-              {/* Seasonal architectural tree (feature-flagged via SEASONAL_CONFIG) */}
-              <LandingChristmasTree />
-            </div>
+            {/* Interactive Tabbed Workspace Stage with Custom SVG Graphics */}
+            <HeroInteractiveStage />
           </div>
         </section>
 
-        {/* ── WORKS WITH STRIP ───────────────────────────────────────────────── */}
+        {/* ── ECOSYSTEM STRIP ─────────────────────────────────────────────────── */}
         <section className="sky-strip" aria-label="Ecosystem integrations">
           <div className="sky-strip-inner">
             <div className="sky-strip-label">
-              One workspace connecting natural language, real code &amp; global growth.
+              One ecosystem connecting learning, building &amp; real growth.
             </div>
             <div className="sky-strip-logos">
               {INTEGRATIONS.map((item) => (
@@ -257,22 +246,53 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── DEEP BLUE "THE SHIFT" STATEMENT BAND ───────────────────────────── */}
+        {/* ── THE SHIFT + INTERACTIVE LOOP ───────────────────────────────────── */}
         <section className="sky-shift" aria-label="The shift">
           <div className="sky-shift-wrap">
             <div className="sky-shift-eyebrow">The shift</div>
             <p className="sky-shift-headline">
-              Most tools trap you in isolated tabs. Learning Allied brings everything together.{" "}
+              Most apps trap you in isolated tabs. Learning Allied connects the full loop.{" "}
               <span className="sky-shift-muted">
-                Capture ideas in your Notebook, build lasting mastery through structured Courses,
-                rehearse real scenarios in Live Practice, track honest study progress, and share
-                verified Proof of Work — all under one roof.
+                Think in your Notebook, master Courses at your level, practice high-stakes moments
+                live, build real projects with Jarvis, and prove what you can actually do.
               </span>
             </p>
+
+            <CapabilityLoopSection />
           </div>
         </section>
 
-        {/* ── FEATURE GRID ───────────────────────────────────────────────────── */}
+        {/* ── COURSES CATALOG PREVIEW ────────────────────────────────────────── */}
+        <section className="sky-section sky-section-alt" aria-label="Available courses">
+          <div className="sky-wrap">
+            <div className="la-course-band">
+              <div className="la-course-copy">
+                <div className="sky-accent-text" style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
+                  All Courses, One Place
+                </div>
+                <h2 style={{ fontSize: "clamp(26px, 3.6vw, 38px)", fontWeight: 800, letterSpacing: "-0.03em", margin: "0 0 10px" }}>
+                  Courses that respect what you already know.
+                </h2>
+                <p className="sky-muted-copy" style={{ fontSize: 15.5, lineHeight: 1.6, margin: 0 }}>
+                  Start right at your level with interactive lessons, hands-on practice, and real
+                  projects. We&apos;re continuously adding more courses across new skills and domains.
+                </p>
+              </div>
+              <div className="la-course-pills">
+                {COURSE_PILLS.map((course) => (
+                  <Link key={course} href="/course" className="la-course-pill">
+                    {course}
+                  </Link>
+                ))}
+                <Link href="/course" className="la-course-pill is-more">
+                  + More courses coming soon
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── FEATURE BENTO GRID ─────────────────────────────────────────────── */}
         <section id="workspace" className="sky-section">
           <div className="sky-wrap">
             <div style={{ maxWidth: 680 }}>
@@ -280,29 +300,32 @@ export default function HomePage() {
                 Everything Inside One Account
               </div>
               <h2 style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 800, letterSpacing: "-0.03em", margin: "0 0 12px" }}>
-                Built for real learning, clear thinking, and steady progress.
+                Built for learning, building, and steady momentum.
               </h2>
               <p className="sky-muted-copy" style={{ fontSize: 16, lineHeight: 1.6, margin: 0 }}>
-                From sketching mental models and finishing Software Development assignments to
-                collaborating with friends and tracking transparent AI usage.
+                From sketching mental models and taking interactive courses to building live apps,
+                practicing interviews, and collaborating with friends.
               </p>
             </div>
 
-            <div className="sky-grid">
+            <div className="sky-grid la-bento-features">
               {FEATURES.map((f) => (
-                <Link key={f.title} href={f.href} className="sky-card">
+                <Link key={f.title} href={f.href} className="sky-card la-feature-card">
                   <div>
-                    <div className="sky-accent-text" style={{ fontSize: 11.5, fontWeight: 700, marginBottom: 8 }}>
-                      {f.tag}
+                    <div className="la-feature-head">
+                      <span className="la-feature-icon">{f.icon}</span>
+                      <span className="sky-accent-text" style={{ fontSize: 11.5, fontWeight: 700 }}>
+                        {f.tag}
+                      </span>
                     </div>
-                    <h3 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 8px" }}>
+                    <h3 style={{ fontSize: 18.5, fontWeight: 700, margin: "12px 0 8px" }}>
                       {f.title}
                     </h3>
                     <p className="sky-muted-copy" style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}>
                       {f.desc}
                     </p>
                   </div>
-                  <div className="sky-accent-text" style={{ fontSize: 13.5, fontWeight: 700, marginTop: 8 }}>
+                  <div className="sky-accent-text la-feature-cta">
                     {f.cta}
                   </div>
                 </Link>
@@ -311,40 +334,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── COMPANION STUDY PRODUCT + FAQ ──────────────────────────────────── */}
+        {/* ── FAQ ────────────────────────────────────────────────────────────── */}
         <section id="faq" className="sky-section sky-section-alt">
           <div className="sky-wrap">
-            <div
-              className="sky-surface-card"
-              style={{
-                borderRadius: 20,
-                padding: "24px 28px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 16,
-                flexWrap: "wrap",
-                marginBottom: 48,
-              }}
-            >
-              <div style={{ maxWidth: 620 }}>
-                <div className="sky-accent-text" style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
-                  Dedicated Student Platform
-                </div>
-                <h3 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 800 }}>
-                  Looking for Learning Allied Study?
-                </h3>
-                <p className="sky-muted-copy" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55 }}>
-                  Students preparing for school boards and competitive exams can access Learning Hub,
-                  Concept Mastery Arena, Socratic AI Tutor, and Spaced Review at{" "}
-                  <strong>study.learningallied.world</strong>.
-                </p>
-              </div>
-              <CrossOriginLink product="study" path="/" className="sky-btn-secondary">
-                <span>Visit Study ↗</span>
-              </CrossOriginLink>
-            </div>
-
             <div style={{ maxWidth: 760, margin: "0 auto" }}>
               <h2 style={{ fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 800, letterSpacing: "-0.02em", margin: "0 0 20px", textAlign: "center" }}>
                 Frequently asked questions
@@ -353,11 +345,7 @@ export default function HomePage() {
                 {FAQ_ITEMS.map((item) => (
                   <details
                     key={item.q}
-                    className="sky-surface-card"
-                    style={{
-                      borderRadius: 14,
-                      padding: "14px 18px",
-                    }}
+                    className="sky-surface-card la-faq-item"
                   >
                     <summary style={{ fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
                       {item.q}
@@ -376,11 +364,11 @@ export default function HomePage() {
         <section className="sky-section" style={{ textAlign: "center" }}>
           <div className="sky-wrap" style={{ maxWidth: 680 }}>
             <h2 style={{ fontSize: "clamp(30px, 4.5vw, 48px)", fontWeight: 800, letterSpacing: "-0.03em", margin: "0 0 12px" }}>
-              Turn ideas and study time into lasting capabilities.
+              Turn ideas and learning into real capabilities.
             </h2>
             <p className="sky-muted-copy" style={{ fontSize: 16, margin: "0 0 26px" }}>
-              Start free with Notebook, Software Development Courses, Study Tracking, AI Chat,
-              Jarvis, Focus Mode, and Live Practice.
+              Start free with Notebook, Courses, Build Studio, Study Tracking, AI Chat &amp; Jarvis,
+              Mental Models, and Live Practice.
             </p>
             <div className="sky-ctas">
               <Link href="/signup" className="sky-btn-primary">

@@ -132,7 +132,7 @@ export function PublicFooter({
             <h4 className="footer-col-title">Courses &amp; Workspace</h4>
             <ul className="footer-links">
               <li><CrossOriginLink product="main" path="/notebook">Visual Thinking Notebook</CrossOriginLink></li>
-              <li><CrossOriginLink product="main" path="/course">Software Development Courses</CrossOriginLink></li>
+              <li><CrossOriginLink product="main" path="/course">Courses</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/course/studio">Interactive Code Studio</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/plan">Structured Plans</CrossOriginLink></li>
               <li><CrossOriginLink product="main" path="/research">Project Research</CrossOriginLink></li>
@@ -143,12 +143,12 @@ export function PublicFooter({
           </div>
 
           <div>
-            <h4 className="footer-col-title">Companion Product</h4>
+            <h4 className="footer-col-title">Platform</h4>
             <ul className="footer-links">
-              <li><a href={studyOrigin}>Learning Allied Study ↗</a></li>
-              <li><a href={`${studyOrigin}/learning-hub`}>Study Learning Hub ↗</a></li>
-              <li><a href={`${studyOrigin}/arena`}>Study Concept Arena ↗</a></li>
-              <li><a href={`${studyOrigin}/tutor`}>Study AI Tutor ↗</a></li>
+              <li><Link href="/pricing">Pricing &amp; Quotas</Link></li>
+              <li><Link href="/skills">Skills Catalog</Link></li>
+              <li><Link href="/how-our-ai-works">How Our AI Works</Link></li>
+              <li><a href={studyOrigin} rel="noopener noreferrer">Student Edition ↗</a></li>
             </ul>
           </div>
 

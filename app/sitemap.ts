@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     host = getRequestHostFromHeaders(headers());
   } catch {}
   const study = isStudyHost(host);
-  const now = new Date("2026-12-13");
+  const now = new Date("2026-12-26");
 
   if (study) {
     const studyBase = STUDY_SITE_URL;
@@ -123,8 +123,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "weekly", priority: 1.0 },
-    { url: `${baseUrl}/jarvis-ai`, lastModified: now, changeFrequency: "weekly", priority: 0.92 },
+    { url: `${baseUrl}/course`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/skills`, lastModified: new Date("2026-12-03"), changeFrequency: "weekly", priority: 0.95 },
+    { url: `${baseUrl}/jarvis-ai`, lastModified: now, changeFrequency: "weekly", priority: 0.92 },
+    { url: `${baseUrl}/pricing`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     ...skillCategories,
     ...skillPathEntries,
     { url: `${baseUrl}/how-it-works`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
