@@ -231,7 +231,7 @@ function StageVisual({ tab }: { tab: StageTabId }) {
         {/* User bubble */}
         <rect x="150" y="30" width="200" height="30" rx="12" className="la-svg-accent-fill" opacity="0.16" />
         <text x="250" y="49" textAnchor="middle" className="la-svg-label-accent">
-          "Help me plan and build my project"
+          &ldquo;Help me plan and build my project&rdquo;
         </text>
         {/* Composer bar mock */}
         <rect x="26" y="78" width="328" height="72" rx="14" className="la-svg-pill" />
