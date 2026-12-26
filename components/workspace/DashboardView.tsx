@@ -693,17 +693,21 @@ export function DashboardView() {
                       <div className="la-card-head">
                         <div>
                           <h2 className="la-card-title">Live Practice</h2>
-                          <p className="la-card-caption">Rehearse high-stakes conversations</p>
+                          <p className="la-card-caption">Rehearse high-stakes scenarios with AI</p>
                         </div>
                         <Link href="/crucible" className="la-pill-link">
-                          Open <IconArrowUpRight size={12} />
+                          Full Studio <IconArrowUpRight size={12} />
                         </Link>
                       </div>
 
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
-                          handleQuickLaunch("chat");
+                          const q = promptInput.trim();
+                          const practicePrompt = q
+                            ? `I need live practice for: ${q}`
+                            : "I need live practice. Help me rehearse a high-stakes conversation.";
+                          router.push(`/chat?tool=live-practice&prompt=${encodeURIComponent(practicePrompt)}`);
                         }}
                         className="la-quick-ask"
                       >
@@ -712,11 +716,11 @@ export function DashboardView() {
                           className="ws-input"
                           value={promptInput}
                           onChange={(e) => setPromptInput(e.target.value)}
-                          placeholder="Ask AI or start a plan..."
-                          aria-label="Ask AI or start a plan"
+                          placeholder="Describe a scenario to practice live..."
+                          aria-label="Describe a scenario to practice live"
                         />
                         <button type="submit" className="ws-btn ws-btn-accent ws-btn-sm">
-                          Ask
+                          Practice
                         </button>
                       </form>
 
@@ -724,7 +728,7 @@ export function DashboardView() {
                         {LIVE_PRACTICE_QUICK.map((cat, idx) => (
                           <Link
                             key={cat.id}
-                            href={`/crucible?category=${cat.id}`}
+                            href={`/chat?tool=live-practice&prompt=${encodeURIComponent(`I need live practice for a ${cat.label} (${cat.tag}).`)}`}
                             className="la-ranked-row"
                           >
                             <span className="la-rank-idx">{idx + 1}</span>

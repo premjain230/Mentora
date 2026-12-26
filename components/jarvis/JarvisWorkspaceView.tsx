@@ -25,6 +25,19 @@ import { JarvisTurboPanel } from "@/components/jarvis/JarvisTurboPanel";
 import { FocusModeOverlay } from "@/components/ai/FocusModeOverlay";
 import { IntegratedToolsDrawer, type IntegratedToolId } from "@/components/ai/IntegratedToolsDrawer";
 import {
+  ExecutionModeSelector,
+  ModelSelectorPopover,
+  StudyModeIcon,
+  TurboBoltIcon,
+} from "@/components/ai/ComposerControls";
+import {
+  detectIntegratedToolIntent,
+  getExecutionModeStorage,
+  persistExecutionMode,
+  resolveModelProvider,
+  type ExecutionMode,
+} from "@/lib/ai/tool-intent";
+import {
   deriveAppNameFromPrompt,
   isWebsiteBuildIntent,
   resolveBuildOutput,
@@ -234,6 +247,7 @@ export function JarvisWorkspaceView({
   const [autoPromptMode, setAutoPromptMode] = useState(false);
   const [studyMode, setStudyMode] = useState(false);
   const [turboMode, setTurboMode] = useState(false);
+  const [executionMode, setExecutionMode] = useState<ExecutionMode>("auto");
   const [turboStatus, setTurboStatus] = useState<"inactive" | "active" | "paused" | "stopped">("inactive");
   const [turboPanelOpen, setTurboPanelOpen] = useState(false);
   const [selectedModel, setSelectedModel] = useState<string>("auto");
@@ -241,7 +255,9 @@ export function JarvisWorkspaceView({
   useEffect(() => {
     try {
       setStudyMode(window.localStorage.getItem("la_study_mode") === "1");
-      setTurboMode(window.localStorage.getItem("la_jarvis_turbo_mode") === "1");
+      const savedExec = getExecutionModeStorage();
+      setExecutionMode(savedExec);
+      setTurboMode(savedExec === "turbo");
       const savedModel = window.localStorage.getItem("la_chat_model");
       if (savedModel) setSelectedModel(savedModel);
     } catch {}
@@ -257,13 +273,13 @@ export function JarvisWorkspaceView({
     });
   };
 
-  const toggleTurboMode = async () => {
-    const next = !turboMode;
-    setTurboMode(next);
-    try {
-      window.localStorage.setItem("la_jarvis_turbo_mode", next ? "1" : "0");
-    } catch {}
-    if (next) {
+  const applyExecutionMode = (next: ExecutionMode) => {
+    const wasTurbo = executionMode === "turbo" || turboMode;
+    const isTurbo = next === "turbo";
+    setExecutionMode(next);
+    setTurboMode(isTurbo);
+    persistExecutionMode(next);
+    if (isTurbo && !wasTurbo) {
       const tz =
         typeof Intl !== "undefined"
           ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
@@ -274,7 +290,7 @@ export function JarvisWorkspaceView({
       })
         .then(() => setTurboStatus("active"))
         .catch(() => {});
-    } else {
+    } else if (!isTurbo && wasTurbo) {
       jarvisFetch("/api/jarvis/turbo", {
         method: "POST",
         body: { action: "pause" },
@@ -282,6 +298,10 @@ export function JarvisWorkspaceView({
         .then(() => setTurboStatus("paused"))
         .catch(() => {});
     }
+  };
+
+  const toggleTurboMode = async () => {
+    applyExecutionMode(turboMode ? "auto" : "turbo");
   };
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewHtml, setPreviewHtml] = useState("");
@@ -474,6 +494,14 @@ export function JarvisWorkspaceView({
       setBuildMode(true);
       setPreviewOpen(true);
     }
+    const toolParam = searchParams?.get("tool");
+    if (toolParam === "live-practice" || toolParam === "mental-model") {
+      setDrawerTool(toolParam);
+    }
+    const promptParam = searchParams?.get("prompt");
+    if (promptParam) {
+      setComposerText(promptParam);
+    }
   }, [searchParams]);
 
   useEffect(() => {
@@ -519,6 +547,10 @@ export function JarvisWorkspaceView({
 
       setErrorBanner("");
       setSending(true);
+      const triggeredTool = detectIntegratedToolIntent(text);
+      if (triggeredTool) {
+        setDrawerTool(triggeredTool);
+      }
       const useTeam = explicitTeamMode;
       const useBuild = buildMode || isWebsiteBuildIntent(text);
       const useAutoPrompt = autoPromptMode;
@@ -526,7 +558,11 @@ export function JarvisWorkspaceView({
       const fileContextBlock = readyFiles.length
         ? `\n\n[Attached files:\n${readyFiles.map((f) => `--- ${f.name} (${f.size} bytes) ---\n${f.content.slice(0, 6000)}`).join("\n\n")}\n]`
         : "";
-      const finalPrompt = `${text}${fileContextBlock}`;
+      const reviewPrefix =
+        executionMode === "review"
+          ? "[EXECUTION POLICY — REQUEST REVIEW: Outline your proposed approach briefly and ask for my approval before taking actions.]\n\n"
+          : "";
+      const finalPrompt = `${reviewPrefix}${text}${fileContextBlock}`;
       setComposerText("");
       setExplicitTeamMode(false);
       setBuildMode(false);
@@ -570,14 +606,7 @@ export function JarvisWorkspaceView({
           replaceSessionUrl(sid);
         }
 
-        const modelProvider =
-          selectedModel === "nemotron-3.5-super-vl-120b-a12b"
-            ? "nvidia"
-            : selectedModel === "openai/gpt-oss-120b"
-            ? "groq"
-            : selectedModel.startsWith("gemini-")
-            ? "gemini"
-            : "auto";
+        const modelProvider = resolveModelProvider(selectedModel);
         const meta = await streamJarvisTurn(
           {
             sessionId: sid,
@@ -709,7 +738,7 @@ export function JarvisWorkspaceView({
         }
       }
     },
-    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, autoPromptMode, studyMode, turboMode, selectedModel, attachedFiles]
+    [sending, voiceState, voiceActive, prefs.speechEnabled, loadSessions, loadActivityAndPrefs, replaceSessionUrl, explicitTeamMode, buildMode, autoPromptMode, studyMode, turboMode, executionMode, selectedModel, attachedFiles]
   );
 
   const startVoiceSession = async () => {
@@ -997,14 +1026,15 @@ export function JarvisWorkspaceView({
       {(turboMode || studyMode || explicitTeamMode || buildMode || autoPromptMode || attachedFiles.length > 0) && (
         <div className="ws-chat-attachments-row">
           {turboMode && (
-            <span className="ws-pill ws-pill-accent" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+            <span className="ws-pill ws-pill-accent" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
               <button
                 type="button"
                 onClick={() => setTurboPanelOpen(true)}
                 title="Open Jarvis Turbo Mode panel (goals, approvals, permissions & activity)"
-                style={{ background: "none", border: "none", color: "inherit", padding: 0, cursor: "pointer", font: "inherit" }}
+                style={{ background: "none", border: "none", color: "inherit", padding: 0, cursor: "pointer", font: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}
               >
-                ⚡ Turbo {turboStatus === "active" ? "Active" : turboStatus === "paused" ? "Paused" : "ON"}
+                <TurboBoltIcon size={12} />
+                <span>Turbo {turboStatus === "active" ? "Active" : turboStatus === "paused" ? "Paused" : "ON"}</span>
               </button>
               <button
                 type="button"
@@ -1017,8 +1047,9 @@ export function JarvisWorkspaceView({
             </span>
           )}
           {studyMode && (
-            <span className="ws-pill ws-pill-accent">
-              🧠 Study Mode
+            <span className="ws-pill ws-pill-accent" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              <StudyModeIcon size={12} />
+              <span>Study Mode</span>
               <button
                 type="button"
                 aria-label="Turn off Study Mode"
@@ -1203,7 +1234,10 @@ export function JarvisWorkspaceView({
               }}
               style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "9px 10px", borderRadius: 9, background: turboMode ? "rgba(245,158,11,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
             >
-              <span style={{ fontWeight: 600 }}>⚡ Turbo Mode (Autonomous) {turboMode ? "· ON" : ""}</span>
+              <span style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <TurboBoltIcon size={13} />
+                <span>Turbo Mode (Autonomous) {turboMode ? "· ON" : ""}</span>
+              </span>
               <span style={{ fontSize: 11, opacity: 0.65 }}>Goals, daily planning, approvals &amp; activity log</span>
             </button>
             <button
@@ -1216,7 +1250,10 @@ export function JarvisWorkspaceView({
               }}
               style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "9px 10px", borderRadius: 9, background: studyMode ? "rgba(16,185,129,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
             >
-              <span style={{ fontWeight: 600 }}>🧠 Study Mode (Neuroscience) {studyMode ? "· ON" : ""}</span>
+              <span style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <StudyModeIcon size={13} />
+                <span>Study Mode (Neuroscience) {studyMode ? "· ON" : ""}</span>
+              </span>
               <span style={{ fontSize: 11, opacity: 0.65 }}>Chunking, active recall, dual coding &amp; web photos</span>
             </button>
             <button
@@ -1261,35 +1298,11 @@ export function JarvisWorkspaceView({
               <span style={{ fontWeight: 500 }}>Focus Mode</span>
               <span style={{ fontSize: 11, opacity: 0.65 }}>Single-objective timer &amp; focused AI</span>
             </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setPlusMenuOpen(false);
-                setDrawerTool("mental-model");
-              }}
-              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
-            >
-              <span style={{ fontWeight: 500 }}>Mental Model Builder</span>
-              <span style={{ fontSize: 11, opacity: 0.65 }}>Visualize concepts &amp; connections</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setPlusMenuOpen(false);
-                setDrawerTool("live-practice");
-              }}
-              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
-            >
-              <span style={{ fontWeight: 500 }}>Live Practice</span>
-              <span style={{ fontSize: 11, opacity: 0.65 }}>Interactive Crucible challenges</span>
-            </button>
           </div>
         </>
       )}
 
-      <div className={`ws-chat-composer-box ${isHero ? "is-hero" : ""}`}>
+      <div className={`ws-chat-composer-box la-ag-composer ${isHero ? "is-hero" : ""}`}>
         <textarea
           ref={composerInputRef}
           className="ws-chat-textarea"
@@ -1301,7 +1314,7 @@ export function JarvisWorkspaceView({
               : explicitTeamMode
               ? "Describe the task for your AI Agent Team..."
               : isHero
-              ? "Type your request..."
+              ? "Ask Jarvis anything, or say \"I need live practice\" or \"build a mental model\"..."
               : "Ask JARVIS a follow-up..."
           }
           rows={1}
@@ -1318,7 +1331,7 @@ export function JarvisWorkspaceView({
             <button
               type="button"
               className={`la-chat-icon-btn ${plusMenuOpen ? "active" : ""}`}
-              title="Add files, plugins, activity, or AI Agent Team"
+              title="Add files, Study Mode, plugins, activity, or AI Agent Team"
               aria-label="Open capabilities and attachments menu"
               aria-expanded={plusMenuOpen}
               onClick={() => {
@@ -1359,44 +1372,20 @@ export function JarvisWorkspaceView({
               </svg>
               {attachedFiles.length > 0 ? <span>{attachedFiles.length}</span> : null}
             </button>
-            <button
-              type="button"
-              className={`ws-chat-tool-btn ${turboMode ? "active" : ""}`}
-              aria-pressed={turboMode}
-              title="Turbo Mode: Give Jarvis ongoing goals for daily planning, prepared deliverables & approval-gated actions"
-              onClick={() => void toggleTurboMode()}
-            >
-              <span>⚡ {turboMode ? "Turbo ON" : "Turbo"}</span>
-            </button>
-            <button
-              type="button"
-              className={`ws-chat-tool-btn ${studyMode ? "active" : ""}`}
-              aria-pressed={studyMode}
-              title="Study Mode: Neuroscience-based active recall, chunking, dual coding & web photos"
-              onClick={toggleStudyMode}
-            >
-              <span>🧠 {studyMode ? "Study ON" : "Study Mode"}</span>
-            </button>
-            <select
-              className="ws-chat-tool-btn"
-              aria-label="Select AI Model"
-              title="Switch AI model"
+            <ExecutionModeSelector
+              value={executionMode}
+              onChange={applyExecutionMode}
+              onOpenTurboPanel={() => setTurboPanelOpen(true)}
+            />
+            <ModelSelectorPopover
               value={selectedModel}
-              onChange={(e) => {
-                const next = e.target.value;
+              onChange={(next) => {
                 setSelectedModel(next);
                 try {
                   window.localStorage.setItem("la_chat_model", next);
                 } catch {}
               }}
-              style={{ cursor: "pointer", paddingRight: 8, maxWidth: 168 }}
-            >
-              <option value="auto">Auto (Smart)</option>
-              <option value="gemini-4-helium">Gemini Helium</option>
-              <option value="gemini-4-hydrogen">Gemini Hydrogen</option>
-              <option value="nemotron-3.5-super-vl-120b-a12b">Nemotron 3.5 Super</option>
-              <option value="openai/gpt-oss-120b">OpenAI OSS 120B</option>
-            </select>
+            />
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <button
@@ -2032,9 +2021,11 @@ export function JarvisWorkspaceView({
           setTurboStatus(nextStatus);
           const isActive = nextStatus === "active";
           setTurboMode(isActive);
-          try {
-            window.localStorage.setItem("la_jarvis_turbo_mode", isActive ? "1" : "0");
-          } catch {}
+          setExecutionMode((prev) => {
+            const nextExec: ExecutionMode = isActive ? "turbo" : prev === "turbo" ? "auto" : prev;
+            persistExecutionMode(nextExec);
+            return nextExec;
+          });
         }}
       />
 

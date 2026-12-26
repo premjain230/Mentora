@@ -18,6 +18,18 @@ import { EmbeddedSkillStudio } from "./EmbeddedSkillStudio";
 import { AiVoiceOverlay } from "./AiVoiceOverlay";
 import { FocusModeOverlay } from "@/components/ai/FocusModeOverlay";
 import { IntegratedToolsDrawer, type IntegratedToolId } from "@/components/ai/IntegratedToolsDrawer";
+import {
+  ExecutionModeSelector,
+  ModelSelectorPopover,
+  StudyModeIcon,
+} from "@/components/ai/ComposerControls";
+import {
+  detectIntegratedToolIntent,
+  getExecutionModeStorage,
+  persistExecutionMode,
+  resolveModelProvider,
+  type ExecutionMode,
+} from "@/lib/ai/tool-intent";
 import { createUnlockedAudioContext, speakText, stopSpeaking } from "@/lib/voice/speech";
 import {
   ConfirmDialog,
@@ -176,6 +188,7 @@ export function GeneralChatView({
   const [userLevel, setUserLevel] = useState<"beginner" | "intermediate" | "advanced">("beginner");
   const [useWebSearch, setUseWebSearch] = useState<"auto" | boolean>("auto");
   const [selectedModel, setSelectedModel] = useState<string>("auto");
+  const [executionMode, setExecutionMode] = useState<ExecutionMode>("auto");
   const [noSpoilerCoach, setNoSpoilerCoach] = useState<boolean>(false);
   const [keepMyVoice, setKeepMyVoice] = useState<boolean>(false);
   const [studyMode, setStudyMode] = useState<boolean>(false);
@@ -188,6 +201,7 @@ export function GeneralChatView({
       setNoSpoilerCoach(window.localStorage.getItem("la_no_spoiler_coach") === "1");
       setKeepMyVoice(window.localStorage.getItem("la_keep_my_voice") === "1");
       setStudyMode(window.localStorage.getItem("la_study_mode") === "1");
+      setExecutionMode(getExecutionModeStorage());
       const savedModel = window.localStorage.getItem("la_chat_model");
       if (savedModel) setSelectedModel(savedModel);
     } catch {}
@@ -347,9 +361,13 @@ export function GeneralChatView({
     const idParam = searchParams?.get("id");
     const promptParam = searchParams?.get("prompt");
     const modeParam = searchParams?.get("mode");
+    const toolParam = searchParams?.get("tool");
     if (modeParam === "research") {
       setMode("research");
       setUseWebSearch(true);
+    }
+    if (toolParam === "live-practice" || toolParam === "mental-model") {
+      setDrawerTool(toolParam);
     }
     if (idParam) {
       if (justCreatedChatIdRef.current === idParam) {
@@ -447,7 +465,21 @@ export function GeneralChatView({
       setStreamBuffer(streamAccum);
     };
 
+    const triggeredTool = detectIntegratedToolIntent(text);
+    if (triggeredTool) {
+      setDrawerTool(triggeredTool);
+    }
+
     const coachPrefixes: string[] = [];
+    if (executionMode === "review") {
+      coachPrefixes.push(
+        "[EXECUTION POLICY — REQUEST REVIEW: Before taking major steps or giving a final committed plan, outline your proposed approach briefly and ask for my approval/confirmation.]"
+      );
+    } else if (executionMode === "turbo") {
+      coachPrefixes.push(
+        "[EXECUTION POLICY — TURBO: Move decisively and deliver complete, ready-to-use outputs directly with minimal back-and-forth.]"
+      );
+    }
     if (noSpoilerCoach) {
       coachPrefixes.push(
         "[COACH MODE — NO SPOILERS: Do NOT give the final answer or complete copy-paste code directly. Ask 1–2 guiding Socratic questions, give a small hint, and let me think through the next step.]"
@@ -473,14 +505,7 @@ export function GeneralChatView({
       : text;
 
     try {
-      const modelProvider =
-        selectedModel === "nemotron-3.5-super-vl-120b-a12b"
-          ? "nvidia"
-          : selectedModel === "openai/gpt-oss-120b"
-          ? "groq"
-          : selectedModel.startsWith("gemini-")
-          ? "gemini"
-          : "auto";
+      const modelProvider = resolveModelProvider(selectedModel);
       const result = await streamWorkspaceChat(
         {
           chatId: activeChat?.id || null,
@@ -836,8 +861,9 @@ export function GeneralChatView({
       {hasActiveComposerChips ? (
         <div className="ws-chat-attachments-row">
           {studyMode ? (
-            <span className="ws-pill ws-pill-accent">
-              🧠 Study Mode
+            <span className="ws-pill ws-pill-accent" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              <StudyModeIcon size={12} />
+              <span>Study Mode</span>
               <button
                 type="button"
                 aria-label="Turn off Study Mode"
@@ -1014,7 +1040,10 @@ export function GeneralChatView({
               }}
               style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: studyMode ? "rgba(16,185,129,0.14)" : "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
             >
-              <span style={{ fontWeight: 600 }}>🧠 Study Mode (Neuroscience) {studyMode ? "· ON" : ""}</span>
+              <span style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <StudyModeIcon size={13} />
+                <span>Study Mode (Neuroscience) {studyMode ? "· ON" : ""}</span>
+              </span>
               <span style={{ fontSize: 11, opacity: 0.65 }}>Chunking, active recall, dual coding &amp; web photos</span>
             </button>
             <button
@@ -1105,30 +1134,6 @@ export function GeneralChatView({
             >
               <span style={{ fontWeight: 500 }}>Focus Mode</span>
               <span style={{ fontSize: 11, opacity: 0.65 }}>Single-objective timer &amp; focused AI</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setPlusMenuOpen(false);
-                setDrawerTool("mental-model");
-              }}
-              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
-            >
-              <span style={{ fontWeight: 500 }}>Mental Model Builder</span>
-              <span style={{ fontSize: 11, opacity: 0.65 }}>Visualize concepts &amp; connections</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setPlusMenuOpen(false);
-                setDrawerTool("live-practice");
-              }}
-              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px", borderRadius: 9, background: "transparent", border: "none", color: "inherit", fontSize: 13, cursor: "pointer", textAlign: "left" }}
-            >
-              <span style={{ fontWeight: 500 }}>Live Practice</span>
-              <span style={{ fontSize: 11, opacity: 0.65 }}>Interactive Crucible challenges</span>
             </button>
 
             <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
@@ -1231,7 +1236,7 @@ export function GeneralChatView({
         </>
       ) : null}
 
-      <div className={`ws-chat-composer-box ${isHero ? "is-hero" : ""}`}>
+      <div className={`ws-chat-composer-box la-ag-composer ${isHero ? "is-hero" : ""}`}>
         <textarea
           ref={textareaRef}
           className="ws-chat-textarea"
@@ -1241,7 +1246,7 @@ export function GeneralChatView({
             studyMode
               ? "What do you want to master with neuroscience-backed Study Mode?"
               : isHero
-              ? "Type your request..."
+              ? "Ask anything, or say \"I need live practice\" or \"build a mental model\"..."
               : "Ask a follow-up..."
           }
           rows={1}
@@ -1260,42 +1265,29 @@ export function GeneralChatView({
               className={`la-chat-icon-btn ${plusMenuOpen ? "active" : ""}`}
               aria-label="Open modes, tools, and attachments menu"
               aria-expanded={plusMenuOpen}
-              title="Tools, modes & attachments (Ugly Draft, Red-Team, Deep Research, Library)"
+              title="Add files, Study Mode, Deep Research & tools"
               onClick={() => setPlusMenuOpen((v) => !v)}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
               </svg>
             </button>
-            <button
-              type="button"
-              className={`ws-chat-tool-btn ${studyMode ? "active" : ""}`}
-              aria-pressed={studyMode}
-              title="Study Mode: Neuroscience-based active recall, chunking, dual coding & web photos"
-              onClick={toggleStudyMode}
-            >
-              <span>🧠 {studyMode ? "Study ON" : "Study Mode"}</span>
-            </button>
-            <select
-              className="ws-chat-tool-btn"
-              aria-label="Select AI Model"
-              title="Switch AI model"
+            <ExecutionModeSelector
+              value={executionMode}
+              onChange={(next) => {
+                setExecutionMode(next);
+                persistExecutionMode(next);
+              }}
+            />
+            <ModelSelectorPopover
               value={selectedModel}
-              onChange={(e) => {
-                const next = e.target.value;
+              onChange={(next) => {
                 setSelectedModel(next);
                 try {
                   window.localStorage.setItem("la_chat_model", next);
                 } catch {}
               }}
-              style={{ cursor: "pointer", paddingRight: 8, maxWidth: 168 }}
-            >
-              <option value="auto">Auto (Smart)</option>
-              <option value="gemini-4-helium">Gemini Helium</option>
-              <option value="gemini-4-hydrogen">Gemini Hydrogen</option>
-              <option value="nemotron-3.5-super-vl-120b-a12b">Nemotron 3.5 Super</option>
-              <option value="openai/gpt-oss-120b">OpenAI OSS 120B</option>
-            </select>
+            />
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <button
