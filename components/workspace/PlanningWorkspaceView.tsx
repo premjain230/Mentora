@@ -80,6 +80,7 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
   const [newMsTitle, setNewMsTitle] = useState("");
   const [newMsDue, setNewMsDue] = useState("");
   const [newMsCriteria, setNewMsCriteria] = useState("");
+  const [togglingMilestoneIds, setTogglingMilestoneIds] = useState<Record<string, boolean>>({});
 
   // Overview edit
   const [editName, setEditName] = useState("");
@@ -389,29 +390,58 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
   };
 
   const handleToggleMilestone = async (ms: PlanMilestone) => {
-    const nextStatus = ms.status === "completed" ? "pending" : "completed";
+    if (togglingMilestoneIds[ms.id]) return;
+    const previousStatus = ms.status;
+    const nextStatus = previousStatus === "completed" ? "pending" : "completed";
+    setError("");
+    setTogglingMilestoneIds((prev) => ({ ...prev, [ms.id]: true }));
+    setData((prev) =>
+      prev
+        ? {
+            ...prev,
+            milestones: prev.milestones.map((m) =>
+              m.id === ms.id ? { ...m, status: nextStatus } : m
+            ),
+          }
+        : prev
+    );
     try {
-      const res = await workspaceRequest<{ milestone: PlanMilestone }>("planning", {
+      const res = await workspaceRequest<{ milestone: PlanMilestone; plan?: PlanningProject }>("planning", {
         method: "POST",
         body: {
           action: "upsert_milestone",
           planId,
           milestoneId: ms.id,
-          title: ms.title,
           status: nextStatus,
-          order: ms.order,
         },
       });
       setData((prev) =>
         prev
           ? {
               ...prev,
+              ...(res.plan ? { plan: res.plan } : {}),
               milestones: prev.milestones.map((m) => (m.id === ms.id ? res.milestone : m)),
             }
           : prev
       );
     } catch (err: any) {
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              milestones: prev.milestones.map((m) =>
+                m.id === ms.id ? { ...m, status: previousStatus } : m
+              ),
+            }
+          : prev
+      );
       setError(err?.message || "Failed to update milestone.");
+    } finally {
+      setTogglingMilestoneIds((prev) => {
+        const next = { ...prev };
+        delete next[ms.id];
+        return next;
+      });
     }
   };
 
@@ -1184,6 +1214,7 @@ export function PlanningWorkspaceView({ planId }: { planId: string }) {
                           <input
                             type="checkbox"
                             checked={ms.status === "completed"}
+                            disabled={Boolean(togglingMilestoneIds[ms.id])}
                             onChange={() => handleToggleMilestone(ms)}
                             style={{ marginTop: 3 }}
                           />

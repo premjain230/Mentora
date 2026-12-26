@@ -673,28 +673,62 @@ Return strict JSON (no markdown fences) matching this exact schema:
 
   if (action === "upsert_milestone") {
     const milestoneId = isSafeId(body.milestoneId) ? body.milestoneId : newId("ms");
-    const title = clipInline(body.title, 240);
-    if (!title) return res.status(400).json({ error: "Milestone title is required." });
     const ref = planRef.collection("milestones").doc(milestoneId);
-    const exists = (await ref.get()).exists;
+    const existingSnap = await ref.get();
+    const existing = existingSnap.exists ? existingSnap.data() : null;
+
+    const title =
+      typeof body.title === "string" && body.title.trim()
+        ? clipInline(body.title, 240)
+        : existing?.title;
+    if (!title) return res.status(400).json({ error: "Milestone title is required." });
+
+    const status = ["pending", "in_progress", "completed"].includes(body.status)
+      ? body.status
+      : existing?.status || "pending";
+
     await ref.set(
       {
         id: milestoneId,
         uid,
-        phaseId: isSafeId(body.phaseId) ? body.phaseId : null,
+        phaseId:
+          body.phaseId !== undefined
+            ? isSafeId(body.phaseId)
+              ? body.phaseId
+              : null
+            : existing?.phaseId || null,
         title,
-        description: clip(body.description || "", 1200),
-        dueDate: body.dueDate ? clipInline(body.dueDate, 20) : null,
-        status: ["pending", "in_progress", "completed"].includes(body.status) ? body.status : "pending",
-        criteria: body.criteria ? clipInline(body.criteria, 400) : null,
-        order: Number(body.order) || 1,
+        description:
+          body.description !== undefined
+            ? clip(body.description || "", 1200)
+            : existing?.description || "",
+        dueDate:
+          body.dueDate !== undefined
+            ? body.dueDate
+              ? clipInline(body.dueDate, 20)
+              : null
+            : existing?.dueDate || null,
+        status,
+        criteria:
+          body.criteria !== undefined
+            ? body.criteria
+              ? clipInline(body.criteria, 400)
+              : null
+            : existing?.criteria || null,
+        order:
+          body.order !== undefined
+            ? Number(body.order) || 1
+            : Number(existing?.order) || 1,
         updatedAt: serverTs(),
-        ...(exists ? {} : { createdAt: serverTs() }),
+        ...(existing ? {} : { createdAt: serverTs() }),
       },
       { merge: true }
     );
     await recalculatePlanProgress(planRef);
-    return res.status(exists ? 200 : 201).json({ milestone: serializeMilestone(await ref.get()) });
+    const [freshMs, freshPlan] = await Promise.all([ref.get(), planRef.get()]);
+    return res
+      .status(existing ? 200 : 201)
+      .json({ milestone: serializeMilestone(freshMs), plan: serializePlan(freshPlan) });
   }
 
   if (action === "delete_milestone") {

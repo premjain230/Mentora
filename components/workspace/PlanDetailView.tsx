@@ -115,6 +115,7 @@ export function PlanDetailView({ planId }: { planId: string }) {
 
   // Milestone / Decision inputs
   const [newMilestoneTitle, setNewMilestoneTitle] = useState("");
+  const [togglingMilestoneIds, setTogglingMilestoneIds] = useState<Record<string, boolean>>({});
   const [newDecisionTitle, setNewDecisionTitle] = useState("");
   const [newDecisionRationale, setNewDecisionRationale] = useState("");
 
@@ -213,11 +214,57 @@ export function PlanDetailView({ planId }: { planId: string }) {
   };
 
   const handleToggleMilestone = async (ms: PlanMilestone) => {
+    if (togglingMilestoneIds[ms.id]) return;
+    const previousStatus = ms.status;
+    const nextStatus = previousStatus === "completed" ? "pending" : "completed";
     const lid = searchParams?.get("lid") || undefined;
-    await runPost("toggle_milestone", {
-      milestoneId: ms.id,
-      reminderLogId: lid,
-    });
+    setError("");
+    setTogglingMilestoneIds((prev) => ({ ...prev, [ms.id]: true }));
+    setMilestones((prev) =>
+      prev.map((m) => (m.id === ms.id ? { ...m, status: nextStatus } : m))
+    );
+    try {
+      const res = await workspaceRequest<{
+        milestone: PlanMilestone;
+        stats?: { total: number; doneCount: number; progressPct: number; lastCompletedTitle: string | null };
+      }>("continuity", {
+        method: "POST",
+        body: {
+          action: "toggle_milestone",
+          planId,
+          milestoneId: ms.id,
+          status: nextStatus,
+          reminderLogId: lid,
+        },
+      });
+      if (res.milestone) {
+        setMilestones((prev) => prev.map((m) => (m.id === ms.id ? res.milestone : m)));
+      }
+      if (res.stats) {
+        setPlan((prev) =>
+          prev
+            ? {
+                ...prev,
+                milestoneCount: res.stats!.total,
+                completedMilestoneCount: res.stats!.doneCount,
+                progressPct: res.stats!.progressPct,
+                lastCompletedMilestoneTitle: res.stats!.lastCompletedTitle,
+              }
+            : prev
+        );
+      }
+    } catch (err: any) {
+      setMilestones((prev) =>
+        prev.map((m) => (m.id === ms.id ? { ...m, status: previousStatus } : m))
+      );
+      setError(err?.message || "Could not update milestone.");
+    } finally {
+      setTogglingMilestoneIds((prev) => {
+        const next = { ...prev };
+        delete next[ms.id];
+        return next;
+      });
+    }
   };
 
   const handleSaveNextAction = async (e: React.FormEvent) => {
@@ -768,7 +815,7 @@ export function PlanDetailView({ planId }: { planId: string }) {
                             role="checkbox"
                             aria-checked={done}
                             aria-label={`Toggle milestone ${ms.title}`}
-                            disabled={Boolean(busyAction)}
+                            disabled={Boolean(busyAction) || Boolean(togglingMilestoneIds[ms.id])}
                             className={`pc-check-btn ${done ? "is-checked" : ""}`}
                             onClick={() => handleToggleMilestone(ms)}
                           >
