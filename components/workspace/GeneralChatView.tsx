@@ -980,7 +980,7 @@ export function GeneralChatView({
           <div
             role="menu"
             aria-label="Tools, modes, and attachments"
-            className="la-plus-popover"
+            className={`la-plus-popover ${isHero ? "is-down" : "is-up"}`}
           >
             <div style={{ padding: "6px 10px 4px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.55 }}>
               Add &amp; Search
@@ -1246,7 +1246,7 @@ export function GeneralChatView({
             studyMode
               ? "What do you want to master with neuroscience-backed Study Mode?"
               : isHero
-              ? "Ask anything, or say \"I need live practice\" or \"build a mental model\"..."
+              ? "Ask anything..."
               : "Ask a follow-up..."
           }
           rows={1}

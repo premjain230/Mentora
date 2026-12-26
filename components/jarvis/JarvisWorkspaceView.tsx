@@ -1131,22 +1131,7 @@ export function JarvisWorkspaceView({
           <div
             role="menu"
             aria-label="Capabilities and attachments"
-            style={{
-              position: "absolute",
-              bottom: "calc(100% + 10px)",
-              left: 8,
-              width: 280,
-              borderRadius: 14,
-              border: "1px solid var(--border-strong, var(--border))",
-              background: "var(--bg-elevated, #18181b)",
-              color: "var(--text-primary)",
-              boxShadow: "0 16px 40px rgba(0,0,0,0.28)",
-              padding: 6,
-              zIndex: 50,
-              display: "flex",
-              flexDirection: "column",
-              gap: 2,
-            }}
+            className={`la-plus-popover ${isHero ? "is-down" : "is-up"}`}
           >
             <div style={{ padding: "6px 10px 4px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.55 }}>
               Add to conversation
@@ -1314,7 +1299,7 @@ export function JarvisWorkspaceView({
               : explicitTeamMode
               ? "Describe the task for your AI Agent Team..."
               : isHero
-              ? "Ask Jarvis anything, or say \"I need live practice\" or \"build a mental model\"..."
+              ? "Ask Jarvis anything..."
               : "Ask JARVIS a follow-up..."
           }
           rows={1}
