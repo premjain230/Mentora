@@ -29,17 +29,6 @@ const STAGE_TABS: StageTab[] = [
     cta: "Explore Courses",
   },
   {
-    id: "build",
-    label: "Build Studio",
-    url: "learningallied.world/build",
-    badge: "Plain English → Live App",
-    title: "Go from idea to live app in seconds",
-    subtitle:
-      "Describe what you want to create and Jarvis generates a live previewable app right beside your chat — ready to iterate, export, and ship.",
-    href: "/chat?mode=jarvis&build=1",
-    cta: "Start Building",
-  },
-  {
     id: "notebook",
     label: "Notebook",
     url: "learningallied.world/notebook",
@@ -71,6 +60,17 @@ const STAGE_TABS: StageTab[] = [
       "Switch between Turbo, Auto, and Request Review modes, choose Gemini, NVIDIA, or OpenAI models, and turn on neuroscience-backed Study Mode anytime.",
     href: "/chat",
     cta: "Open AI Chat",
+  },
+  {
+    id: "build",
+    label: "Build Studio",
+    url: "learningallied.world/build",
+    badge: "Bonus Workspace",
+    title: "Turn ideas into live prototypes",
+    subtitle:
+      "Whenever you're ready to apply what you learned, describe a web app and preview it right beside your chat.",
+    href: "/chat?mode=jarvis&build=1",
+    cta: "Open Build Studio",
   },
 ];
 

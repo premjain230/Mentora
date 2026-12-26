@@ -10,9 +10,9 @@ import {
 import "@/css/landing-sky.css";
 
 export const metadata = constructMetadata({
-  title: "Learning Allied — Learn, Build, Practice & Turn Knowledge into Capabilities",
+  title: "Learning Allied — Learn, Think, Practice & Turn Knowledge into Capabilities",
   description:
-    "Learning Allied brings together a visual thinking Notebook, structured Courses, Build Studio, Mental Model Builder, Live Practice, and context-aware AI — so knowledge turns into real capabilities.",
+    "Learning Allied brings together a visual thinking Notebook, structured Courses, Mental Model Builder, Live Practice, and context-aware AI — so knowledge turns into real capabilities.",
   path: "/",
 });
 
@@ -200,13 +200,13 @@ export default function HomePage() {
           <div className="sky-wrap">
             <div className="sky-pill">
               <span className="la-live-dot" aria-hidden="true" />
-              <span>Learn, Build &amp; Think — all inside one connected workspace</span>
+              <span>Learn, Think &amp; Practice — all inside one connected workspace</span>
             </div>
 
             <h1 id="hero-heading" className="sky-title">
               Learn deeply.
               <br />
-              Build fearlessly.
+              Think clearly.
             </h1>
 
             <p className="sky-sub">
@@ -236,7 +236,7 @@ export default function HomePage() {
         <section className="sky-strip" aria-label="Ecosystem integrations">
           <div className="sky-strip-inner">
             <div className="sky-strip-label">
-              One ecosystem connecting learning, building &amp; real growth.
+              One ecosystem connecting learning, thinking &amp; real growth.
             </div>
             <div className="sky-strip-logos">
               {INTEGRATIONS.map((item) => (
@@ -300,11 +300,11 @@ export default function HomePage() {
                 Everything Inside One Account
               </div>
               <h2 style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 800, letterSpacing: "-0.03em", margin: "0 0 12px" }}>
-                Built for learning, building, and steady momentum.
+                Built for deep learning, clear thinking, and steady progress.
               </h2>
               <p className="sky-muted-copy" style={{ fontSize: 16, lineHeight: 1.6, margin: 0 }}>
-                From sketching mental models and taking interactive courses to building live apps,
-                practicing interviews, and collaborating with friends.
+                From sketching mental models and taking interactive courses to practicing
+                interviews, collaborating with friends, and turning ideas into real projects.
               </p>
             </div>
 

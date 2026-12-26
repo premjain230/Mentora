@@ -152,7 +152,7 @@ export const SHARED_JSONLD_GRAPH = {
       caption: "Learning Allied Logo",
     },
     description:
-      "Learning Allied is a connected learning and building platform bringing together a visual thinking Notebook, structured Courses, Build Studio, Live Practice, Mental Model Builder, and context-aware AI.",
+      "Learning Allied is a connected learning and thinking platform bringing together a visual thinking Notebook, structured Courses, Live Practice, Mental Model Builder, and context-aware AI.",
     founder: { "@id": `${SITE_URL}/founder#person` },
     foundingDate: "2024",
     areaServed: ["Worldwide"],
@@ -184,7 +184,7 @@ export const SHARED_JSONLD_GRAPH = {
     alternateName: ["LearningAllied", "learningallied.world"],
     url: `${SITE_URL}/`,
     description:
-      "Connected learning and building workspace bringing together a visual thinking Notebook, structured Courses, Build Studio, Live Practice, and context-aware AI.",
+      "Connected learning and thinking workspace bringing together a visual thinking Notebook, structured Courses, Live Practice, and context-aware AI.",
     inLanguage: "en",
     publisher: { "@id": `${SITE_URL}/#organization` },
   },
