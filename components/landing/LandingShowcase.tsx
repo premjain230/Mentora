@@ -42,13 +42,13 @@ const STAGE_TABS: StageTab[] = [
   {
     id: "practice",
     label: "Live Practice",
-    url: "learningallied.world/crucible",
-    badge: "Crucible Simulations",
+    url: "learningallied.world/chat",
+    badge: "Built into AI Chat",
     title: "Rehearse high-stakes moments live",
     subtitle:
-      "Practice job interviews, technical rounds, investor pitches, vivas, and negotiations — or just tell AI Chat & Jarvis you need live practice.",
-    href: "/crucible",
-    cta: "Try Live Practice",
+      "Practice job interviews, technical rounds, investor pitches, vivas, and negotiations — right inside AI Chat & Jarvis.",
+    href: "/chat?tool=live-practice",
+    cta: "Try in AI Chat",
   },
   {
     id: "jarvis",
@@ -341,7 +341,7 @@ export function HeroInteractiveStage() {
         <Link href="/course" className="sky-dock-item" title="Courses">&lt;/&gt;</Link>
         <Link href="/chat?mode=jarvis&build=1" className="sky-dock-item" title="Build Studio">Bld</Link>
         <Link href="/chat" className="sky-dock-item" title="AI Chat & Jarvis">AI</Link>
-        <Link href="/crucible" className="sky-dock-item" title="Live Practice">Pr</Link>
+        <Link href="/chat?tool=live-practice" className="sky-dock-item" title="Live Practice">Pr</Link>
         <Link href="/collab" className="sky-dock-item" title="Shared Spaces">Co</Link>
       </div>
     </div>
@@ -365,7 +365,7 @@ const LOOP_STEPS = [
     num: "03",
     title: "Practice",
     desc: "Rehearse interviews, pitches & vivas live with AI feedback.",
-    href: "/crucible",
+    href: "/chat?tool=live-practice",
   },
   {
     num: "04",

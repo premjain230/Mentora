@@ -1,19 +1,5 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { MentalModelView } from "@/components/workspace/MentalModelView";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Mental Model Builder",
-  robots: { index: false, follow: true },
-  alternates: {
-    canonical: "https://www.learningallied.world/mental-model",
-  },
-};
-
-export default function MentalModelPage() {
-  return (
-    <Suspense fallback={null}>
-      <MentalModelView />
-    </Suspense>
-  );
+export default function MentalModelRedirectPage() {
+  redirect("/chat?tool=mental-model");
 }

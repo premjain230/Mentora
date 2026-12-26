@@ -166,7 +166,7 @@ export function CommandPalette() {
       desc: "Deconstruct code, research, or plans into diagrams, Socratic checks & What-Ifs",
       category: "Workspace",
       badge: "Understand",
-      action: () => router.push("/mental-model"),
+      action: () => router.push("/chat?tool=mental-model"),
     },
     {
       id: "ws-action-digest",
@@ -182,7 +182,7 @@ export function CommandPalette() {
       desc: "Practise interviews, pitches, negotiations, viva exams & real-world calls",
       category: "Workspace",
       badge: "Practice",
-      action: () => router.push("/crucible"),
+      action: () => router.push("/chat?tool=live-practice"),
     },
     {
       id: "ws-profile",

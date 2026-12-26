@@ -1,19 +1,5 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { CrucibleView } from "@/components/workspace/CrucibleView";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Live Practice",
-  robots: { index: false, follow: true },
-  alternates: {
-    canonical: "https://www.learningallied.world/crucible",
-  },
-};
-
-export default function CruciblePage() {
-  return (
-    <Suspense fallback={null}>
-      <CrucibleView />
-    </Suspense>
-  );
+export default function CrucibleRedirectPage() {
+  redirect("/chat?tool=live-practice");
 }

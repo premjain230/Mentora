@@ -291,8 +291,7 @@ export function AppSidebar() {
     ? isActivePath(pathname, "/home") ||
       isActivePath(pathname, "/chat") ||
       isActivePath(pathname, "/course") ||
-      isActivePath(pathname, "/notebook") ||
-      isActivePath(pathname, "/crucible")
+      isActivePath(pathname, "/notebook")
     : isStudyDashboardActive ||
       isStudyTutorActive ||
       isActivePath(pathname, "/learning-hub") ||
@@ -508,40 +507,6 @@ export function AppSidebar() {
                   </svg>
                 </span>
                 <span className="nav-text">Library</span>
-              </Link>
-
-              <div className="nav-label">
-                <span>Mastery &amp; Practice</span>
-              </div>
-
-              <Link
-                href="/mental-model"
-                data-nav="mental-model"
-                className={`nav-item ${isActivePath(pathname, "/mental-model") ? "active" : ""}`}
-              >
-                <span className="nav-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3" y="3" width="6" height="6" rx="1.5" />
-                    <rect x="15" y="3" width="6" height="6" rx="1.5" />
-                    <rect x="9" y="15" width="6" height="6" rx="1.5" />
-                    <path d="M9 6h6M6 9v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9" />
-                  </svg>
-                </span>
-                <span className="nav-text">Mental Model Builder</span>
-              </Link>
-
-              <Link
-                href="/crucible"
-                data-nav="crucible"
-                className={`nav-item ${isActivePath(pathname, "/crucible") ? "active" : ""}`}
-              >
-                <span className="nav-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 2 4 6v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V6l-8-4z" />
-                    <path d="M9.5 12.5 11.5 14.5 15 10" />
-                  </svg>
-                </span>
-                <span className="nav-text">Live Practice</span>
               </Link>
 
               <div className="nav-label">
@@ -1081,15 +1046,15 @@ export function AppSidebar() {
                 <span className="mbn-label">AI Chat</span>
               </Link>
               <Link
-                href="/crucible"
-                aria-label="Practice"
-                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/crucible") ? "active" : ""}`}
+                href="/course"
+                aria-label="Courses"
+                className={`mbn-item ${!mobileOpen && isActivePath(pathname, "/course") ? "active" : ""}`}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 2 4 6v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V6l-8-4z" />
-                  <path d="M9.5 12.5 11.5 14.5 15 10" />
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5-10-5Z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
                 </svg>
-                <span className="mbn-label">Practice</span>
+                <span className="mbn-label">Courses</span>
               </Link>
             </>
           ) : (

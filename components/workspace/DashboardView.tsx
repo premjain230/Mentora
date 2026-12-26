@@ -344,7 +344,7 @@ export function DashboardView() {
 
         <div className="la-bento-actions">
           <Link
-            href="/crucible"
+            href="/chat?tool=live-practice"
             className="ws-btn ws-btn-primary ws-btn-sm la-icon-action-btn"
             aria-label="Live Practice"
             title="Live Practice"
@@ -695,8 +695,8 @@ export function DashboardView() {
                           <h2 className="la-card-title">Live Practice</h2>
                           <p className="la-card-caption">Rehearse high-stakes scenarios with AI</p>
                         </div>
-                        <Link href="/crucible" className="la-pill-link">
-                          Full Studio <IconArrowUpRight size={12} />
+                        <Link href="/chat?tool=live-practice" className="la-pill-link">
+                          Open in AI <IconArrowUpRight size={12} />
                         </Link>
                       </div>
 
@@ -753,7 +753,7 @@ export function DashboardView() {
                           <h2 className="la-card-title">Workspace Mix</h2>
                           <p className="la-card-caption">Distribution by active module</p>
                         </div>
-                        <Link href="/mental-model" className="la-pill-link">
+                        <Link href="/chat?tool=mental-model" className="la-pill-link">
                           Models <IconArrowUpRight size={12} />
                         </Link>
                       </div>

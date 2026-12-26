@@ -3,6 +3,8 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { NotebookWorkspace } from "@/components/workspace/NotebookWorkspace";
+import { MentalModelView } from "@/components/workspace/MentalModelView";
+import { CrucibleView } from "@/components/workspace/CrucibleView";
 
 export type IntegratedToolId = "notebook" | "mental-model" | "live-practice" | null;
 
@@ -20,10 +22,7 @@ export function IntegratedToolsDrawer({
       ? "Notebook Workspace"
       : tool === "mental-model"
       ? "Mental Model Builder"
-      : "Live Practice (Crucible)";
-
-  const fullHref =
-    tool === "notebook" ? "/notebook" : tool === "mental-model" ? "/mental-model" : "/crucible";
+      : "Live Practice";
 
   return (
     <div
@@ -42,7 +41,7 @@ export function IntegratedToolsDrawer({
     >
       <div
         style={{
-          width: "min(96vw, 900px)",
+          width: "min(96vw, 960px)",
           height: "100%",
           background: "var(--bg-base)",
           borderLeft: "1px solid var(--border-strong)",
@@ -66,9 +65,11 @@ export function IntegratedToolsDrawer({
         >
           <strong style={{ fontSize: 14 }}>{title}</strong>
           <div style={{ display: "flex", gap: 8 }}>
-            <Link href={fullHref} className="ws-btn ws-btn-sm" onClick={onClose}>
-              Full View ↗
-            </Link>
+            {tool === "notebook" ? (
+              <Link href="/notebook" className="ws-btn ws-btn-sm" onClick={onClose}>
+                Full View ↗
+              </Link>
+            ) : null}
             <button type="button" className="ws-btn ws-btn-sm" onClick={onClose}>
               Close
             </button>
@@ -81,17 +82,13 @@ export function IntegratedToolsDrawer({
               <NotebookWorkspace compact />
             </Suspense>
           ) : tool === "mental-model" ? (
-            <iframe
-              src="/mental-model"
-              title="Mental Model Builder"
-              style={{ width: "100%", height: "100%", border: "none", minHeight: 520, background: "var(--bg-base)" }}
-            />
+            <Suspense fallback={<div style={{ padding: 24, color: "var(--text-muted)" }}>Loading Mental Model Builder…</div>}>
+              <MentalModelView />
+            </Suspense>
           ) : (
-            <iframe
-              src="/crucible"
-              title="Live Practice"
-              style={{ width: "100%", height: "100%", border: "none", minHeight: 520, background: "var(--bg-base)" }}
-            />
+            <Suspense fallback={<div style={{ padding: 24, color: "var(--text-muted)" }}>Loading Live Practice…</div>}>
+              <CrucibleView />
+            </Suspense>
           )}
         </div>
       </div>

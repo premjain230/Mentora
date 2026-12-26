@@ -71,11 +71,11 @@ const FEATURES = [
     ),
   },
   {
-    tag: "Practice & Models · /crucible",
+    tag: "Practice & Models · inside AI",
     title: "Mental Models & Live Practice",
-    desc: "Rehearse job interviews, technical rounds, pitches, vivas, and negotiations in Crucible — or trigger them naturally right inside Chat and Jarvis.",
-    href: "/crucible",
-    cta: "Start Live Practice →",
+    desc: "Rehearse job interviews, technical rounds, pitches, vivas, and negotiations — or build mental models — right inside AI Chat and Jarvis.",
+    href: "/chat?tool=live-practice",
+    cta: "Try in AI Chat →",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
